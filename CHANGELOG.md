@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-02 · 安装造化 Godot SDK
+
+- 从造化插件 1.1.155 安装 Zaohua Platform 0.1.0、运行时桥和官方 Web 构建脚本，保留随包的 [MIT 许可证](doc/licenses/zaohua-game-builder-MIT.txt)。
+- 在固定版本 Godot 4.7.2 上验证了编辑器导入、导出插件脚本加载和 `/root/Zaohua` 单例就绪。工程仍为零场景，Web 导出与浏览器试玩待首次可玩内容就绪后验证。[交接记录](doc/11_CODEX_HANDOFF.md)
+
 ## 2026-12-02 · 修正文档链接检查
 
 - 使用 PowerShell 自带的 Markdown 解析器和 Git 路径索引，识别带空格、标题或引用定义的链接，在 Windows 上拦住大小写不匹配。代码示例中的标记按普通文本处理。
