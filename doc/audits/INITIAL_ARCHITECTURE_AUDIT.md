@@ -114,3 +114,6 @@ Ubuntu 24.04 的推送工作流成功完成了引擎下载校验、导入、夹�
 | P2 · 平台设置 | 只设 `run/main_scene.windows` 的工程可由 Godot 正常启动，旧探针却报缺入口。仅指定平台图标也会误报。 | 探针读取生效的特性覆盖，分别用仅在 debug 构建生效的主场景和图标验证。[回归夹具](../../tools/test_project_check.ps1) |
 | P2 · 导入范围 | 在目录内放置 `.gdignore` 和语法错误的草稿脚本，原生导入与启动成功，旧探针误载草稿。 | 递归扫描遵循目录标记，正常场景的错误脚本仍须触发失败。[资源扫描](../../tools/check_resources.gd) |
 | P2 · 管道超时 | Windows 受控子进程在父进程退出后保留输出管道，2 秒时限耗时 7.618 秒且误报成功。 | 进程、stdout 及 stderr 共用单步时限。相同夹具在 2.46 秒报告超时。Linux 专属用例在主场景启动实际辅助进程。[驱动与时限](../../tools/check_project.ps1) |
+| P2 · 文档链接 | 原检查器漏掉带标题、空格的断链，把代码示例识别为链接，且在 Windows 上接受大小写错误的路径。 | 用 PowerShell 自带的 Markdown 语法树读取真实链接，按 Git 索引及实际文件核对大小写。8 个隔离 Git 用例同时在本地与 CI 执行。[链接检查](../../tools/check_repository.ps1) · [仓库夹具](../../tools/test_repository_check.ps1) |
+
+修复后，由独立审查者用 Windows 官方引擎重跑 16 项 Godot 回归，并从正常 LF 检出和模拟 CRLF 检出分别跑过 8 项仓库回归。两层覆盖选择了正确主场景，源工程三个配置文件的 SHA-256 保持一致。上述五项复核均通过。引擎修复提交 `9f7b9a8` 的 Ubuntu 工作流也已完成，包含 Linux 专属的辅助进程管道用例。[Ubuntu 验收记录](https://github.com/KeepingMoving/Game-XiangSu/actions/runs/46863667500)

@@ -34,7 +34,9 @@ jobs:
           node-version: '24.19.0'
       - name: Check tracked files and documentation
         shell: pwsh
-        run: ./tools/check_repository.ps1
+        run: |
+          ./tools/check_repository.ps1
+          ./tools/test_repository_check.ps1
       - name: Validate specifications
         run: npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all --strict
       - name: Install verified Godot editor
