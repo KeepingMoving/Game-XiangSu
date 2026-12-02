@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# 共享文本使用 LF，原始二进制由 Git 识别。工程素材类型在资源根补充。
+* text=auto eol=lf

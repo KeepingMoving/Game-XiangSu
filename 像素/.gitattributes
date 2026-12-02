@@ -1,2 +1,10 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# 源 SVG 可审查，常用二进制美术及音频素材保持原始字节。
+*.svg text diff
+*.png binary
+*.webp binary
+*.glb binary
+*.ogg binary
+*.wav binary

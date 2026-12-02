@@ -1,0 +1,21 @@
+# 编辑器缓存与本地输出
+.godot/
+*.log
+.DS_Store
+Thumbs.db
+/build/
+/exports/
+/像素/build/
+/像素/exports/
+/.local/
+/.codex/config.local.toml
+
+# 本机环境和签名材料。可共享的 export_presets.cfg 逐项审查后提交。
+.env
+.env.*
+!.env.example
+export_credentials.cfg
+*.keystore
+*.p12
+*.pfx
+*.key

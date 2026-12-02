@@ -1,0 +1,61 @@
+name: Validate project
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENSPEC_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check change whitespace
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
+            git diff --check "$BASE_SHA" HEAD
+          else
+            git show --format= --check HEAD
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+      - name: Check tracked files and documentation
+        shell: pwsh
+        run: ./tools/check_repository.ps1
+      - name: Validate specifications
+        run: npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all --strict
+      - name: Install verified Godot editor
+        shell: bash
+        run: |
+          version=$(cut -d. -f1-3 tools/godot-version.txt)
+          asset="Godot_v${version}-stable_linux.x86_64"
+          archive="$RUNNER_TEMP/$asset.zip"
+          curl --fail --location --retry 3 --output "$archive" "https://github.com/godotengine/godot-builds/releases/download/${version}-stable/$asset.zip"
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/$asset"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/$asset" >> "$GITHUB_ENV"
+      - name: Import and check the project
+        shell: pwsh
+        run: ./tools/check_project.ps1 -AllowEmptyProject
+      - name: Verify launch and failure handling on fixtures
+        shell: pwsh
+        run: ./tools/test_project_check.ps1
+      - name: Check reproducible imports
+        shell: bash
+        run: |
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"

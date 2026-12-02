@@ -1,0 +1,6 @@
+schema: spec-driven
+
+context: |
+  《像素》使用 Godot，res:// 对应仓库的 像素/。请先读 AGENTS.md，按任务查阅 doc/README.md。
+  使用简体中文撰写规范和工程文档。保留 OpenSpec 结构标题和 SHALL/MUST 关键词。
+  玩法、目标平台和生产脚本语言以正式确认的设计为准。工程工具位于 tools/。
