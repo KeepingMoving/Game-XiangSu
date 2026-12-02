@@ -28,6 +28,8 @@ try {
             $links++
         }
     }
+    git diff --cached --check
+    if ($LASTEXITCODE -ne 0) { throw 'Invalid whitespace in the staged changes.' }
     Write-Output "PASS repository hygiene and $links local document links"
 }
 finally { Pop-Location }
