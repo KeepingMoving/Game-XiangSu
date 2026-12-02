@@ -7,7 +7,7 @@
 | application | `config/features` | 原文件声明 4.7 与 GL Compatibility。默认入口将由首个场景变更写入 `run/main_scene`。 |
 | display | `window/stretch/mode`、`window/stretch/aspect` | `canvas_items` 与 `expand`。 |
 | physics | `3d/physics_engine` | `Jolt Physics`。游戏碰撞层、单位和掩码待首个物理交互定义。 |
-| rendering | `renderer/rendering_method` 及其 mobile 覆盖 | 均为 `gl_compatibility`。Windows 的 `rendering_device/driver.windows` 单独配置为 `d3d12`。实际图形驱动需在带画面的运行中采样。 |
+| rendering | `renderer/rendering_method` 及其 mobile 覆盖 | 均为 `gl_compatibility`。Windows 的 `rendering_device/driver.windows` 单独配置为 `d3d12`。Windows 图形编辑器实测使用 OpenGL Compatibility，设备和日志见[审计记录](audits/INITIAL_ARCHITECTURE_AUDIT.md)。 |
 | 导入器 | [icon.svg.import](../像素/icon.svg.import) | 保存纹理 UID、源文件和转换参数。生成的 .ctex 放入忽略的 .godot/。 |
 
 当前没有存档格式、网络协议或玩法参数表。新增可调参数时随功能定义类型、单位、取值边界和 Inspector 默认值。引入持久化数据的变更要同时说明版本、旧数据读取、写入中断与恢复用例。
