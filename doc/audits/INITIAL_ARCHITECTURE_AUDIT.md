@@ -34,7 +34,7 @@ flowchart LR
 
 | 检查对象 | 证据与结论 |
 |---|---|
-| 配置与渲染 | [project.godot 第 9–30 行](../../像素/project.godot#L9)声明格式 5、项目名、4.7 与 GL Compatibility、canvas_items / expand、Jolt、桌面及移动 gl_compatibility。Windows RenderingDevice 设置单列为 d3d12。实际 GPU 驱动及帧时尚无样本。 |
+| 配置与渲染 | [project.godot 第 9–30 行](../../像素/project.godot#L9)声明格式 5、项目名、4.7 与 GL Compatibility、canvas_items / expand、Jolt、桌面及移动 gl_compatibility。Windows RenderingDevice 设置单列为 d3d12。初始 headless 样本未采集 GPU 后端或帧时，图形编辑器的后续观测见本页末节。 |
 | 场景与脚本 | 遍历原始资源根只找到表中的五个文件；.tscn、.scn、.gd、.cs、.tres、GDExtension 和 addons 均为零。配置中没有 run/main_scene、autoload、editor_plugins 或自定义 input 段。生产开发语言待定。 |
 | 游戏循环与状态 | 没有可实例化场景、游戏状态或玩家输入处理者。无生产函数、Autoload、事件连接、异步任务及跨场景数据流可供追踪。目前唯一可验证的资源生命周期是图标从原稿、导入设置到可载入纹理的过程。 |
 | 代码质量 | 原始工程无生产代码。代码重复、巨型函数、循环依赖、全局可变状态及高频硬编码均无实现样本。物理、音频、场景切换和性能评价留到第一个可运行切片。 |
@@ -75,3 +75,11 @@ P0 表示数据安全或交付灾难，P1 阻塞当前关键路径，P2 影响�
 3. **实机与扩展。** 在代表设备测得帧时间、场景切换并记录输入和视听表现。只按已出现的职责边界拆分模块，兼容性或公共接口发生改变时先做 ADR 和回归。
 
 工程治理可用普通回退提交单独撤回。若要回到未经治理的资源树，可在独立工作目录检出 `5c38c5d` 并重新导入；不要在含未提交工作的目录中覆盖文件。本轮没有存档或网络格式迁移。适用下一阶段的验收条件见[路线图](../10_ROADMAP.md)。
+
+## 交付复验
+
+工程实现与 CI 修复汇合在 `16837e69251035a848bdbae10899ed6a4bcdbeba`。从 GitHub 的 main 全新克隆，首次导入后工作树干净。Windows 实测 7 项工程夹具通过，89 个本地文档链接可解析，规范严格校验为 1 passed、0 failed。另用临时 Git 仓库验证断链、误跟踪的日志和合成私钥标记均被拒绝。
+
+在隔离工程副本执行 `& $env:GODOT_BIN --editor --path $copy --quit-after 30`（本次使用窗口版）。编辑器正常退出，图形日志记录 `OpenGL API 3.3.0 NVIDIA 566.26 - Compatibility`，设备为 NVIDIA GeForce RTX 4060 Laptop GPU。此记录覆盖编辑器图形初始化。游戏画面、音频、操作手感和帧时间仍待首个主场景。
+
+Ubuntu 24.04 的推送工作流成功完成了引擎下载校验、导入、夹具、正式规范和干净工作树检查。[GitHub Actions 验收记录](https://github.com/KeepingMoving/Game-XiangSu/actions/runs/46852364170)

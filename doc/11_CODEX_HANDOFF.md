@@ -5,10 +5,10 @@
 | 接手问题 | 当前答案 |
 |---|---|
 | 从哪里打开 | 用固定版本的 Godot 导入 [像素/project.godot](../像素/project.godot)。 |
-| 哪些已经跑过 | Windows 上完成导入、图标加载、严格缺入口检查及七个夹具用例。真实游戏默认启动仍受缺主场景阻塞。 |
+| 哪些已经跑过 | GitHub 干净检出在 Windows 上完成导入、图标加载、严格缺入口检查及七个夹具用例。图形编辑器已在 OpenGL Compatibility 下正常启动退出。真实游戏默认启动仍受缺主场景阻塞。 |
 | 哪些有待验收 | 首个可玩流程、画面、相机、输入、音频及目标硬件性能，等待正式设计和场景。 |
 | 哪里记录行为 | [正式工程检查规范](../openspec/specs/project-validation/spec.md)。变更 ID 为 `establish-engineering-baseline`，按 ID 从[归档目录](../openspec/changes/archive)查 proposal、design、tasks 和验收增量。 |
-| 如何定位提交 | 起点 `4056564`，原始五文件基线 `5c38c5d`。运行 `git log --diff-filter=A --format=%H -- doc/audits/INITIAL_ARCHITECTURE_AUDIT.md` 查到初始审计所在版本；CI 结果以该次推送的 Actions run 为准。 |
+| 如何定位提交 | 起点 `4056564`，原始五文件基线 `5c38c5d`。治理基线 `c9e6f26`，通过本地与 Ubuntu CI 复验的退出码修复 `16837e6`。[对应的远端验收记录](https://github.com/KeepingMoving/Game-XiangSu/actions/runs/46852364170) |
 | 下一项决策 | 确定目标设备、3D／2.5D 视角及玩家第一次输入后的可见反馈。给出一个可以从初始状态复现的结束／重试条件，再创建第一项玩法变更。 |
 
 [初始审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)保留缺陷证据和优先级。[路线图](10_ROADMAP.md)记录阶段验收。[测试分册](08_TESTING_SPEC.md)列出可复制命令。
