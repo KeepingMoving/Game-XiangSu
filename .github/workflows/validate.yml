@@ -52,7 +52,12 @@ jobs:
           echo "GODOT_BIN=$RUNNER_TEMP/godot/$asset" >> "$GITHUB_ENV"
       - name: Import and check the project
         shell: pwsh
-        run: ./tools/check_project.ps1 -AllowEmptyProject
+        run: ./tools/check_project.ps1
+      - name: Verify pawnshop expedition
+        shell: bash
+        run: |
+          "$GODOT_BIN" --headless --path ./像素 --script "$PWD/tools/test_pawn_run.gd"
+          "$GODOT_BIN" --headless --path ./像素 --script "$PWD/tools/test_pawn_scene.gd"
       - name: Verify launch and failure handling on fixtures
         shell: pwsh
         run: ./tools/test_project_check.ps1
