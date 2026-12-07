@@ -10,9 +10,10 @@ config_version=5
 
 [application]
 
-config/name="像素"
+config/name="尘渊行者"
+run/main_scene="res://remnant/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://remnant/icon.svg"
 
 [autoload]
 

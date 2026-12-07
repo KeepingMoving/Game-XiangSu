@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-07 · 尘渊行者 3D 首关原型
+
+- 从带造化 SDK 的工程基线建立全 3D 体素车站，默认第一人称、可切换越肩，提供桌面 Web 导出预设。[GDD v0.3](doc/尘渊行者_GDD_v0.3_3D.md)
+- 落地两块电池的普通撤离、站长令与祭司、镇魂柱封印及独立逃生，接通拾遗阁的鉴定、交易、陈列和本地存档。[玩法闭环](doc/02_CORE_GAMEPLAY.md)
+- 严格启动和三套 headless 回归覆盖独立规则、战斗及真实主场景。新增行为和交接记录对应 `add-remnant-walker-3d`。[正式规范](openspec/specs/remnant-station/spec.md) · [测试](doc/08_TESTING_SPEC.md)
+
 ## 2026-12-02 · 安装造化 Godot SDK
 
 - 从造化插件 1.1.155 安装 Zaohua Platform 0.1.0、运行时桥和官方 Web 构建脚本，保留随包的 [MIT 许可证](doc/licenses/zaohua-game-builder-MIT.txt)。

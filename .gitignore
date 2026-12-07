@@ -7,6 +7,11 @@ Thumbs.db
 /exports/
 /像素/build/
 /像素/exports/
+/像素/dist/
+/像素/dist.next/
+/像素/dist.prev/
+/像素/.game-builder/state/
+/像素/.game-builder/artifacts/
 /.local/
 /.codex/config.local.toml
 
