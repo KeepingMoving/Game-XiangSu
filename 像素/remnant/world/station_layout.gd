@@ -5,7 +5,7 @@ const Kit := preload("res://remnant/world/voxel_set.gd")
 const Visit := preload("res://remnant/world/station_profile.gd")
 const Details := preload("res://remnant/world/station_details.gd")
 const TEAL := "347f78"
-const GREY := "62777d"
+const GREY := "434d50"
 const COPPER := "967e4e"
 const PANEL := "40565c"
 const WHITE := "edf0d8"
@@ -21,7 +21,15 @@ func build(kit: Kit, profile: Visit, traits: Array) -> void:
 	Details.new().dress_architecture(g, profile)
 
 func plate(x0: float,z0: float,x1: float,z1: float,y: float,tint: String) -> void:
-	g.b((x0+x1)/2,y-0.22,(z0+z1)/2,x1-x0+0.12,0.44,z1-z0+0.12,tint,true)
+	g.add_collision(Vector3((x0+x1)/2,y-0.22,(z0+z1)/2),Vector3(x1-x0+0.12,0.44,z1-z0+0.12))
+	# Make the light assignment local on Compatibility while retaining one continuous collider.
+	var cols := maxi(1,ceili((x1-x0)/9.0))
+	var rows := maxi(1,ceili((z1-z0)/9.0))
+	var w := (x1-x0)/cols
+	var d := (z1-z0)/rows
+	for col in cols:
+		for row in rows:
+			g.b(x0+(col+0.5)*w,y-0.22,z0+(row+0.5)*d,w,0.44,d,tint,false,Kit.PAVERS)
 
 func wall(x: float,z: float,w: float,d: float,y: float,h := 3.4,tint := GREY) -> void:
 	g.add_collision(Vector3(x,y+h*0.5,z),Vector3(w,h,d))
@@ -29,7 +37,7 @@ func wall(x: float,z: float,w: float,d: float,y: float,h := 3.4,tint := GREY) ->
 	g.b(x,y+bottom*0.5,z,w,bottom,d,tint)
 	if h > bottom:
 		g.b(x,y+(h+bottom)*0.5,z,w,h-bottom,d,tint,false,Kit.UPPER)
-	g.b(x,y+bottom-0.045,z,w+0.025,0.09,d+0.025,"879791")
+	g.b(x,y+bottom-0.045,z,w+0.025,0.09,d+0.025,"61655d")
 
 func horizontal(z: float,x0: float,x1: float,y: float,gaps: Array, h := 3.0) -> void:
 	var left := x0
@@ -61,19 +69,6 @@ func _upper() -> void:
 	wall(-20,6.55,0.40,9.1,0)
 	horizontal(11.0,-34.0,-20.0,0,[Vector2(-28.75,-24.65)])
 	horizontal(2.13,-34.0,-20.0,0,[])
-	# Glazed tile grid, tactile route and inset floor type remain legible from above.
-	for z in range(3,25,2):
-		g.b(-4.5,0.008,z,66.7,0.016,0.026,"475a5e")
-	for x in range(-37,30,2):
-		g.b(x,0.008,13,0.026,0.016,21.7,"475a5e")
-	for iz in range(9):
-		for ix in range(12):
-			var shade: String = ["768886","83938e","748583","7e8f88","7b8c86"][(ix*7+iz*11+ix*iz)%5]
-			g.b(-11+ix*2,0.009,25+iz*2,1.984,0.019,1.984,shade)
-	for z in range(25,42,2):
-		g.b(0,0.01,z,23.7,0.02,0.029,"626e6d")
-	for x in range(-11,12,2):
-		g.b(x,0.009,33,0.028,0.02,17.7,"626e6d")
 	route(Vector2(3.28,38),Vector2(3.28,2),0,"c7aa69")
 	route(Vector2(-34,20.5),Vector2(25,20.5),0,"c7aa69")
 	stamp(Vector3(-13.7,0.055,21.9),"B1   地下商街",0.62,"eed6a5")

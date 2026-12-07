@@ -28,6 +28,7 @@ func home(game, note: String = "") -> void:
 	_label(rail,"归器 %.1f%%    ·    店款 %d 元" % [float(data.curse_units)/300.0,data.money],17,GOLD)
 	_line(rail)
 	_button(rail,"接续上次下潜    →" if game.active else "城区沙盘    /    查看委托    →","resume_run" if game.active else "board",true)
+	if not game.active: _button(rail,"直接进站   /   初窥演练","practice/1")
 	var desk_row := _row(rail)
 	_button(desk_row,"鉴宝工作台","shop")
 	_button(desk_row,"无字账册","journal")
@@ -37,7 +38,7 @@ func home(game, note: String = "") -> void:
 	_button(row,"看当票","ticket")
 	_button(row,"擦拭铜像","father")
 	_button(row,"摸猫","cat")
-	_copy(rail,note if note else "阿璃把祖传账册推到桌前。街坊说，那座车站里的人影，进了站也不上车。",14)
+	_copy(rail,note if note else "店内点选柜台。进站后可用 WASD、方向键或左下方向盘行走。",14)
 	var signpost := _panel(-276,-65,252,40,1,1,Color("#122925e5"))
 	_label(_stack(signpost,13,6,223,0),"营业中     /     岁余旧物铺",16,GOLD)
 
@@ -115,7 +116,7 @@ func shop(game, note: String) -> void:
 
 func guide() -> void:
 	_overlay("行动手册","左键开火，按住右键专注。光束能压住人偶，也会暴露你的方向。")
-	for line in ["WASD 移动　Shift 冲刺　Ctrl 蹲伏　空格 翻滚","鼠标 指向目标　R 换弹　V 撬棍　1 / 2 切武器","F 交互与搜刮　T 手电　Q / E 锦囊奇物","4 绷带　5 线香　Tab 背包　J 账册　M 线路"]:
+	for line in ["WASD / 方向键 / 左下方向盘 移动　Shift 冲刺","Ctrl 蹲伏　空格 翻滚　鼠标瞄准　R 换弹　V 撬棍","F 交互　T 手电　Q / E 奇物　1 / 2 切武器","4 绷带　5 线香　Tab 背包　J 账册　M 线路"]:
 		_label(rail,line,17)
 	_line(rail)
 	_copy(rail,"程潜每次下潜占用一次入场资格。死亡会掉包，留形失岁增加 8 个百分点；带回并首次登记文明旧物则能缓解归器。")
@@ -125,7 +126,7 @@ func guide() -> void:
 func settings(bindings, note: String) -> void:
 	_overlay("操作与镜头","镜头俯角 %d°　·　鼠标前瞻 %d%%" % [roundi(bindings.angle),roundi(bindings.lookahead*100)])
 	var camera_row:=_row(rail)
-	for angle in [50,55,60]: _button(camera_row,"%d°"%angle,"angle/"+str(angle))
+	for angle in [36,40,48,55,60]: _button(camera_row,"%d°"%angle,"angle/"+str(angle))
 	for ahead in [0.0,0.15,0.20,0.25]: _button(camera_row,"%d%%"%roundi(ahead*100),"look/"+str(ahead))
 	var scroll:=_scroll(rail,Vector2(578,242))
 	var row: HBoxContainer

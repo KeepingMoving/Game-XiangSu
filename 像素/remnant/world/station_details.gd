@@ -3,6 +3,7 @@ extends RefCounted
 
 const Kit := preload("res://remnant/world/voxel_set.gd")
 const Art := preload("res://remnant/world/station_dressing.gd")
+const Ruins := preload("res://remnant/world/station_ruins.gd")
 const Visit := preload("res://remnant/world/station_profile.gd")
 const INK := "263f46"
 const DARK := "425754"
@@ -112,7 +113,8 @@ func pickup(station,id: String,world_point: Vector3) -> void:
 			for d in [-0.29,0.29]:
 				item.b(d,0.12,0,0.11,0.44,0.58,INK)
 			item.b(0,0.17,0.30,0.26,0.12,0.06,"efba70",false,Kit.BEACON)
-	if PICKUP_NAMES.has(id):
+	# Recoverable objects receive their name only through the player's local sight/interaction prompt.
+	if id in ["shaft","shaft2","backup","monitor","shrine"]:
 		var label := item.letter(Vector3(0,0.85,0),PICKUP_NAMES[id],0.26,"f5ddaa")
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.visibility_range_end = 32.0
@@ -144,6 +146,7 @@ func _relic(item: Kit,id: String) -> void:
 
 func dress_architecture(g: Kit,p: Visit) -> void:
 	_arrivals(g)
+	Ruins.new().build(g)
 	# Merchant displays face the U-shaped aisles. Some of the waiting figures never move.
 	for x in [-34.0,-20.0,-7.2]:
 		g.b(x,0.63,18.7,2.15,1.25,1.15,"745f4a",true)
@@ -191,13 +194,6 @@ func dress_architecture(g: Kit,p: Visit) -> void:
 		var x: float = -8.4+float((i*17)%16)
 		g.b(x,0.08,29.0+float((i*7)%7)*0.22,0.26,0.11,0.22,"a78a5a")
 func _arrivals(g: Kit) -> void:
-	# A sunken enamel sign replaces the station nameplate lost with the roof cutaway.
-	g.b(-1.23,0.036,29.6,8.2,0.052,2.38,"a78d59")
-	g.b(-1.23,0.067,29.6,7.97,0.038,2.17,"294c50")
-	var sign := g.letter(Vector3(-1.23,0.104,29.32),"青 铜 诡 面 站",0.61,"eadcb8")
-	sign.rotation.x=-PI/2
-	var sub := g.letter(Vector3(-1.23,0.107,30.21),"03    /    BRONZE MASK STATION",0.24,"86bba5")
-	sub.rotation.x=-PI/2
 	# A waiting bench and obsolete timetable are useful urban scale references.
 	for z in [29.7,34.0,38.3]:
 		g.b(-10.24,0.39,z,1.50,0.53,3.0,"43575a",true)
@@ -215,7 +211,8 @@ func _arrivals(g: Kit) -> void:
 		g.b(x,0.15,38.5,1.30,0.30,1.30,"526666",true)
 		g.b(x,1.04,38.5,0.91,1.50,0.91,"8a9c91",true)
 		g.b(x,1.86,38.5,1.02,0.19,1.02,"c0a487")
-		g.b(x,2.05,38.5,0.85,0.19,0.85,"f5c98b",false,Kit.FIXTURE)
+		for rail in range(3):
+			g.b(x-.28+rail*.28,2.02,38.5,0.14,0.10,0.68,"c19a70",false,Kit.FIXTURE)
 	for x in [-8.4,7.7]:
 		for n in range(8):
 			var t := float(n)

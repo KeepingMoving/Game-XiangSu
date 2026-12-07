@@ -6,6 +6,7 @@ signal feedback(message: String)
 signal behavior(event: String, amount: float)
 
 const Voxel := preload("res://remnant/actors/voxel.gd")
+const Cast := preload("res://remnant/actors/bronze_detail.gd")
 const Sound := preload("res://remnant/actors/sound.gd")
 const TUNING = preload("res://remnant/actors/station_combat.tres")
 const Dart := preload("res://remnant/actors/bronze_dart.gd")
@@ -111,6 +112,7 @@ func _ready() -> void:
 	if kind != "boss":
 		hp = roundi(hp * TUNING.normal_hp[visit-1])
 		_damage_factor = TUNING.normal_damage[visit-1]
+	Cast.ornament(_model,kind)
 	if kind == "puppet" and "armored" in affixes:
 		_armor = 45
 		Voxel.box(_model,Vector3(0,1.11,-0.15),Vector3(0.45,0.42,0.10),BRONZE)
@@ -284,6 +286,7 @@ func _physics_process(delta: float) -> void:
 	if _dead or not _awake or not is_instance_valid(target) or not target.get("control_enabled") or int(target.get("hp")) <= 0:
 		return
 	if _stun>0:
+		_light_lock=0.0
 		_stun=maxf(0,_stun-delta)
 		_windup=0
 		_burst_left=0
@@ -302,7 +305,8 @@ func _physics_process(delta: float) -> void:
 	var offset := _flat(target.global_position - global_position)
 	var distance := offset.length()
 	var visible_target := distance < 23.0 and _has_sight()
-	var illuminated := kind == "puppet" and _illuminated(visible_target, distance)
+	var illuminated: bool = kind=="puppet" and distance<14.0 and target.torch_reaches(aim_point())
+	if not illuminated: _light_lock=0.0
 	if _windup > 0.0:
 		_windup -= delta
 		if _windup <= 0.0:
@@ -334,10 +338,8 @@ func _has_sight() -> bool:
 	return hit.is_empty()
 
 
-func _illuminated(visible_target: bool, distance: float) -> bool:
-	if not visible_target or distance>10.0 or not target.get("lamp_on"): return false
-	var direction: Vector3 = target.aim_direction()
-	return direction.dot(_flat(aim_point()-target.global_position).normalized())>0.86
+func light_suppressed() -> bool:
+	return kind=="puppet" and _light_lock>0.0 and ("anti_light" not in affixes or _light_lock>1.5)
 
 func _can_engage() -> bool:
 	if is_alerted: return true
@@ -362,12 +364,11 @@ func _hunt(dt: float, distance: float, visible_target: bool, illuminated: bool) 
 		if _light_sample>=1:
 			behavior.emit("light_seconds",_light_sample)
 			_light_sample=0
-	else: _light_lock=0
 	if is_alerted and perception.stage<2: is_alerted=false
 	if perception.stage==3 and _can_engage(): is_alerted=true
 	if previous_stage!=perception.stage and perception.stage>=2:
 		Sound.play(self,"scrape",-23)
-	var slowed := illuminated and ("anti_light" not in affixes or _light_lock>1.5)
+	var slowed := light_suppressed()
 	if is_alerted and visible_target and _cooldown<=0:
 		if kind=="guard" and distance<2.6:
 			_prepare("sweep",0.82)
@@ -645,6 +646,7 @@ func _face_plate(parent: Node3D, at: Vector3, size: float, tint: Color) -> void:
 	face.position = at
 	face.scale = Vector3.ONE * size
 	parent.add_child(face)
+	Cast.chased_mask(face,tint)
 	Voxel.box(face, Vector3.ZERO, Vector3(0.52, 0.36, 0.21), tint)
 	Voxel.box(face, Vector3(0, -0.22, -0.035), Vector3(0.32, 0.15, 0.16), tint)
 	Voxel.box(face, Vector3(0, -0.035, -0.145), Vector3(0.082, 0.19, 0.11), GOLD)
@@ -660,11 +662,13 @@ func _make_puppet() -> void:
 		var leg := _part(Vector3(s * 0.12, 0.85, 0))
 		Voxel.box(leg, Vector3(0, -0.38, 0), Vector3(0.13, 0.72, 0.15), CHARCOAL)
 		Voxel.box(leg, Vector3(0, -0.77, -0.04), Vector3(0.16, 0.12, 0.23), BRONZE)
+		Cast.joints(leg,"puppet_leg")
 		_step_parts.append(leg)
 		var arm := _part(Vector3(s * 0.25, 1.32, 0))
 		arm.rotation.z = s * 0.11
 		Voxel.box(arm, Vector3(0, -0.31, -0.04), Vector3(0.105, 0.57, 0.12), LINEN)
 		Voxel.box(arm, Vector3(0, -0.61, -0.05), Vector3(0.12, 0.13, 0.13), BRONZE)
+		Cast.joints(arm,"puppet_arm")
 	Voxel.box(_model, Vector3(0, 1.12, 0), Vector3(0.40, 0.44, 0.22), LINEN)
 	Voxel.box(_model, Vector3(0, 0.86, 0), Vector3(0.27, 0.14, 0.2), BRONZE)
 	Voxel.box(_model, Vector3(-0.12, 1.1, -0.127), Vector3(0.047, 0.37, 0.035), LACQUER)
@@ -680,6 +684,7 @@ func _make_dog() -> void:
 			var leg := _part(Vector3(x, 0.48, z))
 			Voxel.box(leg, Vector3(0, -0.22, 0), Vector3(0.12, 0.42, 0.13), CHARCOAL)
 			Voxel.box(leg, Vector3(0, -0.405, -0.05), Vector3(0.15, 0.10, 0.2), BRONZE)
+			Cast.joints(leg,"hound")
 			_step_parts.append(leg)
 	for s in [-1.0, 1.0]:
 		var ear := Voxel.box(_model, Vector3(s * 0.20, 0.91, -0.32), Vector3(0.10, 0.26, 0.1), GOLD)
@@ -696,6 +701,7 @@ func _make_guard() -> void:
 		var leg := _part(Vector3(s * 0.23, 1.05, 0))
 		Voxel.box(leg, Vector3(0, -0.48, 0), Vector3(0.29, 0.85, 0.36), VERDIGRIS)
 		Voxel.box(leg, Vector3(0, -0.76, -0.14), Vector3(0.34, 0.29, 0.29), BRONZE)
+		Cast.joints(leg,"guard")
 		_step_parts.append(leg)
 		Voxel.box(_model, Vector3(s * 0.48, 1.76, 0), Vector3(0.41, 0.28, 0.51), BRONZE)
 	Voxel.box(_model, Vector3(0, 1.43, 0), Vector3(0.81, 0.74, 0.53), VERDIGRIS)
@@ -752,11 +758,14 @@ func _animate() -> void:
 			_mask_shapes[i].position = _model.position + _masks[i].position
 			_mask_shapes[i].rotation.y = _masks[i].rotation.y
 	_model.rotation.x = -0.11 if _windup > 0.0 else 0.0
+	if light_suppressed() and _windup<=0.0:
+		_model.rotation.x = -0.18 + 0.018*sin(_clock*18.0)
 	if _flash > 0.0:
 		_model.rotation.z = sin(_flash * 68.0) * _flash * 0.45
 	else:
 		_model.rotation.z = 0.0
 	var eye_color := RUST if _windup > 0.0 or enraged else (JADE if is_alerted or kind=="boss" else [BRONZE, GOLD, JADE, JADE][perception.stage] as Color)
+	if light_suppressed() and _windup<=0.0: eye_color=Color("#c1ffdf")
 	if _flash > 0.0:
 		eye_color = Color("#fff3c8")
 	if eye_color == _last_eye_color:

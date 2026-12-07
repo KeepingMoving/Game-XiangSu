@@ -88,7 +88,7 @@ func setup(game) -> void:
 	_last_shaft=rules.shaft_state
 	_last_z=walker.position.z
 	set_process(true)
-	_say("阿璃：先去站务控制室。按 M 看线路，F 交互。")
+	_say("阿璃：试着用手电扫过维修箱。铜纹会反光。",5.5)
 	checkpoint()
 
 func _spawn(id: String, kind: String, at: Vector3):
@@ -169,6 +169,23 @@ func exit_id() -> String:
 
 func closest() -> String:
 	return Objects.target(self)
+
+func light_contact() -> String:
+	if not walker.lamp_on: return ""
+	var best := ""
+	var best_alignment := -1.0
+	var origin: Vector3 = walker.global_position + Vector3.UP
+	var facing: Vector3 = walker.aim_direction()
+	for id: String in Objects.REFLECTORS:
+		if not available(id): continue
+		var point: Vector3 = landmarks[id]
+		var offset := point-origin
+		if offset.length_squared()>196.0: continue
+		var alignment := facing.dot(offset.normalized())
+		if alignment>best_alignment and walker.torch_reaches(point):
+			best=id
+			best_alignment=alignment
+	return best
 
 func begin_interaction() -> void:
 	if walker.scout_left>0:

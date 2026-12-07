@@ -13,6 +13,8 @@ const LABELS := {"supply":"先遣维修箱","curio":"蒙尘铜簪","toy":"陶鸟
 const ZONES := {"A":"安检大厅","B1":"地下商业街","B2":"站务控制室","B3":"失物金库","C":"主站台",
 	"C1":"闸机站台","C2":"黑鸦车厢","C3":"悬空车厢","C4":"员工坡道","C5":"东维修井","D":"祭坛","D1":"神树祭坛","D2":"紧急电梯"}
 const MINIMAP_IDS := ["battery1","battery2","shaft","shaft2","blast","lift","corpse","backup","fuse","station_key"]
+const REFLECTORS := ["supply","battery1","battery2","curio","toy","bell","pack","evidence","key","station_key",
+	"jade","compass","fuse","cache","sun","chest","smg","boss_supply","ammo_b2","ammo_c1","corpse"]
 
 static func rule_id(id: String) -> String:
 	return Items.canonical(id)

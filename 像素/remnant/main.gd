@@ -5,7 +5,6 @@ const Shop = preload("res://remnant/world/shop.gd")
 const Session = preload("res://remnant/station_session.gd")
 const Desk = preload("res://remnant/ui/desk_view.gd")
 const FieldUI = preload("res://remnant/ui/field_ui.gd")
-const Objects = preload("res://remnant/world_interaction.gd")
 const Controls = preload("res://remnant/actors/controls.gd")
 
 @export_file("*.json") var profile_path := "user://civilization_pawnshop_v11.json"
@@ -26,6 +25,7 @@ var _moving_item := ""
 var _rebind := ""
 
 func _ready() -> void:
+	get_window().focus_exited.connect(_pause_on_focus_loss)
 	rules.load_profile(profile_path)
 	controls.load_settings(controls_path)
 	rules.save_failed.connect(_say)
@@ -35,6 +35,7 @@ func _ready() -> void:
 	layer.add_child(ui)
 	desk.action.connect(_action)
 	ui.action.connect(_action)
+	ui.walking_changed.connect(_walk_with_pad)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	var saved_actor: Dictionary=rules.field_snapshot.get("walker",{})
 	if rules.active and float(saved_actor.get("hp",1))<=0:
@@ -46,7 +47,11 @@ func _ready() -> void:
 	if sdk: sdk.call_deferred("game_loaded")
 
 func _notification(event: int) -> void:
-	if event==NOTIFICATION_APPLICATION_FOCUS_OUT and panel=="field" and is_instance_valid(field):
+	if event==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_pause_on_focus_loss()
+
+func _pause_on_focus_loss() -> void:
+	if panel=="field" and is_instance_valid(field):
 		_page("pause")
 
 func _home(text := "") -> void:
@@ -65,6 +70,10 @@ func _home(text := "") -> void:
 func _action(id: String) -> void:
 	match id:
 		"home": _home()
+		"torch_click":
+			if panel=="field" and is_instance_valid(field): field.walker.toggle_torch()
+		"reload_click":
+			if panel=="field" and is_instance_valid(field): field.walker.request_reload()
 		"board":
 			panel="board"
 			desk.board(rules)
@@ -113,6 +122,10 @@ func _action(id: String) -> void:
 			desk.shop(rules,msg)
 		_: _item_action(id)
 
+func _walk_with_pad(axis: Vector2) -> void:
+	if panel=="field" and is_instance_valid(field):
+		field.walker.pad_axis=axis
+
 func _item_action(id: String) -> void:
 	var parts:=id.split("/",true,1)
 	if parts.size()!=2: return
@@ -131,6 +144,9 @@ func _item_action(id: String) -> void:
 			return
 		"practice":
 			if not rules.active: _enter(false,int(arg))
+			return
+		"relic_click":
+			if panel=="field" and is_instance_valid(field): field.artifact(int(arg))
 			return
 		"sell","exhibit","appraise","market","donate": msg=rules.trade(verb,arg)
 		"repair": msg=rules.repair_artifact(arg)
@@ -178,6 +194,11 @@ func _resume() -> void:
 	ui.field()
 	field.process_mode=Node.PROCESS_MODE_INHERIT
 	field.walker.set_control(true)
+	get_viewport().gui_release_focus()
+	if OS.has_feature("web"):
+		var document = JavaScriptBridge.get_interface("document")
+		var canvas = document.getElementById("canvas") if document else null
+		if canvas: canvas.focus()
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	_refresh=0
 
@@ -215,7 +236,8 @@ func _result() -> void:
 func _input(event: InputEvent) -> void:
 	if panel=="settings" and event is InputEventKey and event.pressed and not event.echo and not _rebind.is_empty():
 		var msg: String="已取消"
-		if event.physical_keycode!=KEY_ESCAPE: msg=controls.bind(_rebind,event.physical_keycode)
+		var code := Controls.event_code(event)
+		if code!=KEY_ESCAPE: msg=controls.bind(_rebind,code)
 		_rebind=""
 		desk.settings(controls,msg)
 		get_viewport().set_input_as_handled()
@@ -270,60 +292,18 @@ func _process(dt: float) -> void:
 	_refresh-=dt
 	if _refresh>0: return
 	_refresh=0.10
-	var player=field.walker
-	var seconds:=ceili(rules.time_left)
-	ui.status_line.text="%s    ·    %s    ·    %02d:%02d" % [field.area_name(),Desk.visit_name(rules.visit),seconds/60,seconds%60]
-	ui.objective.text=_objective()
-	ui.compass.text="%s 线路   ·   %s 账册   ·   %s 行囊     " % [controls.key_name("map"),controls.key_name("journal"),controls.key_name("bag")]+("持续熄灯" if rules.boss_dark else ("脉动停电" if rules.pulse_dark else "灯网在线"))
-	ui.vitality.text="程潜    HP %d    体力 %d    灵韵 %d / 3" % [player.hp,roundi(player.stamina),rules.relic_charges]
-	var bindings:=PackedStringArray()
-	for i in 2:
-		var id: String=rules.profile.equipped[i]
-		var wait_time:=ceili(float(rules.cooldowns.get(id,0)))
-		bindings.append("%s %s%s" % [["Q","E"][i],Desk.ART_NAMES.get(id,"空")," %ds"%wait_time if wait_time else ""])
-	ui.mode_label.text="  ·  ".join(bindings)+("   流血" if player.bleeding else "")
-	ui.ammo_label.text="%s   %02d / %02d" % [player.weapon_name,player.ammo,player.reserve]
-	ui.action_text.text="4 绷带 %d    5 线香 %d    %.1f kg" % [rules.bandages,rules.incense,rules.weight()]
-	var selected: String=field.closest()
-	ui.interaction.text=("[ %s ]   " % controls.key_name("interact")+str(Objects.LABELS.get(selected,selected))) if selected else ""
-	var fraction := 0.0
-	if field.hold_id:
-		var duration: float=rules.interaction_seconds(field.hold_id)
-		fraction=field.held/duration
-		ui.interaction.text="长按 %s   %s   %.1f s" % [controls.key_name("interact"),Objects.LABELS.get(field.hold_id,"操作"),maxf(0,duration-field.held)]
-	elif rules.shaft_state=="running" and not rules.sealed:
-		fraction=1.0-rules.shaft_left/float([25,30,40][rules.visit-1])
-		ui.interaction.text="设备坚守   %d s    %s" % [ceili(rules.shaft_left),"超出范围，已暂停" if rules.away_time>=2 else "留在装置旁"]
-	ui.progress.visible=fraction>0
-	ui.progress.value=fraction*100
-	ui.toast.text=_note if _note_left>0 else ""
-	ui.sight.position=ui.get_local_mouse_position()+Vector2(9,3)
-	ui.sight.text="×" if field.hit_time>0 else ""
-	var tracks: Array=[]
-	if rules.monitor_left>0:
-		for actor in field.enemies.values():
-			if is_instance_valid(actor) and field.station.area_at(actor.position) in ["C1","C2"]: tracks.append(actor.position)
-	var marks: Array=[]
-	for key in Objects.MINIMAP_IDS:
-		if not field.available(key): continue
-		var point: Vector3=field.landmarks[key]
-		if field.explored.has(Vector2i(floori(point.x/5),floori(point.z/5))): marks.append({"position":point})
-	if field.beacon_left>0 and field.landmarks.has(field.beacon_id):
-		var pos: Vector3=field.landmarks[field.beacon_id]
-		marks.append({"position":pos})
-		ui.toast.text="罗盘指向 %s   ·   %d m" % [Objects.LABELS[field.beacon_id],roundi(player.position.distance_to(pos))]
-	ui.map_view.refresh(player.position,player.aim_direction(),marks,tracks,field.explored)
+	ui.instruments.update_readings(rules,field,controls,_objective(),_note if _note_left>0 else "")
 
 func _objective() -> String:
-	if rules.sealed: return "坍塌逃生 · X3 紧急电梯，长按 F 进梯"
-	if rules.boss_dead: return "祭司已倒下 · 长按 F 三秒解除镇魂柱"
+	if rules.sealed: return "坍塌逃生 · X3 紧急电梯，长按 %s 进梯" % controls.key_name("interact")
+	if rules.boss_dead: return "祭司已倒下 · 长按 %s 三秒解除镇魂柱" % controls.key_name("interact")
 	if field.boss_engaged:
 		for mob in field.enemies.values():
 			if is_instance_valid(mob) and mob.kind=="boss":
 				return "百面青铜偶    %d / %d    ·    护面 %d" % [mob.hp,mob.max_hp,mob.weak_mask_count()]
 	if rules.shaft_state=="open": return "出口就绪 · 进入撤离标记"
 	if rules.shaft_state=="running": return "撤离装置启动 · 范围内坚守"
-	if rules.battery_count()<2: return "电池 %d / 2    ·    B2 控制室与 C1 站台" % rules.battery_count()
+	if rules.battery_count()<2: return "回收稳定电池   %d / 2 · B2 控制室与 C1 站台" % rules.battery_count()
 	if rules.visit==2 and not (rules.used.has("root1") and rules.used.has("root2")):
 		return "X1 门前 · 切断两处供能根须"
 	if rules.visit==3 and not rules.used.has("backup"):

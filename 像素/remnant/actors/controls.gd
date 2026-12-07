@@ -12,10 +12,15 @@ const DEFAULTS := {
 	"relic2":KEY_E,"reload":KEY_R,"interact":KEY_F,"torch":KEY_T,"bag":KEY_TAB,
 	"journal":KEY_J,"map":KEY_M,"bandage":KEY_4,"incense":KEY_5,"pause":KEY_ESCAPE
 }
+const ARROWS := {KEY_UP:"up", KEY_DOWN:"down", KEY_LEFT:"left", KEY_RIGHT:"right"}
+const DEFAULT_TILT := 40.0
+const MIN_TILT := 36.0
+const MAX_TILT := 60.0
 var bindings: Dictionary = DEFAULTS.duplicate()
-var angle := 55.0
+var angle := DEFAULT_TILT
 var lookahead := 0.20
 var _path := ""
+var _held_keys: Dictionary = {}
 
 func load_settings(path := "user://civilization_controls_v11.cfg") -> void:
 	_path = path
@@ -32,7 +37,7 @@ func load_settings(path := "user://civilization_controls_v11.cfg") -> void:
 		incoming[id] = code
 		assigned[code] = true
 	bindings = incoming
-	angle = _read_camera(stored, "angle", angle, 50, 60)
+	angle = _read_camera(stored, "angle", angle, MIN_TILT, MAX_TILT)
 	lookahead = _read_camera(stored, "lookahead", lookahead, 0, 0.25)
 
 func _read_camera(stored: ConfigFile, id: String, fallback: float, low: float, high: float) -> float:
@@ -42,12 +47,29 @@ func _read_camera(stored: ConfigFile, id: String, fallback: float, low: float, h
 	return clampf(float(value), low, high)
 
 func resolve(event: InputEventKey) -> String:
-	var action: Variant = bindings.find_key(int(event.physical_keycode))
-	return str(action) if action != null else ""
+	var code := event_code(event)
+	var action: Variant = bindings.find_key(code)
+	return str(action) if action != null else str(ARROWS.get(code, ""))
+
+static func event_code(event: InputEventKey) -> Key:
+	# Embedded browsers can deliver a logical key with an unidentified physical key.
+	if event.physical_keycode > KEY_NONE and event.physical_keycode < KEY_UNKNOWN:
+		return event.physical_keycode
+	return event.keycode
+
+func observe_key(event: InputEventKey) -> void:
+	var code := event_code(event)
+	if code == KEY_NONE: return
+	if event.pressed: _held_keys[code] = true
+	else: _held_keys.erase(code)
+
+func release_all() -> void:
+	_held_keys.clear()
 
 func pressed(id: String) -> bool:
-	var code: Key = bindings.get(id, KEY_NONE) as Key
-	return code != KEY_NONE and Input.is_physical_key_pressed(code)
+	if _held_keys.has(bindings.get(id, KEY_NONE)): return true
+	var arrow: Variant = ARROWS.find_key(id)
+	return arrow != null and _held_keys.has(arrow) and bindings.find_key(arrow) == null
 
 func key_name(id: String) -> String:
 	var code: Key = bindings.get(id, KEY_NONE) as Key
@@ -68,7 +90,7 @@ func bind(id: String, code: Key) -> String:
 
 func set_camera(degrees: float, ahead: float) -> String:
 	var previous := Vector2(angle, lookahead)
-	angle = clampf(degrees, 50, 60)
+	angle = clampf(degrees, MIN_TILT, MAX_TILT)
 	lookahead = clampf(ahead, 0, 0.25)
 	if not _save():
 		angle = previous.x
@@ -89,7 +111,7 @@ func reset_defaults() -> String:
 
 func _defaults() -> void:
 	bindings = DEFAULTS.duplicate()
-	angle = 55.0
+	angle = DEFAULT_TILT
 	lookahead = 0.2
 
 func _save() -> bool:

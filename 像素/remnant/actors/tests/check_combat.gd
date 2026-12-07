@@ -50,20 +50,33 @@ func _run() -> void:
 	for i in 4: await physics_frame
 	hunter.set_physics_process(false)
 	_check(hunter.camera.current and hunter.camera.projection==Camera3D.PROJECTION_ORTHOGONAL, "orthographic camera")
-	_check(absf(rad_to_deg(asin(-(-hunter.camera.global_basis.z).y))-55)<0.01,"55 degree pitch")
+	_check(absf(rad_to_deg(asin(-(-hunter.camera.global_basis.z).y))-40)<0.01,"40 degree presentation pitch")
 	_check(hunter.ammo==6 and hunter.reserve==24,"six rounds and twenty-four reserve")
+	await _check_field_movement()
 	hunter.aim_at(hunter.camera.unproject_position(dummy.weak_points()[0]))
 	_check(hunter.target_ray(16).get("collider")==dummy,"world pointer selects visible mask")
+	_check(hunter.torch_reaches(dummy.aim_point()),"lamp reaches a puppet inside its optical cone")
+	_check(not hunter.torch_reaches(hunter.global_position+Vector3(6,1,4)),"lamp misses a cache outside the cone")
+	dummy._physics_process(1.0/60)
+	_check(dummy.light_suppressed(),"puppet recoils and slows under direct light")
 	var cover:=_wall(Vector3(0,0.95,-2.5),Vector3(1.5,1.90,0.35))
 	for i in 2: await physics_frame
 	_check(hunter.target_ray(16).get("collider")==cover,"muzzle trace stops at hard cover")
+	_check(not hunter.torch_reaches(dummy.aim_point()),"hard cover blocks inspection and suppression even inside the cone")
+	hunter._lamp._physics_process(1.0)
+	_check(hunter._lamp._spans[7]<3.0,"rendered central dust ray ends on hard cover")
+	dummy._physics_process(1.0/60)
+	_check(not dummy.light_suppressed(),"cover releases the puppet even when the pointer remains on it")
 	scene.remove_child(cover)
 	cover.queue_free()
 	await physics_frame
+	hunter._lamp._physics_process(1.0)
+	_check(hunter._lamp._spans[7]>3.0,"dust ray expands when the cover is removed")
 	hunter._shoot()
 	_check(dummy.hp==0 and hunter.ammo==5 and noises.back()==40.0,"revolver shatters mask and emits report")
 	_key(KEY_T)
 	_check(not hunter.lamp_on,"T switches torch")
+	_check(not hunter.torch_reaches(Vector3(0,1,-4)),"extinguished lens cannot inspect a nearby object")
 	_key(KEY_T)
 	hunter.take_hit(25,"bleed")
 	hunter._update_bleeding(2)
@@ -81,6 +94,14 @@ func _run() -> void:
 	hunter.add_ammo(50)
 	hunter.restore_snapshot(player_saved)
 	_check(hunter.reserve==24 and hunter.has_smg,"player snapshot restores equipment")
+	hunter.set_control(false)
+	hunter.request_reload()
+	_check(not hunter.is_reloading(),"paused HUD cannot trigger a reload")
+	hunter.set_control(true)
+	hunter.request_reload()
+	_check(hunter.is_reloading() and hunter.ammo==5,"HUD reload starts a timed magazine action")
+	hunter._physics_process(1.11)
+	_check(not hunter.is_reloading() and hunter.ammo==6 and hunter.reserve==23,"HUD reads the settled reload and actual reserves")
 	var perception:=Perception.new()
 	perception.observe(Vector3(3,0,0),65)
 	_check(perception.stage==2 and perception.last_point==Vector3(3,0,0),"noise search state")
@@ -154,7 +175,10 @@ func _settings_and_scout() -> void:
 	_check(hunter._search_light.visible and hunter._search_light_left>0 and not hunter.lamp_on,"brooch search light independent of tactical lamp")
 	other.reset_defaults()
 	other.load_settings(path)
-	_check(other.key_name("interact")=="F" and other.angle==55,"reset restores stored defaults")
+	_check(other.key_name("interact")=="F" and other.angle==40,"reset restores stored defaults")
+	other.set_camera(55,0.2)
+	other.load_settings(path)
+	_check(other.angle==55,"previously chosen 55 degree framing is preserved")
 	var partial:=ConfigFile.new()
 	partial.set_value("keys","interact",KEY_B)
 	partial.set_value("camera","angle",{"bad":1})
@@ -162,7 +186,7 @@ func _settings_and_scout() -> void:
 	_check(partial.save(path)==OK,"can write a partial settings fixture")
 	other.load_settings(path)
 	_check(other.key_name("interact")=="B" and other.key_name("up")=="W","missing actions use the default key")
-	_check(other.angle==55 and is_equal_approx(other.lookahead,0.20),"invalid camera values retain safe framing")
+	_check(other.angle==40 and is_equal_approx(other.lookahead,0.20),"invalid camera values retain safe framing")
 	partial.set_value("keys","torch",KEY_W)
 	partial.save(path)
 	other.load_settings(path)
@@ -200,3 +224,45 @@ func _check(ok: bool, label: String) -> void:
 	if not ok:
 		failed+=1
 		push_error("Combat fixture: "+label)
+
+func _movement_key(code: Key, pressed: bool, physical := true) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code if physical else KEY_NONE
+	event.pressed = pressed
+	root.push_input(event, true)
+
+func _check_field_movement() -> void:
+	var start := hunter.position
+	var cam := hunter.camera
+	var settings = hunter.controls
+	var north := (-cam.global_basis.z).slide(Vector3.UP).normalized()
+	_check(absf(north.x)>0.35 and north.z < -0.6,"oblique camera exposes two sides of station props")
+	_movement_key(KEY_UP,true)
+	_movement_key(KEY_W,true)
+	_movement_key(KEY_W,false)
+	_check(hunter._movement_axis()==Vector2.UP,"releasing W keeps a simultaneously held up arrow active")
+	for i in 20: hunter._physics_process(1.0/60.0)
+	_movement_key(KEY_UP,false)
+	var displacement := hunter.position-start
+	_check(displacement.dot(north)>0.85 and absf(displacement.dot(cam.global_basis.x))<0.01,"held arrow moves up the screen in physical world")
+	for i in 15: hunter._physics_process(1.0/60.0)
+	_check(Vector2(hunter.velocity.x,hunter.velocity.z).length()<0.001,"released key brakes to a complete stop")
+	_movement_key(KEY_D,true,false)
+	_check(hunter._movement_axis().x>0.99,"logical-only fallback from browser keyboard reaches movement")
+	hunter.pad_axis=Vector2.UP
+	var combined := hunter._movement_axis()
+	_check(is_equal_approx(combined.length(),1.0) and combined.x>0.7 and combined.y < -0.7,"on-screen pad blends with keys at constant top speed")
+	hunter.set_control(false)
+	hunter.set_control(true)
+	_check(hunter._movement_axis().is_zero_approx(),"menu handoff clears held input")
+	_movement_key(KEY_D,false,false)
+	settings.bind("torch",KEY_RIGHT)
+	_movement_key(KEY_RIGHT,true)
+	_check(hunter._movement_axis().is_zero_approx(),"explicit arrow reassignment disarms its movement alias")
+	_movement_key(KEY_RIGHT,false)
+	settings.reset_defaults()
+	if not hunter.lamp_on: hunter.toggle_torch()
+	hunter.position=start
+	hunter.velocity=Vector3.ZERO
+	cam.sync_position(0)

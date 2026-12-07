@@ -11,7 +11,10 @@ flowchart LR
     E --> Config[project.godot]
     Config --> Main[remnant/main.tscn]
     Main --> Rules[行动规则与档案]
-    Main --> Session[独立的车站会话]\n    Session --> World[车站与角色]\n    Session --> Rules\n    Rules --> Campaign[日终与持久档案]
+    Main --> Session[独立的车站会话]
+    Session --> World[车站与角色]
+    Session --> Rules
+    Rules --> Campaign[日终与持久档案]
     Main --> UI[旧物铺与现场界面]
     Config --> Icon[remnant/icon.svg]
     Config --> Addon[Zaohua Platform 编辑器插件]

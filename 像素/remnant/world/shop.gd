@@ -20,16 +20,16 @@ func _ready() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("1c2c30")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("99b3bb")
-	env.ambient_light_energy = 0.48
+	env.ambient_light_color = Color("8bacae")
+	env.ambient_light_energy = 0.30
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	var environment_node := WorldEnvironment.new()
 	environment_node.environment = env
 	add_child(environment_node)
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-48, -37, 0)
-	key.light_color = Color("ffe3b2")
-	key.light_energy = 0.81
+	key.light_color = Color("ffdcaf")
+	key.light_energy = 0.48
 	key.shadow_enabled = true
 	key.shadow_opacity = 0.62
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -40,9 +40,10 @@ func _ready() -> void:
 	_cabinet()
 	_window()
 	_family_counter()
+	_cast_and_joinery()
 	_set.finish()
-	_set.light(Vector3(2.15,3.4,1.20),"ffb572",2.0,5.6)
-	_set.light(Vector3(5.5,2.3,-1.4),"7cdcd1",1.3,4.5)
+	_set.light(Vector3(2.9,3.18,2.30),"ffc17d",1.6,4.3)
+	_set.light(Vector3(5.5,2.3,-1.4),"87d6cd",1.05,4.5)
 	_camera.name = "ShopCamera"
 	_camera.fov = 45
 	_camera.position = Vector3(0.05,2.12,7.3)
@@ -161,6 +162,33 @@ func _lantern(p: Vector3) -> void:
 		_set.box(p+Vector3.UP*s*0.35,Vector3(0.41,0.09,0.41),Color("946842"))
 		_set.box(p+Vector3.UP*s*0.21,Vector3(0.56,0.037,0.56),Color("c4905f"))
 	_set.box(p+Vector3.DOWN*0.50,Vector3(0.07,0.23,0.07),Color("ad764c"))
+
+func _cast_and_joinery() -> void:
+	# Inlaid wire, verdigris pits and a stepped meander on the counter's actual bronze mask.
+	var face := Vector3(2.06,2.06,1.31)
+	for side in [-1,1]:
+		for i in 6:
+			var px: float=side*(0.14+i*0.07)
+			_set.box(face+Vector3(px,0.29+i*0.008,0.295),Vector3(0.052,0.018,0.022),Color("566c55"))
+			_set.box(face+Vector3(px,-0.21+0.027*(i%3),0.315),Vector3(0.04,0.027,0.03),Color("b89254" if i%2 else "578574"))
+		for i in 4:
+			_set.box(face+Vector3(side*(0.78+i*0.028),0.14+i*0.027,0.10),Vector3(0.05,0.03,0.03),Color("a98a54"))
+	for i in 27:
+		var at:=Vector3(0.38+i*0.112,1.005,2.602)
+		_set.box(at,Vector3(0.077,0.014,0.025),Color("9a8155"))
+		_set.box(at+Vector3(0.031,0.02,0),Vector3(0.014,0.047,0.025),Color("9a8155"))
+	# Thin uneven ledger edges, cinnabar seals, and individual shop-window lattice joints.
+	for i in 9:
+		_set.b(0.85,1.37+i*0.006,2.176,0.53-i%3*0.018,0.003,0.016,"9f885e")
+	_set.b(2.64,1.34,2.23,0.050,0.007,0.054,"9c4940")
+	for x in [3.68,4.47,5.43,6.39,7.18]:
+		for y in [1.46,3.29,3.96]:
+			_set.b(x,y,-1.996,0.21,0.064,0.072,"9b7950")
+			_set.b(x,y,-1.986,0.061,0.20,0.071,"816244")
+	for i in 12:
+		var x:=1.26+0.13*i
+		_set.b(x,1.353,1.85,0.045,0.019,0.085,"b69b6b" if i%3 else "714e3d")
+
 const INSPECTION_POINTS := {
 	"father":Vector3(0.42,2.36,-1.80),"cat":Vector3(3.47,1.38,1.96),"ticket":Vector3(2.50,1.35,2.18),
 	"shop":Vector3(1.65,1.56,1.40),"display":Vector3(-0.68,2.05,-1.9),"board":Vector3(4.92,1.22,0.27)

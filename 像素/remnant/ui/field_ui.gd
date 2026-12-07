@@ -1,47 +1,16 @@
 extends "res://remnant/ui/folio.gd"
 
-const MiniMap = preload("res://remnant/ui/station_map.gd")
+signal walking_changed(axis: Vector2)
 const Desk = preload("res://remnant/ui/desk_view.gd")
+const Instruments = preload("res://remnant/ui/tactical_hud.gd")
+var instruments: Instruments
 
 func field() -> void:
 	_clear("field")
-	var mission := _stack(_panel(16,14,426,87,0,0,Color("#132522ef")),12,7,403,0)
-	status_line = _label(mission,"",14,MINT)
-	objective = _label(mission,"",17,PAPER)
-	compass = _label(mission,"",13,GOLD)
-	var cart := _panel(-188,14,172,142,1,0,Color("#0f2221ec"))
-	_label(_stack(cart,10,4,156,0),"已探区域    N ↑",12,GOLD)
-	map_view = MiniMap.new()
-	cart.add_child(map_view)
-	map_view.position = Vector2(7,23)
-	map_view.size = Vector2(158,112)
-	map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var health := _stack(_panel(16,-78,378,63,0,1,Color("#132522ed")),12,5,353,1)
-	vitality = _label(health,"",16,PAPER)
-	mode_label = _label(health,"",13,MINT)
-	var pack := _stack(_panel(-256,-78,240,63,1,1,Color("#132522ed")),10,5,220,1)
-	ammo_label = _label(pack,"",17,PAPER)
-	action_text = _label(pack,"",12,GOLD)
-	sight = _label(self,"",17,MINT)
-	var prompt := _panel(-307,-114,614,31,0.5,1,Color.TRANSPARENT)
-	interaction = _label(prompt,"",18,GOLD)
-	interaction.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	interaction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	interaction.add_theme_constant_override("outline_size",5)
-	var hint := _panel(-346,-166,692,45,0.5,1,Color.TRANSPARENT)
-	toast = _label(hint,"",16,PAPER)
-	toast.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast.add_theme_constant_override("outline_size",5)
-	progress = ProgressBar.new()
-	progress.show_percentage = false
-	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var container := _panel(-130,-86,260,6,0.5,1,Color.TRANSPARENT)
-	container.add_child(progress)
-	progress.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	progress.add_theme_stylebox_override("fill",_style(GOLD))
-	progress.add_theme_stylebox_override("background",_style(INK))
-	progress.hide()
+	instruments=Instruments.new()
+	add_child(instruments)
+	instruments.action_requested.connect(func(id: String):action.emit(id))
+	instruments.walking_changed.connect(func(axis: Vector2):walking_changed.emit(axis))
 
 func bag(game, note: String = "", selected: String = "") -> void:
 	_overlay("随身行囊","已用 %d / 30 格    ·    %.1f / 20 kg    ·    电池和站长令使用任务专槽" % [game.grid_used(),game.weight()])

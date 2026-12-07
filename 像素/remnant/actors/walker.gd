@@ -9,10 +9,9 @@ signal behavior(event: String, amount: float)
 const Voxel := preload("res://remnant/actors/voxel.gd")
 const Sound := preload("res://remnant/actors/sound.gd")
 const TacticalCamera := preload("res://remnant/actors/tactical_camera.gd")
-const COAT := Color("#294440")
-const CLOTH := Color("#805f42")
+const Figure := preload("res://remnant/actors/field_figure.gd")
+const InspectionLamp := preload("res://remnant/actors/inspection_lamp.gd")
 const BRASS := Color("#d2a766")
-const INK := Color("#242f33")
 const EMBER := Color("#ffaf5e")
 const MAGAZINE := 6
 const TUNING = preload("res://remnant/actors/station_combat.tres")
@@ -24,6 +23,7 @@ var reserve := 24
 var stamina := 100.0
 var lamp_on := true
 var control_enabled := true
+var pad_axis := Vector2.ZERO
 var load_factor := 0.0
 var crouched := false
 var sprinting := false
@@ -41,7 +41,9 @@ var _figure := Node3D.new()
 var _gun := Node3D.new()
 var _legs: Array[Node3D] = []
 var _eyes := Node3D.new()
-var _lamp := SpotLight3D.new()
+var _lamp := InspectionLamp.new()
+var _lens: MeshInstance3D
+var _stride := 0.0
 var _flare := OmniLight3D.new()
 var _body := CollisionShape3D.new()
 var _shape := CapsuleShape3D.new()
@@ -82,13 +84,8 @@ func _ready() -> void:
 	_make_figure()
 	_eyes.position.y = 1.20
 	add_child(_eyes)
-	_lamp.light_color = Color("#ffcf86")
-	_lamp.light_energy = 5.0
-	_lamp.spot_range = 13.0
-	_lamp.spot_angle = 31
-	_lamp.spot_angle_attenuation = 1.5
-	_lamp.shadow_enabled = true
-	_lamp.rotation.x = deg_to_rad(-7)
+	_lamp.position = Vector3(-0.344,-0.028,-0.512)
+	_lamp.rotation.x = deg_to_rad(-6.5)
 	_eyes.add_child(_lamp)
 	_flare.light_color = EMBER
 	_flare.omni_range = 5
@@ -118,7 +115,13 @@ func set_control(value: bool) -> void:
 	camera.focus = false
 	_holding_trigger = false
 	if not value:
+		controls.release_all()
+		pad_axis = Vector2.ZERO
 		velocity = Vector3.ZERO
+
+func _input(event: InputEvent) -> void:
+	if control_enabled and event is InputEventKey and not event.echo:
+		controls.observe_key(event)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not control_enabled or hp <= 0 or scout_left > 0:
@@ -135,11 +138,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.focus = event.pressed
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match controls.resolve(event):
-			"reload": _reload()
-			"torch":
-				lamp_on = not lamp_on
-				_lamp.visible = lamp_on
-				Sound.play(self, "reload", -22)
+			"reload": request_reload()
+			"torch": toggle_torch()
 			"melee": _melee()
 			"roll": _dash()
 			"primary": _switch_weapon(1)
@@ -149,7 +149,10 @@ func aim_at(screen_position: Vector2) -> void:
 	camera.set_cursor(screen_position)
 	var offset := _cursor_world() - _eyes.global_position
 	if Vector2(offset.x, offset.z).length() > 0.16:
+		var previous_pose := _figure.global_rotation.y
 		rotation.y = atan2(-offset.x, -offset.z)
+		_figure.rotation.y = angle_difference(rotation.y, previous_pose)
+	_lamp.global_position = _lens.global_position + aim_direction()*0.022
 
 func _cursor_world() -> Vector3:
 	return camera.pointer_world(_eyes.global_position.y, get_rid())
@@ -158,10 +161,11 @@ func aim_direction() -> Vector3:
 	return -global_basis.z
 
 func _movement_axis() -> Vector2:
-	return Vector2(
+	var keyboard := Vector2(
 		float(controls.pressed("right")) - float(controls.pressed("left")),
 		float(controls.pressed("down")) - float(controls.pressed("up"))
-	).limit_length(1.0)
+	)
+	return (keyboard + pad_axis).limit_length(1.0)
 
 func _physics_process(delta: float) -> void:
 	if not control_enabled or hp <= 0:
@@ -196,7 +200,7 @@ func _physics_process(delta: float) -> void:
 	if _weapon == 2 and _holding_trigger and ammo > 0:
 		_shoot()
 	var axis := _movement_axis()
-	var direction := Vector3(axis.x, 0.0, axis.y)
+	var direction := camera.ground_direction(axis)
 	var lowered := controls.pressed("crouch") and _dash_left <= 0
 	if lowered != crouched: _set_stance(lowered)
 	sprinting = controls.pressed("sprint") and not crouched and not camera.focus and axis.length_squared() > 0.01 and stamina > 0.5
@@ -210,8 +214,12 @@ func _physics_process(delta: float) -> void:
 		stamina = maxf(0, stamina - 12.0 * delta)
 	else:
 		stamina = minf(100, stamina + 18.0 * delta * lerpf(1.0,0.75,load_factor))
-	velocity.x = move_toward(velocity.x, direction.x * speed, delta * 45)
-	velocity.z = move_toward(velocity.z, direction.z * speed, delta * 45)
+	var flat := Vector2(velocity.x, velocity.z)
+	var desired := Vector2(direction.x, direction.z) * speed
+	var response := 52.0 if flat.dot(desired) <= 0.0 else 35.0
+	flat = desired if _dash_left > 0.0 else flat.move_toward(desired, delta * response)
+	velocity.x = flat.x
+	velocity.z = flat.y
 	if not is_on_floor(): velocity.y = maxf(-24, velocity.y - 18 * delta)
 	move_and_slide()
 	var moving := axis.length_squared() > 0.04 and is_on_floor()
@@ -223,10 +231,15 @@ func _physics_process(delta: float) -> void:
 			_step_delay = 0.33 if sprinting else 0.49
 			Sound.play(self, "step", -29 if crouched else -23)
 			noise_emitted.emit(global_position, 1.5 if crouched else (9.0 if sprinting else 4.0))
+	var stride_target := minf(Vector2(velocity.x,velocity.z).length()/4.2,1.4) if is_on_floor() else 0.0
+	_stride = move_toward(_stride,stride_target,delta*7)
 	for i in _legs.size():
-		_legs[i].rotation.x = sin(_clock + i * PI) * (0.33 if moving else 0.0)
-	camera.sync_position(delta)
+		var phase := _clock+i*PI
+		_legs[i].rotation.x = sin(phase)*0.47*_stride
+		_legs[i].position.y = 0.75+maxf(0,cos(phase))*0.055*_stride
+	_figure.position.y = absf(sin(_clock))*0.026*_stride
 	aim_at(camera.screen_target())
+	_figure.rotation.y = lerp_angle(_figure.rotation.y, 0.0, 1.0-exp(-26.0*delta))
 	_recoil = maxf(0, _recoil - delta * 8)
 	_gun.rotation.x = _recoil * 0.3
 	_flare.visible = _recoil > 0.65
@@ -360,11 +373,9 @@ func _update_scout(dt: float) -> void:
 	if scout_left <= 0.0:
 		_scout.hide()
 		camera.followed = self
-		camera.sync_position(dt)
 		return
 	var axis := _movement_axis()
-	_move_scout(Vector3(axis.x, 0, axis.y) * 3.6 * dt)
-	camera.sync_position(dt)
+	_move_scout(camera.ground_direction(axis) * 3.6 * dt)
 
 func _move_scout(displacement: Vector3) -> void:
 	if displacement.length_squared() < 0.00001:
@@ -392,6 +403,12 @@ func fire_wall() -> void:
 
 func _magazine() -> int:
 	return MAGAZINE if _weapon == 1 else 30
+
+func is_reloading() -> bool:
+	return _reload_left>0.0
+
+func request_reload() -> void:
+	if control_enabled and hp>0 and scout_left<=0: _reload()
 
 func _reload() -> void:
 	if _reload_left > 0 or ammo == _magazine() or reserve <= 0: return
@@ -425,7 +442,7 @@ func grant_smg() -> void:
 func _dash() -> void:
 	if stamina < TUNING.roll_cost or _dash_cooldown > 0 or limp_left > 0: return
 	var axis := _movement_axis()
-	_dash_direction = Vector3(axis.x, 0, axis.y) if axis.length_squared() > 0.01 else aim_direction()
+	_dash_direction = camera.ground_direction(axis) if axis.length_squared() > 0.01 else aim_direction()
 	_dash_left = 0.23
 	_dash_cooldown = 0.65
 	stamina -= TUNING.roll_cost
@@ -503,8 +520,7 @@ func restore_snapshot(data: Dictionary) -> void:
 	_other_ammo = int(data.get("other_ammo",0))
 	_other_reserve = int(data.get("other_reserve",0))
 	stamina = clampf(float(data.get("stamina",100)),0,100)
-	lamp_on = bool(data.get("lamp",true))
-	_lamp.visible = lamp_on
+	_set_lamp(bool(data.get("lamp",true)))
 	bleed_left = float(data.get("bleed",0))
 	bleeding = bleed_left > 0
 	limp_left = float(data.get("limp",0))
@@ -528,24 +544,18 @@ func restore_snapshot(data: Dictionary) -> void:
 	camera.sync_position(0)
 
 func _make_figure() -> void:
-	for side in [-1,1]:
-		var leg := Node3D.new()
-		leg.position = Vector3(side*0.14,0.70,0)
-		_figure.add_child(leg)
-		_legs.append(leg)
-		Voxel.box(leg, Vector3(0,-0.28,0),Vector3(0.23,0.58,0.26),INK)
-		Voxel.box(leg, Vector3(0,-0.59,-0.06),Vector3(0.25,0.18,0.34),CLOTH)
-		Voxel.box(_figure,Vector3(side*0.33,1.10,-0.03),Vector3(0.19,0.50,0.27),COAT)
-	Voxel.box(_figure,Vector3(0,1.03,0),Vector3(0.55,0.76,0.38),COAT)
-	Voxel.box(_figure,Vector3(0,1.38,0),Vector3(0.50,0.14,0.40),CLOTH)
-	Voxel.box(_figure,Vector3(0,1.59,0),Vector3(0.38,0.39,0.35),Color("#cd9f72"))
-	Voxel.box(_figure,Vector3(0,1.78,0.03),Vector3(0.43,0.13,0.41),INK)
-	for side in [-1,1]:
-		Voxel.box(_figure,Vector3(side*0.11,1.63,-0.19),Vector3(0.18,0.10,0.05),BRASS)
-	Voxel.box(_figure,Vector3(0,1.1,0.23),Vector3(0.40,0.44,0.20),CLOTH)
-	_gun.position = Vector3(0.33,1.16,-0.08)
-	_figure.add_child(_gun)
-	Voxel.box(_gun,Vector3(0,0,-0.22),Vector3(0.15,0.13,0.41),INK)
-	Voxel.box(_gun,Vector3(0,0,-0.49),Vector3(0.13,0.12,0.22),BRASS)
-	Voxel.box(_figure,Vector3(-0.32,1.13,-0.26),Vector3(0.14,0.14,0.28),INK)
-	Voxel.box(_figure,Vector3(-0.32,1.13,-0.42),Vector3(0.14,0.14,0.05),EMBER,true)
+	Figure.assemble(_figure,_legs,_gun)
+	_lens = Voxel.box(_figure,Vector3(-0.344,1.172,-0.49),Vector3(0.121,0.119,0.022),Color("#ffe5a0"),true)
+
+func _set_lamp(enabled: bool) -> void:
+	lamp_on = enabled
+	_lamp.visible = enabled
+	_lens.visible = enabled
+
+func torch_reaches(point: Vector3) -> bool:
+	return lamp_on and _lamp.reaches(point)
+
+func toggle_torch() -> void:
+	if not control_enabled or hp<=0 or scout_left>0: return
+	_set_lamp(not lamp_on)
+	Sound.play(self,"reload",-22)

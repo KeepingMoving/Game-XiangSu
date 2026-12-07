@@ -10,7 +10,7 @@ if (!(Test-Path -LiteralPath (Join-Path $web 'index.wasm') -PathType Leaf)) {
 function Test-RemnantHost {
     try {
         $reply = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 -Uri ($url + 'remnant-build.txt')
-        return ([string]$reply.Content).Trim() -eq 'civilization-pawnshop-v11'
+        return ([string]$reply.Content).Trim() -eq 'civilization-pawnshop-station-polish'
     } catch { return $false }
 }
 if (!(Test-RemnantHost)) {

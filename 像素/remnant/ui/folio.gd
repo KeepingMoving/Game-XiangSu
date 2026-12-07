@@ -12,19 +12,7 @@ const SANS := preload("res://remnant/ui/sans.ttf")
 const SERIF := preload("res://remnant/ui/serif.ttf")
 
 var rail: VBoxContainer
-var toast: Label
-var status_line: Label
-var objective: Label
-var interaction: Label
-var ammo_label: Label
-var vitality: Label
-var compass: Label
-var sight: Label
 var active_page := ""
-var map_view: Control
-var mode_label: Label
-var progress: ProgressBar
-var action_text: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -39,7 +27,6 @@ func _clear(page: String) -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	toast = null
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if page == "field" else Control.MOUSE_FILTER_STOP
 
 func _style(color: Color, border := Color.TRANSPARENT) -> StyleBoxFlat:

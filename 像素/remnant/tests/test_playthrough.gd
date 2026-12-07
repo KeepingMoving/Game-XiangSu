@@ -78,6 +78,8 @@ func _deploy(visit: int) -> void:
 	await physics_frame
 	await physics_frame
 	_check(game.panel=="field" and game.field.walker.camera.current and game.rules.visit==visit,"visit %d deployed with tactical camera"%visit)
+	if scene_number==1:
+		await _field_instruments()
 	if scene_number==5:
 		game.controls.bind("interact",KEY_B)
 		_check(_focus("battery1"),"battery is reachable before rebinding test")
@@ -88,6 +90,31 @@ func _deploy(visit: int) -> void:
 		_check(game.rules.battery_count()==0,"old interaction key does not collect the battery")
 	for mob in game.field.enemies.values():
 		if is_instance_valid(mob): mob.set_physics_process(false)
+
+func _field_instruments() -> void:
+	var walker=game.field.walker
+	var target: Vector3=game.field.station.marker("supply")
+	walker.aim_at(walker.camera.unproject_position(target))
+	_check(game.field.closest()!="supply","supply starts outside arm's reach")
+	_check(game.field.light_contact()=="supply","the lamp reveals the first distant repair box")
+	game._action("torch_click")
+	_check(not walker.lamp_on and game.field.light_contact().is_empty(),"HUD lamp toggle removes distant glint")
+	game._action("torch_click")
+	game.ui.instruments.walking_changed.emit(Vector2.RIGHT)
+	_check(walker.pad_axis==Vector2.RIGHT,"HUD direction control reaches the player")
+	game._page("map")
+	_check(walker.pad_axis==Vector2.ZERO and not walker.control_enabled,"opening a menu releases the direction control")
+	game._resume()
+	await process_frame
+	game.ui.instruments.update_readings(game.rules,game.field,game.controls,game._objective(),"")
+	_check(not game.ui.instruments.minimap.walls.is_empty(),"field map is sourced from physical station walls")
+	_key(KEY_D,true)
+	await process_frame
+	game.get_window().focus_exited.emit()
+	_check(game.panel=="pause" and not walker.control_enabled,"losing window focus pauses an active expedition")
+	_check(walker._movement_axis().is_zero_approx(),"held key is cleared when focus moves to the browser host")
+	_key(KEY_D,false)
+	game._resume()
 
 func _key(code: Key, pressed: bool) -> void:
 	var event:=InputEventKey.new()

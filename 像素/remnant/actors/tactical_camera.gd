@@ -1,13 +1,16 @@
 extends Camera3D
-## North stays at the top of the screen. The physical camera is independent of actor yaw.
+## Screen-relative movement and lookahead share one fixed oblique ground basis.
 
-@export_range(50.0, 60.0) var tilt_degrees := 55.0
-@export_range(12.0, 28.0) var view_height := 16.0
+const Controls := preload("res://remnant/actors/controls.gd")
+@export_range(36.0, 60.0) var tilt_degrees := Controls.DEFAULT_TILT
+@export_range(10.0, 24.0) var view_height := 12.0
+@export_range(0.0, 45.0) var bearing_degrees := 32.0
 var followed: Node3D
 var cursor := Vector2.ZERO
 var focus := false
 var lead_fraction := 0.2
 var _look_offset := Vector3.ZERO
+var _follow_center := Vector3.ZERO
 var _cursor_known := false
 
 func _ready() -> void:
@@ -28,6 +31,12 @@ func screen_target() -> Vector2:
 		return cursor
 	return get_viewport().get_visible_rect().size * Vector2(0.5, 0.34)
 
+func ground_direction(axis: Vector2) -> Vector3:
+	return Vector3(axis.x, 0.0, axis.y).rotated(Vector3.UP, deg_to_rad(bearing_degrees))
+
+func _process(delta: float) -> void:
+	sync_position(delta)
+
 func sync_position(dt: float) -> void:
 	if not is_instance_valid(followed):
 		return
@@ -37,11 +46,16 @@ func sync_position(dt: float) -> void:
 		var normalized := (cursor / viewport_size - Vector2(0.5, 0.5)) * 2.0
 		normalized = normalized.limit_length(1.0)
 		var weight := minf(0.4, lead_fraction * 2.0) if focus else lead_fraction
-		offset = Vector3(normalized.x * viewport_size.aspect(), 0, normalized.y) * view_height * 0.5 * weight
+		offset = ground_direction(Vector2(normalized.x * viewport_size.aspect(), normalized.y)) * view_height * 0.5 * weight
 	_look_offset = _look_offset.lerp(offset, 1.0 if dt <= 0.0 else 1.0 - exp(-6.0 * dt))
-	var center := followed.global_position + Vector3.UP * 0.7 + _look_offset
+	var target := followed.global_position + Vector3.UP * 0.7 + Vector3.FORWARD * 1.4
+	if dt <= 0.0 or _follow_center.distance_squared_to(target) > 100.0:
+		_follow_center = target
+	else:
+		_follow_center = _follow_center.lerp(target, 1.0 - exp(-12.0 * dt))
+	var center := _follow_center + _look_offset
 	var angle := deg_to_rad(tilt_degrees)
-	global_position = center + Vector3(0, sin(angle), cos(angle)) * 23.0
+	global_position = center + (Vector3.UP * sin(angle) + ground_direction(Vector2.DOWN) * cos(angle)) * 23.0
 	look_at(center, Vector3.UP)
 
 func pointer_world(height: float, actor_rid: RID) -> Vector3:
