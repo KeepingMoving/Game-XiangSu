@@ -14,8 +14,8 @@ var _camera := Camera3D.new()
 
 func _ready() -> void:
 	add_child(_set)
-	if ResourceLoader.exists("res://remnant/ui/serif.ttf"):
-		_set.set_font(load("res://remnant/ui/serif.ttf"))
+	if ResourceLoader.exists("res://remnant/ui/sans.ttf"):
+		_set.set_font(load("res://remnant/ui/sans.ttf"))
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("1c2c30")
@@ -39,6 +39,7 @@ func _ready() -> void:
 	_antiquarian_counter()
 	_cabinet()
 	_window()
+	_family_counter()
 	_set.finish()
 	_set.light(Vector3(2.15,3.4,1.20),"ffb572",2.0,5.6)
 	_set.light(Vector3(5.5,2.3,-1.4),"7cdcd1",1.3,4.5)
@@ -74,7 +75,7 @@ func _room() -> void:
 	_set.b(1.55,3.8,-2.54,3.50,0.95,0.25,"463c31")
 	_set.b(1.55,3.8,-2.377,3.39,0.84,0.07,GILT)
 	_set.b(1.55,3.8,-2.323,3.27,0.73,0.06,"40554c")
-	_set.letter(Vector3(1.55,3.84,-2.278),"拾  遗  阁",0.45,"f8d49a")
+	_set.letter(Vector3(1.55,3.84,-2.278),"岁 余 旧 物 铺",0.42,"f8d49a")
 	for pos in [Vector3(3.7,3.58,-0.45),Vector3(-1.25,3.70,-1.22)]:
 		_lantern(pos)
 
@@ -160,3 +161,50 @@ func _lantern(p: Vector3) -> void:
 		_set.box(p+Vector3.UP*s*0.35,Vector3(0.41,0.09,0.41),Color("946842"))
 		_set.box(p+Vector3.UP*s*0.21,Vector3(0.56,0.037,0.56),Color("c4905f"))
 	_set.box(p+Vector3.DOWN*0.50,Vector3(0.07,0.23,0.07),Color("ad764c"))
+const INSPECTION_POINTS := {
+	"father":Vector3(0.42,2.36,-1.80),"cat":Vector3(3.47,1.38,1.96),"ticket":Vector3(2.50,1.35,2.18),
+	"shop":Vector3(1.65,1.56,1.40),"display":Vector3(-0.68,2.05,-1.9),"board":Vector3(4.92,1.22,0.27)
+}
+
+func inspect_at(screen_point: Vector2) -> String:
+	if not is_instance_valid(_camera):
+		return ""
+	var result := ""
+	var best := INF
+	for key: String in INSPECTION_POINTS:
+		var pos: Vector3 = INSPECTION_POINTS[key]
+		var pix := _camera.unproject_position(pos)
+		var radius_m := 0.36 if key=="ticket" else 0.63
+		var r := _camera.unproject_position(pos+Vector3.RIGHT*radius_m).distance_to(pix)
+		var normalized := pix.distance_to(screen_point)/maxf(8.0,r)
+		if normalized<1 and normalized<best:
+			best=normalized
+			result=key
+	return result
+
+func _family_counter() -> void:
+	# Seated bronze father, the family tabby, and a relief token map of the neighbourhood.
+	var at := Vector3(0.42,1.75,-1.8)
+	for side in [-1,1]:
+		_set.box(at+Vector3(side*0.13,0.16,0.04),Vector3(0.17,0.36,0.25),Color("6d826b"))
+		_set.box(at+Vector3(side*0.26,0.48,0.08),Vector3(0.13,0.33,0.20),Color("968e65"))
+	_set.box(at+Vector3.UP*0.45,Vector3(0.44,0.56,0.28),Color("6c8874"))
+	_set.box(at+Vector3.UP*0.87,Vector3(0.33,0.31,0.28),Color("9c9e71"))
+	_set.box(at+Vector3(0,0.9,0.16),Vector3(0.28,0.037,0.06),Color("5c665c"))
+	var cat := Vector3(3.47,1.36,1.96)
+	_set.box(cat+Vector3.DOWN*0.50,Vector3(0.61,0.85,0.56),Color("644c36"))
+	_set.box(cat+Vector3.DOWN*0.06,Vector3(0.82,0.17,0.69),Color("94734d"))
+	_set.box(cat+Vector3.UP*0.13,Vector3(0.55,0.31,0.30),Color("ac8b64"))
+	_set.box(cat+Vector3(-0.18,0.31,0.08),Vector3(0.28,0.28,0.24),Color("c8a578"))
+	for x in [-0.29,-0.08]:
+		_set.box(cat+Vector3(x,0.49,0.06),Vector3(0.11,0.15,0.13),Color("ad8b62"))
+		_set.box(cat+Vector3(x+0.02,0.35,0.21),Vector3(0.045,0.042,0.03),Color("334a43"))
+	_set.box(cat+Vector3(0.30,0.27,-0.03),Vector3(0.13,0.37,0.12),Color("967450"))
+	var board := Vector3(4.92,1.12,0.27)
+	_set.box(board+Vector3.DOWN*0.51,Vector3(1.35,0.95,0.9),Color("5b4934"))
+	_set.box(board,Vector3(1.98,0.13,1.46),Color("b89163"))
+	_set.box(board+Vector3.UP*0.08,Vector3(1.87,0.05,1.37),Color("607f72"))
+	for x in range(5):
+		for z in range(3):
+			var height := 0.08+0.07*((x*7+z)%4)
+			_set.box(board+Vector3((x-2)*0.33,0.12+height*0.5,(z-1)*0.38),Vector3(0.19,height,0.21),Color("c0b090" if x!=3 else "af7562"))

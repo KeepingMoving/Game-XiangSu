@@ -5,9 +5,12 @@ const MATTE := 0
 const FIXTURE := 1
 const BEACON := 2
 const SHELL := 3
+const UPPER := 4
+const Cutaway := preload("res://remnant/world/cutaway.gdshader")
+var _cutaway: ShaderMaterial
 
-var _poses: Array = [[], [], [], []]
-var _colors: Array = [[], [], [], []]
+var _poses: Array = [[], [], [], [], []]
+var _colors: Array = [[], [], [], [], []]
 var _batches: Array[MultiMeshInstance3D] = []
 var _body: StaticBody3D
 var _sign_font: Font
@@ -21,18 +24,22 @@ func box(at: Vector3, size_m: Vector3, tint: Color, solid := false, mode := MATT
 	_poses[mode].append(Transform3D(basis.scaled_local(size_m), at))
 	_colors[mode].append(tint)
 	if solid:
-		if _body == null:
-			_body = StaticBody3D.new()
-			_body.name = "Architecture"
-			_body.collision_layer = 1
-			_body.collision_mask = 0
-			add_child(_body)
-		var shape := BoxShape3D.new()
-		shape.size = size_m
-		var collider := CollisionShape3D.new()
-		collider.shape = shape
-		collider.transform = Transform3D(basis, at)
-		_body.add_child(collider)
+		add_collision(at, size_m, basis)
+
+
+func add_collision(at: Vector3, size_m: Vector3, basis := Basis.IDENTITY) -> void:
+	if _body == null:
+		_body = StaticBody3D.new()
+		_body.name = "Architecture"
+		_body.collision_layer = 1
+		_body.collision_mask = 0
+		add_child(_body)
+	var shape := BoxShape3D.new()
+	shape.size = size_m
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.transform = Transform3D(basis, at)
+	_body.add_child(collider)
 
 
 func finish() -> void:
@@ -50,7 +57,12 @@ func finish() -> void:
 		if mode != MATTE:
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mesh := BoxMesh.new()
-		mesh.material = material
+		if mode == UPPER:
+			_cutaway = ShaderMaterial.new()
+			_cutaway.shader = Cutaway
+			mesh.material = _cutaway
+		else:
+			mesh.material = material
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -61,8 +73,8 @@ func finish() -> void:
 			batch.set_instance_color(i, _colors[mode][i])
 		instance.multimesh = batch
 		add_child(instance)
-	_poses = [[], [], [], []]
-	_colors = [[], [], [], []]
+	_poses = [[], [], [], [], []]
+	_colors = [[], [], [], [], []]
 
 
 func fixtures_on(enabled: bool) -> void:
@@ -101,3 +113,7 @@ func light(at: Vector3, tint: String, power: float, radius: float) -> OmniLight3
 	lamp.shadow_enabled = false
 	add_child(lamp)
 	return lamp
+
+func set_focus(world_position: Vector3) -> void:
+	if _cutaway:
+		_cutaway.set_shader_parameter("subject",world_position + Vector3.UP * 0.95)

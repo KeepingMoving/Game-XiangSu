@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param([switch] $NoBrowser)
 $ErrorActionPreference = 'Stop'
-$port = 8173
+$port = 8174
 $url = "http://127.0.0.1:$port/"
 $web = Join-Path $PSScriptRoot 'web'
 if (!(Test-Path -LiteralPath (Join-Path $web 'index.wasm') -PathType Leaf)) {
@@ -10,7 +10,7 @@ if (!(Test-Path -LiteralPath (Join-Path $web 'index.wasm') -PathType Leaf)) {
 function Test-RemnantHost {
     try {
         $reply = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 -Uri ($url + 'remnant-build.txt')
-        return ([string]$reply.Content).Trim() -eq 'remnant-walker-3d-v03'
+        return ([string]$reply.Content).Trim() -eq 'civilization-pawnshop-v11'
     } catch { return $false }
 }
 if (!(Test-RemnantHost)) {

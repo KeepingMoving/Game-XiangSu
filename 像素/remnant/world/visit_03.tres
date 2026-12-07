@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://remnant/world/station_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+visit = 3
+root_barricade = true
+open_staff_stairs = true
+close_east_shaft = true
+arcade_puppets = 4
+control_puppets = 2
+platform_puppets = 3
+arcade_dogs = 1
+control_dogs = 2
+platform_dogs = 3
+reinforcement_cap = 5
