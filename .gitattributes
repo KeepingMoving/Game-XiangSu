@@ -1,2 +1,5 @@
 # 共享文本使用 LF，原始二进制由 Git 识别。工程素材类型在资源根补充。
 * text=auto eol=lf
+# The two supplied design masters retain their original line endings and Markdown hard breaks.
+doc/design/*v1.1.md -text whitespace=-blank-at-eol
+doc/design/levels/*v1.1.md -text whitespace=-blank-at-eol,-blank-at-eof

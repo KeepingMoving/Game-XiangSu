@@ -53,13 +53,13 @@ jobs:
       - name: Import and check the project
         shell: pwsh
         run: ./tools/check_project.ps1
-      - name: Run station rules, combat and playthrough
+      - name: Run station rules, combat, playthrough and topology checks
         shell: bash
         env:
           REMNANT_TEST_TEMP: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          for script in remnant/rules/test_rules.gd remnant/actors/tests/check_combat.gd remnant/tests/test_playthrough.gd; do
+          for script in remnant/rules/test_rules.gd remnant/actors/tests/check_combat.gd remnant/tests/test_playthrough.gd remnant/world/test_station_paths.gd; do
             log="$RUNNER_TEMP/$(basename "$script").log"
             timeout 60s "$GODOT_BIN" --headless --fixed-fps 60 --path 像素 --script "res://$script" 2>&1 | tee "$log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$log"; then exit 1; fi

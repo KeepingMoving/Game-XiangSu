@@ -21,7 +21,7 @@ func read(save_path: String) -> Dictionary:
 		if not parsed is Dictionary or not parsed.get("data") is Dictionary:
 			continue
 		var data: Dictionary = parsed.data
-		if int(data.get("version", 0)) != 1 or not data.get("stock") is Array:
+		if int(data.get("version", 0)) != 11 or not data.get("stock") is Array:
 			continue
 		var number := int(parsed.get("revision", 0))
 		if number > revision:
@@ -38,7 +38,7 @@ func write(profile: Dictionary) -> bool:
 	var file := FileAccess.open(destination, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify({"revision": next, "data": profile}))
+	file.store_string(JSON.stringify({"revision": next, "data": profile}, "", true, true))
 	file.flush()
 	var success := file.get_error() == OK
 	file.close()

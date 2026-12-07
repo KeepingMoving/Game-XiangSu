@@ -1,13 +1,14 @@
 # 11 · 开发交接
 
-截至 2026-12-07，当前主场景为《尘渊行者》拾遗阁。使用 [Godot 工程](../像素/project.godot)和固定版本 4.7.2，编辑器按 F5 即可从店面出勤。浏览器使用 [Web 预设](../像素/export_presets.cfg)与本地 HTTP 服务加载导出目录。
+当前主场景是《文明典当行》的岁余旧物铺。用固定版本 Godot 4.7.2 打开[工程](../像素/project.godot)，按 F5，从城区沙盘进入青铜诡面站。桌面浏览器需通过本地 HTTP 服务打开导出目录，稳定使用同一浏览器和端口才能继续同一站点数据。
 
-| 接手事项 | 入口和边界 |
+| 接手问题 | 当前入口 |
 |---|---|
-| 产品和设计 | [最新版 GDD](尘渊行者_GDD_v0.3_3D.md)、[首关运行顺序](02_CORE_GAMEPLAY.md)、[键鼠操作](06_UI_UX_SPEC.md)。 |
-| 实现和规范 | [模块索引](04_MODULE_INDEX.md)；变更 ID 为 `add-remnant-walker-3d`，[正式首关规范](../openspec/specs/remnant-station/spec.md)与[工程验证规范](../openspec/specs/project-validation/spec.md)各有独立职责。 |
-| 回归 | [测试命令和覆盖范围](08_TESTING_SPEC.md)。本地验证包括实际 Godot 主场景双路线和 Edge 入站交互；连续走图、光照与声音舒适度、设备性能和长期经济仍需人工试玩。 |
-| 数据 | 本地存档包括正式行动、仓库和危机状态。Web 进度绑定浏览器站点数据，稳定访问同一来源可继续同一份进度。封印后用演练重玩。 |
-| 后续 | 先记录首次行动能否独立找到一号车厢和维修井，以及普通撤离和深入封印的选择，再调整引导、战斗节奏与关卡布置。 |
+| 哪份设计适用 | [《文明典当行》GDD v1.1](design/文明典当行_GDD_v1.1.md)、[首关 LDD v1.1](design/levels/文明典当行_第一关青铜诡面站_LDD_v1.1.md)。v0.3 留作历史记录。 |
+| 玩法和操作 | [现场闭环](02_CORE_GAMEPLAY.md)及[键鼠输入](06_UI_UX_SPEC.md)。 |
+| 模块如何组织 | [模块索引](04_MODULE_INDEX.md)、[架构和依赖](03_ARCHITECTURE.md)、[镜头与存档决策](adr/001-civilization-first-station.md)。当前验收条件见[首关正式规范](../openspec/specs/remnant-station/spec.md)，此次变更见[实施归档](../openspec/changes/archive/2026-12-07-implement-civilization-pawnshop/tasks.md)。 |
+| 怎样复现 | [测试分册](08_TESTING_SPEC.md)。运行正式或演练前可在沙盘查看三档条件。规则夹具和实场夹具使用临时档，不覆盖玩家档。 |
+| 中断后怎么办 | 独立 v1.1 档案保存已扣次数和最近的行动检查点；在店面选择继续未完行动。主动放弃按失联结算。 |
+| 下一步验证 | 真实玩家从简报到撤离的耗时与抉择、五到十名新手的理解反馈、目标 PC 的帧时间及长期经济。完整多城区和解咒剧情见[路线图](10_ROADMAP.md)。 |
 
-Git 工程基线为 `5b8e2b3`，保留造化 SDK；周三尚缺主场景的检查属于[初始工程审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)所述历史阶段。当前运行入口与新旧设计边界以本页和[变更记录](../CHANGELOG.md)为准。
+操作美术变更编号为 `polish-station-controls-and-art`。用户提供的原始设计位于设计目录，当前输入、40° 默认镜头和战术界面以[界面分册](06_UI_UX_SPEC.md)为准。浏览器预览沿用端口 8174 与 v1.1 存档，旧标签页刷新后可从旧物铺接续。
