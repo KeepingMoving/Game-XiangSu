@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>都市遗宝 · 体素美术画册</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f3ec;
+      --ink: #252720;
+      --muted: #55594f;
+      --line: #c5c3b6;
+      --rust: #90412d;
+      --sans: "Source Sans 3", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      --serif: "Noto Serif CJK SC", "Songti SC", SimSun, Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid #1979b5; outline-offset: 3px; }
+    main, header, .controls-inner { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
+    header { padding: clamp(2.3rem, 5vw, 4.5rem) 0 1.3rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font: 700 clamp(2.15rem, 5vw, 4.8rem)/1.2 var(--serif); letter-spacing: -.04em; }
+    header p { margin-top: .8rem; max-width: 49rem; color: var(--muted); }
+    .controls { position: sticky; top: 0; z-index: 2; background: var(--paper); border-block: 1px solid var(--line); }
+    .controls-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.7rem; padding-block: .45rem; }
+    #selection { color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
+    .actions { flex: 0 0 auto; display: flex; align-items: center; gap: .3rem; }
+    .action { min-height: 2.65rem; border: 1px solid currentColor; padding: .35rem .95rem; background: none; color: inherit; line-height: 1.3; }
+    .action.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .action.clear { border-color: transparent; }
+    .action:disabled { opacity: .45; }
+    .action:not(:disabled):hover, .choice:hover { text-decoration: underline; text-underline-offset: .2em; }
+    #gallery { list-style: none; padding: 0; margin: 1.75rem 0 4rem; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(2.35rem, 4.8vw, 4rem) clamp(1rem, 2.8vw, 2.5rem); }
+    figure { margin: 0; }
+    .picture { display: block; width: 100%; padding: 0; border: 0; background: #e0ded4; }
+    .picture img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+    .picture:hover { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .caption { padding-top: .62rem; }
+    .caption-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .2rem .7rem; }
+    .sheet-title { display: flex; align-items: baseline; gap: .65rem; font: 700 clamp(1.4rem, 2.2vw, 2rem)/1.35 var(--serif); }
+    .number { font: 600 .9rem/1 "IBM Plex Mono", Consolas, monospace; color: var(--rust); letter-spacing: .03em; }
+    .caption p, .view-caption p { margin-top: .3rem; color: var(--muted); }
+    .choice { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.4rem; padding: .2rem .1rem; cursor: pointer; color: var(--muted); font-size: .91rem; }
+    .choice:has(:checked) { color: var(--rust); }
+    .choice:has(:disabled) { opacity: .5; cursor: default; text-decoration: none; }
+    .choice input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--rust); }
+    dialog { width: min(96vw, 110rem); max-width: none; max-height: 94vh; max-height: 94dvh; padding: 0; border: 0; background: #181c19; color: #f6f3ec; overflow: auto; }
+    dialog::backdrop { background: rgb(10 14 12 / .83); }
+    body:has(dialog[open]) { overflow: hidden; }
+    .viewer-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: 0; z-index: 1; padding: .65rem 1rem; background: #181c19; border-bottom: 1px solid #53584f; }
+    .viewer-head h2 { font: 600 1.15rem/1.4 var(--sans); }
+    #views { display: grid; grid-template-columns: minmax(0,1fr); gap: .7rem; padding: .8rem; }
+    #views.pair { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #views img { display: block; width: 100%; max-height: 68vh; max-height: 68dvh; object-fit: contain; background: #10140f; }
+    #views.pair img { aspect-ratio: 16/9; }
+    .view-caption { padding: .6rem .2rem .4rem; }
+    .view-caption .sheet-title { font-size: 1.35rem; }
+    .view-caption p { color: #c1c5bc; }
+    .view-caption .number { color: #e5a18a; }
+    @media (max-width: 43rem) {
+      main, header, .controls-inner { width: calc(100% - 1.6rem); }
+      #gallery { grid-template-columns: 1fr; margin-top: 1rem; }
+      .controls-inner { gap: .35rem; }
+      #selection { font-size: .82rem; }
+      .action { padding-inline: .6rem; }
+      .viewer-head { padding: .45rem .65rem; }
+      #views { padding: .5rem; }
+      #views.pair { gap: .4rem; }
+      .pair .view-caption .sheet-title { font-size: 1rem; gap: .25rem; flex-wrap: wrap; }
+      .pair .view-caption p { font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>都市遗宝 · 体素画册</h1>
+    <p>地下换乘厅，一枚有缺口的古环。20 张 AI 概念图各试一种画法，图注给出对应的玩法反馈设想。点图放大，勾选两幅并排看。</p>
+  </header>
+  <div class="controls">
+    <div class="controls-inner">
+      <p id="selection" role="status">已选 0 / 2</p>
+      <div class="actions">
+        <button type="button" class="action clear" id="clear" disabled>清除</button>
+        <button type="button" class="action primary" id="compare" disabled>并排比较</button>
+      </div>
+    </div>
+  </div>
+  <main aria-label="风格图册">
+    <ol id="gallery"></ol>
+    <noscript>请在浏览器中开启 JavaScript 以浏览或比较画册。各幅原图也可从本页所在目录按编号打开。</noscript>
+  </main>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head"><h2 id="viewer-title">放大查看</h2>
+      <button type="button" class="action" id="close" autofocus>关闭</button>
+    </div>
+    <div id="views"></div>
+  </dialog>
+  <script>
+    "use strict";
+    const studies = [
+      ["朱墨木刻", "墨块压住深处，斧凿般的留白勾出巷口。只在可触发的遗物上盖一道朱印，黑暗中也认得出。"],
+      ["孔版套印", "用两层略微错位的色版搭出站厅。让失稳的构件露出重影，能踩的地面保留单一硬边。"],
+      ["黑白网点漫画", "方墙用疏密网点分面，守卫用整块黑影压前景。预警时抽掉它背后的网点，让蓄力动作跳出来。"],
+      ["晒蓝剖面", "把街底画成有厚度的白线剖面。已经探明的通路用连续线，隔墙推测的部分用断线。"],
+      ["折纸叠层", "地面与墙角像厚纸折出的台阶。封闭的入口只露折痕，机关启动后沿折线翻开一整片体素。"],
+      ["白瓷钴裂", "白瓷体块留着深蓝裂纹。受力处的裂纹逐格接长，玩家能判断哪块平台快要碎。"],
+      ["铜胎珐琅", "细铜边围起分块色釉。转动遗物时让铜线逐段接通，机关通向哪扇门可以顺线追过去。"],
+      ["磨砂玻璃", "半透明体块叠出模糊的远景。近旁守卫的剪影会在薄玻璃后变清，玩家可以提前判断哪一侧有动静。"],
+      ["红陶模印", "用红陶阶砖与深浅压印标出不同地层。可推动的构件在边缘露出一圈完整印槽。"],
+      ["黑漆螺钿", "漆黑大面衬出碎贝镶成的微光。遗物对准时，零散亮片连成一个方向清楚的缺口。"],
+      ["粗野混凝土", "低矮梁体和大跨空洞给遗迹以重量。可进入的缝隙保留人身尺度，让玩家从远处判断通行高度。"],
+      ["黄铜继电器", "黄铜触点和机械拨片都做成可见的大体块。继电器依次咬合时，可以边听边看是哪一段获得动力。"],
+      ["搪瓷老车站", "分段搪瓷面板和成排瓷砖保留城市尺度。让旧站牌的色带一路延续到退路，黑灯时仍能循色辨向。"],
+      ["银盐夜摄", "高反差的灰阶让门洞和人物成为剪影。只给会移动的探照灯保留锐利光边，玩家能读懂下一处掩体。"],
+      ["显像管监控", "体素轮廓经过扫描线后仍保持厚度。危险逼近时让移动物出现短残像，静止路标继续保持清晰。"],
+      ["针织提花", "将墙体做成粗线环叠出的方块。线圈松脱就露出异色内层，断裂的起点与蔓延方向都能看见。"],
+      ["皮影灯箱", "把立体构件沿纵深分成几层投影。守卫穿过背光区时保留镂空轮廓，遮挡和距离可由影子重叠判断。"],
+      ["琥珀标本", "暖色半透明块封住旧物，气泡成为深度参照。完整内核与空壳的轮廓不同，近看能决定值不值得取。"],
+      ["雨夜霓虹", "湿路与灯带形成断续倒影。用成对的灯框标出撤离口，即使地面反光破碎仍能辨认目的地。"],
+      ["盐晶潮痕", "白色阶晶沿旧墙攀升，层层水线标出涨落。新结晶越过最后一道刻痕，就能看出低处退路即将关闭。"]
+    ].map(([name, description], index) => ({ id: String(index + 1).padStart(2, "0"), name, description }));
+
+    const gallery = document.getElementById("gallery");
+    const viewer = document.getElementById("viewer");
+    const views = document.getElementById("views");
+    const compare = document.getElementById("compare");
+    const clear = document.getElementById("clear");
+    const selected = new Set();
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function createImage(study, eager) {
+      const image = makeElement("img");
+      image.alt = study.name + "体素风格概念图";
+      image.loading = eager ? "eager" : "lazy";
+      image.decoding = "async";
+      image.src = study.id + ".webp";
+      return image;
+    }
+
+    function createTitle(study, tag) {
+      const title = makeElement(tag, "sheet-title");
+      title.append(makeElement("span", "number", study.id), study.name);
+      return title;
+    }
+
+    function showStudies(items) {
+      document.getElementById("viewer-title").textContent = items.length === 2 ? "并排比较" : "放大查看";
+      views.classList.toggle("pair", items.length === 2);
+      views.replaceChildren();
+      for (const study of items) {
+        const figure = makeElement("figure");
+        const caption = makeElement("figcaption", "view-caption");
+        caption.append(createTitle(study, "h3"), makeElement("p", "", study.description));
+        figure.append(createImage(study, true), caption);
+        views.append(figure);
+      }
+      viewer.showModal();
+    }
+
+    function updateSelection() {
+      const names = [...selected].map(study => study.id + " " + study.name);
+      document.getElementById("selection").textContent =
+        "已选 " + names.length + " / 2" + (names.length ? "　" + names.join(" · ") : "");
+      compare.disabled = names.length !== 2;
+      clear.disabled = names.length === 0;
+      for (const input of gallery.querySelectorAll("input")) {
+        const active = selected.has(studies[Number(input.value) - 1]);
+        input.checked = active;
+        input.disabled = !active && selected.size === 2;
+      }
+    }
+
+    for (const study of studies) {
+      const item = makeElement("li");
+      const figure = makeElement("figure");
+      const picture = makeElement("button", "picture");
+      picture.type = "button";
+      picture.setAttribute("aria-label", "放大 " + study.id + " " + study.name);
+      picture.append(createImage(study, gallery.children.length < 2));
+      picture.addEventListener("click", () => showStudies([study]));
+
+      const heading = makeElement("div", "caption-top");
+      const choice = makeElement("label", "choice");
+      const input = makeElement("input");
+      input.type = "checkbox";
+      input.value = study.id;
+      input.setAttribute("aria-label", "对比 " + study.id + " " + study.name);
+      input.addEventListener("change", () => {
+        if (input.checked) selected.add(study);
+        else selected.delete(study);
+        updateSelection();
+      });
+      choice.append(input, "对比");
+      heading.append(createTitle(study, "h2"), choice);
+      const caption = makeElement("figcaption", "caption");
+      caption.append(heading, makeElement("p", "", study.description));
+      figure.append(picture, caption);
+      item.append(figure);
+      gallery.append(item);
+    }
+
+    clear.addEventListener("click", () => { selected.clear(); updateSelection(); });
+    compare.addEventListener("click", () => showStudies([...selected]));
+    document.getElementById("close").addEventListener("click", () => viewer.close());
+  </script>
+</body>
+</html>
