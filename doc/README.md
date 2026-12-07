@@ -17,4 +17,9 @@
 | [10 路线图](10_ROADMAP.md) | 里程碑依赖、阶段验收与风险 |
 | [11 开发交接](11_CODEX_HANDOFF.md) | 当前可做的工作、关键版本和下一步 |
 
+## 《吴家村生存指南》
+
+- [GDD v1.3 原始 ZIP](design/wu-village-v1.3/Wu_Village_GDD_v1.3_Cross_Platform_Pack.zip) · [原版 Markdown](design/wu-village-v1.3/GDD_v1.3.md) · [ART-MASTER-001 视觉母版](design/wu-village-v1.3/reference/ART_MASTER_001.png)
+- [首个可玩切片评审稿](design/wu-village-v1.3/first-playable-review.md)包括试玩流程、GDD 需求映射及里程碑。
+
 [初始架构审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)保留变更前的证据。[工程验证模块](modules/PROJECT_VALIDATION.md)解释检查器如何运行。重大决策使用 `adr/`，复杂阶段交接使用 `devhandoff/`，可复用技术调研使用 `research/`；出现实际记录时创建。

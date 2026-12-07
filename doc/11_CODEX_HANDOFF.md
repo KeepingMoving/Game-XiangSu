@@ -1,5 +1,17 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 《吴家村生存指南》首个可玩切片待审阅
+
+| 接手问题 | 当前答案 |
+|---|---|
+| 分支与起点 | `feat/wu-village-first-playable` 从已核对的 GitHub `main` 完整提交 `5b8e2b301d9e5d6cdf51d3033d0ae62e707776c3` 建立。 |
+| 设计来源 | [GDD v1.3](design/wu-village-v1.3/GDD_v1.3.md)与[首个切片评审稿](design/wu-village-v1.3/first-playable-review.md)。 |
+| Change ID | `add-wu-village-first-playable`。开始前读[提案](../openspec/changes/add-wu-village-first-playable/proposal.md)及[待办](../openspec/changes/add-wu-village-first-playable/tasks.md)。 |
+| 启动与已测 | 固定 Godot `4.7.2.stable.official.ed1daf0bf`。本轮 `./tools/check_project.ps1 -AllowEmptyProject` 输出零场景、导入通过、默认主入口缺失。后续 F5 与原生导出从[工程配置](../像素/project.godot)启动。 |
+| 状态及下一步 | Planned。先确认送报与甘蔗双路线范围，再按实施计划接通正常入口，并验证原生模板、Android SDK/签名及真机。双端实机、玩法、手感和性能待验证。 |
+
+## 工程基线历史
+
 截至 2026-12-02，维护目标为《像素》3D／2.5D 项目的工程基线。工作从[协作规则](../AGENTS.md)进入；只修改当前任务关联的目录。生产入口、控制方式及首个玩法仍待确认。
 
 | 接手问题 | 当前答案 |
