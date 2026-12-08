@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_cottage.glb" id="1"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_lane.glb" id="2"]
+[ext_resource type="Script" path="res://wu_village/art_review/arrival_verge.gd" id="3"]
+
+[node name="ArrivalFrontage" type="Node3D"]
+
+[node name="ServiceOffice" parent="." instance=ExtResource("1")]
+position = Vector3(8.2, 0, 1.15)
+scale = Vector3(1.09375, 0.91, 0.925926)
+
+[node name="ArrivalRoad" type="Node3D" parent="."]
+
+[node name="VillageEntrance" parent="ArrivalRoad" instance=ExtResource("2")]
+position = Vector3(0, 0.014, 10)
+
+[node name="ServicePoint" parent="ArrivalRoad" instance=ExtResource("2")]
+position = Vector3(0, 0.014, 2)
+
+[node name="ShopTurning" parent="ArrivalRoad" instance=ExtResource("2")]
+position = Vector3(0, 0.014, -6)
+
+[node name="KitchenGarden" type="Node3D" parent="."]
+position = Vector3(-3.35, 0, 7.1)
+script = ExtResource("3")

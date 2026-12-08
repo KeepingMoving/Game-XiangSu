@@ -6,6 +6,7 @@ const POSES := {
 	"02-counter": Vector4(7.60, 0.04, -6.86, 0.03),
 	"03-return": Vector4(10.95, 0.04, -5.50, 2.55),
 	"05-lane": Vector4(9.85, 0.04, -5.38, -0.41),
+	"06-dog": Vector4(10.35, 0.04, -4.05, -0.50),
 }
 
 
@@ -29,7 +30,9 @@ func _run() -> void:
 			quit(1)
 			return
 	_check(game.mode == Game.Mode.TITLE, "opens the game title")
+	await _shot("00-title")
 	await _click(0)
+	await _shot("00-service")
 	await _movement_check()
 	await _director()
 	await _click(0)

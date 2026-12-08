@@ -280,10 +280,13 @@ func dismiss() -> void:
 func show_title() -> void:
 	dismiss()
 	_screen = _full_control(overlay)
-	_scrim(_screen, Color("#271f1c43"))
+	_scrim(_screen, Color("#241e2416") if _street else Color("#271f1c43"))
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0, 0.47, 1])
 	gradient.colors = PackedColorArray([Color("#211712f7"), Color("#2c1f16b0"), Color("#2c1f1600")])
+	if _street:
+		gradient.offsets = PackedFloat32Array([0, 0.37, 0.74])
+		gradient.colors = PackedColorArray([Color("#261e25ee"), Color("#38282c99"), Color("#37292a00")])
 	var shade_texture := GradientTexture2D.new()
 	shade_texture.gradient = gradient
 	shade_texture.width = 512

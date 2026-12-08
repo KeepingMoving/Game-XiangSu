@@ -1,11 +1,17 @@
 extends "res://wu_village/session/village_game.gd"
 
 @export var street_world: PackedScene
-@export var title_view := Vector4(9.85, 0.04, -5.38, -0.41)
+@export var title_view := Vector4(10.35, 0.04, -4.05, -0.50)
+@export_range(8, 15, 0.5) var resting_camera_tilt := 8.0
 
 
 func _make_map() -> Map:
 	return street_world.instantiate() as Map
+
+
+func _spawn_people() -> void:
+	super._spawn_people()
+	player.set_resting_tilt(resting_camera_tilt)
 
 
 func _title() -> void:

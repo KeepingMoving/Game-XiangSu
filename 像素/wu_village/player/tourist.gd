@@ -6,6 +6,7 @@ const Person = preload("res://wu_village/world/villager_model.gd")
 var camera: Camera3D
 var yaw := 0.0
 var pitch := deg_to_rad(-11.5)
+var _resting_pitch := deg_to_rad(-11.5)
 var tuning: Tuning
 var _head: Node3D
 var _arm: SpringArm3D
@@ -85,10 +86,16 @@ func relocate(at: Vector3, heading: float) -> void:
 	position = at
 	pause_motion()
 	yaw = heading
-	pitch = deg_to_rad(-11.5)
+	pitch = _resting_pitch
 	_model.rotation.y = heading
 	_apply_look()
 	reset_physics_interpolation()
+
+
+func set_resting_tilt(degrees_down: float) -> void:
+	_resting_pitch = -deg_to_rad(degrees_down)
+	pitch = _resting_pitch
+	_apply_look()
 
 
 func display_cane(value: bool) -> void:

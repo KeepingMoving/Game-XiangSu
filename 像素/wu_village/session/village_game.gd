@@ -121,9 +121,9 @@ func _spawn_people() -> void:
 	player.name = "Tourist"
 	add_child(player)
 	player.build(tuning, player_visual)
-	player.relocate(world.start, 0.0)
+	player.relocate(world.start, world.start_heading)
 	_safe_at = world.start
-	_safe_heading = 0.0
+	_safe_heading = world.start_heading
 	farmer = Farmer.new()
 	farmer.name = "Farmer"
 	add_child(farmer)

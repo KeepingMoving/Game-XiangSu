@@ -1,6 +1,17 @@
 # 09 · 性能测量
 
-## 街口视觉切片 · Windows
+## 午后氛围精修 · Windows
+
+Godot 4.7.2 Compatibility，RTX 4060 Laptop GPU，驱动 566.26，VSync 开启。最终资源从标题进入，核实窗口和实际帧缓冲均为 1920×1080，在店前持续转镜并触发甘蔗追捕。连续记录 `frame_post_draw` 的墙钟间隔，追捕仅计入 CHASE 阶段。同机开着两个 Godot 项目管理器，31 次进程快照中有 5 次还观察到短时 Godot 进程组。原始结果位于本次交付的 `outputs/performance/street-1080.log` 和 `graphics-processes.log`。[采样脚本](../像素/wu_village/art_review/tests/sample_street.gd)
+
+| 场景 | 秒／帧数 | 平均 FPS | P50 / P95 / P99（ms） | 绘制调用中位数 | Godot 静态内存峰值 |
+|---|---:|---:|---:|---:|---:|
+| 店前转镜 | 30.002 / 4,937 | 164.55 | 6.060 / 6.239 / 8.134 | 154 | 104.08 MiB |
+| 有效追捕 | 30.634 / 5,025 | 164.03 | 6.061 / 6.248 / 10.466 | 167 | 104.77 MiB |
+
+两个采样场景的 P99 均在本机 60 FPS 的 16.67 ms 预算内。Android 的持续帧时间与发热待真机验证。
+
+## 首轮街口视觉切片 · Windows
 
 Godot 4.7.2，Compatibility，RTX 4060 Laptop GPU，NVIDIA 566.26，VSync 开启。窗口与读回像素均为 1920×1080；采样器用真实 `frame_post_draw` 回调间隔，按墙钟运行。街口持续转镜，追捕由原甘蔗事件触发，仅累计处于 CHASE 的时间。29 次进程快照中没有其他 Godot、Blender 或 FFmpeg 图形作业。原始数据见交付目录 `performance/isolated/street-1080.log` 和 `graphics-processes.log`。[采样脚本](../像素/wu_village/art_review/tests/sample_street.gd)
 

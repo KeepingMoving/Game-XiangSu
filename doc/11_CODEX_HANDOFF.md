@@ -1,5 +1,15 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 午后街口精修试玩
+
+分支 `feat/wu-village-art-pipeline`，Change ID `establish-wu-village-art-pipeline`，上一轮普通入口修复为 `25b543d`。用户反馈街口仍粗糙、氛围不足后，本轮重做七件可编辑模型，调整服务点、店面朝向、吴姨、槐树、沿街路肩、宣传栏、肩后构图和日照。Godot 项目管理器选「吴家村生存指南」点「运行」，编辑器内按 F5。打开标题便能看见侧坐的大黄，按 Enter 后从服务点出发。
+
+先对照[上次和本次同站位实拍](audits/WU_VILLAGE_STREET_REVIEW.md)。八张 1600×900 原始游戏截图及机位 JSON 在本次交付目录 `outputs/after/`。对照图使用 `05-lane`，大黄近景使用 `06-dog`。独立源文件、角色动作、材质和可重建命令见[资产清单](design/wu-village-v1.3/street-assets.md)。街口导航重新烘焙为 231 个多边形。纯规则 104 项、原入口 90 项、村中生活 79 项、模拟触控 13 项、角色 47 项、材质 22 个表面均通过。街口正常路线无画面检查 28 项，带截图走完标题、首次移动、交报、购票、离村、重开共 36 项。桌面 HUD 19 项、触控 HUD 34 项通过。图形采样见[性能分册](09_PERFORMANCE_SPEC.md)。
+
+试玩时重点观察店面与大黄的第一眼可读性，以及从窗边朝巷内转镜时的远近关系。全村推广等候用户认可本轮实拍。Android 持续触控、发热与帧时间等候真机。
+
+本轮交付目录名为 `wu-village-atmosphere`。直接运行 `outputs/release/Windows/WuVillageStreet.exe`；Windows ZIP、Android ARM64 APK 和美术源 ZIP 的 SHA-256 分别以 `a9013f21`、`390f3862`、`96bf7104` 开头。完整校验在 `outputs/release/SHA256SUMS.txt`。Windows 原生 EXE 从新解压目录启动后已通过 Enter、W 和三帧截图复核。Windows 内嵌 PCK 与 Android 包内资源分别回读，核实 8 个模型、3 张印刷和矿物纹理、231 个导航多边形，并分别通过 28 项路线、47 项角色、22 个材质表面。源 ZIP 共 109 项，已逐项重新打开核对。
+
 ## 2026-12-08 · 首个街口视觉切片
 
 分支 `feat/wu-village-art-pipeline`，Change ID `establish-wu-village-art-pipeline`。审阅起点 `e38a913`，已将村中生活 0.2.0（`9e1c3e1`）合入 `5bc95c3`。Windows Street 在原工程或独立包可玩，项目级美术主控已接入。在 Godot 项目管理器选「吴家村生存指南」并点「运行」，或在编辑器按 F5，默认进入[新版街口](../像素/wu_village/art_review/street.tscn)。标题背景可见小卖部和大黄。对照原美术时打开 [village.tscn](../像素/wu_village/world/village.tscn) 按 F6。Windows Street／Android Street 导出街口，普通 Windows／Android 预设导出原村庄。

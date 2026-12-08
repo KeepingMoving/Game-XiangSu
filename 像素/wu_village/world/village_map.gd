@@ -7,6 +7,7 @@ const MAX_BOUNDS := Rect2(-23, -34, 46, 52)
 const SIGN_FONT := preload("res://wu_village/ui/village_font.tres")
 
 @export var start := Vector3(0, 0.08, 9.2)
+@export_range(-180, 180, 1, "radians_as_degrees") var start_heading := 0.0
 @export var farmer_start := Vector3(-12.9, 0.06, -19.5)
 @export var director_at := Vector3(4.8, 0, 3.8)
 @export var station_at := Vector3(7.1, 0, 8.8)
@@ -44,7 +45,7 @@ func build(mobile: bool) -> void:
 	_terrain()
 	_mesh.attach(_geometry, _material).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mesh = Voxels.new()
-	_building(Vector3(8.2, 0, 1.15), 7.0, 5.0, 2.8, Color("#a06851"))
+	_service_building()
 	_plate(Vector3(7.25, 2.50, 3.76), "吴家村  村委服务点", 4.35, 0.56, Color("#754634"))
 	_shop_building()
 	_building(Vector3(-8.5, 0, -3.6), 6.5, 5.0, 3.0, Color("#935b48"))
@@ -261,6 +262,10 @@ func _terrain() -> void:
 		for z: float in [-33.8, 17.8]:
 			_box(Vector3(-22.0 + edge * 2, 0.36, z), Vector3(1.96, 0.72, 0.57),
 				_tint(Color("#837765"), 0.15))
+
+
+func _service_building() -> void:
+	_building(Vector3(8.2, 0, 1.15), 7.0, 5.0, 2.8, Color("#a06851"))
 
 
 func _shop_building() -> void:

@@ -1,9 +1,9 @@
 """Build the two street actors, their Blender sources and their model sheets.
 
 Run with Blender in background mode, followed by -- --output /path/to/outputs.
-Coordinates below use a 25 mm grid: X is the actor's right, D faces forward,
-H is height. Blender exports +Y as glTF/Godot -Z. All six faces of each solid
-are editable; only exposed, coplanar, like-colored faces are merged.
+The tourist uses a 25 mm grid and the dog a 12.5 mm grid. X is the actor's
+right, D faces forward, H is height. Blender exports +Y as glTF/Godot -Z.
+Only exposed, coplanar, like-colored voxel faces are merged.
 """
 
 import argparse
@@ -23,18 +23,20 @@ GRID = 0.025
 REPO = Path(__file__).resolve().parents[2]
 ART = REPO / "像素" / "wu_village" / "art_review"
 PALETTE = {
-    "hair": "282321", "locks": "322C29", "shine": "403834", "hair_deep": "201D1C",
+    "hair": "2C2828", "locks": "393333", "shine": "494040", "hair_deep": "252125",
     "skin": "CA916F", "light": "DEA783", "blush": "C78569", "shade": "AD745C",
     "lip": "91614F", "eye": "352D2A", "glint": "EED5AA", "eye_light": "DCC6A7",
-    "linen": "B5A99B", "yoke": "C1B4A4", "weave": "AA9C8D", "pleat": "978B80",
-    "cuff": "93867A", "seam": "A2978B", "button": "796E61",
+    "linen": "AD9D91", "yoke": "BDB0A1", "weave": "A3948A", "pleat": "8C7F79",
+    "cuff": "918079", "seam": "A79B8C", "button": "796E61", "linen_light": "C6B9A6",
     "trouser": "454348", "denim": "4D4A4D", "dark_denim": "393940", "hem": "504B4A",
     "sole": "37312F", "boot": "50423A", "toe": "5C4C41", "lace": "766554",
-    "belt": "695144", "olive": "6B6748", "bag": "59563E", "flap": "767051",
-    "bag_edge": "494935", "leather": "5B4E37", "brass": "A78A55", "brass_hi": "BB9B64",
-    "coat": "C89143", "honey": "D7A054", "sunfur": "DFAC62", "sable": "AE7839",
-    "cream": "E9C890", "fur_light": "F0D5A5", "ear": "C38967", "ear_dark": "A76D51",
-    "nose": "3C332B", "nose_top": "594A39", "muzzle": "704C36",
+    "belt": "695144", "olive": "706C4C", "bag": "626048", "flap": "807A54",
+    "bag_edge": "4D503C", "canvas_lit": "938964", "leather": "60543F",
+    "brass": "A58B5D", "brass_hi": "BDA97B",
+    "coat": "AE8C5B", "honey": "BC9967", "sunfur": "C9AA79", "sable": "95764F",
+    "cream": "D0B78C", "fur_light": "DDC9A6", "ear": "BA9681", "ear_dark": "8C6D5C",
+    "nose": "493F3B", "nose_top": "65584F", "muzzle": "79684E", "dog_eye": "443A33",
+    "dog_iris": "786649", "bib": "C4A678", "guard_hair": "A28358",
     "red": "994A37", "red_lit": "B55B43", "red_dark": "713C31",
     "stalk": "818B56", "joint": "B2AD75", "water": "90ADB1", "label": "D4D8C6",
     "cap": "657D86", "can": "CCAA68", "can_dark": "8B5B42",
@@ -52,10 +54,11 @@ def rgb(name):
 class Part:
     """A named rigid part; coordinates are absolute to make joints easy to edit."""
 
-    def __init__(self, name, pivot=(0, 0, 0), parent=None):
+    def __init__(self, name, pivot=(0, 0, 0), parent=None, cell_size=GRID):
         self.name = name
         self.pivot = pivot
         self.parent = parent
+        self.cell_size = cell_size
         self.cells = {}
 
     def box(self, x0, x1, d0, d1, h0, h1, color):
@@ -66,6 +69,19 @@ class Part:
 
     def mirrored(self, side, x0, x1, *rest):
         self.box(*((x0, x1) if side == 1 else (-x1, -x0)), *rest)
+
+    def chamfered(self, x0, x1, d0, d1, h0, h1, bevel, color):
+        """Flat voxel courses with cut corners, viewed from above."""
+        for x in range(x0, x1):
+            cut = max(0, bevel - min(x - x0, x1 - 1 - x))
+            self.box(x, x + 1, d0 + cut, d1 - cut, h0, h1, color)
+
+    def paint(self, x0, x1, d0, d1, h0, h1, color):
+        for x in range(x0, x1):
+            for d in range(d0, d1):
+                for h in range(h0, h1):
+                    if (x, d, h) in self.cells:
+                        self.cells[x, d, h] = color
 
     def surface(self):
         planes = defaultdict(dict)
@@ -102,7 +118,7 @@ class Part:
                     key = tuple(p)
                     if key not in indices:
                         indices[key] = len(points)
-                        points.append(tuple((n - center) * GRID for n, center in zip(p, self.pivot)))
+                        points.append(tuple((n - center) * self.cell_size for n, center in zip(p, self.pivot)))
                     quad.append(indices[key])
                 faces.append(quad if sign > 0 else quad[::-1])
                 colors.append(rgb(color))
@@ -121,7 +137,7 @@ class Part:
         collection.objects.link(obj)
         obj.parent = objects[self.parent.name] if self.parent else root
         relative_to = self.parent.pivot if self.parent else (0, 0, 0)
-        obj.location = tuple((a - b) * GRID for a, b in zip(self.pivot, relative_to))
+        obj.location = tuple((a - b) * self.cell_size for a, b in zip(self.pivot, relative_to))
         objects[self.name] = obj
 
 
@@ -129,15 +145,27 @@ def tourist():
     body = Part("Torso")
     b = body.box
     # Shirt and waistband. The back has a proper shoulder yoke and box pleat.
-    b(-8, 8, -5, 5, 28, 48, "linen")
-    b(-9, 9, -5, 5, 41, 49, "linen")
+    body.chamfered(-8, 8, -5, 5, 28, 43, 1, "linen")
+    body.chamfered(-9, 9, -5, 6, 41, 48, 2, "linen")
+    body.chamfered(-8, 8, -5, 5, 48, 50, 2, "yoke")
     b(-8, 8, -5, 5, 27, 30, "trouser")
     b(-8, 8, -5, 5, 30, 32, "belt")
     b(-2, 2, 5, 6, 30, 32, "brass")
-    b(-8, 8, -5, 5, 47, 50, "yoke")
-    b(-8, 8, -6, -5, 46, 49, "yoke")
-    b(-8, 8, -6, -5, 45, 46, "seam")
-    b(-1, 1, -6, -5, 39, 45, "weave")
+    # The shoulder seam dips at the middle. Weight of the bag pulls the lower
+    # cloth left; there is a rolled ridge of fabric just below the strap.
+    b(-7, 7, -6, -4, 46, 49, "yoke")
+    b(-4, 4, -6, -4, 45, 46, "yoke")
+    b(-4, 4, -6, -5, 44, 45, "pleat")
+    b(-7, -4, -6, -5, 45, 46, "seam")
+    b(4, 7, -6, -5, 45, 46, "seam")
+    b(-2, 0, -6, -4, 39, 44, "weave")
+    b(-3, -1, -6, -4, 36, 40, "weave")
+    b(4, 7, -6, -4, 33, 34, "pleat")
+    b(2, 6, -6, -4, 34, 35, "weave")
+    b(1, 4, -6, -4, 35, 36, "yoke")
+    b(-6, -3, -6, -4, 37, 38, "pleat")
+    b(-7, -5, -6, -4, 38, 40, "weave")
+    b(6, 8, -5, -3, 32, 40, "weave")
     b(-7, -6, -5, -4, 32, 40, "weave")
     b(5, 7, -5, -4, 33, 36, "weave")
     b(-2, 0, 5, 6, 33, 47, "yoke")
@@ -157,20 +185,24 @@ def tourist():
         body.mirrored(s, 2, 3, 5, 7, 46, 47, "yoke")
 
     # Broad cheeks, flatter jaw, distinct ears; face remains a few readable pixels.
-    b(-7, 7, -4, 6, 52, 54, "skin")
-    b(-8, 8, -5, 7, 54, 65, "light")
+    body.chamfered(-6, 6, -4, 6, 52, 54, 1, "shade")
+    body.chamfered(-7, 7, -5, 7, 54, 56, 2, "skin")
+    body.chamfered(-8, 8, -5, 7, 56, 65, 2, "light")
     b(-8, 8, -5, 6, 64, 67, "skin")
     for s in (-1, 1):
         body.mirrored(s, 7, 9, -1, 3, 55, 60, "skin")
         body.mirrored(s, 8, 9, 0, 2, 56, 58, "blush")
         body.mirrored(s, 3, 6, 6, 7, 58, 60, "eye_light")
         body.mirrored(s, 3, 5, 6, 7, 58, 60, "eye")
-        body.mirrored(s, 3, 6, 6, 7, 59, 60, "hair")
+        body.mirrored(s, 3, 4, 6, 7, 59, 60, "eye_light")
         body.mirrored(s, 3, 6, 6, 7, 61, 62, "locks")
         body.mirrored(s, 6, 8, 6, 7, 56, 57, "skin")
     b(-1, 1, 7, 8, 56, 59, "skin")
     b(-1, 1, 7, 8, 56, 57, "blush")
     b(-1, 2, 6, 7, 54, 55, "lip")
+    b(1, 3, 6, 7, 55, 56, "skin")
+    b(-6, -3, 6, 7, 57, 58, "skin")
+    b(6, 8, 3, 6, 56, 59, "skin")
     # Hair is sculpted in locks and terraces with a slightly off-center part.
     b(-8, 8, -7, 6, 62, 67, "hair")
     b(-9, 8, -7, 5, 64, 68, "locks")
@@ -197,22 +229,37 @@ def tourist():
     b(-7, -3, -3, 3, 69, 70, "locks")
     b(-8, -6, -6, 1, 66, 68, "shine")
     b(3, 7, -5, -3, 67, 69, "locks")
+    # Two sets of locks grow out of a part above the right temple.
+    b(-5, 0, -6, -4, 68, 69, "shine")
+    b(-6, -3, -5, -2, 69, 70, "locks")
+    b(-7, -4, -8, -7, 60, 63, "locks")
+    b(-4, 1, -8, -6, 62, 64, "locks")
+    b(0, 3, -8, -6, 63, 65, "shine")
+    b(3, 6, -7, -5, 65, 66, "locks")
+    b(-5, -2, 6, 8, 61, 63, "locks")
+    b(-5, -3, 7, 8, 60, 61, "hair")
+    b(-3, 1, 6, 8, 62, 64, "hair")
     # Strap crosses shoulder, front and back. The satchel sits behind the left hip.
     for h in range(30, 50):
         x = -8 + (h - 30) * 15 // 19
         b(x - 1, x + 2, -7, -5, h, h + 1, "olive")
+        b(x - 2, x - 1, -7, -5, h, h + 1, "bag_edge")
         b(x - 1, x + 2, 5, 7, h, h + 1, "olive")
     b(5, 9, -5, 6, 49, 50, "olive")
     b(2, 5, 6, 8, 44, 45, "brass")
-    b(-11, -2, -10, -4, 24, 34, "bag")
-    b(-10, -3, -11, -9, 25, 32, "olive")
-    b(-11, -2, -11, -7, 31, 35, "flap")
-    b(-10, -3, -12, -10, 30, 33, "flap")
-    b(-10, -3, -12, -10, 29, 30, "leather")
-    b(-8, -6, -12, -10, 27, 31, "leather")
+    body.chamfered(-12, -1, -11, -4, 24, 34, 2, "bag")
+    body.chamfered(-11, -2, -10, -4, 23, 25, 2, "bag_edge")
+    body.chamfered(-12, -1, -12, -5, 31, 35, 1, "flap")
+    b(-11, -2, -12, -10, 29, 31, "flap")
+    b(-10, -4, -12, -10, 28, 29, "leather")
+    b(-10, -7, -12, -10, 26, 29, "olive")
+    b(-8, -6, -13, -11, 26, 31, "leather")
     b(-8, -6, -13, -11, 28, 29, "brass")
-    b(-12, -10, -9, -5, 26, 32, "bag_edge")
-    b(-12, -10, -8, -5, 31, 33, "olive")
+    b(-10, -4, -12, -11, 33, 34, "canvas_lit")
+    b(-12, -11, -9, -5, 25, 32, "bag_edge")
+    b(-12, -11, -8, -5, 28, 30, "olive")
+    b(-2, 0, -9, -6, 33, 35, "leather")
+    b(-2, 0, -9, -7, 34, 35, "brass")
 
     parts = [body]
     arms = {}
@@ -229,6 +276,10 @@ def tourist():
         a(11, 15, -4, 4, 36, 37, "weave")
         a(14, 15, -3, -1, 38, 41, "weave")
         a(13, 14, -4, 1, 42, 44, "seam")
+        a(11, 14, -4, -3, 39, 41, "weave")
+        a(12, 15, -4, -3, 38, 39, "pleat")
+        a(11, 14, -4, 2, 35, 36, "yoke")
+        a(13, 14, -4, -3, 34, 35, "seam")
         a(10, 15, -3, 3, 28, 33, "skin")
         a(11, 15, -3, 4, 26, 30, "light")
         a(10, 11, 1, 4, 28, 31, "skin")
@@ -245,6 +296,9 @@ def tourist():
         l(7, 8, -3, -2, 11, 28, "denim")
         l(3, 7, -5, -4, 23, 28, "denim")
         l(3, 7, -5, -4, 23, 24, "dark_denim")
+        l(2, 7, -5, -4, 16, 17, "dark_denim")
+        l(4, 7, -5, -4, 17, 18, "denim")
+        l(1, 4, -4, -3, 10, 11, "dark_denim")
         l(3, 7, 4, 5, 15, 16, "dark_denim")
         l(1, 8, -4, 5, 2, 7, "boot")
         l(1, 8, 2, 8, 2, 5, "toe")
@@ -267,74 +321,147 @@ def tourist():
 
 
 def dahuang():
-    body = Part("Body")
-    b = body.box
-    # The spine rises from grounded haunches to the chest; the forelegs are straight.
-    b(-6, 6, -10, 2, 3, 14, "coat")
-    b(-6, 6, -9, -3, 1, 6, "coat")
-    b(-6, 6, -8, 4, 10, 18, "honey")
-    b(-6, 6, -5, 6, 14, 21, "honey")
-    b(-6, 6, -2, 7, 18, 23, "sunfur")
-    b(-5, 5, 1, 9, 16, 23, "honey")
-    b(-5, 5, 5, 9, 12, 19, "cream")
-    b(-4, 4, 7, 10, 15, 20, "fur_light")
-    b(-3, 3, 6, 9, 10, 16, "cream")
-    b(-2, 2, 6, 8, 8, 12, "cream")
-    b(-4, 4, -8, -5, 17, 19, "coat")
-    for side in (-1, 1):
-        def p(x0, x1, *rest):
-            body.mirrored(side, x0, x1, *rest)
-        p(3, 7, 4, 8, 2, 15, "honey")
-        p(3, 7, 6, 10, 1, 5, "cream")
-        p(3, 7, 6, 11, 0, 2, "fur_light")
-        p(5, 6, 10, 11, 0, 1, "cream")
-        p(4, 8, -9, 0, 1, 12, "coat")
-        p(5, 8, -8, -1, 5, 13, "honey")
-        p(6, 9, -7, -3, 5, 10, "coat")
-        p(4, 8, -10, -4, 1, 6, "sable")
-        p(4, 8, -8, 2, 0, 3, "honey")
-        p(5, 8, -1, 3, 0, 2, "cream")
-    b(-6, 6, 1, 10, 21, 23, "red")
-    b(-6, 6, 1, 10, 20, 21, "red_dark")
-    b(-4, 4, 9, 10, 21, 22, "red_lit")
-    b(0, 2, 9, 11, 19, 21, "brass")
-    b(-1, 2, 10, 11, 17, 19, "brass_hi")
+    # Half-cells on this smaller actor keep the muzzle, eyelids and curl distinct
+    # at the same world scale as the tourist. Existing controller pivots are in metres.
+    cell = GRID / 2
+    body = Part("Body", cell_size=cell)
+    box = body.box
+    shell = body.chamfered
 
-    head = Part("Head", (0, 5, 23))
-    f = head.box
-    f(-6, 6, 1, 11, 23, 29, "honey")
-    f(-6, 6, 2, 10, 28, 30, "sunfur")
-    f(-5, 5, 2, 9, 29, 31, "sunfur")
-    f(-5, 5, 8, 13, 23, 26, "cream")
-    f(-4, 4, 10, 15, 23, 26, "fur_light")
-    f(-4, 4, 12, 15, 22, 23, "muzzle")
-    f(-3, 3, 10, 14, 21, 23, "cream")
-    f(-2, 2, 14, 16, 25, 27, "nose")
-    f(-1, 1, 14, 16, 26, 27, "nose_top")
-    f(-1, 0, 14, 15, 23, 25, "nose")
+    # A dog sitting on its hocks: broad pelvis on the ground, tucked-in waist,
+    # then a second, more upright volume for the ribs and brisket.
+    for x0, x1, d0, d1, low, high, corners, color in (
+        (-11, 12, -20, 4, 2, 8, 5, "coat"),
+        (-13, 13, -21, 4, 8, 16, 5, "honey"),
+        (-14, 14, -19, 6, 15, 23, 6, "coat"),
+        (-12, 13, -16, 7, 23, 29, 5, "honey"),
+        (-11, 12, -12, 9, 29, 34, 4, "coat"),
+        (-10, 11, -9, 11, 34, 38, 4, "honey"),
+        (-12, 13, -4, 14, 26, 36, 4, "honey"),
+        (-13, 14, -2, 15, 35, 42, 4, "honey"),
+        (-12, 12, 2, 17, 41, 46, 4, "sunfur"),
+        (-9, 10, 6, 19, 31, 42, 3, "bib"),
+        (-7, 8, 8, 18, 26, 32, 3, "cream"),
+        (-5, 5, 9, 17, 23, 27, 2, "bib"),
+    ):
+        shell(x0, x1, d0, d1, low, high, corners, color)
+
+    # Broad uninterrupted fur planes; small tonal changes follow the flank
+    # and shoulder rather than manufacturing a noisy uniform fur texture.
+    for d, low, high in ((-18, 17, 19), (-15, 19, 22), (-12, 21, 24), (-9, 23, 26)):
+        body.paint(-14, 15, d, d + 3, low, high, "guard_hair")
+    for d, h in ((-4, 34), (-2, 36), (0, 38)):
+        body.paint(-13, 14, d, d + 2, h, h + 2, "sunfur")
+    body.paint(-5, 4, 17, 19, 36, 40, "cream")
+    body.paint(-3, 3, 16, 20, 32, 36, "cream")
+
     for side in (-1, 1):
-        def e(x0, x1, *rest):
+        def limb(x0, x1, d0, d1, low, high, corners, tone):
+            left, right = (x0, x1) if side == 1 else (-x1, -x0)
+            shell(left, right, d0, d1, low, high, corners, tone)
+
+        # The thigh rests out and forward of the hip, stepping down onto the
+        # hock, whose paw points out beside the much narrower standing forepaw.
+        limb(7, 15, -16, 0, 4, 14, 3, "coat")
+        limb(8, 17, -15, 2, 9, 17, 4, "honey")
+        limb(9, 18, -13, 3, 12, 19, 4, "honey")
+        limb(9, 16, -12, 2, 19, 23, 3, "sunfur")
+        limb(9, 13, -10, -1, 23, 25, 2, "coat")
+        limb(10, 16, -16, -8, 2, 8, 2, "sable")
+        limb(9, 15, -11, 5, 0, 4, 2, "honey")
+        limb(9, 15, 2, 7, 0, 3, 1, "bib")
+
+        # Left forepaw sits one cell ahead of the other.
+        ahead = 1 if side == -1 else 0
+        limb(6, 13, 3, 13, 23, 34, 3, "honey")
+        limb(6, 12, 5 + ahead, 14 + ahead, 15, 25, 2, "coat")
+        limb(6, 11, 7 + ahead, 15 + ahead, 6, 16, 1, "honey")
+        limb(6, 11, 9 + ahead, 16 + ahead, 3, 8, 1, "bib")
+        limb(5, 12, 9 + ahead, 19 + ahead, 0, 4, 2, "cream")
+        limb(6, 11, 15 + ahead, 21 + ahead, 0, 2, 1, "cream")
+        body.mirrored(side, 8, 9, 19 + ahead, 20 + ahead, 1, 2, "bib")
+
+    # A worn red cloth collar with a little hanging brass ring.
+    shell(-10, 11, 1, 18, 43, 47, 3, "red_dark")
+    shell(-11, 12, 1, 19, 44, 47, 4, "red")
+    body.paint(-6, 7, 17, 19, 45, 46, "red_lit")
+    box(1, 4, 18, 20, 42, 45, "brass")
+    box(1, 2, 18, 20, 40, 43, "brass")
+    box(3, 4, 18, 20, 40, 43, "brass")
+    box(1, 4, 18, 20, 39, 40, "brass_hi")
+
+    head = Part("Head", (0, 10, 46), cell_size=cell)
+    face = head.chamfered
+    # Split cheek, stop and muzzle give the silhouette a break between the
+    # forehead and nose in profile. The underjaw hangs back from the nose.
+    for low, high, width, back, front, corners, tone in (
+        (45, 49, 8, 5, 20, 3, "bib"),
+        (48, 54, 12, 3, 22, 4, "honey"),
+        (54, 60, 14, 1, 22, 4, "honey"),
+        (60, 63, 13, 1, 20, 3, "sunfur"),
+        (63, 65, 11, 2, 18, 3, "sunfur"),
+        (65, 66, 8, 4, 17, 2, "honey"),
+    ):
+        face(-width, width, back, front, low, high, corners, tone)
+    face(-6, 7, 15, 27, 45, 50, 2, "cream")
+    face(-6, 7, 17, 28, 49, 51, 2, "muzzle")
+    face(-8, 8, 17, 27, 51, 55, 2, "cream")
+    face(-6, 7, 22, 30, 51, 55, 2, "fur_light")
+    face(-5, 5, 21, 29, 55, 57, 2, "bib")
+    face(-4, 4, 27, 32, 54, 57, 1, "nose")
+    face(-3, 3, 27, 31, 57, 58, 1, "nose_top")
+    head.box(0, 1, 28, 30, 51, 54, "muzzle")
+    head.box(-6, -4, 21, 25, 50, 52, "muzzle")
+    head.paint(-3, 4, 20, 23, 59, 63, "sunfur")
+    for side in (-1, 1):
+        def detail(x0, x1, *rest):
             head.mirrored(side, x0, x1, *rest)
-        e(3, 6, 10, 11, 26, 28, "nose")
-        e(3, 4, 10, 11, 26, 27, "eye")
-        e(4, 5, 10, 11, 27, 28, "glint")
-        e(3, 6, 9, 12, 28, 29, "honey")
-        e(5, 7, 4, 9, 23, 27, "sunfur")
-        e(4, 6, 6, 10, 22, 24, "cream")
-        e(3, 7, 1, 5, 29, 33, "coat")
-        e(4, 7, 1, 4, 32, 35, "sunfur")
-        e(5, 7, 1, 3, 34, 36, "honey")
-        e(6, 7, 1, 3, 36, 37, "honey")
-        e(4, 6, 4, 5, 30, 32, "ear_dark")
-        e(5, 6, 3, 4, 32, 34, "ear")
-    tail = Part("Tail", (2, -9, 7))
-    t = tail.box
-    t(1, 5, -13, -8, 6, 10, "coat")
-    t(3, 7, -14, -10, 8, 13, "honey")
-    t(5, 9, -14, -10, 11, 15, "sunfur")
-    t(6, 10, -12, -8, 14, 18, "sunfur")
-    t(6, 10, -10, -6, 16, 19, "cream")
-    t(6, 9, -7, -4, 16, 18, "fur_light")
+
+        # Expression comes from a compact dark pupil under a tan brow, with
+        # the eye ending on the turned side plane. The cheeks stay light.
+        detail(6, 10, 19, 22, 56, 59, "dog_iris")
+        detail(6, 9, 20, 22, 56, 59, "dog_eye")
+        detail(6, 7, 21, 22, 58, 59, "fur_light")
+        detail(9, 11, 19, 21, 57, 58, "dog_eye")
+        detail(6, 9, 19, 22, 60, 61, "cream")
+        detail(9, 12, 17, 20, 59, 60, "sunfur")
+        detail(10, 13, 15, 20, 52, 55, "bib")
+        detail(10, 14, 9, 16, 51, 54, "sunfur")
+        detail(11, 14, 7, 13, 54, 56, "honey")
+        detail(7, 9, 18, 22, 51, 53, "cream")
+        detail(5, 6, 25, 27, 52, 53, "bib")
+
+    # Two listening ears in different attitudes, broad at their roots. One
+    # folds over at its outer corner; the other stands above the brow.
+    for side in (-1, 1):
+        def ear(x0, x1, d0, d1, low, high, tone):
+            head.mirrored(side, x0, x1, d0, d1, low, high, tone)
+        ear(5, 13, 2, 11, 62, 66, "sable")
+        ear(6, 14, 3, 10, 65, 68, "honey")
+        ear(8, 13, 9, 11, 64, 66, "ear_dark")
+        ear(8, 12, 9, 10, 66, 68, "ear")
+        if side == 1:
+            ear(7, 13, 3, 9, 68, 70, "sunfur")
+            ear(9, 13, 4, 8, 70, 72, "honey")
+            ear(10, 13, 4, 7, 72, 74, "sable")
+            ear(9, 12, 8, 9, 68, 70, "ear")
+        else:
+            ear(8, 16, 3, 10, 68, 70, "coat")
+            ear(11, 17, 5, 11, 66, 69, "sunfur")
+            ear(14, 18, 6, 11, 64, 67, "sable")
+
+    tail = Part("Tail", (4, -18, 14), cell_size=cell)
+    curl = tail.chamfered
+    # The curl sweeps around the right haunch, exposing a sliver of light
+    # through its centre. Keep its base anchored at the original wag pivot.
+    curl(0, 9, -24, -16, 12, 20, 2, "coat")
+    curl(3, 11, -27, -21, 17, 24, 2, "coat")
+    curl(6, 14, -28, -22, 22, 29, 2, "honey")
+    curl(10, 18, -27, -21, 27, 32, 2, "sunfur")
+    curl(14, 20, -24, -17, 29, 34, 2, "honey")
+    curl(15, 20, -20, -13, 29, 34, 1, "bib")
+    curl(14, 19, -16, -10, 27, 32, 1, "cream")
+    curl(13, 18, -12, -8, 25, 29, 1, "cream")
     return [body, head, tail]
 
 

@@ -4,8 +4,8 @@ blender -b -noaudio --factory-startup --python street_environment.py -- \
     --models PATH --sources PATH [--previews PATH] [--asset shop]
 
 Authored in metres in game coordinates (X right, Y up, +Z storefront).
-The .blend keeps named assemblies. Each runtime GLB has one mesh and one
-vertex-coloured surface, with collision and Chinese lettering owned by Godot.
+The .blend keeps editable assemblies. Runtime GLBs batch faces by finish
+in a single mesh. Godot owns the collision geometry and interactive text.
 """
 
 import argparse
@@ -17,6 +17,7 @@ import sys
 
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 
 BRICK = ("985b49", "a26751", "aa6d55", "ac715a", "985f50", "af795f")
@@ -28,8 +29,8 @@ WOOD = ("674633", "845c40", "926a49", "9a7652", "79563e")
 MORTAR = "856e5e"
 GOODS = ("b1513d", "d4a24f", "789175", "bd8c63", "738b9b", "c5b999")
 GRASS = ("667041", "80874b", "90944e", "a6a05a")
-LEAVES = ("445436", "536739", "65783d", "738543", "859047", "95994e", "a3a457")
-BARK = ("584331", "634936", "6e5138", "795b40", "886847")
+LEAVES = ("4d6551", "52754c", "678742", "829642", "9ba348", "b1ab48", "ccba59", "d9c577")
+BARK = ("654e44", "795b49", "8b6b51", "9b795a", "ad8b66")
 SIDES = ((0, 4, 7, 3), (1, 2, 6, 5), (0, 1, 5, 4),
          (3, 7, 6, 2), (0, 3, 2, 1), (4, 5, 6, 7))
 OFFSETS = ((0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0),
@@ -50,10 +51,12 @@ class Geometry:
     def __init__(self, seed=74):
         self.random = random.Random(seed)
         self.groups = {}
+        self.finishes = {}
         self.group("Geometry")
 
-    def group(self, name):
+    def group(self, name, finish="matte"):
         self.current = self.groups.setdefault(name, ([], [], [], {}))
+        self.finishes[name] = finish
 
     def face(self, corners, color):
         vertices, polygons, colors, table = self.current
@@ -139,6 +142,35 @@ class Wall:
             direction = 1 if side == "right" else -1
             self.g.box(direction * plane, y, -direction * along, d, h, w, color, sides)
 
+    def lime_finish(self, left, right, low, high, face):
+        chalk = ("a19386", "a79a8e", "afa397", "b5aa9e", "bfb2a4", "c4b7a7")
+        substrate = ("968177", "9e897d", "a28c7d", "a58c79")
+        width = right - left
+        part_count = max(1, round(width / .088))
+        for iy in range(2):
+            y = low + (iy+.5) * (high-low)/2
+            bands = []
+            for ix in range(part_count):
+                x = left + (ix+.5)*width/part_count
+                coarse = value_noise(x*.83, y*.93, 361)
+                grain = value_noise(x*4.6, y*5.2, 186)
+                tone = .8*coarse + .2*grain
+                # Flaked lime gathers beside the plinth and under isolated storm streaks.
+                streak = value_noise(x*1.65, y*.68, 721)
+                worn = streak + .20*grain - max(0, y-.65)*.135
+                palette = substrate if worn > .72 else chalk
+                shade = palette[min(len(palette)-1, int(tone*len(palette)))]
+                if worn > .88:
+                    # Red fired clay shows through near the lower damp patch.
+                    shade = ("996f5a", "a27862", "a18370")[min(2, int(grain*3))]
+                if bands and bands[-1][1] == shade:
+                    continue
+                bands.append((ix, shade))
+            for band, (start, shade) in enumerate(bands):
+                end = bands[band+1][0] if band+1 < len(bands) else part_count
+                self.box(left + (end+start)*width/(2*part_count), y, .016,
+                         (end-start)*width/part_count, (high-low)/2, .012, shade, (face,))
+
     def masonry(self, span, top, holes=(), lime=False):
         # Courses are split around openings, including their reveals and inner faces.
         step = .16
@@ -168,10 +200,12 @@ class Wall:
                     a, b = max(left, start) + .005, min(right, start + brick_width) - .005
                     if b - a > .003:
                         x = (a + b) / 2
+                        damp_line = 0.32 + 0.13 * math.sin(x * 1.32)
+                        worn = value_noise(x * 1.4, low * 1.9, 314)
                         if row <= 2:
                             palette = STONE
-                        elif lime and row < 16 + 1.1 * math.sin(x * 2) and (
-                                row > 4 or math.cos(x * 1.5) + row * .17 > .42):
+                        elif lime and low > damp_line + worn * 0.5 and (
+                                self.side != "front" or top < 4 or low < 2.85 + worn * .39):
                             palette = PLASTER
                         else:
                             palette = BRICK
@@ -179,10 +213,7 @@ class Wall:
                         depth = .038 if lifted else .011
                         visible = (face, 3) if lifted else (face,)
                         if palette is PLASTER:
-                            scrape = math.sin(x * 2.30 + .65*row) * .45 + math.cos(x * .9 - .63*row) * .52
-                            shade = BRICK[4] if scrape > .92 and row < 7 else PLASTER[min(3, max(0, int((scrape+.99)*2)))]
-                            self.box(x, (high + low) / 2, .016, b - a + .009, high - low - .001,
-                                     .012, shade, (face,))
+                            self.lime_finish(a-.005, b+.005, low, high, face)
                         else:
                             self.box(x, (high + low) / 2, depth/2-.001, b - a, high - low - .011,
                                      depth, self.g.random.choice(palette), visible)
@@ -321,11 +352,87 @@ def produce_crate(g, x, base, z, w, color, produce=False):
                   g.random.choice(("b2934f", "b39b5b", "a78b47")))
 
 
+def value_noise(x, y, seed):
+    ix, iy = math.floor(x), math.floor(y)
+    u, v = x - ix, y - iy
+    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+    a = (1 - u) * hash_noise(ix, seed, iy) + u * hash_noise(ix + 1, seed, iy)
+    b = (1 - u) * hash_noise(ix, seed, iy + 1) + u * hash_noise(ix + 1, seed, iy + 1)
+    return a * (1 - v) + b * v
+
+
+def shop_sign(g):
+    """Rasterize the project's OFL lettering into the enamel on a salvaged shop sign."""
+    g.group("Faded hand-painted enamel shop name")
+    width, height = 5.09, .726
+    bottom = 3.53 - height / 2
+    face_z = 4.43
+    g.box(0, 3.53, 4.32, 5.24, .88, .17, "515853")
+    g.box(0, 3.53, face_z-.018, width, height, .034, "c5b69e")
+    for x in (-2.48, 2.48):
+        g.box(x, 3.53, face_z + .001, .026, .643, .009, "8e6b57")
+    for y in (bottom+.042, bottom+height-.042):
+        g.box(0, y, face_z + .002, 4.98, .020, .009, "986e57")
+    # Marks collect by screw holes and sheet edges; the centre stays legible.
+    for i in range(125):
+        x = g.random.uniform(-2.53, 2.53)
+        edge = (g.random.random() ** 2) * .12
+        y = bottom + (edge if i % 2 else height - edge)
+        g.box(x, y, face_z + .009, g.random.uniform(.022, .14), .013, .006,
+              g.random.choice(("ada08f", "998c7b", "a99781", "b5aa98")), (5,))
+    for x in (-2.43, 2.43):
+        for y in (3.23, 3.82):
+            g.box(x, y-.032, face_z+.010, .042, .086, .008, "a4846c", (5,))
+            g.box(x, y, face_z+.015, .036, .036, .009, "66645b", (5,))
+
+    font_path = Path(__file__).resolve().parents[2] / "像素/wu_village/ui/wu_village_sans.ttf"
+    font = bpy.data.fonts.load(str(font_path))
+    text = bpy.data.curves.new("Shop sign letterforms", type="FONT")
+    text.font, text.body, text.offset = font, "吴家村小卖部", .011
+    text.space_character = 1.08
+    obj = bpy.data.objects.new("Sign lettering stencil", text)
+    bpy.context.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    letters = evaluated.to_mesh()
+    points = [v.co.copy() for v in letters.vertices]
+    stencil = BVHTree.FromPolygons(points, [list(p.vertices) for p in letters.polygons])
+    low_x, high_x = min(p.x for p in points), max(p.x for p in points)
+    low_y, high_y = min(p.y for p in points), max(p.y for p in points)
+    columns, rows = 204, 27
+    letter_w, letter_h = 4.39, .50
+    inks = ("854b40", "8b5144", "925649", "986252", "a3705e")
+    for row in range(rows):
+        run, previous = 0, None
+        for col in range(columns + 1):
+            ink = None
+            if col < columns:
+                tx = low_x + (col + .5) / columns * (high_x - low_x)
+                ty = low_y + (row + .5) / rows * (high_y - low_y)
+                hit = stencil.ray_cast(Vector((tx, ty, 1)), Vector((0, 0, -1)), 2)[0]
+                if hit is not None:
+                    wear = value_noise(col * .07, row * .16, 41)
+                    grain = hash_noise(col, 19, row)
+                    if grain > .018 + max(0, wear-.6) * .19:
+                        ink = inks[min(4, int((wear*.7 + grain*.3) * 5))]
+            if ink != previous:
+                if previous:
+                    x = ((col + run) / (2*columns) - .5) * letter_w
+                    y = 3.53 + ((row+.5) / rows - .5) * letter_h
+                    g.box(x, y, face_z+.018, (col-run) * letter_w / columns,
+                          letter_h/rows, .004, previous, (5,))
+                previous, run = ink, col
+    evaluated.to_mesh_clear()
+    bpy.data.objects.remove(obj, do_unlink=True)
+    bpy.data.curves.remove(text)
+    bpy.data.fonts.remove(font)
+
+
 def shop(g):
     g.group("Bonded brick shell with cut-through openings")
     front = Wall(g, "front", 3)
     lofts = [(-2.55, -1.49, 3.52, 4.32), (1.15, 2.21, 3.52, 4.32)]
-    front.masonry(7.8, 4.55, [(-3.35, 1.42, .32, 2.72), (1.75, 3.12, 0, 2.24), *lofts])
+    front.masonry(7.8, 4.55, [(-3.35, 1.42, .32, 2.72), (1.75, 3.12, 0, 2.24), *lofts], lime=True)
     for left, right, bottom, up in lofts:
         front.window((left + right) / 2, bottom, right - left, up - bottom)
     for side in ("left", "right"):
@@ -343,7 +450,7 @@ def shop(g):
     back.box(2.07, 1, .095, .072, .116, .07, "534a40")
     tiled_roof(g, 7.8, 6, 4.57, 1.18)
 
-    g.group("Joinery and open trading room")
+    g.group("Joinery and open trading room", "wood")
     for side in (-3.30, 1.37, 1.79, 3.09):
         front.box(side, 1.38, .03, .12, 2.76, .25, WOOD[1])
     front.box(-.97, 2.76, .025, 4.97, .19, .30, WOOD[0])
@@ -373,6 +480,7 @@ def shop(g):
             continue
         package(g, x, .983, 3.21, i // 4 % 3, GOODS[(i // 2) % len(GOODS)], .94)
     # Old metal chest freezer, painted snowflake built from square enamel marks.
+    g.group("Enamel chest freezer", "tin")
     x, z = 2.0, 4.10
     g.box(x, .115, z, 1.43, .17, .72, "546779")
     g.box(x, .50, z, 1.51, .77, .74, "c9c5af")
@@ -388,41 +496,61 @@ def shop(g):
         g.box(x + .44 + i * .034, .35, z + .376, .015, .17, .012, "778480")
     for i in range(4):
         g.box(x + .755, .38 + i * .065, z + .04, .018, .020, .39, "78827e")
+    g.group("Wooden produce crates", "wood")
     for xx, zz, scale, pigment in [(-3.25, 3.64, .71, "a04f3e"), (-3.28, 4.20, .63, "ad844f"),
                                    (3.30, 2.51, .62, "97734c")]:
         produce_crate(g, xx, .09, zz, scale, pigment, True)
     produce_crate(g, -3.25, .54, 3.64, .63, "936644", True)
 
-    g.group("Blue corrugated awning and painted sign blank")
+    g.group("Counter scales, tied newspapers and paper packets")
+    # A red cast-iron market scale with a round-edged enamel dial.
+    g.box(-1.64, 1.025, 3.09, .43, .080, .30, "8c5046")
+    g.box(-1.67, 1.14, 3.08, .24, .19, .19, "875048")
+    g.box(-1.67, 1.15, 3.183, .197, .132, .012, "dacdb1")
+    g.box(-1.67, 1.16, 3.194, .025, .066, .012, "524a42")
+    g.box(-1.64, 1.25, 3.08, .39, .035, .32, "92968a")
+    for i in range(5):
+        g.box(-.24 + .018*math.sin(i), 1.00+i*.020, 3.14, .38, .018, .24,
+              ("bea994", "cbbba3", "b9ac98")[i%3])
+    g.box(-.22, 1.093, 3.14, .024, .012, .244, "8c765a")
+    for hanger, x in enumerate((-2.87, -2.56, 1.15)):
+        height = 2.35 - (hanger%2) * .13
+        g.box(x, (height+2.70)/2, 3.075, .014, 2.70-height, .018, "93856c")
+        for i in range(4):
+            y = height-i*.133
+            color = ("a95d4e", "b6955b", "8b9a87")[hanger]
+            g.box(x, y, 3.08, .134, .128, .045, color)
+            g.box(x, y+.014, 3.105, .095, .026, .008, "cbbca2", (5,))
+
+    g.group("Awning supports", "wood")
     for side in (-3.63, 3.63):
         g.box(side, 1.35, 4.39, .105, 2.70, .112, "685547")
         g.box(side, .18, 4.39, .19, .36, .18, STONE[1])
         g.beam((side, 2.20, 4.38), (side, 2.79, 3.78), .079, .079, WOOD[1])
     g.box(0, 2.62, 4.39, 7.78, .12, .14, WOOD[0])
     # Roof sheet runs with the pitch. Corrugation ends make a serrated lip.
+    g.group("Weathered indigo sheet awning", "tin")
     for strip in range(43):
         sx = (strip - 21) * .185
-        shade = TIN[(strip // 6) % len(TIN)]
+        shade = ("485e79", "516e88", "54748d", "546c85", "627e91",
+                 "527189", "485f78", "506981", "607a8c")[strip // 5]
         g.beam((sx, 3.09, 2.85), (sx, 2.72, 4.59), .192, .080, shade)
-        g.beam((sx - .057, 3.14, 2.85), (sx - .057, 2.77, 4.59), .051, .066, TIN[1])
+        g.beam((sx - .057, 3.14, 2.85), (sx - .057, 2.77, 4.59), .051, .066,
+               ("608096", "617e92", "6b8291")[(strip//4)%3])
         g.box(sx, 2.65, 4.58, .187, .16 if strip % 4 else .19, .065, shade)
         if strip % 5 == 1:
             g.box(sx-.057, 2.813, 4.43, .033, .026, .040, "97978b")
-        if strip in (2, 8, 28, 29, 39):
-            g.box(sx-.04, 2.633, 4.617, .057, .032, .015, "99735b")
+        if strip in (2, 3, 8, 16, 25, 28, 29, 30, 37, 39):
+            g.box(sx-.04, 2.630, 4.617, .073, .039, .015, "8f6651")
+            # Slim drips follow individual troughs across the pitched iron.
+            depth = .11 + .28*g.random.random()
+            g.beam((sx+.034, 2.769, 4.58),
+                   (sx+.034, 2.769+depth*.213, 4.58-depth), .028, .012, "8d7260")
+    g.group("Timber sign brackets", "wood")
     for sx in (-1.99, 1.99):
         g.beam((sx, 2.86, 3.75), (sx, 3.86, 4.27), .10, .10, WOOD[0])
         g.box(sx, 3.23, 4.27, .09, .95, .12, WOOD[0])
-    g.box(0, 3.53, 4.32, 5.22, .86, .17, "5c635f")
-    g.box(0, 3.53, 4.413, 5.09, .726, .022, "ddc6a6")
-    for sx in (-2.44, 2.44):
-        for sy in (3.23, 3.82):
-            g.box(sx, sy, 4.431, .037, .038, .012, "716352")
-    # Face kept clear for the runtime CJK type. Small chips only at the rim.
-    for i in range(26):
-        sx = g.random.uniform(-2.50, 2.50)
-        sy = g.random.choice((3.181, 3.872))
-        g.box(sx, sy, 4.429, g.random.uniform(.03, .14), .021, .01, "c2aa8a")
+    shop_sign(g)
     g.group("Threshold stones and foundation weeds")
     for i in range(17):
         g.box(-3.78 + i * .47, .085, 3.47, .46, .17, .46 + .08 * (i % 3), g.random.choice(STONE))
@@ -482,6 +610,33 @@ def cottage(g):
         g.box(cx, y, cz, width, h, width * .72, color)
         g.box(cx, y, cz, width * .72, h, width, color)
     g.box(cx, .795, cz, .34, .012, .30, "4e5147")
+    g.group("Recessed cottage casements", "glass")
+    for wall, x, y, w, h in [(front, -1.92, .96, 1.12, 1.12),
+                             (front, 1.89, .96, 1.12, 1.12),
+                             (Wall(g, "right", 3.2), 0, 1.28, 1.12, .96),
+                             (Wall(g, "left", 3.2), 0, 1.28, 1.12, .96),
+                             (back, 0, 1.12, 1.32, 1.12)]:
+        wall.box(x, y+h/2, -.138, w-.07, h-.07, .016, "505b5b")
+        wall.box(x-w*.21, y+h*.61, -.126, w*.35, h*.13, .008, "6b7776")
+    g.group("Patched eaves and a rainwater downpipe")
+    front.box(-2.88, 1.50, .075, .077, 2.90, .085, "747877")
+    for y in (.36, 1.46, 2.65):
+        front.box(-2.88, y, .118, .124, .054, .025, "86786a")
+    for x in (-1.91, 1.89):
+        for shift, drip in [(-.42, .20), (.16, .11), (.46, .31)]:
+            front.box(x+shift, .906 - drip/2, .036, .10, drip, .018, "a49686", (5,))
+    for layer in range(4):
+        for i in range(4 - layer//2):
+            g.box(-2.42 + .17*i, .085+layer*.14, 2.91+(.05 if i%2 else 0),
+                  .15, .133, .41, WOOD[(layer+i)%len(WOOD)])
+    g.group("Porch drying rail and indigo work shirt")
+    for sign in (-1, 1):
+        front.box(1.77+sign*.90, 2.41, .15, .054, .07, .38, "8a7156")
+    front.box(1.77, 2.41, .35, 1.91, .048, .049, "b19a74")
+    front.box(1.42, 2.15, .359, .34, .48, .045, "64757d")
+    front.box(1.42, 2.30, .356, .54, .15, .06, "657780")
+    front.box(1.44, 2.13, .388, .065, .38, .011, "71828a")
+    front.box(2.22, 2.23, .351, .26, .35, .042, "baaa92")
 
 
 def hash_noise(x, y, z):
@@ -517,14 +672,35 @@ def woody_path(cells, pitch, knots):
                     cells[ix, iy, iz] = BARK[min(4, max(0, int(5 * score)))]
 
 
+def locust_spray(cells, center, radii, sunlit, pitch):
+    """A single flattened cluster of compound leaves on the end of a twig."""
+    cx, cy, cz = center
+    rx, ry, rz = radii
+    bounds = [range(math.floor((c - 1.18*r) / pitch), math.ceil((c + 1.18*r) / pitch))
+              for c, r in zip(center, radii)]
+    for i in bounds[0]:
+        for j in bounds[1]:
+            for k in bounds[2]:
+                x, y, z = ((n+.5) * pitch for n in (i, j, k))
+                u, v, w = (x-cx)/rx, (y-cy)/ry, (z-cz)/rz
+                outer = u*u + v*v + w*w
+                patch = wave(x*3.7, y*2.5, z*3.7)
+                speckle = hash_noise(i, j, k)
+                if outer > .96 + .28*patch + .39*(speckle-.5):
+                    continue
+                tone = .39 + .19*v - .11*u + .08*w + .15*patch + sunlit
+                tone += .14*(speckle-.5) + .07*outer
+                cells[i, j, k] = LEAVES[min(7, max(0, int(tone*8)))]
+
+
 def locust(g):
-    g.group("Weathered trunk, roots and tapering boughs")
-    wood, pitch = {}, .15
+    g.group("Weathered trunk, roots and tapering boughs", "wood")
+    wood, pitch = {}, .095
     base = [(0, .12, 0, .69), (.12, 1.00, .04, .52), (.26, 2.05, -.08, .45),
             (.10, 3.13, -.10, .43), (-.47, 4.05, .05, .36), (-.5, 5.17, .32, .23)]
     woody_path(wood, pitch, base)
     for idx in range(7):
-        angle = idx * 2 * math.pi / 7
+        angle = idx * 2 * math.pi / 7 + .18 * math.sin(idx*2.2)
         ux, uz = math.cos(angle), math.sin(angle)
         woody_path(wood, pitch, [(.02, .61, 0, .39), (.64 * ux, .29, .62 * uz, .27),
                                 (ux * 1.05, .12, uz * .98, .15), (ux * 1.39, .04, uz * 1.21, .08)])
@@ -538,59 +714,76 @@ def locust(g):
         ((2.2, 3.95, -.59, .19), (2.53, 4.25, .49, .16), (3.21, 4.65, 1.21, .09)),
         ((-2.48, 4.11, -.15, .19), (-2.72, 4.71, -1.18, .15), (-3.24, 5.43, -1.65, .09)),
         ((-.53, 4.67, .20, .22), (.15, 5.48, .37, .18), (.58, 6.44, .63, .10))]
-    for limb in boughs:
+    leaves, leaf_pitch = {}, .145
+    # Each older limb carries a different spread of twigs. Gaps between fans let the
+    # player see the sky through the crown from below and from the lane.
+    for index, limb in enumerate(boughs):
         woody_path(wood, pitch, limb)
-    g.volume(wood, pitch)
+        end = Vector(limb[-1][:3])
+        root = Vector(limb[-2][:3]).lerp(end, .52)
+        tip_angle = math.atan2(end.z, end.x)
+        density = (7, 9, 5, 7, 6, 7, 5, 6, 9)[index]
+        for n in range(density):
+            angle = tip_angle + 2.38*n + g.random.uniform(-.35, .35)
+            reach = g.random.uniform(.44, 1.28)
+            offset = Vector((reach*math.cos(angle), g.random.uniform(.24, .94), reach*math.sin(angle)))
+            tip = end + offset
+            bend = root.lerp(tip, .54) + Vector((0, -.11, 0))
+            woody_path(wood, pitch, [(*root, .102), (*bend, .078), (*tip, .045)])
+            radius = g.random.uniform(.42, .80)
+            sunlight = -.07 + .15*max(0, -math.cos(angle)) + .04*math.sin(index*2.3)
+            locust_spray(leaves, tip, (radius, radius*.57, radius*.84), sunlight, leaf_pitch)
+            # A smaller interleaved leaflet pad breaks the rim and catches the low sun.
+            rim = tip + Vector((.54*radius*math.cos(angle), -.24*radius, .54*radius*math.sin(angle)))
+            locust_spray(leaves, rim, (radius*.58, radius*.33, radius*.67), sunlight+.08, leaf_pitch)
+        # Create a credible underside of leaves along the lateral branches.
+        for n in range(4):
+            t = .30 + .18*n
+            start = root.lerp(end, t)
+            offset = Vector(((-1)**n*(.48 + .05*n), -.16 - .06*n, .26*math.cos(index+n)))
+            tip = start + offset
+            woody_path(wood, pitch, [(*start, .073), (*tip, .042)])
+            locust_spray(leaves, tip, (.43, .21, .35), -.03 + .07*(n%2), leaf_pitch)
 
-    g.group("Irregular leaf clusters with open skylights")
-    leaves, pitch = {}, .245
-    clumps = [
-        (-3.36, 5.12, .18, 1.36, .98, 1.04), (-2.69, 5.64, -.8, 1.29, 1.13, 1.20),
-        (-3.12, 5.77, -1.64, .89, .72, .85), (-2.04, 6.28, 1.52, 1.48, 1.02, 1.31),
-        (-1.52, 6.86, .54, 1.47, .88, 1.00), (-.58, 6.52, -1.82, 1.52, .93, 1.24),
-        (.40, 7.06, -.72, 1.43, 1.00, 1.30), (.84, 6.90, .79, 1.28, .99, .95),
-        (1.54, 5.62, 2.26, 1.18, .96, 1.15), (2.52, 6.51, -1.73, 1.34, .98, 1.23),
-        (3.31, 5.38, -.60, 1.36, 1.21, 1.13), (3.11, 5.18, 1.06, 1.04, .79, 1.00),
-        (-.67, 5.64, 2.38, .72, .74, .79)]
-    for cx, cy, cz, rx, ry, rz in clumps:
-        lower = [math.floor((k - r * 1.23) / pitch) for k, r in ((cx, rx), (cy, ry), (cz, rz))]
-        upper = [math.ceil((k + r * 1.23) / pitch) for k, r in ((cx, rx), (cy, ry), (cz, rz))]
-        for i in range(lower[0], upper[0] + 1):
-            for j in range(lower[1], upper[1] + 1):
-                for k in range(lower[2], upper[2] + 1):
-                    x, y, z = ((n + .5) * pitch for n in (i, j, k))
-                    d = ((x-cx)/rx)**2 + ((y-cy)/ry)**2 + ((z-cz)/rz)**2
-                    noise = hash_noise(i, j, k)
-                    if d > 1 + .24 * wave(x * 2, y * 2, z * 2) + .36 * (noise - .5):
-                        continue
-                    chroma = .44 + .24 * (y - cy) / ry + .20 * wave(x * 1.7, y, z * 1.7)
-                    chroma += .14 * (noise - .5) + .10 * (cx - x) / rx
-                    tone = max(0, min(6, int(chroma * 7)))
-                    leaves[i, j, k] = LEAVES[tone]
-    for cell, color in tuple(leaves.items()):
-        i, j, k = cell
-        for a, b, c in ((0,-1,0), (-1,0,0), (1,0,0), (0,0,-1), (0,0,1)):
-            tip = (i+a,j+b,k+c)
-            if tip not in leaves and hash_noise(i+a*93,j+b*57,k+c*71) > .968:
-                leaves[tip] = color
-                if b == -1 and hash_noise(i, j+341, k) > .72:
-                    leaves[i,j-2,k] = color
-    g.volume(leaves, pitch)
-    g.group("Votive red cotton")
-    # The diagonal sash follows the trunk's taper; cotton tails are stepped.
-    colors = ("9c3d31", "ac4635", "b7533c")
-    for i in range(14):
-        angle = i / 14 * 2 * math.pi
-        after = (i + 1) / 14 * 2 * math.pi
-        a = (.23 + .49*math.cos(angle), 2.10 + .20*math.sin(angle), -.06 + .50*math.sin(angle))
-        b = (.23 + .49*math.cos(after), 2.10 + .20*math.sin(after), -.06 + .50*math.sin(after))
-        g.beam(a, b, .09, .19, colors[i // 5])
-    for x, y, z, length in [(2.25, 4.05, -.54, .73), (-2.65, 4.20, -.04, .85),
-                            (.27, 2.13, .46, .79), (-1.91, 5.36, 1.68, .54)]:
-        g.box(x, y, z, .23, .16, .23, colors[1])
-        for n in range(6):
-            g.box(x + n * .014, y - length*(n+.5)/6, z + .04 + .018*(n//2),
-                  .124 if n < 5 else .078, length/6+.01, .051, colors[(n//2)%3])
+    # The trunk has ridges that run with the grain and bulge at healed branch scars.
+    for a, y, radius in [(2.43, 1.05, .29), (1.62, 2.76, .26), (-.65, 1.59, .22), (2.14, 3.58, .24)]:
+        point = Vector((.14 + .40*math.cos(a), y, -.05 + .40*math.sin(a)))
+        bulge = point + Vector((.17*math.cos(a), .01, .17*math.sin(a)))
+        woody_path(wood, pitch, [(*(point-Vector((0,.22,0))), radius*.65), (*bulge, radius),
+                                 (*(point+Vector((0,.27,0))), radius*.55)])
+    g.volume(wood, pitch)
+    g.group("Fine ridged bark and silver lichen", "wood")
+    for i in range(42):
+        y = g.random.uniform(.30, 3.10)
+        trunk_step = next(n for n in range(len(base)-1) if base[n][1] <= y < base[n+1][1])
+        a, b = base[trunk_step], base[trunk_step+1]
+        t = (y-a[1])/(b[1]-a[1])
+        x, _, z, radius = (aa + t*(bb-aa) for aa, bb in zip(a, b))
+        angle = g.random.uniform(0,math.tau)
+        point = (x + radius*math.cos(angle), y, z + radius*math.sin(angle))
+        light = ("b29872", "999378", "817962") if i%6 == 0 else BARK
+        g.box(*point, .072, g.random.uniform(.12,.31), .067, g.random.choice(light))
+
+    g.group("Small pinnate leaf fans with skylights", "leaf")
+    g.volume(leaves, leaf_pitch)
+    g.group("Tied crimson votive sash and fluttering streamers")
+    colors = ("983b32", "ae3e32", "bf4d3b", "c95c47")
+    for i in range(18):
+        a, b = i*math.tau/18, (i+1)*math.tau/18
+        start = (.23+.49*math.cos(a), 2.13+.24*math.sin(a), -.06+.50*math.sin(a))
+        end = (.23+.49*math.cos(b), 2.13+.24*math.sin(b), -.06+.50*math.sin(b))
+        g.beam(start, end, .115, .245, colors[min(3, int((1+math.sin(a)) * 1.8))])
+    for x, y, z, length in [(2.25, 4.05, -.54, .88), (-2.65, 4.20, -.04, 1.1),
+                             (-.08, 2.25, .36, 1.08), (-1.91, 5.36, 1.68, .62)]:
+        g.box(x, y, z, .22, .17, .21, colors[2])
+        for side in (-1, 1):
+            start = (x + side*.042, y, z+.09)
+            for n in range(1, 6):
+                t = n/5
+                end = (x+side*(.05+.15*t)+.042*math.sin(t*8), y-length*t*(.78 if side<0 else 1),
+                       z+.10+.12*t+.03*math.sin(t*6))
+                g.beam(start, end, .11 if n<5 else .072, .042, colors[(n+side)%4])
+                start = end
     g.group("Leaf litter and bank growth")
     for i in range(20):
         a, r = g.random.uniform(0, math.tau), g.random.uniform(.84, 1.42)
@@ -600,67 +793,120 @@ def locust(g):
             g.box(math.cos(a)*r, .025, math.sin(a)*r, .12, .035, .075, g.random.choice(GRASS))
 
 
+def soil_value(x, z):
+    # Damp earth rests in shallow hollows, with patches of dry dust blown across it.
+    hollows = value_noise(x * .84, z * .72, 216)
+    dust = value_noise(x * 2.2, z * 2.4, 86)
+    grains = value_noise(x * 6.1, z * 5.5, 47)
+    return hollows * .46 + dust * .33 + grains * .21
+
+
 def lane(g):
-    g.group("Worn concrete with aggregate and soft shoulders")
-    pitch = .10
+    g.group("Packed earth, settled dust and broken shoulders", "earth")
+    pitch = .05
+    shades = ("938681", "9b8e88", "a19590", "a79b93", "ab9f97",
+              "afa49c", "b3a8a0", "b8ada4", "bdb2a7")
+    shoulder = ("82725e", "8b7c6b", "958472", "9c8b77", "a69582", "ac9b87")
     cells = {}
-    shades = ("a39b8d", "aaa091", "b0a697", "b5ab9c", "b9af9f")
-    shoulder = ("8f7c61", "988469", "a38e70", "ac987b")
-    for i in range(-27, 27):
-        for j in range(-40, 40):
+    for i in range(-54, 54):
+        for j in range(-80, 80):
             x, z = (i+.5)*pitch, (j+.5)*pitch
-            n = hash_noise(i, 0, j)
-            value = wave(x * 1.08, .82, z*.88) + .27*(n-.5)
-            edge = abs(x) > 2.55 - .12 * math.cos(z * 1.8) - .06 * n
-            palette = shoulder if edge else shades
-            # Leave some larger warm grey areas at the centre of the lane.
-            k = int((.53 + value * .40) * len(palette))
-            cells[i, 0, j] = palette[min(len(palette) - 1, max(0, k))]
-    g.volume(cells, pitch, (0, -.073, 0), sides=(0, 1, 3, 4, 5))
-    g.group("Repaired joints, stone chips and occasional verge weeds")
-    for start, length, along in [((-1.86, -2.85), 12, True), ((.35, .98), 19, True), ((1.93, 2.52), 12, False)]:
-        x, z = start
-        for n in range(length):
-            if n % 4 != 1:
-                g.box(x, .030, z, .12 if along else .026, .005, .026 if along else .13,
-                      "958c7e" if n % 4 == 0 else "9c9385", (3,))
-            x += .11 if along else g.random.choice((-.03, 0, .03))
-            z += g.random.choice((-.043, 0, .043)) if along else .12
-    for i in range(170):
-        x, z = g.random.uniform(-2.67, 2.67), g.random.uniform(-3.97, 3.97)
-        width = g.random.uniform(.021, .077) * (1.65 if abs(x) > 2.20 else 1)
-        g.box(x, .031, z, width, .009, width * .67,
-              g.random.choice(("a29887", "bdb3a1", "a99d8b", "c0b49f")), (3,))
-    for x, z in [(-2.60, -1.05), (2.61, 3.55), (2.65, -.31)]:
-        tufts(g, x, z, .56, .028)
+            # Joined segments meet at z = ±4. Softly connect the same mineral patches.
+            blend = max(0.0, (z - 3.15) / .85)
+            value = soil_value(x, z)
+            if blend:
+                value += (soil_value(x, z-8) - value) * blend
+            meander = .14 * math.sin(z*math.pi/4 + .22)
+            wheel = max(0.0, 1 - abs(abs(x-meander)-.83)/.31)
+            value += wheel * (.43 - value) * .44
+            grain = hash_noise(i, 121, j)
+            value = .49 + 1.46 * (value - .49) + .115 * (grain - .5)
+            margin = abs(x) > 2.49 + .12 * math.sin(z*math.pi/2) + .05 * (grain - .5)
+            palette = shoulder if margin else shades
+            cells[i, 0, j] = palette[max(0, min(len(palette) - 1, int(value*len(palette))))]
+    g.volume(cells, pitch, (0, -.023, 0), sides=(0, 1, 3, 4, 5))
+    g.group("Scattered aggregate, flat shards and verge roots", "earth")
+    for patch in range(45):
+        cx, cz = g.random.uniform(-2.43, 2.43), g.random.uniform(-3.72, 3.72)
+        for point in range(g.random.randint(3, 12)):
+            x, z = cx + g.random.uniform(-.23,.23), cz + g.random.uniform(-.25,.25)
+            width = g.random.uniform(.014,.048) * (1.8 if abs(x) > 2.05 else 1)
+            tint = g.random.choice(("9c9389", "b1a395", "c0b4a6", "aa9a8b", "b6a99a"))
+            g.box(x, .030, z, width, .008, width*g.random.uniform(.5,1.1), tint, (3,))
+    for side, z in [(-1,-2.8), (1,-2.15), (-1,-.1), (1,1.05), (-1,2.73)]:
+        for _ in range(g.random.randint(4,8)):
+            x = side*g.random.uniform(2.29,2.62)
+            zz = z + g.random.uniform(-.42,.42)
+            size = g.random.uniform(.052,.12)
+            g.box(x, .030, zz, size, .026, size*g.random.uniform(.57,1.20),
+                  g.random.choice(("8d8073","aca18e","a2937f","bbaf9b")), (0,1,3,4,5))
+        tufts(g, side*2.59, z, .59, .026)
 
 
 def ridge(g):
-    g.group("Distant terraced earth and weathered cliff bands")
-    pitch = 1.0
-    layers = {}
-    greens = ("7a8060", "83886a", "8b8e70", "919676", "999b7c")
-    outcrop = ("958874", "9c8e7d", "a39783", "a69a86")
-    for i in range(-32, 33):
-        for k in range(-8, 9):
-            crest = (6.4 + 2.8 * math.sin(i*.132) + 1.4 * math.sin(i*.355+.8)) * (
-                1 - min(.92, abs(k + 1.4*math.sin(i*.16))/10)**1.65)
-            if abs(i) > 27:
-                crest *= (33 - abs(i)) / 6
-            height = max(1, round(crest + .55 * wave(i*.8, .4, k*.6)))
-            for j in range(height):
-                palette = greens if j >= height-2 or k < 1 else outcrop
-                score = .5 + .30*wave(i*.45, j, k*.4) + .18*(hash_noise(i,j,k)-.5)
-                layers[i,j,k] = palette[min(len(palette)-1, max(0,int(score * len(palette))))]
-    g.volume(layers,pitch)
-    g.group("Skyline coppices")
-    for i in range(46):
-        x, z = g.random.randint(-28, 29), g.random.randint(-5, 4)
-        y = 1 + max((j for j in range(15) if (x,j,z) in layers), default=0)
-        trunk = g.random.uniform(.41, 1.10)
-        g.box(x+.5, y + trunk*.45, z+.5, .33, trunk*.90, .32, "746f58")
-        for xx, yy, zz, size in [(-.4,.45,-.13,1.04), (.38,.64,.09,1.13), (0,1.12,0,.83)]:
-            g.box(x+.5+xx, y+trunk*.78+yy, z+.5+zz, size, size*.85, size*.95, g.random.choice(greens[:3]))
+    # Near, middle and distant silhouettes rise at different depth. Crests are
+    # faceted across the slope; the surface does not expose the walls of stacked cubes.
+    sections = [
+        ("Distant lavender peaks", -17.0, 7.4, ((-30,5.8,8),(-13,11.1,7),(8,6.9,8),(23,11.6,7),(34,4.0,5)),
+         ("8e8291","998998","a1939d","ae9da5"), ("928c8d","9c9396","a69a9f")),
+        ("Middle wooded ridge", -6.5, 7.2, ((-29,7.6,7),(-10,5.7,8),(3,8.1,6),(19,6.0,9),(30,6.6,6)),
+         ("737b75","7f8580","8f8c87","94948a"), ("6b7971","7d866e","8d9277")),
+        ("Foothills and orchard slopes", 2.5, 8.4, ((-27,4.9,8),(-14,3.1,7),(-2,5.6,6),(14,3.4,8),(28,5.2,7)),
+         ("78795f","858461","948968","a39477"), ("697656","7a825b","8c8d61")),
+    ]
+    for layer,(label,z_line,depth,peaks,earth,trees) in enumerate(sections):
+        g.group(label)
+        profiles = [0, .19, .53, .82, 1.0, .94, .73, .47, .26, .08, 0]
+        columns = []
+        for i in range(55):
+            x = -39.15 + 1.45*i
+            crest = sum(h*math.exp(-.5*((x-center)/width)**2) for center,h,width in peaks)
+            crest += .41*math.sin(x*.71+layer) + .27*wave(x*.47,layer+.5,x*.34)
+            taper = max(0, min(1,(39.15-abs(x))/5.5))
+            z = z_line + 1.33*math.sin(x*.137+.41*layer) + .47*math.sin(x*.46-layer)
+            column = []
+            for k, profile in enumerate(profiles):
+                t = (k-4)/5
+                slide = .33*wave(x*.38, k, layer*1.3)
+                y = -.24 + taper*profile*(crest+slide)
+                across = z+t*depth + .36*math.sin(x*.28+k*.51)*abs(t)
+                column.append((x,round(y/.18)*.18,across))
+            columns.append(column)
+        for i,(left,right) in enumerate(zip(columns,columns[1:])):
+            for k in range(len(profiles)-1):
+                patch = .5 + .37*wave(i*.29, k*.62, layer*.93) + .07*math.sin(i*.83+k*.3)
+                tone = min(3,max(0,int(patch*4)))
+                a,b,c,d = left[k],left[k+1],right[k+1],right[k]
+                if (i+k)%2:
+                    g.face((a,b,d),earth[tone])
+                    g.face((b,c,d),earth[tone])
+                else:
+                    g.face((a,b,c),earth[tone])
+                    g.face((a,c,d),earth[tone])
+        # On the ridge line, irregular copses leave gaps between stands of trees.
+        g.group(label + " coppices")
+        cells, pitch = {}, .46
+        for stand in range(23):
+            column = g.random.randint(4,49)
+            band = 4 if stand<12 else g.random.choice((2, 3, 5, 6, 7, 8))
+            for n in range(g.random.randint(2,5)):
+                left, right = columns[column+n], columns[column+n+1]
+                along, across = g.random.uniform(.1,.9), g.random.uniform(.05,.68)
+                a,b = Vector(left[band]),Vector(left[band+1])
+                c,d = Vector(right[band]),Vector(right[band+1])
+                x,y,z = a.lerp(c,along).lerp(b.lerp(d,along),across)
+                height = g.random.uniform(.63,1.98) * (.76 if layer==0 else 1)
+                g.box(x, y+.10*height, z, .15, .82*height, .16, trees[0])
+                rx, rz = height*g.random.uniform(.47,.87), height*g.random.uniform(.42,.68)
+                cy = y+height*.74
+                for a in range(math.floor((x-rx)/pitch), math.ceil((x+rx)/pitch)):
+                    for b in range(math.floor((cy-height*.58)/pitch),math.ceil((cy+height*.58)/pitch)):
+                        for c in range(math.floor((z-rz)/pitch),math.ceil((z+rz)/pitch)):
+                            u,v,w = ((a+.5)*pitch-x)/rx, ((b+.5)*pitch-cy)/(height*.58), ((c+.5)*pitch-z)/rz
+                            if u*u+v*v+w*w <= 1.05 + .25*wave(a*.9,b,c*.9):
+                                shade = .48 + .29*v - .12*u + .14*wave(a*.9,b,c*.9)
+                                cells[a,b,c] = trees[min(2,max(0,int(shade*3)))]
+        g.volume(cells,pitch)
 
 
 def broadcast(g):
@@ -701,11 +947,19 @@ BUILDERS = {"shop": shop, "locust": locust, "lane": lane, "cottage": cottage,
             "ridge": ridge, "broadcast": broadcast}
 
 
-def make_material():
-    mat = bpy.data.materials.new("Village matte palette")
+FINISHES = {
+    "matte": (.90, 0.0), "earth": (.98, 0.0), "wood": (.83, 0.0),
+    "leaf": (.72, 0.0), "tin": (.52, .25), "glass": (.28, .05),
+}
+
+
+def make_material(finish):
+    roughness, metalness = FINISHES[finish]
+    mat = bpy.data.materials.new("Village " + finish)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Roughness"].default_value = .90
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metalness
     color = mat.node_tree.nodes.new("ShaderNodeVertexColor")
     color.layer_name = "VillagePalette"
     mat.node_tree.links.new(color.outputs["Color"], bsdf.inputs["Base Color"])
@@ -721,7 +975,7 @@ def build_asset(name, model_dir, source_dir):
     reset()
     geometry = Geometry()
     BUILDERS[name](geometry)
-    material = make_material()
+    materials = {}
     for label, (positions, faces, colors, _) in geometry.groups.items():
         if not positions:
             continue
@@ -733,7 +987,10 @@ def build_asset(name, model_dir, source_dir):
         mesh.color_attributes.active_color = attr
         obj = bpy.data.objects.new(label, mesh)
         bpy.context.collection.objects.link(obj)
-        mesh.materials.append(material)
+        finish = geometry.finishes[label]
+        if finish not in materials:
+            materials[finish] = make_material(finish)
+        mesh.materials.append(materials[finish])
     objects = list(bpy.context.scene.objects)
     for obj in objects:
         obj.select_set(True)
@@ -769,11 +1026,12 @@ def validate(name, model_dir, source_dir):
     doc = json.loads(raw[20:20 + chunk_size])
     assert len(doc["meshes"]) == 1
     primitives = doc["meshes"][0]["primitives"]
-    assert len(primitives) == 1
-    prim = primitives[0]
-    assert "COLOR_0" in prim["attributes"] and "NORMAL" in prim["attributes"]
-    pos = doc["accessors"][prim["attributes"]["POSITION"]]
-    expected_bounds = [pos["min"], pos["max"]]
+    assert 1 <= len(primitives) <= len(FINISHES)
+    assert len({p["material"] for p in primitives}) == len(primitives)
+    assert all({"COLOR_0", "NORMAL"} <= set(p["attributes"]) for p in primitives)
+    positions = [doc["accessors"][p["attributes"]["POSITION"]] for p in primitives]
+    expected_bounds = [[fn(p[key][axis] for p in positions) for axis in range(3)]
+                       for key, fn in (("min", min), ("max", max))]
     bpy.ops.wm.open_mainfile(filepath=str(source_dir / (filename + ".blend")), load_ui=False, use_scripts=False)
     source_objects = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     assert len(source_objects) >= 2
@@ -785,9 +1043,9 @@ def validate(name, model_dir, source_dir):
     reset()
     bpy.ops.import_scene.gltf(filepath=str(file))
     obj, = (o for o in bpy.context.scene.objects if o.type == "MESH")
-    assert obj.data.color_attributes and len(obj.data.materials) == 1
-    count = doc["accessors"][prim["indices"]]["count"] // 3
-    print(f"VERIFIED {filename}: {count} triangles, {len(raw)} bytes, "
+    assert obj.data.color_attributes and len(obj.data.materials) == len(primitives)
+    count = sum(doc["accessors"][p["indices"]]["count"] // 3 for p in primitives)
+    print(f"VERIFIED {filename}: {count} triangles, {len(primitives)} finishes, {len(raw)} bytes, "
           f"bounds={[tuple(round(v, 3) for v in b) for b in actual]}", flush=True)
     return obj
 
