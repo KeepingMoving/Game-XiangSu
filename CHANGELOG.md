@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-08 · 吴家村小卖部与老槐树视觉切片
+
+- 增设 Windows Street / Android Street 入口，沿用 0.2.0 规则、追捕和输入。加入 8 件可编辑模型、正式 HUD、蓝棚店面和午后街景。交报、离村、重开和原村庄路线已回归。[实机比较与剩余差距](doc/audits/WU_VILLAGE_STREET_REVIEW.md)
+- 接入项目美术主控、可重复生成的源资产、顶点色导入器和遮挡回归。Android 真机手感、发热及街口观感待验。[源资产清单](doc/design/wu-village-v1.3/street-assets.md)
+
 ## 2026-12-08 · 吴家村美术管线环境与切片审阅
 
 - 核实七项上游工具，实测 Blender MCP、ImageGen 和 Godot MCP，重跑 Windows 基线并留存蓝棚小卖部实机截图。提出六项资产与独立街口验证关卡。[审计与工具实测](doc/audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [可观察验收与计划](doc/superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)

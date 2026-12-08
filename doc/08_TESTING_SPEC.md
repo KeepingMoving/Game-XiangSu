@@ -37,3 +37,16 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 本阶段采用 Godot 自身解析器与 ResourceLoader、PowerShell 回归夹具和 [GitHub Actions](../.github/workflows/validate.yml)。同一引擎步骤的时限涵盖进程和管道读取，非零退出或 stderr 中的引擎错误会使检查失败。关闭 stderr 的工程在临时目录生成诊断副本并重新导入，源工程的配置和用户覆盖保留原样。大型工程使用此模式时应预留一份源文件和导入缓存的空间。CI 在 Ubuntu 上校验官方引擎压缩包的 SHA-256，执行相同脚本，并要求导入后工作树可复现。工程缺入口的限制单独在日志和[审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)中披露。
 
 项目使用 Godot 的 SceneTree 驱动首个玩法和场景回归。图像、声音及帧时间单独进行实际运行检查。
+## 独立街口
+
+从仓库根执行，当前 Godot 与 CI 均使用固定版本。路线在真实游戏中走到柜台，检查资金只能结算一次、相机下狗脸没有被村务牌挡住，并完成离村和重新游玩。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_street_route.gd
+& $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/art_review/tests/test_street_materials.gd
+& $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/art_review/tests/test_street_actors.gd
+& $env:GODOT_BIN --path ./像素 --resolution 1920x1080 --fixed-fps 60 --script res://wu_village/art_review/tests/test_street_hud.gd -- "--world-shot=$env:WU_ART_WORK/hud-desktop.png"
+& $env:GODOT_BIN --path ./像素 --resolution 1560x720 --fixed-fps 60 --script res://wu_village/art_review/tests/test_street_hud.gd -- --touch-preview "--world-shot=$env:WU_ART_WORK/hud-touch.png"
+```
+
+先建立输出目录，给同一路线传 `-- --shots=<输出目录>` 在图形进程拍摄可复核的画面。给基线检出传 `--reference` 走其默认入口并取相同机位。真实 PNG 尺寸、逻辑视口、玩家位置、yaw、相机变换、FOV、时间和现金在同一输出下的 cameras.json。连续帧间隔采样另见[性能分册](09_PERFORMANCE_SPEC.md)。

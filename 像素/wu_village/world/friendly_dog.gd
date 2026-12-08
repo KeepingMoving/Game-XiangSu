@@ -14,6 +14,12 @@ var _fed_animation := 0.0
 var _base_heading := 0.0
 
 
+func bind_rig(parts: Array[Node3D]) -> void:
+	assert(parts.size() == 2)
+	_head = parts[0]
+	_tail = parts[1]
+
+
 func build() -> void:
 	var material := Voxels.palette_material()
 	var body := Voxels.new()

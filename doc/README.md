@@ -1,5 +1,7 @@
 # 《像素》文档导航
 
+吴家村街口已可试玩。[同机位实拍对照与视觉差距](audits/WU_VILLAGE_STREET_REVIEW.md) · [模型与 HUD 的可编辑源和再生产](design/wu-village-v1.3/street-assets.md)
+
 新加入项目先看[项目简报](00_PROJECT_BRIEF.md)和[当前交接](11_CODEX_HANDOFF.md)。编辑器导入、运行与 CI 的命令在[测试分册](08_TESTING_SPEC.md)。按任务选择下面的入口。
 
 | 文件 | 查阅内容 |

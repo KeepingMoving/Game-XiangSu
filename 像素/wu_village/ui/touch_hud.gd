@@ -9,6 +9,34 @@ var move := Vector2.ZERO
 var sprinting := false
 var has_target := false
 var _padding := Vector4.ZERO
+var _street_skin: RefCounted
+
+
+func _ready() -> void:
+	set_process_input(_street_skin != null)
+
+
+func use_street_skin() -> void:
+	_street_skin = load("res://wu_village/art_review/ui/street_touch.gd").new()
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	set_process_input(true)
+	visibility_changed.connect(_clear_visual_contacts)
+
+
+func _clear_visual_contacts() -> void:
+	if _street_skin and not is_visible_in_tree():
+		_street_skin.pressed.clear()
+
+
+func _input(event: InputEvent) -> void:
+	if not _street_skin or not is_visible_in_tree() or not event is InputEventScreenTouch:
+		return
+	var touch := event as InputEventScreenTouch
+	if touch.pressed and not touch.canceled:
+		_street_skin.pressed[touch.index] = action_at(get_global_transform_with_canvas().affine_inverse() * touch.position)
+	else:
+		_street_skin.pressed.erase(touch.index)
+	queue_redraw()
 
 
 func update_safe_area() -> void:
@@ -63,6 +91,9 @@ func _radius(action: StringName) -> float:
 
 
 func _draw() -> void:
+	if _street_skin:
+		_street_skin.draw(self)
+		return
 	var base := center()
 	draw_circle(base, 69, Color("#382b23a7"), true, -1, true)
 	draw_arc(base, 68, 0, TAU, 40, Color("#d2ae788f"), 2.0, true)

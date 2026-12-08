@@ -9,7 +9,15 @@ func _initialize() -> void:
 
 
 func _bake() -> void:
-	var world := WorldMap.new()
+	var street := OS.get_cmdline_user_args().has("--street")
+	var world: WorldMap
+	var output := OUTPUT
+	if street:
+		var scene: PackedScene = load("res://wu_village/art_review/street_world.tscn")
+		world = scene.instantiate() as WorldMap
+		output = "res://wu_village/art_review/street_walkable.tres"
+	else:
+		world = WorldMap.new()
 	root.add_child(world)
 	world.build(false)
 	var mesh := world.navigation.navigation_mesh
@@ -17,6 +25,6 @@ func _bake() -> void:
 		printerr("Wu Village navigation bake produced too few polygons")
 		quit(1)
 		return
-	var result := ResourceSaver.save(mesh, OUTPUT)
+	var result := ResourceSaver.save(mesh, output)
 	print("Wu Village navigation polygons: ", mesh.get_polygon_count(), ", save result: ", result)
 	quit(result)

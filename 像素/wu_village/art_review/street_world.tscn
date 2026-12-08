@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://wu_village/art_review/street_map.gd" id="1"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_shop.glb" id="2"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_locust.glb" id="3"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_lane.glb" id="4"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_cottage.glb" id="5"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_ridge.glb" id="6"]
+[ext_resource type="Shader" path="res://wu_village/art_review/afternoon.gdshader" id="7"]
+[ext_resource type="Font" path="res://wu_village/ui/village_font.tres" id="8"]
+[ext_resource type="Script" path="res://wu_village/art_review/street_actor_visual.gd" id="9"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_broadcast.glb" id="10"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("7")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.76, 0.84, 1)
+ambient_light_energy = 0.64
+ambient_light_sky_contribution = 0.15
+fog_enabled = true
+fog_light_color = Color(0.79, 0.70, 0.63, 1)
+fog_density = 0.0045
+fog_sky_affect = 0.0
+
+[node name="StreetMap" type="Node3D"]
+script = ExtResource("1")
+dog_at = Vector3(12.55, 0.055, -4.85)
+shop_work_at = Vector3(15.9, 0.0, -5.65)
+dog_heading = 2.24
+animal_visual = ExtResource("9")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="AfternoonSun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.64, -0.99, 0)
+light_color = Color(1, 0.852, 0.695, 1)
+light_energy = 1.02
+shadow_enabled = true
+directional_shadow_mode = 1
+
+[node name="ShopExterior" parent="." instance=ExtResource("2")]
+position = Vector3(8.5, 0, -12.4)
+
+[node name="WindowBounce" type="OmniLight3D" parent="ShopExterior"]
+position = Vector3(-0.8, 2.15, 3.65)
+light_color = Color(1.0, 0.91, 0.82, 1)
+light_energy = 0.70
+omni_range = 4.3
+
+[node name="ShopName" type="Label3D" parent="ShopExterior"]
+position = Vector3(0, 3.53, 4.46)
+font = ExtResource("8")
+text = "吴 家 村 小 卖 部"
+font_size = 100
+pixel_size = 0.0054
+outline_size = 0
+modulate = Color(0.48, 0.15, 0.11, 1)
+
+[node name="OldLocust" parent="." instance=ExtResource("3")]
+position = Vector3(15, 0, -7)
+
+[node name="BroadcastPole" parent="." instance=ExtResource("10")]
+position = Vector3(3.4, 0, -4.7)
+
+[node name="StreetSurface" type="Node3D" parent="."]
+
+[node name="FrontageWest" parent="StreetSurface" instance=ExtResource("4")]
+position = Vector3(5.4, 0.036, -5.1)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="FrontageEast" parent="StreetSurface" instance=ExtResource("4")]
+position = Vector3(13.4, 0.036, -5.1)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="OrchardBend" parent="StreetSurface" instance=ExtResource("4")]
+position = Vector3(13.95, 0.031, -11.9)
+
+[node name="NorthLane" parent="StreetSurface" instance=ExtResource("4")]
+position = Vector3(13.95, 0.031, -19.9)
+
+[node name="FarHouses" type="Node3D" parent="."]
+
+[node name="EastCourt" parent="FarHouses" instance=ExtResource("5")]
+position = Vector3(19.9, 0, -15.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="NorthernCourt" parent="FarHouses" instance=ExtResource("5")]
+position = Vector3(17.7, 0, -33.8)
+
+[node name="EastTerrace" parent="FarHouses" instance=ExtResource("5")]
+position = Vector3(29.5, 1.15, -20.7)
+rotation = Vector3(0, -0.43, 0)
+
+[node name="EasternRidge" parent="." instance=ExtResource("6")]
+position = Vector3(50, -0.6, -23)
+rotation = Vector3(0, -1.05, 0)
+
+[node name="Roofline" parent="FarHouses" instance=ExtResource("5")]
+position = Vector3(3.1, 0, -41)
+rotation = Vector3(0, 0.32, 0)
+
+[node name="NorthernHills" parent="." instance=ExtResource("6")]
+position = Vector3(5, -0.4, -55)

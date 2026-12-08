@@ -1,10 +1,20 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 首个街口视觉切片
+
+分支 `feat/wu-village-art-pipeline`，Change ID `establish-wu-village-art-pipeline`。审阅起点 `e38a913`，已将村中生活 0.2.0（`9e1c3e1`）合入 `5bc95c3`。Windows Street 在原工程或独立包可玩，项目级美术主控已接入。原工程 F5 打开原村庄；选 [street.tscn](../像素/wu_village/art_review/street.tscn) 按 F6 进入街口版。
+
+先读[六维审查与前后图](audits/WU_VILLAGE_STREET_REVIEW.md)，再从[源资产清单](design/wu-village-v1.3/street-assets.md)按 ID 重做。交付目录以 `WuVillageStreet-ArtSources.zip` 保存正式原件，`street-after/`、`street-before/`、`hud/`、`performance/` 保存证据。普通模式规则、送报/追捕、村中生活及触控已回归。Android ARM64 的真机手感、持续性能和街口整体观感仍待验。下一步是玩家评审这个街段，再按 [Change 任务](../openspec/changes/establish-wu-village-art-pipeline/tasks.md)决定后续范围。
+
+交付根下直接运行 `release/Windows/WuVillageStreet.exe`。分发包 `release/WuVillageStreet-Windows-x64.zip` 的 SHA-256 为 `f660dbbee5cac29da6489a22a4c81479228ae2b196539f030e498338fe88b2be`；从全新解压目录按 Enter 已进入游戏。`release/Android/WuVillageStreet-arm64-preview.apk` 使用独立包名 `io.keepingmoving.wuvillage.streetreview`。两包读回均为 WuVillageStreet、8 个模型及 199 个导航多边形。普通 Windows 预设中没有 art_review 资源。各包哈希在 `release/SHA256SUMS.txt`。
+
+实测记录包括 104 项规则、90 项原入口、77 项生活玩法、13 项原触控，街口窗口路线 33 项、角色 47 项、材质 17 个表面、桌面 HUD 各 19 项、模拟触控 HUD 34 项。16 项工程检查器用例和 8 项仓库检查器用例通过。采样、启动和重开时间见[性能分册](09_PERFORMANCE_SPEC.md)。
+
 ## 2026-12-08 · 吴家村美术管线审阅
 
 分支 `feat/wu-village-art-pipeline` 从试玩提交 `d57b285` 建立，Change ID 为 `establish-wu-village-art-pipeline`。本轮重新核实原件、基线实机和三项生产工具。[工具审计与实机图](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [范围与取舍](../openspec/changes/establish-wu-village-art-pipeline/design.md) · [实施计划](superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)
 
-仍可用 F5 启动原试玩。基线严格启动、65 项规则、90 项入口、10 项触控模拟、98 项窗口路线均已通过。首个美术关卡等待实施确认；随后在独立关卡制作六项资产并提交截图。全村推广另待用户认可，Android 真机待测。交接时应检查生活玩法分支的新提交和本地改动，再处理接口衔接。
+在当时的审阅基线，严格启动、65 项规则、90 项入口、10 项触控模拟、98 项窗口路线均通过。本节记录实施前状态；获准后的街口和生活玩法衔接见本页首节。
 
 ## 2026-12-08 · 《吴家村生存指南》0.2.0 村中生活
 

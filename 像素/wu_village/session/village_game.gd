@@ -45,6 +45,7 @@ enum Mode { TITLE, PLAYING, PANEL, PAUSE, GUIDE, CAPTURE, ENDING }
 
 @export var tuning: Tuning
 @export var village_navigation: NavigationMesh
+@export var player_visual: Script
 
 var mode := Mode.TITLE
 var state := Rules.new()
@@ -86,13 +87,13 @@ func _ready() -> void:
 			var key := InputEventKey.new()
 			key.keycode = PLAY_KEYS[action]
 			InputMap.action_add_event(action, key)
-	world = Map.new()
+	world = _make_map()
 	world.baked_navigation = village_navigation
 	add_child(world)
 	world.build(_mobile)
 	hud = HUD.new()
 	add_child(hud)
-	hud.build(_mobile)
+	_build_hud()
 	hud.chosen.connect(_queue)
 	_sound = Sound.new()
 	add_child(_sound)
@@ -103,6 +104,14 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_reset_input)
 
 
+func _make_map() -> Map:
+	return Map.new()
+
+
+func _build_hud() -> void:
+	hud.build(_mobile)
+
+
 func _spawn_people() -> void:
 	for old: Node3D in [player, farmer]:
 		if is_instance_valid(old):
@@ -111,7 +120,7 @@ func _spawn_people() -> void:
 	player = Tourist.new()
 	player.name = "Tourist"
 	add_child(player)
-	player.build(tuning)
+	player.build(tuning, player_visual)
 	player.relocate(world.start, 0.0)
 	_safe_at = world.start
 	_safe_heading = 0.0
@@ -353,7 +362,7 @@ func _title() -> void:
 func _start() -> void:
 	state = Rules.new()
 	_spawn_people()
-	world.dog.reset_pose(-0.55)
+	world.dog.reset_pose(world.dog_heading)
 	_sync_life_targets()
 	_set_mode(Mode.PLAYING)
 	if _mobile:

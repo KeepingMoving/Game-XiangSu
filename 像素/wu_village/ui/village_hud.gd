@@ -32,20 +32,26 @@ var _task_card: PanelContainer
 var _attention_card: PanelContainer
 var _money_card: PanelContainer
 var _fade: ColorRect
+var _street: Control
 
 
-func build(mobile: bool) -> void:
+func build(mobile: bool, street_skin := false) -> void:
 	_mobile = mobile
 	overlay = Control.new()
 	add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud = _full_control(overlay)
-	_build_hud()
+	if street_skin:
+		_build_street_hud()
+	else:
+		_build_hud()
 	if mobile:
 		touches = Touch.new()
 		touches.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hud.add_child(touches)
+		if street_skin:
+			touches.use_street_skin()
 		touches.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		touches.resized.connect(touches.update_safe_area)
 		touches.safe_area_changed.connect(_layout_mobile_hud)
@@ -55,6 +61,35 @@ func build(mobile: bool) -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(_fade)
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _build_street_hud() -> void:
+	var scene := load("res://wu_village/art_review/ui/street_hud.tscn") as PackedScene
+	_street = scene.instantiate()
+	_hud.add_child(_street)
+	_street.setup(_mobile)
+	_objective = _street.get_node("%Objective")
+	_help = _street.get_node("%Help")
+	_money = _street.get_node("%Money")
+	_debt = _street.get_node("%Debt")
+	_clock = _street.get_node("%Clock")
+	_attention = _street.get_node("%Attention")
+	_prompt = _street.get_node("%Prompt")
+	_prompt_frame = _street.get_node("%PromptFrame")
+	_toast = _street.get_node("%Toast")
+	_toast_title = _street.get_node("%ToastTitle")
+	_toast_message = _street.get_node("%ToastMessage")
+	_reticle = _street.get_node("%Reticle")
+
+
+func configure_street_map(bounds: Rect2, roads: Array[Rect2], buildings: Array[Rect2], places: Dictionary) -> void:
+	if _street:
+		_street.get_node("%StreetMap").configure(bounds, roads, buildings, places)
+
+
+func update_street_position(at: Vector3, forward: Vector3) -> void:
+	if _street:
+		_street.get_node("%StreetMap").move_player(at, forward)
 
 
 func _build_hud() -> void:
@@ -139,6 +174,9 @@ func _build_hud() -> void:
 
 
 func _layout_mobile_hud(padding: Vector4) -> void:
+	if _street:
+		_street.layout_mobile(padding)
+		return
 	_place(_task_card, Vector2.ZERO, Rect2(22 + padding.x, 18 + padding.y, 259, 0))
 	_place(_attention_card, Vector2(0.5, 0), Rect2(-132, 18 + padding.y, 264, 0))
 	_place(_money_card, Vector2(1, 0), Rect2(-245 - padding.z, 18 + padding.y, 223, 0))
@@ -159,8 +197,13 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 	_debt.text = "欠款  ¥%d" % state.debt
 	var time := state.minute()
 	_clock.text = "%02d:%02d" % [floori(time / 60.0), time % 60]
-	_stars.text = "★".repeat(state.heat) + "☆".repeat(4 - state.heat)
+	if _street:
+		_street.render_state(state)
+	else:
+		_stars.text = "★".repeat(state.heat) + "☆".repeat(4 - state.heat)
 	_attention.text = chasing if not chasing.is_empty() else ("不太懂规矩" if state.heat == 1 else "普通游客")
+	if _street and state.heat >= 2 and chasing.is_empty():
+		_attention.text = "村民正在关注"
 	_attention.add_theme_color_override("font_color", Color("#ffb08b") if state.heat > 0 else Style.MUTED)
 	_objective.text = "攒够 50 元车费"
 	match state.paper:
@@ -182,6 +225,18 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 		_help.text = "回柜台找吴姨交货" if state.errands.cargo_ready() else "登记小卖部旁货箱  %d/2" % state.errands.cargo_count()
 	elif state.has_sausage and state.debt == 0 and state.paper != RULES.Paper.IN_HAND:
 		_help.text = "去狗窝给大黄加餐"
+	if not _street:
+		_refresh_item_text(state)
+	_prompt.text = ("" if _mobile or _street else "E   ·   ") + aim
+	_prompt_frame.visible = show_world and not aim.is_empty()
+	_reticle.visible = show_world
+	_reticle.color = Style.GOLD if not aim.is_empty() else Color("#ffedc5b5")
+	if touches:
+		touches.visible = show_world
+		touches.has_target = not aim.is_empty()
+
+
+func _refresh_item_text(state: RULES) -> void:
 	var items := PackedStringArray()
 	if state.ticket:
 		items.append("离村车票")
@@ -192,13 +247,6 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 	_item.text = "   ·   ".join(items)
 	if state.drink_seconds > 0.0:
 		_item.text += ("\n" if not _item.text.is_empty() else "") + "饮料加速  %d 秒" % ceili(state.drink_seconds)
-	_prompt.text = ("" if _mobile else "E   ·   ") + aim
-	_prompt_frame.visible = show_world and not aim.is_empty()
-	_reticle.visible = show_world
-	_reticle.color = Style.GOLD if not aim.is_empty() else Color("#ffedc5b5")
-	if touches:
-		touches.visible = show_world
-		touches.has_target = not aim.is_empty()
 
 
 func tell(title: String, message: String, duration := 3.7) -> void:
@@ -278,7 +326,17 @@ func show_panel(kicker: String, title: String, body: String, options: Array,
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var card := _card(center, true)
 	card.custom_minimum_size.x = minf(570 if wide else 478, overlay.size.x - 54)
-	card.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, Style.INK, Color("#b0885c"), 22))
+	if _street:
+		card.theme = _street.theme
+		card.theme_type_variation = &"Paper"
+		card.remove_theme_stylebox_override("panel")
+		var padded := card.get_theme_stylebox("panel").duplicate() as StyleBox
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			padded.set_content_margin(side, 22.0)
+		card.add_theme_stylebox_override("panel", padded)
+		card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	else:
+		card.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, Style.INK, Color("#b0885c"), 22))
 	var column := _column(card, 10)
 	column.add_child(Style.text(kicker, 15, Style.RED))
 	column.add_child(Style.text(title, 31, Style.INK))
@@ -299,6 +357,14 @@ func show_panel(kicker: String, title: String, body: String, options: Array,
 
 func _action(parent: Control, value: String, action: StringName, primary := false) -> void:
 	var control := Style.button(value, primary)
+	if _street:
+		control.theme = _street.theme
+		control.theme_type_variation = &"PrimaryButton" if primary else &"Button"
+		for state: String in ["normal", "hover", "pressed"]:
+			control.remove_theme_stylebox_override(state)
+		control.add_theme_color_override("font_hover_color", Style.INK)
+		control.add_theme_color_override("font_pressed_color", Style.LIGHT)
+		control.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	parent.add_child(control)
 	control.pressed.connect(func() -> void: chosen.emit(action))
 	_active_buttons.append(control)

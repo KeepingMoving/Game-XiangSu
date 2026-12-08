@@ -16,6 +16,15 @@ var _limbs: Array[Node3D] = []
 var _animation := 0.0
 
 
+func bind_player_rig(parts: Array[Node3D]) -> void:
+	assert(parts.size() == 7)
+	_limbs.assign(parts.slice(0, 4))
+	carried = parts[4]
+	_water = parts[5] as MeshInstance3D
+	_energy = parts[6] as MeshInstance3D
+	assert(_water and _energy)
+
+
 func build(role: StringName) -> void:
 	material = Voxels.palette_material()
 	var shirt := Color("#c0ac8d")

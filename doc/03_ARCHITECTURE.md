@@ -1,5 +1,7 @@
 # 03 · 架构与依赖
 
+独立[街口入口](../像素/wu_village/art_review/street_game.gd)通过地图和 HUD 构造方法组装[可编辑街景](../像素/wu_village/art_review/street_world.tscn)。控制器持有运动、目标判断、碰撞层与状态；角色视觉适配器只交出肢体和挂点。场景拥有灯光、宣传栏、道路与独立烘焙导航。HUD 从既有状态取数，小地图读取地图生成的实际脚印、目标和玩家朝向。普通导出与街口导出使用各自入口和资源过滤。
+
 ## 吴家村首切片
 
 [主场景](../像素/wu_village/world/village.tscn)由 [VillageGame](../像素/wu_village/session/village_game.gd) 组装世界、角色、双端输入、HUD 和声音。每局重新实例化玩家与追捕者并重建数据状态。静态村庄和烘焙导航由入口复用，回合中单独恢复可见甘蔗。规则在 RefCounted 对象内提交，UI、导航与音画仅提交意图或消费结果。

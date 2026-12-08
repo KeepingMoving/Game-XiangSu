@@ -12,7 +12,7 @@ var _arm: SpringArm3D
 var _model: Person
 
 
-func build(values: Tuning) -> void:
+func build(values: Tuning, visual: Script = null) -> void:
 	tuning = values
 	collision_layer = 2
 	collision_mask = 1
@@ -26,7 +26,10 @@ func build(values: Tuning) -> void:
 	add_child(collider)
 	_model = Person.new()
 	add_child(_model)
-	_model.build(&"player")
+	if visual:
+		_model.bind_player_rig(visual.build_player(_model))
+	else:
+		_model.build(&"player")
 	_head = Node3D.new()
 	_head.position.y = 1.52
 	add_child(_head)
@@ -98,6 +101,10 @@ func drink(energy: bool) -> void:
 
 func facing() -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, yaw)
+
+
+func body_facing() -> Vector3:
+	return -_model.global_transform.basis.z
 
 
 func camera_clearance() -> float:

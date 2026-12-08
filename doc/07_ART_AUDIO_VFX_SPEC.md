@@ -1,8 +1,10 @@
 # 07 · 美术、音频与特效
 
+吴家村从[项目美术 Skill](../.agents/skills/wu-village-art-pipeline/SKILL.md)进入生产。街口的 BLEND 源、GLB、配色、脚本、九宫格、肖像、场景和取证机位见[资产清单](design/wu-village-v1.3/street-assets.md)。评审阶段将局部补光、观察角度和遮挡修改与[实拍前后图](audits/WU_VILLAGE_STREET_REVIEW.md)共同交接。
+
 ## 吴家村美术生产筹备
 
-工具、真实小卖部机位和六维差距已在试玩提交 `d57b285` 上核对。[2026-12-08 审计](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [待审街口方案](../openspec/changes/establish-wu-village-art-pipeline/design.md)
+工具、真实小卖部机位和六维差距已在试玩提交 `d57b285` 上核对。[2026-12-08 审计](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [街口设计](../openspec/changes/establish-wu-village-art-pipeline/design.md)
 
 ## 吴家村首切片
 

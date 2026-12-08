@@ -1,6 +1,6 @@
 # 吴家村美术管线与首个街口的实施计划
 
-状态为 Proposed，等待用户确认实施。Change ID 为 `establish-wu-village-art-pipeline`。范围和架构取舍见[技术设计](../../../openspec/changes/establish-wu-village-art-pipeline/design.md)，状态以[任务清单](../../../openspec/changes/establish-wu-village-art-pipeline/tasks.md)为准。
+用户已确认实施，街口已进入视觉试玩评审。Change ID 为 `establish-wu-village-art-pipeline`。范围和架构取舍见[技术设计](../../../openspec/changes/establish-wu-village-art-pipeline/design.md)，状态以[任务清单](../../../openspec/changes/establish-wu-village-art-pipeline/tasks.md)为准。[同机位实拍与评审](../../audits/WU_VILLAGE_STREET_REVIEW.md)
 
 ## 从 GDD 到验收
 

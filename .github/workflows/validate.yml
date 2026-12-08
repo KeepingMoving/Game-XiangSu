@@ -64,6 +64,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_touch_preview.gd -- --touch-preview
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify playable street, materials, actors and HUD
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -euo pipefail
+          run_test() {
+            local name="$1"
+            shift
+            local log="$RUNNER_TEMP/street-$name.log"
+            "$@" 2>&1 | tee "$log"
+            if grep -Eq '^(SCRIPT ERROR|ERROR|FATAL ERROR|USER ERROR):' "$log"; then
+              return 1
+            fi
+            grep -Eq '^STREET[ _].*, 0 failures[[:space:]]*$' "$log"
+          }
+          headless=("$GODOT_BIN" --headless --fixed-fps 60 --path ./像素 --script)
+          review=res://wu_village/art_review/tests
+          run_test route "${headless[@]}" res://wu_village/tests/test_street_route.gd
+          run_test materials "${headless[@]}" "$review/test_street_materials.gd"
+          run_test actors "${headless[@]}" "$review/test_street_actors.gd"
+          window=(xvfb-run -a --server-args="-screen 0 1600x900x24" "$GODOT_BIN"
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path ./像素)
+          run_test desktop "${window[@]}" --resolution 1280x720 --script "$review/test_street_hud.gd" \
+            -- "--world-shot=$RUNNER_TEMP/street-desktop.png"
+          run_test touch "${window[@]}" --resolution 1560x720 --script "$review/test_street_hud.gd" \
+            -- --touch-preview "--world-shot=$RUNNER_TEMP/street-touch.png"
       - name: Verify launch and failure handling on fixtures
         shell: pwsh
         run: ./tools/test_project_check.ps1

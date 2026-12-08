@@ -1,5 +1,7 @@
 # 06 · 界面与交互
 
+独立街口使用[可编辑 HUD 场景](../像素/wu_village/art_review/ui/street_hud.tscn)。任务、现金、欠款、时钟、四星与持物均由原状态驱动。图标和头像属于表现资源；原输入模块接收两端的移动、视角和交互意图。桌面四种画布及触点实测结果见[画面审查](audits/WU_VILLAGE_STREET_REVIEW.md)。
+
 吴家村以 1280 × 720 为逻辑基准，使用 `canvas_items` 与 `expand`。桌面 WASD 移动、鼠标转镜、Shift 冲刺、空格跳跃、E 互动、Tab 村规、Esc 暂停。风险确认的键盘焦点默认指向取消。普通回执不拦截移动。
 
 Android 横屏启用固定左摇杆、右侧空白区域滑镜头和右侧动作键。触点首次按下时只归属一个区域。应用失焦、切换布局、离开场景或释放对应手指都清理旧意图。Android 上的触点、刘海安全区、旋转与系统返回仍需真机确认。[触控 HUD](../像素/wu_village/ui/touch_hud.gd) · [测试记录](08_TESTING_SPEC.md)

@@ -11,8 +11,10 @@ const SIGN_FONT := preload("res://wu_village/ui/village_font.tres")
 @export var director_at := Vector3(4.8, 0, 3.8)
 @export var station_at := Vector3(7.1, 0, 8.8)
 @export var shop_at := Vector3(7.6, 0, -8.35)
+@export var shop_work_at := Vector3(12.85, 0, -4.9)
 @export var cane_at := Vector3(-6.8, 0, -12.2)
 @export var dog_at := Vector3(-13.05, 0, 6.28)
+@export var dog_heading := -0.55
 @export var baked_navigation: NavigationMesh
 
 var targets: Dictionary[StringName, Vector3] = {}
@@ -25,6 +27,8 @@ var _geometry: Node3D
 var _mesh: Voxels
 var _material := Voxels.palette_material()
 var _rng := RandomNumberGenerator.new()
+var minimap_roads: Array[Rect2] = []
+var minimap_buildings: Array[Rect2] = []
 
 
 func build(mobile: bool) -> void:
@@ -42,8 +46,7 @@ func build(mobile: bool) -> void:
 	_mesh = Voxels.new()
 	_building(Vector3(8.2, 0, 1.15), 7.0, 5.0, 2.8, Color("#a06851"))
 	_plate(Vector3(7.25, 2.50, 3.76), "吴家村  村委服务点", 4.35, 0.56, Color("#754634"))
-	_building(Vector3(8.5, 0, -12.4), 7.8, 6.0, 3.0, Color("#a16a53"), true)
-	_plate(Vector3(8.5, 2.89, -8.07), "吴家村小卖部", 5.2, 0.74, Color("#d6b086"), Color("#873d35"))
+	_shop_building()
 	_building(Vector3(-8.5, 0, -3.6), 6.5, 5.0, 3.0, Color("#935b48"))
 	_building(Vector3(-16.7, 0, -25.6), 5.8, 5.8, 3.15, Color("#aa7861"))
 	_building(Vector3(10.2, 0, -25.0), 6.1, 6.0, 3.4, Color("#a87456"))
@@ -111,7 +114,7 @@ func _build_local_life() -> void:
 	_life_point(&"cargo_a", Vector3(5.22, 0, -7.3), "甲号货箱", true)
 	_life_point(&"cargo_b", Vector3(11.63, 0, -6.9), "乙号货箱", true)
 	_life_point(&"work_a", Vector3(-5.45, 0, -16.95), "甘蔗地村务点")
-	_life_point(&"work_b", Vector3(12.85, 0, -4.9), "小卖部村务点")
+	_life_point(&"work_b", shop_work_at, "小卖部村务点")
 	_life_point(&"work_c", Vector3(2.0, 0, -20.05), "老槐树村务点")
 
 
@@ -139,7 +142,7 @@ func _dog_yard() -> void:
 	dog.position = dog_at
 	add_child(dog)
 	dog.build()
-	dog.reset_pose(-0.55)
+	dog.reset_pose(dog_heading)
 
 
 func _life_point(id: StringName, at: Vector3, label_text: String, cargo := false) -> void:
@@ -214,6 +217,7 @@ func _terrain() -> void:
 	for position: Vector3 in [Vector3(0, -0.003, -8), Vector3(-15.8, -0.003, -8.0), Vector3(6.9, -0.003, -2.85)]:
 		var width := 5.4 if position.x == 0.0 else (2.9 if position.x < 0.0 else 5.2)
 		var length := 52.0 if position.x == 0.0 else (35.0 if position.x < 0.0 else 29.0)
+		minimap_roads.append(Rect2(position.x - width / 2, position.z - length / 2, width, length))
 		_box(position, Vector3(width, 0.014, length), Color("#a09582"))
 		for patch in 340:
 			var at := position + Vector3(_rng.randf_range(-width / 2.08, width / 2.08),
@@ -223,6 +227,7 @@ func _terrain() -> void:
 			_box(at, Vector3(_rng.randf_range(0.04, 0.42), 0.004, _rng.randf_range(0.06, 0.45)),
 				_tint(Color("#a09582"), 0.14))
 	for z: float in [-19.2, 0.0, 10.4]:
+		minimap_roads.append(Rect2(-16.1, z - 1.9, 22, 3.8))
 		_box(Vector3(-5.1, 0.009, z), Vector3(22.0, 0.014, 3.8), Color("#a09582"))
 		for patch in 210:
 			var at := Vector3(_rng.randf_range(-15.9, 5.6), 0.018, z + _rng.randf_range(-1.8, 1.8))
@@ -258,7 +263,13 @@ func _terrain() -> void:
 				_tint(Color("#837765"), 0.15))
 
 
+func _shop_building() -> void:
+	_building(Vector3(8.5, 0, -12.4), 7.8, 6.0, 3.0, Color("#a16a53"), true)
+	_plate(Vector3(8.5, 2.89, -8.07), "吴家村小卖部", 5.2, 0.74, Color("#d6b086"), Color("#873d35"))
+
+
 func _building(origin: Vector3, width: float, depth: float, height: float, brick: Color, awning := false) -> void:
+	minimap_buildings.append(Rect2(origin.x - width / 2, origin.z - depth / 2, width, depth))
 	var front := origin.z + depth / 2.0
 	_box(origin + Vector3(0, height / 2.0, 0), Vector3(width, height, depth), brick.darkened(0.18))
 	_collision(origin + Vector3(0, height / 2.0, 0), Vector3(width, height, depth))
@@ -391,8 +402,7 @@ func _walls_and_props() -> void:
 	var poles: Array[Vector3] = [Vector3(3.1, 0, 7.8), Vector3(3.4, 0, -4.7), Vector3(3.6, 0, -16.6)]
 	for index in poles.size():
 		var at := poles[index]
-		_box(at + Vector3.UP * 2.6, Vector3(0.16, 5.2, 0.15), Color("#7e725f"))
-		_box(at + Vector3.UP * 4.80, Vector3(0.72, 0.09, 0.10), Color("#70604d"))
+		_pole(at)
 		_collision(at + Vector3.UP * 2.6, Vector3(0.16, 5.2, 0.15))
 		for side: float in [-1.0, 1.0]:
 			_box(at + Vector3(0.26 * side, 4.90, 0), Vector3(0.11, 0.14, 0.12), Color("#827f73"))
@@ -404,6 +414,11 @@ func _walls_and_props() -> void:
 	_box(bench + Vector3(0, 0.51, 0), Vector3(1.83, 0.095, 0.44), Color("#98734f"))
 	_crate(Vector3(5.7, 0, 4.48), 0.41)
 	_crate(Vector3(-4.77, 0, -6.14), 0.54)
+
+
+func _pole(at: Vector3) -> void:
+	_box(at + Vector3.UP * 2.6, Vector3(0.16, 5.2, 0.15), Color("#7e725f"))
+	_box(at + Vector3.UP * 4.80, Vector3(0.72, 0.09, 0.10), Color("#70604d"))
 
 
 func _wire(from: Vector3, to: Vector3) -> void:
@@ -494,9 +509,10 @@ func _box(at: Vector3, size: Vector3, color: Color, basis := Basis.IDENTITY) -> 
 	_mesh.box(at, size, color, basis)
 
 
-func _collision(at: Vector3, size: Vector3) -> void:
+func _collision(at: Vector3, size: Vector3, yaw := 0.0) -> void:
 	var body := StaticBody3D.new()
 	body.position = at
+	body.rotation.y = yaw
 	body.collision_layer = 1
 	body.collision_mask = 0
 	var shape := CollisionShape3D.new()
