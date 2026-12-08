@@ -1,5 +1,9 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 作者 GDD v2.0 的细化稿
+
+[GDD v2.1 讨论稿](design/wu-village-workshop/GDD_v2.1-review.md)保留作者的开放式多日生活方向，在 Q01–Q03 补齐操作、接手、归责和隔日反馈；G4 单列鱼塘与开席。先读稿首的三种纸测，再按 Q01 的同初态推演比较帮助、缺席和中退。待用户选择首测方向，后续正式需求与游戏实现分别立项。
+
 ## 2026-12-08 · 核心重构策划工作流
 
 从[策划工作台](design/wu-village-workshop/README.md)按问题选角色。基线为 GDD v1.3 与正式村庄 0.7.2，当前阶段在分册中比较生活模拟、多解任务与系统喜剧的纸面方案。可从[湿账页的三个方向](design/wu-village-workshop/events.md)继续推演。人物亲缘、自主作息与记忆持久化待用户选定。工作流改动可用 `git log -1 -- .agents/skills/wu-village-creative-director` 定位。[上游版本、兼容性及试跑](design/wu-village-workshop/audit.md)
