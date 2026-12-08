@@ -44,10 +44,10 @@ def frames():
 
 
 def icon_atlas():
-    atlas = Image.new("RGBA", (160, 60))
+    atlas = Image.new("RGBA", (160, 80))
     names = ["star", "star_empty", "cash", "clock", "goal", "receipt", "paper", "ticket",
              "cane", "sausage", "drink", "interact", "jump", "sprint", "guide", "pause",
-             "director", "shop", "station", "tree", "dog", "arrow", "water", "check"]
+             "director", "shop", "station", "tree", "dog", "arrow", "water", "check", "hall"]
     for i, name in enumerate(names):
         sprite = Image.new("RGBA", (20, 20))
         d = ImageDraw.Draw(sprite)
@@ -140,6 +140,11 @@ def icon_atlas():
                 poly([(1,8),(4,4),(15,4),(19,8),(18,10),(2,10)],
                      BLUE if name == "shop" else RED)
                 rect((8,11,11,16), SHADOW)
+        elif name == "hall":
+            rect((3,9,16,16), "#ad6751", INK)
+            poly([(1,5),(4,7),(8,4),(12,4),(16,7),(19,5),(18,10),(2,10)], "#66666a")
+            rect((8,11,11,16), SHADOW)
+            line([(4,17),(15,17)], IVORY, 2)
         elif name == "tree":
             rect((8,11,11,17), SHADOW, INK)
             poly([(2,11),(3,6),(6,5),(7,2),(12,2),(14,5),(16,5),(18,10),(15,13),(5,13)], LEAF)

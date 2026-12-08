@@ -3,9 +3,14 @@ extends Control
 const Icons = preload("res://wu_village/art_review/ui/street_icons.gd")
 const RESOLUTION := 144
 const RIM := 6
+const PLACE_NAMES := {
+	&"director": "村委", &"station": "车站", &"cane": "甘蔗地", &"shop": "小卖部",
+	&"tree": "槐树广场", &"dog": "大黄狗窝", &"hall": "吴氏祠堂",
+}
 var _bounds := Rect2()
 var _player := Vector3.ZERO
 var _direction := Vector3.FORWARD
+var _places: Dictionary = {}
 
 
 func _ready() -> void:
@@ -15,6 +20,7 @@ func _ready() -> void:
 
 func configure(bounds: Rect2, roads: Array[Rect2], buildings: Array[Rect2], places: Dictionary) -> void:
 	_bounds = bounds
+	_places = places
 	visible = bounds.has_area() and not roads.is_empty()
 	if not visible:
 		return
@@ -66,6 +72,18 @@ func project_world(at: Vector3) -> Vector2:
 
 
 func move_player(at: Vector3, forward: Vector3) -> void:
+	if _player.is_equal_approx(at) and _direction.is_equal_approx(forward):
+		return
+	if _places.has(&"hall") and at.distance_squared_to(_player) > 0.000001:
+		var nearest := 36.0
+		var caption := "吴家村"
+		for id: StringName in _places:
+			var mark: Vector3 = _places[id]
+			var distance := Vector2(at.x - mark.x, at.z - mark.z).length_squared()
+			if distance < nearest:
+				nearest = distance
+				caption = PLACE_NAMES[id]
+		%VillageName.text = caption
 	_player = at
 	_direction = forward
 	_place_arrow()

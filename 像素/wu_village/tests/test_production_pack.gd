@@ -1,0 +1,44 @@
+extends SceneTree
+
+const ENTRY := "res://wu_village/world/village.tscn"
+const PRODUCTION_MAP := "res://wu_village/production/production_map.gd"
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, reason: String) -> void:
+	if not ok:
+		failures += 1
+		printerr("FAIL production export: ", reason)
+
+
+func _run() -> void:
+	var entry: String = ProjectSettings.get_setting_with_override("application/run/main_scene")
+	_check(entry == ENTRY, "selected main scene is " + entry)
+	var packed := ResourceLoader.load(entry) as PackedScene
+	_check(packed != null, "the selected scene can be loaded from this pack")
+	if packed:
+		var game := packed.instantiate()
+		root.add_child(game)
+		await physics_frame
+		_check(game.name == &"WuVillage", "expected the production scene root")
+		var world := game.get("world") as Node
+		var map_script := world.get_script() as Script if world else null
+		_check(map_script != null and map_script.resource_path == PRODUCTION_MAP,
+			"the entry must mount the production map")
+		if world:
+			for landmark in ["ShopExterior", "VillageStation", "AncestralHall", "DogKennel", "SquareHens"]:
+				_check(world.has_node(NodePath(landmark)), "missing the authored landmark " + landmark)
+		var portrait := game.find_child("Portrait", true, false) as TextureRect
+		_check(portrait != null and portrait.texture != null, "missing the live HUD portrait")
+		for model in ["char_tourist", "char_dahuang", "env_shop", "env_locust", "env_lane",
+				"env_cottage", "env_ridge", "env_broadcast"]:
+			var path := "res://wu_village/art_review/models/%s.glb" % model
+			_check(ResourceLoader.exists(path), "missing " + path)
+		game.queue_free()
+		await process_frame
+	print("PRODUCTION PACK: %s, %d failures" % [entry, failures])
+	quit(1 if failures else 0)

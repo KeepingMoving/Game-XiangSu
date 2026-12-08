@@ -1,6 +1,6 @@
 # Game-XiangSu · 像素
 
-在 Godot 项目管理器选中 **吴家村生存指南**，点击 **运行**，已打开编辑器时按 **F5**。标题背景里，吴姨在掉漆的蓝棚下摇扇，大黄侧坐在系红绸的老槐树前。选择「进入吴家村」后，从服务点找吴主任接报纸，沿路走到蓝棚下交给吴姨。[游戏实拍](doc/audits/WU_VILLAGE_STREET_REVIEW.md)
+在 Godot 项目管理器选中 **吴家村生存指南**，点击 **运行**，或在编辑器按 **F5**。普通 Windows 和 Android 预设均进入正式村庄 0.3.0。按 Enter 入村，WASD 移动，鼠标转镜，E 互动。找吴主任接报，去蓝棚下找吴姨交报，回村委买票后在客车站上车。向西可到甘蔗地，沿北巷能看到吴氏祠堂。[全村实拍和可编辑资产](doc/audits/WU_VILLAGE_PRODUCTION.md)
 
 用 Godot 4.7.2 标准版导入 [项目文件](像素/project.godot)。在 PowerShell 7 中，将 `GODOT_BIN` 指向本机 Godot 可执行文件，从仓库根运行以下命令。
 
@@ -9,7 +9,7 @@
 ./tools/check_project.ps1
 ```
 
-若要对照旧美术，在编辑器打开[原村庄场景](像素/wu_village/world/village.tscn)，按 **F6** 运行当前场景。
+单独复核午后样板时打开[街口关卡](像素/wu_village/art_review/street.tscn)按 F6，早期美术留在[历史村庄](像素/wu_village/world/classic_village.tscn)。
 
 - [接手当前工作](doc/11_CODEX_HANDOFF.md)
 - [项目设计与工程文档](doc/README.md)

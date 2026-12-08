@@ -25,7 +25,8 @@ func _run() -> void:
 	await _frames(12)
 	root.size = SAMPLE_SIZE
 	await _frames(12)
-	game = (load("res://wu_village/art_review/street.tscn") as PackedScene).instantiate()
+	var entry: String = ProjectSettings.get_setting_with_override("application/run/main_scene")
+	game = (load(entry) as PackedScene).instantiate()
 	root.add_child(game)
 	await _frames(20)
 	await _click(0)
@@ -46,6 +47,8 @@ func _run() -> void:
 		var yaw := -0.25 + 0.58 * sin(phase)
 		game.player.turn(Vector2(game.player.yaw - yaw, 0))
 	_finish_sample("street")
+	if "--whole-village" in OS.get_cmdline_user_args():
+		await _tour_landmarks()
 	capture_chase = true
 	# Build each chase through the existing confirmation; sample only active pursuit.
 	var timeout := Time.get_ticks_msec() + 180000
@@ -76,6 +79,23 @@ func _run() -> void:
 	print("STREET_PERFORMANCE ", JSON.stringify(result))
 	game.free()
 	quit(1 if failures else 0)
+
+
+func _tour_landmarks() -> void:
+	var views := [Vector4(4, 0.04, 11.5, -1.40), Vector4(-4.3, 0.04, -9.45, 0.84),
+		Vector4(-14.1, 0.04, 3.47, 1.91), Vector4(10.48, 0.04, -19.8, 0.04),
+		Vector4(13.46, 0.04, -4.9, -0.52), Vector4(0.4, 0.04, 8.5, -0.82)]
+	game._start()
+	var limit := Time.get_ticks_msec() + 90000
+	for i in views.size():
+		var pose: Vector4 = views[i]
+		game.player.relocate(Vector3(pose.x, pose.y, pose.z), pose.w)
+		var until_ms := DURATION * 1000.0 * (i + 1) / views.size()
+		while sampled_ms < until_ms and Time.get_ticks_msec() < limit:
+			await physics_frame
+			var yaw := pose.w + sin(sampled_ms * 0.0009) * 0.43
+			game.player.turn(Vector2(game.player.yaw - yaw, 0))
+	_finish_sample("village")
 
 
 func _release_pointer() -> void:

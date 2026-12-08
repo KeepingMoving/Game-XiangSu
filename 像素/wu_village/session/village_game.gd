@@ -46,6 +46,7 @@ enum Mode { TITLE, PLAYING, PANEL, PAUSE, GUIDE, CAPTURE, ENDING }
 @export var tuning: Tuning
 @export var village_navigation: NavigationMesh
 @export var player_visual: Script
+@export var farmer_visual: Script
 
 var mode := Mode.TITLE
 var state := Rules.new()
@@ -127,7 +128,7 @@ func _spawn_people() -> void:
 	farmer = Farmer.new()
 	farmer.name = "Farmer"
 	add_child(farmer)
-	farmer.build(world.farmer_start, tuning)
+	farmer.build(world.farmer_start, tuning, farmer_visual)
 
 
 func _physics_process(delta: float) -> void:

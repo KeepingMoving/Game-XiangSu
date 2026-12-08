@@ -1,5 +1,6 @@
 # 编辑器缓存与本地输出
 .godot/
+__pycache__/
 *.log
 .DS_Store
 Thumbs.db

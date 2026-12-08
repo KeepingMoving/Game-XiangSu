@@ -6,6 +6,9 @@ const Tuning = preload("res://wu_village/session/village_tuning.gd")
 const TargetFinder = preload("res://wu_village/player/target_finder.gd")
 const FONT = preload("res://wu_village/ui/village_font.tres")
 
+signal chase_started
+signal player_captured
+
 var rules: ChaseRules
 var _tuning: Tuning
 var _agent: NavigationAgent3D
@@ -18,7 +21,7 @@ var _unreachable := false
 var _tag: Label3D
 
 
-func build(home: Vector3, values: Tuning) -> void:
+func build(home: Vector3, values: Tuning, visual: Script = null) -> void:
 	_home = home
 	_tuning = values
 	rules = ChaseRules.new(values)
@@ -37,7 +40,8 @@ func build(home: Vector3, values: Tuning) -> void:
 	_agent.path_desired_distance = 0.45
 	_agent.target_desired_distance = 0.74
 	add_child(_agent)
-	_model = Person.new()
+	_model = visual.new() as Person if visual else Person.new()
+	assert(_model, "Farmer visual must extend villager_model.gd")
 	add_child(_model)
 	_model.build(&"farmer")
 	_model.rotation.y = PI * 0.88
@@ -62,6 +66,7 @@ func start_chase(player: Vector3) -> void:
 	_unreachable = false
 	rules.start()
 	_tag.show()
+	chase_started.emit()
 
 
 func stop_chase() -> void:
@@ -85,6 +90,7 @@ func tick(delta: float, player: Vector3, heat := 2) -> StringName:
 	var result := rules.advance(delta, visible, toward.length(), _unreachable)
 	if result == &"captured":
 		_tag.hide()
+		player_captured.emit()
 		return result
 	if result == &"chasing":
 		_stalled = 0.0

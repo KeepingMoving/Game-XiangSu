@@ -33,6 +33,7 @@ var _attention_card: PanelContainer
 var _money_card: PanelContainer
 var _fade: ColorRect
 var _street: Control
+var _attention_color := Color.TRANSPARENT
 
 
 func build(mobile: bool, street_skin := false) -> void:
@@ -204,7 +205,10 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 	_attention.text = chasing if not chasing.is_empty() else ("不太懂规矩" if state.heat == 1 else "普通游客")
 	if _street and state.heat >= 2 and chasing.is_empty():
 		_attention.text = "村民正在关注"
-	_attention.add_theme_color_override("font_color", Color("#ffb08b") if state.heat > 0 else Style.MUTED)
+	var color := Color("#ffb08b") if state.heat > 0 else Style.MUTED
+	if color != _attention_color:
+		_attention_color = color
+		_attention.add_theme_color_override("font_color", color)
 	_objective.text = "攒够 50 元车费"
 	match state.paper:
 		RULES.Paper.AVAILABLE: _help.text = "找吴主任接送报委托"

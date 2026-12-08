@@ -12,7 +12,11 @@ func _bake() -> void:
 	var street := OS.get_cmdline_user_args().has("--street")
 	var world: WorldMap
 	var output := OUTPUT
-	if street:
+	if OS.get_cmdline_user_args().has("--production"):
+		var scene: PackedScene = load("res://wu_village/production/production_world.tscn")
+		world = scene.instantiate() as WorldMap
+		output = "res://wu_village/production/walkable.tres"
+	elif street:
 		var scene: PackedScene = load("res://wu_village/art_review/street_world.tscn")
 		world = scene.instantiate() as WorldMap
 		output = "res://wu_village/art_review/street_walkable.tres"

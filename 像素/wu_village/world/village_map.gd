@@ -13,6 +13,7 @@ const SIGN_FONT := preload("res://wu_village/ui/village_font.tres")
 @export var station_at := Vector3(7.1, 0, 8.8)
 @export var shop_at := Vector3(7.6, 0, -8.35)
 @export var shop_work_at := Vector3(12.85, 0, -4.9)
+@export var tree_work_at := Vector3(2.0, 0, -20.05)
 @export var cane_at := Vector3(-6.8, 0, -12.2)
 @export var dog_at := Vector3(-13.05, 0, 6.28)
 @export var dog_heading := -0.55
@@ -50,7 +51,7 @@ func build(mobile: bool) -> void:
 	_shop_building()
 	_building(Vector3(-8.5, 0, -3.6), 6.5, 5.0, 3.0, Color("#935b48"))
 	_building(Vector3(-16.7, 0, -25.6), 5.8, 5.8, 3.15, Color("#aa7861"))
-	_building(Vector3(10.2, 0, -25.0), 6.1, 6.0, 3.4, Color("#a87456"))
+	_ancestral_site()
 	_building(Vector3(-3.5, 0, -27.0), 6.4, 6.3, 3.15, Color("#b08461"))
 	_building(Vector3(-19.7, 0, 6.2), 5.2, 6.8, 3.05, Color("#ad805d"))
 	_shop_front()
@@ -64,8 +65,6 @@ func build(mobile: bool) -> void:
 	_tree(Vector3(15.8, 0, -27.0), 1.05, false)
 	_tree(Vector3(-5.5, 0, -23.5), 0.70, false)
 	_plate(Vector3(-3.5, 1.65, 1.7), "甘蔗地  ←", 1.85, 0.45, Color("#dbc497"), Color("#553c29"), true)
-	_plate(Vector3(5.1, 1.68, 7.2), "末班车  18:00", 2.7, 0.54, Color("#d8bd8a"), Color("#573a2e"), true)
-	_plate(Vector3(5.1, 1.11, 7.2), "车票  50 元", 1.43, 0.47, Color("#914d39"), Color("#fff0cd"))
 	_plate(Vector3(0, 3.9, -22.0), "吴 家 村", 4.5, 0.72, Color("#644532"))
 	_box(Vector3(-2.50, 1.95, -22.0), Vector3(0.25, 3.9, 0.23), Color("#6f513d"))
 	_box(Vector3(2.50, 1.95, -22.0), Vector3(0.25, 3.9, 0.23), Color("#6f513d"))
@@ -116,7 +115,7 @@ func _build_local_life() -> void:
 	_life_point(&"cargo_b", Vector3(11.63, 0, -6.9), "乙号货箱", true)
 	_life_point(&"work_a", Vector3(-5.45, 0, -16.95), "甘蔗地村务点")
 	_life_point(&"work_b", shop_work_at, "小卖部村务点")
-	_life_point(&"work_c", Vector3(2.0, 0, -20.05), "老槐树村务点")
+	_life_point(&"work_c", tree_work_at, "老槐树村务点")
 
 
 func _dog_yard() -> void:
@@ -268,6 +267,10 @@ func _service_building() -> void:
 	_building(Vector3(8.2, 0, 1.15), 7.0, 5.0, 2.8, Color("#a06851"))
 
 
+func _ancestral_site() -> void:
+	_building(Vector3(10.2, 0, -25.0), 6.1, 6.0, 3.4, Color("#a87456"))
+
+
 func _shop_building() -> void:
 	_building(Vector3(8.5, 0, -12.4), 7.8, 6.0, 3.0, Color("#a16a53"), true)
 	_plate(Vector3(8.5, 2.89, -8.07), "吴家村小卖部", 5.2, 0.74, Color("#d6b086"), Color("#873d35"))
@@ -377,6 +380,8 @@ func _stalk(mesh: Voxels, at: Vector3, height: float, featured: bool) -> void:
 
 
 func _bus() -> void:
+	_plate(Vector3(5.1, 1.68, 7.2), "末班车  18:00", 2.7, 0.54, Color("#d8bd8a"), Color("#573a2e"), true)
+	_plate(Vector3(5.1, 1.11, 7.2), "车票  50 元", 1.43, 0.47, Color("#914d39"), Color("#fff0cd"))
 	var at := Vector3(10.9, 0, 10.7)
 	_box(at + Vector3(0, 1.05, 0), Vector3(2.65, 1.32, 4.26), Color("#c8b487"))
 	_box(at + Vector3(0, 2.02, 0), Vector3(2.65, 0.76, 4.12), Color("#546367"))

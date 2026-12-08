@@ -4,7 +4,7 @@ const SHEET = preload("res://wu_village/art_review/ui/street_icons.png")
 const NAMES: Array[StringName] = [
 	&"star", &"star_empty", &"cash", &"clock", &"goal", &"receipt", &"paper", &"ticket",
 	&"cane", &"sausage", &"drink", &"interact", &"jump", &"sprint", &"guide", &"pause",
-	&"director", &"shop", &"station", &"tree", &"dog", &"arrow", &"water", &"check"
+	&"director", &"shop", &"station", &"tree", &"dog", &"arrow", &"water", &"check", &"hall"
 ]
 static var _textures: Dictionary[StringName, AtlasTexture] = {}
 

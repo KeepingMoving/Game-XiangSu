@@ -971,10 +971,10 @@ def reset():
     bpy.context.preferences.filepaths.save_version = 0
 
 
-def build_asset(name, model_dir, source_dir):
+def build_asset(name, model_dir, source_dir, builder=None, material_factory=make_material):
     reset()
     geometry = Geometry()
-    BUILDERS[name](geometry)
+    (builder or BUILDERS[name])(geometry)
     materials = {}
     for label, (positions, faces, colors, _) in geometry.groups.items():
         if not positions:
@@ -989,7 +989,7 @@ def build_asset(name, model_dir, source_dir):
         bpy.context.collection.objects.link(obj)
         finish = geometry.finishes[label]
         if finish not in materials:
-            materials[finish] = make_material(finish)
+            materials[finish] = material_factory(finish)
         mesh.materials.append(materials[finish])
     objects = list(bpy.context.scene.objects)
     for obj in objects:

@@ -4,7 +4,7 @@
 |---|---|---|
 | [project.godot](../像素/project.godot) | `config_version` | 5，Godot 项目文件格式版本。引擎的精确构建另由工具版本文件固定。 |
 | application | `config/name`、`config/icon` | “吴家村生存指南”和 `res://icon.svg`。图标须能载入为有效纹理。 |
-| application | `config/features`、`run/main_scene` | 4.7、GL Compatibility。项目管理器和编辑器默认运行[街口](../像素/wu_village/art_review/street.tscn)；普通 Windows、Android 预设运行[原村庄](../像素/wu_village/world/village.tscn)。 |
+| application | `config/features`、`run/main_scene` | 4.7、GL Compatibility。项目管理器、编辑器和普通 Windows/Android 运行[正式村庄](../像素/wu_village/world/village.tscn)。单独的 `street_review` 特性选择[已认可的街口样板](../像素/wu_village/art_review/street.tscn)。 |
 | autoload、editor_plugins | `Zaohua`、`enabled` | 分别注册造化运行时节点和编辑器插件。插件提供的六项 `zaohua/capabilities/*` 开关默认关闭。[模块索引](04_MODULE_INDEX.md) |
 | display | `window/stretch/mode`、`window/stretch/aspect` | `canvas_items` 与 `expand`。 |
 | physics | `3d/physics_engine` | `Jolt Physics`。玩家、NPC 和环境分层，单位为米。[碰撞与依赖](03_ARCHITECTURE.md) |

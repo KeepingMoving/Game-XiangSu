@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://wu_village/art_review/street_world.tscn" id="1"]
+[ext_resource type="Script" path="res://wu_village/production/production_map.gd" id="2"]
+[ext_resource type="PackedScene" path="res://wu_village/production/station.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://wu_village/production/models/env_hall.glb" id="4"]
+[ext_resource type="PackedScene" path="res://wu_village/production/models/env_kennel.glb" id="5"]
+[ext_resource type="PackedScene" path="res://wu_village/production/models/env_hen.glb" id="6"]
+[ext_resource type="Texture2D" path="res://wu_village/production/print/hall_plaque.png" id="7"]
+[ext_resource type="Texture2D" path="res://wu_village/production/print/hall_register.png" id="8"]
+[ext_resource type="Texture2D" path="res://wu_village/production/print/square_notice.png" id="9"]
+[ext_resource type="Texture2D" path="res://wu_village/production/print/kennel_tag.png" id="10"]
+[ext_resource type="ArrayMesh" path="res://wu_village/production/courtyard_soil.res" id="11"]
+[ext_resource type="Script" path="res://wu_village/production/square_hens.gd" id="12"]
+[ext_resource type="PackedScene" path="res://wu_village/production/village_fringe.tscn" id="13"]
+
+[node name="ProductionVillage" instance=ExtResource("1")]
+script = ExtResource("2")
+tree_work_at = Vector3(14.3, 0, -10.7)
+
+[node name="LaneLandmarks" parent="." index="0"]
+pole_at = Vector3(16.32, 0, -16.75)
+west_garden_at = Vector3(6.55, 0, -15.85)
+
+[node name="StreetApron" parent="." index="2"]
+mesh = ExtResource("11")
+
+[node name="VillageStation" parent="." instance=ExtResource("3")]
+position = Vector3(10.9, 0, 10.7)
+
+[node name="SouthernFields" parent="." instance=ExtResource("13")]
+
+[node name="AncestralHall" parent="." instance=ExtResource("4")]
+position = Vector3(10.2, 0, -25)
+
+[node name="CourtyardBounce" type="OmniLight3D" parent="AncestralHall"]
+position = Vector3(0, 3.0, 4.50)
+light_color = Color(1, 0.89, 0.77, 1)
+light_energy = 0.95
+omni_range = 5.0
+
+[node name="CarvedSign" type="Sprite3D" parent="AncestralHall"]
+position = Vector3(0, 2.81, 2.883)
+texture = ExtResource("7")
+pixel_size = 0.00408
+shaded = true
+double_sided = false
+
+[node name="VisitorRegister" type="Sprite3D" parent="AncestralHall"]
+position = Vector3(-1.76, 0.945, 3.026)
+texture = ExtResource("8")
+pixel_size = 0.0031
+shaded = true
+double_sided = false
+
+[node name="DogKennel" parent="." instance=ExtResource("5")]
+position = Vector3(15.25, 0.035, -7.14)
+rotation = Vector3(0, -0.52, 0)
+
+[node name="KennelTag" type="Sprite3D" parent="DogKennel"]
+position = Vector3(0, 0.938, 0.65)
+texture = ExtResource("10")
+pixel_size = 0.00183
+shaded = true
+double_sided = false
+
+[node name="SquareHens" type="Node3D" parent="."]
+position = Vector3(17.65, 0.05, -9.6)
+script = ExtResource("12")
+
+[node name="VisibleArea" type="VisibleOnScreenNotifier3D" parent="SquareHens"]
+aabb = AABB(-0.5, 0, -0.95, 1.65, 0.85, 1.4)
+
+[node name="BuffHen" parent="SquareHens" instance=ExtResource("6")]
+rotation = Vector3(0, -0.83, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="Pullet" parent="SquareHens" instance=ExtResource("6")]
+position = Vector3(0.59, 0, -0.43)
+rotation = Vector3(0, 0.64, 0)
+scale = Vector3(0.68, 0.68, 0.68)
+
+[node name="BenchNotice" type="Sprite3D" parent="."]
+position = Vector3(14.78, 0.78, -9.75)
+rotation = Vector3(0, -0.24, 0)
+texture = ExtResource("9")
+pixel_size = 0.0021
+shaded = true
+double_sided = false

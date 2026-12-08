@@ -117,9 +117,9 @@ func _work_loop() -> void:
 	await _walk(Vector3(-4.7, 0, -15.6))
 	await _target(&"work_a")
 	await _walk(Vector3(-0.8, 0, -17.2))
-	await _walk(Vector3(1.8, 0, -18.9))
+	await _follow_lane(game.world.tree_work_at + Vector3(-0.2, 0.0, 1.15))
 	await _target(&"work_c")
-	await _walk(Vector3(0.8, 0, -6.25))
+	await _follow_lane(Vector3(0.8, 0, -6.25))
 	await _walk(Vector3(3.4, 0, -3.8))
 	await _walk(game.world.shop_work_at + Vector3(-0.15, 0, 1.10))
 	await _target(&"work_b")
@@ -129,6 +129,14 @@ func _work_loop() -> void:
 	await _director()
 	await _pick(&"menu_work")
 	await _pick(&"finish_work")
+
+
+func _follow_lane(goal: Vector3) -> void:
+	var route := NavigationServer3D.map_get_path(game.world.navigation.get_navigation_map(),
+			game.player.global_position, goal, true)
+	_check(route.size() >= 2, "surveyed path to " + str(goal))
+	for index in range(1, route.size()):
+		await _walk(route[index])
 
 
 func _pick(action: StringName) -> void:

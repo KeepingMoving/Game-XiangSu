@@ -12,6 +12,17 @@ const TURF := Color("#827e5b")
 
 
 func _ready() -> void:
+	if not mesh:
+		mesh = build_soil_mesh()
+	var soil := StandardMaterial3D.new()
+	soil.vertex_color_use_as_albedo = true
+	soil.roughness = 0.98
+	Finish.weather(soil, 0.38)
+	material_override = soil
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func build_soil_mesh() -> ArrayMesh:
 	var weathering := FastNoiseLite.new()
 	weathering.seed = 2158
 	weathering.frequency = 1.0
@@ -55,13 +66,7 @@ func _ready() -> void:
 				_ground_triangle(surface, PackedInt32Array([b, d, c]), shoulder_points, colours, shoulder_distances)
 	_rim_details(surface, rng)
 	surface.index()
-	mesh = surface.commit()
-	var soil := StandardMaterial3D.new()
-	soil.vertex_color_use_as_albedo = true
-	soil.roughness = 0.98
-	Finish.weather(soil, 0.38)
-	material_override = soil
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return surface.commit()
 
 
 func _yard_margin(p: Vector2) -> float:

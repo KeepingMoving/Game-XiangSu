@@ -83,7 +83,8 @@ func _run() -> void:
 
 
 func _world_shot(path: String) -> void:
-	var scene := load("res://wu_village/art_review/street.tscn") as PackedScene
+	var entry: String = ProjectSettings.get_setting_with_override("application/run/main_scene")
+	var scene := load(entry) as PackedScene
 	var game := scene.instantiate() as Game
 	root.add_child(game)
 	for i in 6:

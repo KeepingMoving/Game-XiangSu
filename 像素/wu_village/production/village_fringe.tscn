@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://wu_village/production/models/env_headland.glb" id="1"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_cottage.glb" id="2"]
+[ext_resource type="PackedScene" path="res://wu_village/art_review/models/env_ridge.glb" id="3"]
+
+[node name="SouthernFields" type="Node3D"]
+
+[node name="StationFields" parent="." instance=ExtResource("1")]
+position = Vector3(29, -0.18, 9)
+rotation = Vector3(0, 1.69, 0)
+
+[node name="OuterCrossing" parent="." instance=ExtResource("1")]
+position = Vector3(18, -0.12, 24.7)
+rotation = Vector3(0, -0.21, 0)
+scale = Vector3(0.93, 1.07, 1)
+
+[node name="SouthernHedgerow" parent="." instance=ExtResource("1")]
+position = Vector3(-14.5, -0.24, 25.7)
+rotation = Vector3(0, 0.17, 0)
+
+[node name="FarmByTheStation" parent="." instance=ExtResource("2")]
+position = Vector3(25.8, 0.03, 14.0)
+rotation = Vector3(0, -1.40, 0)
+
+[node name="ThreshingYardHouse" parent="." instance=ExtResource("2")]
+position = Vector3(9.4, -0.16, 22.9)
+rotation = Vector3(0, 2.87, 0)
+
+[node name="SouthernHillLine" parent="." instance=ExtResource("3")]
+position = Vector3(8, -0.4, 48)
+rotation = Vector3(0, 2.90, 0)
+scale = Vector3(1, 0.90, 1)

@@ -1,12 +1,14 @@
 # 03 · 架构与依赖
 
+[正式游戏](../像素/wu_village/world/village.tscn)在原会话控制器上装配[正式地图](../像素/wu_village/production/production_world.tscn)。地图继承午后日照、小卖部、槐树与路网，按职责提供居民院落、甘蔗田、站点、祠堂与狗窝。地标在真实世界坐标上生成简图，新增区名和祠堂图标。导航从正式静态碰撞单独烘焙。追捕者接收可选视觉脚本，发现、移动、被抓和欠账均由原追捕及会话模块判定。普通 Windows/Android 与 F5 加载同一场景，历史样板通过独立 Street 预设访问。
+
 独立[街口入口](../像素/wu_village/art_review/street_game.gd)通过地图和 HUD 构造方法组装[可编辑街景](../像素/wu_village/art_review/street_world.tscn)。控制器持有运动、目标判断、碰撞层与状态；角色视觉适配器只交出肢体和挂点。场景拥有灯光、宣传栏、道路与独立烘焙导航。HUD 从既有状态取数，小地图读取地图生成的实际脚印、目标和玩家朝向。普通导出与街口导出使用各自入口和资源过滤。
 
 游客的开局朝向由地图在 Inspector 中配置，街口入口单独配置静止镜头俯角。小卖部以同一场景变换放置店面、柜台碰撞与吴姨，交易仍经过原有互动锚点。村屋、菜地和路肩由局部场景负责，角色和经济模块只接收既有动作。材质导入器读取 Blender 中按表面分组的 PBR 参数，并为静态环境添加可平铺的矿物纹理。
 
 ## 吴家村首切片
 
-[原村庄场景](../像素/wu_village/world/village.tscn)由 [VillageGame](../像素/wu_village/session/village_game.gd) 组装世界、角色、双端输入、HUD 和声音。每局重新实例化玩家与追捕者并重建数据状态。静态村庄和烘焙导航由入口复用，回合中单独恢复可见甘蔗。规则在 RefCounted 对象内提交，UI、导航与音画仅提交意图或消费结果。
+[早期村庄场景](../像素/wu_village/world/classic_village.tscn)由 [VillageGame](../像素/wu_village/session/village_game.gd) 组装世界、角色、双端输入、HUD 和声音。每局重新实例化玩家与追捕者并重建数据状态。静态村庄和烘焙导航由入口复用，回合中单独恢复可见甘蔗。规则在 RefCounted 对象内提交，UI、导航与音画仅提交意图或消费结果。
 
 坐标单位为米，Y 向上，X 向东，−Z 向北。环境碰撞在第 1 层，玩家第 2 层，NPC 第 3 层。相机与视线仅查询第 1 层。首切片目标通过世界锚点、距离、朝向和射线判断，经实体触发区扩展时预留第 4、5 层。初值见 [Inspector 参数资源](../像素/wu_village/session/first_playable.tres)。[烘焙器](../像素/wu_village/tests/bake_village_navigation.gd)从相同静态碰撞重建共享导航。
 

@@ -1,6 +1,6 @@
 extends "res://wu_village/tests/test_boot_route.gd"
 
-const REFERENCE_VILLAGE := "res://wu_village/world/village.tscn"
+const REFERENCE_VILLAGE := "res://wu_village/world/classic_village.tscn"
 const POSES := {
 	"01-street": Vector4(8.85, 0.04, -4.60, -0.25),
 	"02-counter": Vector4(7.60, 0.04, -6.86, 0.03),

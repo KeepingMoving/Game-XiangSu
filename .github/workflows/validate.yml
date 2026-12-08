@@ -64,6 +64,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_touch_preview.gd -- --touch-preview
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify ordinary Windows and Android release packs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for preset in Windows Android; do
+            pack="$RUNNER_TEMP/production-$preset.zip"
+            log="$RUNNER_TEMP/production-$preset.log"
+            "$GODOT_BIN" --headless --path ./像素 --export-pack "$preset" "$pack"
+            "$GODOT_BIN" --headless --fixed-fps 60 --audio-driver Dummy --main-pack "$pack" \
+              --script "$PWD/像素/wu_village/tests/test_production_pack.gd" 2>&1 | tee "$log"
+            grep -Eq '^PRODUCTION PACK: .*, 0 failures[[:space:]]*$' "$log"
+            if grep -Eq '^(SCRIPT ERROR|ERROR|FATAL ERROR|USER ERROR):' "$log"; then exit 1; fi
+          done
       - name: Verify playable street, materials, actors and HUD
         shell: bash
         env:
