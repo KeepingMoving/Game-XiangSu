@@ -11,5 +11,7 @@
 | In Progress | [追捕判定](../像素/wu_village/incident/chase_rules.gd)与[吴大爷](../像素/wu_village/incident/cane_farmer.gd) | 处理发现、追赶、丢失、被抓和搜索，输出事件给单局入口。 |
 | In Progress | [角色与相机](../像素/wu_village/player/tourist.gd)、[触点状态](../像素/wu_village/player/input_intent.gd)与[HUD](../像素/wu_village/ui/village_hud.gd) | 使用归一化意图与同一第三人称物理。设备差异在输入采集、呈现和生命周期边缘处理。 |
 | In Progress | [体素村庄](../像素/wu_village/world/village_map.gd)、[导航网格](../像素/wu_village/world/village_walkable.tres)与[原生导出](../像素/export_presets.cfg) | Windows 与 Android 共用实际可探索的村庄。预览交付看[试玩交接](devhandoff/wu-village-first-playable-preview.md)。 |
+| In Progress | [店铺目录](../像素/wu_village/market/shop_catalog.gd)、[村务状态](../像素/wu_village/errands/village_errands.gd)、[村务与店铺面板](../像素/wu_village/ui/local_life_panels.gd) | 共用商品价格与说明，局内规则提交交易、任务和欠款，面板根据实际账目显示反馈。Windows 0.2.0 已验，Android 真机待验。 |
+| In Progress | [大黄](../像素/wu_village/world/friendly_dog.gd) | 狗窝是世界交互点。只有收到已提交的喂食结果才播放转身、低头和摇尾。 |
 
 增加条目时写清入口、状态所有者、公开接口及验收证据。游戏模块在设计获批或代码落地后单独建档。

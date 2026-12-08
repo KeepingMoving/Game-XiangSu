@@ -1,5 +1,14 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 《吴家村生存指南》0.2.0 村中生活
+
+| 接手问题 | 当前答案 |
+|---|---|
+| 分支与阶段 | `feat/wu-village-first-playable` 从上一可玩提交 `d57b285` 继续。新 Change ID 为 `add-wu-village-local-life`。[变更待办](../openspec/changes/add-wu-village-local-life/tasks.md) |
+| 可玩内容 | 小卖部购物、搬货、给大黄加餐、村务零工、欠款补救与 E02。原送报、甘蔗事故及正常离村保留。 |
+| 启动与回归 | 见 [0.2.0 试玩交接](devhandoff/wu-village-local-life.md)。编辑器仍固定 Godot 4.7.2。 |
+| 下一步 | Android 真机待验。后续实现大黄凝视、其余异常与终局。 |
+
 ## 2026-12-08 · 《吴家村生存指南》Windows 首个试玩
 
 | 接手问题 | 当前答案 |

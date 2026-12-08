@@ -3,6 +3,7 @@ extends Resource
 @export_group("Movement")
 @export var walk_speed := 4.5
 @export var sprint_speed := 7.0
+@export var drink_speed := 10.0
 @export var acceleration := 18.0
 @export var braking := 22.0
 @export var jump_speed := 4.5
@@ -13,6 +14,7 @@ extends Resource
 
 @export_group("Sugarcane chase")
 @export var chase_speed := 6.2
+@export var high_chase_speed := 8.0
 @export var catch_distance := 1.5
 @export var catch_seconds := 0.5
 @export var lost_distance := 12.0

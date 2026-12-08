@@ -2,6 +2,7 @@ extends Node3D
 
 const Voxels = preload("res://wu_village/world/voxel_batch.gd")
 const Person = preload("res://wu_village/world/villager_model.gd")
+const Dog = preload("res://wu_village/world/friendly_dog.gd")
 const MAX_BOUNDS := Rect2(-23, -34, 46, 52)
 const SIGN_FONT := preload("res://wu_village/ui/village_font.tres")
 
@@ -11,11 +12,15 @@ const SIGN_FONT := preload("res://wu_village/ui/village_font.tres")
 @export var station_at := Vector3(7.1, 0, 8.8)
 @export var shop_at := Vector3(7.6, 0, -8.35)
 @export var cane_at := Vector3(-6.8, 0, -12.2)
+@export var dog_at := Vector3(-13.05, 0, 6.28)
 @export var baked_navigation: NavigationMesh
 
 var targets: Dictionary[StringName, Vector3] = {}
+var active_targets: Dictionary[StringName, Vector3] = {}
 var navigation: NavigationRegion3D
 var cane_prop: Node3D
+var dog: Dog
+var _life_markers: Dictionary[StringName, Node3D] = {}
 var _geometry: Node3D
 var _mesh: Voxels
 var _material := Voxels.palette_material()
@@ -64,10 +69,108 @@ func build(mobile: bool) -> void:
 	_person(&"director", director_at + Vector3(0.12, 0, -0.28), PI)
 	_person(&"shopkeeper", shop_at + Vector3(0.11, 0.14, -1.40), PI)
 	targets = {&"director": director_at, &"shop": shop_at, &"station": station_at, &"cane": cane_at}
+	_mesh = Voxels.new()
+	_build_local_life()
+	_mesh.attach(_geometry, _material)
+	active_targets.assign(targets)
+	set_life_targets(true, [], [])
 	if baked_navigation:
 		navigation.navigation_mesh = baked_navigation
 	else:
 		_bake_navigation()
+
+
+func set_life_targets(can_take_cane: bool, cargo: Array[StringName], work: Array[StringName]) -> void:
+	cane_prop.visible = can_take_cane
+	if can_take_cane:
+		active_targets[&"cane"] = targets[&"cane"]
+	else:
+		active_targets.erase(&"cane")
+	for id: StringName in _life_markers:
+		var enabled := id in cargo or id in work
+		_life_markers[id].visible = enabled
+		if enabled:
+			active_targets[id] = targets[id]
+		else:
+			active_targets.erase(id)
+
+
+func _build_local_life() -> void:
+	targets[&"dog"] = dog_at
+	targets[&"water_shelf"] = Vector3(9.65, 0, -7.25)
+	_dog_yard()
+	var shelf: Vector3 = targets[&"water_shelf"]
+	_crate(shelf + Vector3(0.05, 0.0, -0.30), 0.44)
+	for column in 3:
+		_box(shelf + Vector3(-0.10 + 0.13 * column, 0.54, -0.30),
+			Vector3(0.091, 0.20, 0.093), Color("#91b7ad"))
+		_box(shelf + Vector3(-0.10 + 0.13 * column, 0.66, -0.30),
+			Vector3(0.054, 0.04, 0.056), Color("#6c8d9c"))
+	_plate(shelf + Vector3(0, 0.41, -0.03), "水 ¥1", 0.47, 0.23, Color("#ecd8a9"), Color("#524133"))
+	_collision(shelf + Vector3(0.05, 0.22, -0.30), Vector3(0.44, 0.44, 0.39))
+	_life_point(&"cargo_a", Vector3(5.22, 0, -7.3), "甲号货箱", true)
+	_life_point(&"cargo_b", Vector3(11.63, 0, -6.9), "乙号货箱", true)
+	_life_point(&"work_a", Vector3(-5.45, 0, -16.95), "甘蔗地村务点")
+	_life_point(&"work_b", Vector3(12.85, 0, -4.9), "小卖部村务点")
+	_life_point(&"work_c", Vector3(2.0, 0, -20.05), "老槐树村务点")
+
+
+func _dog_yard() -> void:
+	var soil := dog_at + Vector3(-0.65, 0.018, 0.48)
+	_box(soil, Vector3(3.68, 0.055, 2.47), Color("#988361"))
+	var home := dog_at + Vector3(-1.32, 0, 0.45)
+	var wood := Color("#946446")
+	_box(home + Vector3(0, 0.095, 0), Vector3(1.42, 0.19, 1.53), Color("#88745c"))
+	_box(home + Vector3(0, 0.57, 0.58), Vector3(1.33, 0.87, 0.22), wood)
+	for side: float in [-1.0, 1.0]:
+		_box(home + Vector3(0.57 * side, 0.59, -0.06), Vector3(0.22, 0.9, 1.32), wood)
+		for layer in 5:
+			_box(home + Vector3(side * (0.69 - layer * 0.144), 1.03 + layer * 0.095, -0.03),
+				Vector3(0.225, 0.119, 1.61), Color("#7b5747").lightened(layer * 0.035))
+	_box(home + Vector3(0, 1.45, -0.03), Vector3(0.26, 0.105, 1.62), Color("#a57453"))
+	_collision(home + Vector3(0, 0.59, 0), Vector3(1.51, 1.18, 1.48))
+	_plate(home + Vector3(0, 1.72, -0.83), "大黄的家", 1.03, 0.31, Color("#e2c78d"), Color("#553825"), false, PI)
+	var bowl := dog_at + Vector3(0.56, 0.055, -0.37)
+	_box(bowl, Vector3(0.36, 0.11, 0.34), Color("#667c80"))
+	_box(bowl + Vector3.UP * 0.068, Vector3(0.39, 0.042, 0.37), Color("#c4b994"))
+	_box(bowl + Vector3.UP * 0.091, Vector3(0.28, 0.017, 0.26), Color("#89705b"))
+	_plate(Vector3(-7.7, 1.25, 6.80), "大黄狗窝  ←", 1.59, 0.38, Color("#e0c498"), Color("#513d2b"), true)
+	dog = Dog.new()
+	dog.position = dog_at
+	add_child(dog)
+	dog.build()
+	dog.reset_pose(-0.55)
+
+
+func _life_point(id: StringName, at: Vector3, label_text: String, cargo := false) -> void:
+	targets[id] = at
+	var prop := at + Vector3(0.0, 0.0, -0.38)
+	if cargo:
+		_crate(prop, 0.63)
+		_collision(prop + Vector3.UP * 0.30, Vector3(0.64, 0.60, 0.55))
+	else:
+		_box(prop + Vector3.UP * 0.49, Vector3(0.14, 0.98, 0.14), Color("#76573b"))
+		_plate(prop + Vector3(0, 0.97, 0.08), "村务", 0.67, 0.34, Color("#d9bf8d"), Color("#5d4334"))
+	var marker := Node3D.new()
+	marker.position = at
+	add_child(marker)
+	var shape := Voxels.new()
+	for side: float in [-1.0, 1.0]:
+		shape.box(Vector3(side * 0.41, 0.035, 0), Vector3(0.037, 0.032, 0.78), Color("#d8aa57"))
+		shape.box(Vector3(0, 0.035, side * 0.37), Vector3(0.82, 0.032, 0.037), Color("#d8aa57"))
+	shape.attach(marker, _material).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tag := Label3D.new()
+	tag.position.y = 1.44
+	tag.font = SIGN_FONT
+	tag.text = label_text
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 44
+	tag.outline_size = 12
+	tag.pixel_size = 0.0042
+	tag.modulate = Color("#ffe0a0")
+	tag.outline_modulate = Color("#4d3323")
+	marker.add_child(tag)
+	_life_markers[id] = marker
 
 
 func _light(mobile: bool) -> void:

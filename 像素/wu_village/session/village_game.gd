@@ -10,6 +10,8 @@ const InputIntent = preload("res://wu_village/player/input_intent.gd")
 const Finder = preload("res://wu_village/player/target_finder.gd")
 const HUD = preload("res://wu_village/ui/village_hud.gd")
 const Sound = preload("res://wu_village/world/village_sound.gd")
+const LifePanels = preload("res://wu_village/ui/local_life_panels.gd")
+const Errands = preload("res://wu_village/errands/village_errands.gd")
 const MOVE_ACTIONS: Array[StringName] = [&"wu_left", &"wu_right", &"wu_forward", &"wu_back"]
 const PLAY_KEYS := {
 	&"wu_left": KEY_A, &"wu_right": KEY_D, &"wu_forward": KEY_W, &"wu_back": KEY_S,
@@ -18,25 +20,23 @@ const PLAY_KEYS := {
 const TARGET_LABELS := {
 	&"director": "吴主任  ·  村务办理", &"station": "末班车  ·  乘车",
 	&"shop": "吴家村小卖部  ·  吴姨", &"cane": "查看甘蔗（罚款风险）",
+	&"water_shelf": "查看矿泉水货架", &"dog": "看看大黄", &"farmer": "吴大爷  ·  归还甘蔗",
+	&"cargo_a": "登记甲号货箱", &"cargo_b": "登记乙号货箱",
+	&"work_a": "登记甘蔗地村务点", &"work_b": "登记小卖部村务点", &"work_c": "登记老槐树村务点",
 }
 const REPLIES := {
 	&"accepted": ["送报委托", "把报纸交给蓝棚小卖部的吴姨。"],
-	&"delivered": ["委托完成  +¥30", "车费够了。回去找吴主任买票。"],
 	&"bought": ["已取票  −¥50", "去车站办理离村手续。"],
 	&"has_ticket": ["已经有票", "每人一张。请去车站候车。"],
-	&"no_money": ["还差一点车费", "车票 50 元。帮吴主任送一份报纸能赚 30 元。"],
 	&"no_ticket": ["暂不能上车", "请先去村委服务点找吴主任买票。"],
 	&"station_closed": ["本日已经停办", "18:00 起停止上车。请留意村广播。"],
-	&"has_debt": ["欠款未结清", "欠款仍在。去找吴主任归还甘蔗并道歉。"],
 	&"has_heat": ["关注度尚未归零", "请先处理追捕或等村民散去。"],
 	&"cane_taken": ["事故 01  ·  战略甘蔗", "未经批准采集战略物资。欠款 +¥200。"],
-	&"cane_returned": ["已办结  ·  甘蔗归还", "本笔欠款 −¥200。剩余欠款 ¥%d。"],
 	&"searching": ["吴大爷在找你", "拐进别的路口，避免再次被发现。"],
 	&"chasing": ["重新被发现", "吴大爷又追上来了。"],
 	&"escaped": ["暂时脱离  ·  欠款仍在", "吴大爷：“老伴催吃饭，先记账上。”"],
 	&"clear": ["关注解除", "请在离村前到村委服务点处理欠款。"],
 	&"last_call": ["村广播  ·  末班车", "请还未上车的游客尽快办理手续。"],
-	&"captured": ["已被吴大爷带回服务点", "涉案金额 ¥200。报纸、车票和欠款都还在。"],
 	&"unavailable": ["暂无法办理", "请查看当前任务或返回村庄。"],
 	&"busy": ["村民正在追捕", "普通委托暂缓。可去服务点主动投案处理。"],
 }
@@ -150,16 +150,17 @@ func _physics_process(delta: float) -> void:
 		return
 	if mode == Mode.PLAYING:
 		player.turn(_consume_look())
-		player.tick(delta, _move(), intent.sprinting if _mobile else _held.has(&"sprint"), intent.consume(&"jump"))
+		player.tick(delta, _move(), intent.sprinting if _mobile else _held.has(&"sprint"),
+			intent.consume(&"jump"), state.drink_seconds > 0.0)
 		var actual := player.get_real_velocity()
 		_sound.step(delta, Vector2(actual.x, actual.z).length(), player.is_on_floor())
 		_recover_boundary()
-		target = _finder.select(player, player.facing(), world.targets, tuning.interaction_distance,
-			world.cane_prop.visible)
+		target = _active_interaction()
 		if intent.consume(&"interact") and target != &"":
 			_open_target(target)
 	if mode == Mode.PLAYING or _pursuit_panel:
-		var chase := farmer.tick(delta, player.global_position)
+		world.dog.tick(delta)
+		var chase := farmer.tick(delta, player.global_position, state.heat)
 		match chase:
 			&"captured":
 				if state.apply(&"captured") == &"captured":
@@ -167,7 +168,10 @@ func _physics_process(delta: float) -> void:
 					_set_mode(Mode.CAPTURE)
 					_reply(&"captured")
 			&"escaped":
-				_reply(state.apply(&"escaped"))
+				var outcome := state.apply(&"escaped")
+				if outcome == &"search_again":
+					farmer.continue_search()
+				_reply(outcome)
 			_:
 				_reply(chase)
 	if advancing:
@@ -348,8 +352,9 @@ func _title() -> void:
 
 func _start() -> void:
 	state = Rules.new()
-	world.cane_prop.show()
 	_spawn_people()
+	world.dog.reset_pose(-0.55)
+	_sync_life_targets()
 	_set_mode(Mode.PLAYING)
 	if _mobile:
 		hud.tell("外来人员临时须知", "左侧摇杆移动，右侧空白处滑动转镜。走到吴主任前点击互动。", 5.0)
@@ -367,31 +372,19 @@ func _panel(kicker: String, title: String, body: String, options: Array,
 
 
 func _open_target(id: StringName) -> void:
-	if state.heat >= 2 and id in [&"shop", &"cane"]:
+	if state.heat >= 2 and id in [&"shop", &"cane", &"water_shelf", &"dog"]:
 		_reply(&"busy")
+		return
+	if Errands.CARGO_POINTS.has(id) or Errands.WORK_POINTS.has(id):
+		_commit_interaction(id)
 		return
 	_set_mode(Mode.PANEL)
 	_panel_target = id
 	_pursuit_panel = state.heat >= 2
+	if LifePanels.provides_target(id):
+		_show_life_panel(id)
+		return
 	match id:
-		&"director":
-			if state.carrying_cane:
-				_panel("吴家村村委会", "归还甘蔗", "吴主任：东西还回来，赔个不是，这笔二百就销账。",
-					[["归还甘蔗并道歉", &"return_cane", true], ["离开", &"back"]])
-			else:
-				var options := []
-				if state.paper == Rules.Paper.AVAILABLE:
-					options.append(["帮忙送报纸  +¥30", &"accept_papers", true])
-				options.append(["购买离村车票  ¥50", &"buy_ticket"])
-				options.append(["离开", &"back"])
-				_panel("吴家村村委会", "吴主任", "车票五十，十八点停办。蓝棚小卖部的报纸还没有送到。", options)
-		&"shop":
-			var options := [["离开", &"back"]]
-			var line := "矿泉水一块，普通的。你放心，我们这儿有普通东西。"
-			if state.paper == Rules.Paper.IN_HAND:
-				options.push_front(["交付报纸  +¥30", &"deliver", true])
-				line = "报纸来了？放柜台这儿。广播上那条消息就当没听见。"
-			_panel("吴家村小卖部", "吴姨", line, options)
 		&"station":
 			_panel("吴家村客车站", "离村手续", "末班车于 18:00 停办。请备好车票，办结欠款与村民关注。",
 				[["出示车票并乘车", &"board", true], ["再等等", &"back"]])
@@ -399,6 +392,34 @@ func _open_target(id: StringName) -> void:
 			_panel("集体生产物资  /  村规第一条", "偷甘蔗一根罚款 200 元",
 				"田埂上的这一根伸手就能拿到。村委会以根计费。",
 				[["我就拿一根", &"take_cane", true], ["算了，走吧", &"back"]], false, true)
+
+
+func _show_life_panel(id: StringName) -> void:
+	var page := LifePanels.describe(id, state)
+	if not page.is_empty():
+		_panel(page[0], page[1], page[2], page[3], page.size() > 4 and page[4], page.size() > 5 and page[5])
+
+
+func _active_interaction() -> StringName:
+	if state.carrying_cane and state.heat < 2:
+		world.active_targets[&"farmer"] = farmer.global_position
+	else:
+		world.active_targets.erase(&"farmer")
+	return _finder.select(player, player.facing(), world.active_targets, tuning.interaction_distance,
+		world.cane_prop.visible)
+
+
+func _sync_life_targets() -> void:
+	var cargo: Array[StringName] = []
+	var work: Array[StringName] = []
+	for id: StringName in Errands.CARGO_POINTS:
+		if state.errands.cargo_needed(id):
+			cargo.append(id)
+	for id: StringName in Errands.WORK_POINTS:
+		if state.errands.work_needed(id):
+			work.append(id)
+	world.set_life_targets(not state.records.has(&"e01"), cargo, work)
+	player.display_cane(state.carrying_cane)
 
 
 func _back() -> void:
@@ -431,12 +452,10 @@ func _ask_quit() -> void:
 
 
 func _guide() -> void:
-	var record := "暂无事故。"
-	if not state.records.is_empty():
-		record = "事故 01 · 战略甘蔗。%s" % ("待处理 ¥200。" if state.debt else "已归还。")
 	_set_mode(Mode.GUIDE)
 	_panel("吴家村村委会", "外来人员临时居住须知",
-		"一、甘蔗属于集体生产物资。偷一根罚款二百元。\n七、十八点停止办理上车。请于规定时间办理手续。\n\n本局事故记录\n" + record,
+		"一、甘蔗属于集体生产物资。偷一根罚款二百元。\n二、大黄不喜欢眼神交流，喂食不在此限。\n三、拿货先付钱。\n七、十八点停止办理上车。\n\n善举 %d / 3\n%s" % [
+			state.good_deeds.size(), LifePanels.record_text(state)],
 		[["返回村庄", &"back", true]], true)
 
 
@@ -490,26 +509,42 @@ func _settings(action: StringName) -> void:
 func _world_choice(action: StringName) -> void:
 	if mode != Mode.PANEL or _panel_target == &"":
 		return
-	var id := _finder.select(player, player.facing(), world.targets, tuning.interaction_distance,
-		world.cane_prop.visible)
+	var id := _active_interaction()
 	if id != _panel_target:
 		_set_mode(Mode.PLAYING)
 		_reply(&"unavailable")
 		return
+	if action == &"submenu_back":
+		_show_life_panel(id)
+		return
+	if LifePanels.provides_page(action):
+		_show_life_panel(action)
+		return
+	if action == &"cargo_status":
+		_set_mode(Mode.PLAYING)
+		_reply(&"cargo_incomplete")
+		return
+	_commit_interaction(action)
+
+
+func _commit_interaction(action: StringName) -> void:
 	var result := state.apply(action)
 	match result:
 		&"left", &"late":
 			_finish()
 			return
-		&"cane_taken":
-			world.cane_prop.hide()
-			player.display_cane(true)
+		&"cane_taken", &"water_taken":
 			farmer.start_chase(player.global_position)
-		&"cane_returned":
-			player.display_cane(false)
+		&"cane_returned", &"surrendered", &"duty_completed":
 			farmer.stop_chase()
-	_set_mode(Mode.PLAYING)
-	_reply(result)
+		&"dog_fed":
+			world.dog.feed(player.global_position)
+	_sync_life_targets()
+	if mode != Mode.PLAYING:
+		_set_mode(Mode.PLAYING)
+	if result in [&"water_bought", &"water_taken", &"drink_bought"]:
+		player.drink(result == &"drink_bought")
+	_reply(result, action)
 
 
 func _finish() -> void:
@@ -517,24 +552,26 @@ func _finish() -> void:
 	var left := state.reason == &"left"
 	var title := "活着离开吴家村" if left else "吴家村不养闲人"
 	var verdict := "经核验，您仍为普通人。" if left else "末班车已收工。请明日再来。"
-	var record := "无" if state.records.is_empty() else "战略甘蔗"
 	var elapsed := floori(state.elapsed)
-	var body := "%s\n\n剩余现金  ¥%d       欠款  ¥%d\n游玩时间  %d 分 %02d 秒\n本局事故  %s" % [
-		verdict, state.cash, state.debt, floori(elapsed / 60.0), elapsed % 60, record]
+	var body := "%s\n\n剩余现金  ¥%d       欠款  ¥%d\n游玩时间  %d 分 %02d 秒      善举  %d / 3\n%s" % [
+		verdict, state.cash, state.debt, floori(elapsed / 60.0), elapsed % 60,
+		state.good_deeds.size(), LifePanels.record_text(state)]
 	_panel("吴家村村委会  /  处理结果", title, body,
 		[["再试一次", &"retry", true], ["返回标题", &"menu"]], true)
 	_play_sound(&"stamp")
 
 
-func _reply(result: StringName) -> void:
-	if not REPLIES.has(result):
+func _reply(result: StringName, action: StringName = &"") -> void:
+	var reply := LifePanels.feedback(result, state, action)
+	if reply.is_empty():
+		reply = REPLIES.get(result, [])
+	if reply.is_empty():
 		return
-	var reply: Array = REPLIES[result]
-	var detail: String = reply[1] % state.debt if result == &"cane_returned" else reply[1]
-	hud.tell(reply[0], detail, 4.4)
+	hud.tell(reply[0], reply[1], 4.4)
 	match result:
-		&"cane_taken", &"chasing", &"last_call": _play_sound(&"alarm")
-		&"delivered", &"bought", &"cane_returned", &"escaped": _play_sound(&"good")
+		&"cane_taken", &"water_taken", &"chasing", &"last_call": _play_sound(&"alarm")
+		&"delivered", &"bought", &"cane_returned", &"escaped", &"dog_fed": _play_sound(&"good")
+		&"cargo_delivered", &"work_paid", &"duty_completed", &"sausage_bought", &"drink_bought": _play_sound(&"good")
 		&"captured": _play_sound(&"stamp")
 		_: _play_sound(&"tap")
 

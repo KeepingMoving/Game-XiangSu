@@ -70,7 +70,12 @@ func stop_chase() -> void:
 	_tag.hide()
 
 
-func tick(delta: float, player: Vector3) -> StringName:
+func continue_search() -> void:
+	rules.resume_search()
+	_tag.show()
+
+
+func tick(delta: float, player: Vector3, heat := 2) -> StringName:
 	var active := rules.phase != ChaseRules.Phase.IDLE
 	var toward := player - global_position
 	var visible := active and TargetFinder.clear_line(get_world_3d(),
@@ -93,7 +98,9 @@ func tick(delta: float, player: Vector3) -> StringName:
 	var direction := Vector3.ZERO
 	if difference.length_squared() > 0.45:
 		direction = _path_direction(delta, goal, visible and rules.phase == ChaseRules.Phase.CHASE)
-	var speed := _tuning.chase_speed if rules.phase == ChaseRules.Phase.CHASE else 2.1
+	var speed := 2.1
+	if rules.phase == ChaseRules.Phase.CHASE:
+		speed = _tuning.high_chase_speed if heat >= 3 else _tuning.chase_speed
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	velocity.y = -0.1 if is_on_floor() else maxf(velocity.y - _tuning.gravity * delta, -20.0)
