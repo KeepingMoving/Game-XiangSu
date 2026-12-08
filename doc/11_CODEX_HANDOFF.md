@@ -2,6 +2,8 @@
 
 ## 2026-12-08 · 正式村庄 0.7.0
 
+可玩提交为 `5a1413d162d2c93eaafa3772db9e1f1039e81ffb`。Windows ZIP 的 SHA-256 以 `87402b35` 开头，Android APK 为 `d81861d4`，源包为 `91a421a4`。完整校验值与产物同目录，源包中 312 个与仓库同路径的文件已逐字节核对。
+
 `promote-wu-village-production-art` 合并发行线 `e36e2f7` 和全村美术 `0be8a40`。Godot 4.7.2 在 [project.godot](../像素/project.godot) 按 F5，或启动普通 Windows 导出的 `WuVillage.exe`。Enter 入村，WASD 移动，E 互动，Tab 查村规，Esc 暂停。七条村规、末班车、村务和结局继续共用 0.6.0 本地档案格式。六处地标、源文件、渲染检查、包验证与真机待验项汇总在[本次交接](audits/WU_VILLAGE_PRODUCTION.md)。
 
 本次可追溯入口包括[正式规格](../openspec/specs/wu-village-production-world/spec.md)、[归档变更](../openspec/changes/archive/2026-12-08-promote-wu-village-production-art/tasks.md)及[最终性能实测](09_PERFORMANCE_SPEC.md)。普通包与项目入口均实测启动，旧版真实档案与三种结局已回归。Android 真机验收和全村观感评审仍待玩家。
