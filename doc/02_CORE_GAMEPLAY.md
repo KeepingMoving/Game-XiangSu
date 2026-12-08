@@ -13,4 +13,4 @@
 - 吴主任可以开 20 元一轮的零工，或开一份欠款补救。两者共用三处村务点。取消会清空该份进度，义务劳动完成只处理接单时登记的欠款。
 - 货架拿水须单独确认，触发 E02，欠 1 元并引来追捕。买票、现金支付、还蔗和劳动均能看到具体结果。
 
-[默认主场景](../像素/wu_village/world/village.tscn) · [单局规则](../像素/wu_village/session/village_run.gd) · [试玩验证](08_TESTING_SPEC.md)
+[默认街口主场景](../像素/wu_village/art_review/street.tscn) · [单局规则](../像素/wu_village/session/village_run.gd) · [试玩验证](08_TESTING_SPEC.md)

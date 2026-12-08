@@ -12,11 +12,11 @@ config_version=5
 
 config/name="吴家村生存指南"
 config/version="0.2.0"
-run/main_scene="res://wu_village/world/village.tscn"
+run/main_scene="res://wu_village/art_review/street.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
-run/main_scene.street_review="res://wu_village/art_review/street.tscn"
+run/main_scene.classic_village="res://wu_village/world/village.tscn"
 
 [autoload]
 

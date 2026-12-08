@@ -1,15 +1,15 @@
 # Game-XiangSu · 像素
 
-《像素》是处于工程初始化阶段的 3D／2.5D 游戏项目。工程已安装用于 Web 导出的造化 Godot 插件，首个主场景和玩法仍待设计。[插件与模块索引](doc/04_MODULE_INDEX.md)
+在 Godot 项目管理器选中 **吴家村生存指南**，点击 **运行**；已打开编辑器时按 **F5**。标题背景的蓝棚小卖部和树下的大黄是本次完成的街口。选择「进入吴家村」后，从服务点找吴主任接报纸，沿路走到蓝棚下交给吴姨。
 
 用 Godot 4.7.2 标准版导入 [项目文件](像素/project.godot)。在 PowerShell 7 中，将 `GODOT_BIN` 指向本机 Godot 可执行文件，从仓库根运行以下命令。
 
 ```powershell
 & $env:GODOT_BIN --editor --path ./像素
-./tools/check_project.ps1 -AllowEmptyProject
+./tools/check_project.ps1
 ```
 
-第二条命令会报告导入结果及实际入口状态。已有主场景的版本使用 `./tools/check_project.ps1` 验证默认启动。
+若要对照旧美术，在编辑器打开[原村庄场景](像素/wu_village/world/village.tscn)，按 **F6** 运行当前场景。
 
 - [接手当前工作](doc/11_CODEX_HANDOFF.md)
 - [项目设计与工程文档](doc/README.md)

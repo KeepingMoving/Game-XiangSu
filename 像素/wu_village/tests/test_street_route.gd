@@ -1,6 +1,6 @@
 extends "res://wu_village/tests/test_boot_route.gd"
 
-const STREET := "res://wu_village/art_review/street.tscn"
+const REFERENCE_VILLAGE := "res://wu_village/world/village.tscn"
 const POSES := {
 	"01-street": Vector4(8.85, 0.04, -4.60, -0.25),
 	"02-counter": Vector4(7.60, 0.04, -6.86, 0.03),
@@ -15,14 +15,19 @@ func _run() -> void:
 		if arg.begins_with("--shots="):
 			_shots = arg.trim_prefix("--shots=")
 	var reference := args.has("--reference")
-	var entry: String = ProjectSettings.get_setting("application/run/main_scene") if reference else STREET
+	var entry: String = REFERENCE_VILLAGE if reference else ProjectSettings.get_setting_with_override("application/run/main_scene")
 	if not ResourceLoader.exists(entry):
-		_check(false, "independent street entry loads")
+		_check(false, "configured game entry loads: " + entry)
 		quit(1)
 		return
 	game = (load(entry) as PackedScene).instantiate()
 	root.add_child(game)
 	await _frames(16)
+	if not reference:
+		_check(game.world.has_node("ShopExterior"), "Project Manager Run / F5 must open the art street; actual entry: " + entry)
+		if failures:
+			quit(1)
+			return
 	_check(game.mode == Game.Mode.TITLE, "opens the game title")
 	await _click(0)
 	await _movement_check()
@@ -51,7 +56,6 @@ func _run() -> void:
 		game.player.relocate(Vector3(2.1, 0.04, -6.5), -0.25)
 		await _frames(8)
 	if not reference:
-		_check(game.world.find_child("ShopExterior", true, false) != null, "review loads the detailed storefront")
 		_check(game.player.find_child("CaneSocket", true, false) != null, "player visual carries the existing cane on the hand")
 		var pose: Vector4 = POSES["05-lane"]
 		game.player.relocate(Vector3(pose.x, pose.y, pose.z), pose.w)

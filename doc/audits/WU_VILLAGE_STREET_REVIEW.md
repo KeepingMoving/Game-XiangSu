@@ -26,4 +26,4 @@
 
 ## 交接
 
-在 Godot 打开 [street.tscn](../../像素/wu_village/art_review/street.tscn) 按 F6，或从 Windows Street 包启动。F5 启动已有村庄。桌面用 WASD 行走、鼠标转镜、E 互动、Esc 暂停；横屏触控用左摇杆、右侧滑动和互动键。素材位置、重建方法和编排职责均在[资产清单](../design/wu-village-v1.3/street-assets.md)。[预算及测量](../09_PERFORMANCE_SPEC.md) · [测试入口](../08_TESTING_SPEC.md) · [交接](../11_CODEX_HANDOFF.md)
+在 Godot 项目管理器点击「运行」，或在编辑器按 F5，进入[新版街口](../../像素/wu_village/art_review/street.tscn)。也可直接运行 Windows Street 包。对照旧画面可打开 [village.tscn](../../像素/wu_village/world/village.tscn) 按 F6。桌面用 WASD 行走、鼠标转镜、E 互动、Esc 暂停；横屏触控用左摇杆、右侧滑动和互动键。素材位置、重建方法和编排职责均在[资产清单](../design/wu-village-v1.3/street-assets.md)。[预算及测量](../09_PERFORMANCE_SPEC.md) · [测试入口](../08_TESTING_SPEC.md) · [交接](../11_CODEX_HANDOFF.md)

@@ -2,9 +2,11 @@
 
 ## 2026-12-08 · 首个街口视觉切片
 
-分支 `feat/wu-village-art-pipeline`，Change ID `establish-wu-village-art-pipeline`。审阅起点 `e38a913`，已将村中生活 0.2.0（`9e1c3e1`）合入 `5bc95c3`。Windows Street 在原工程或独立包可玩，项目级美术主控已接入。原工程 F5 打开原村庄；选 [street.tscn](../像素/wu_village/art_review/street.tscn) 按 F6 进入街口版。
+分支 `feat/wu-village-art-pipeline`，Change ID `establish-wu-village-art-pipeline`。审阅起点 `e38a913`，已将村中生活 0.2.0（`9e1c3e1`）合入 `5bc95c3`。Windows Street 在原工程或独立包可玩，项目级美术主控已接入。在 Godot 项目管理器选「吴家村生存指南」并点「运行」，或在编辑器按 F5，默认进入[新版街口](../像素/wu_village/art_review/street.tscn)。标题背景可见小卖部和大黄。对照原美术时打开 [village.tscn](../像素/wu_village/world/village.tscn) 按 F6。Windows Street／Android Street 导出街口，普通 Windows／Android 预设导出原村庄。
 
 可玩里程碑提交 `d76b4a2f85bd02932025972d6019cdb8db3ab4a9`。后续测试收尾只让固定帧率截图进程在退出前等候音频线程回收，1600×900 实拍回归在 10 秒内通过且输出干净。
+
+入口修复前，普通运行被回归定位到原村庄；修复后在 Godot 4.7.2 的项目管理器选同一工程并实际点击「运行」，标题出现蓝棚小卖部、槐树和大黄。按 Enter 后显示新版游客、头像、圆形小地图和 30 元初始现金。默认入口的送报路线 28 项通过，村中生活在新版与经典包各通过 79 项。另从四个预设实际导出资源包核对场景和模型。
 
 先读[六维审查与前后图](audits/WU_VILLAGE_STREET_REVIEW.md)，再从[源资产清单](design/wu-village-v1.3/street-assets.md)按 ID 重做。交付目录以 `WuVillageStreet-ArtSources.zip` 保存正式原件，`street-after/`、`street-before/`、`hud/`、`performance/` 保存证据。普通模式规则、送报/追捕、村中生活及触控已回归。Android ARM64 的真机手感、持续性能和街口整体观感仍待验。下一步是玩家评审这个街段，再按 [Change 任务](../openspec/changes/establish-wu-village-art-pipeline/tasks.md)决定后续范围。
 

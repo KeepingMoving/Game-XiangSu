@@ -5,7 +5,7 @@
 | 项目 | 实测或约定 |
 |---|---|
 | 工程环境 | 开发机为 Windows。被检出的标准版 Godot 为 `4.7.2.stable.official.ed1daf0bf`，控制台版和窗口版均在同一安装目录。工程入口文件见[原始配置](../像素/project.godot)。 |
-| 运行配置 | 编辑器项目名为“像素”。桌面与移动渲染方法字段均为 gl_compatibility，3D 物理设置为 Jolt Physics。 |
+| 运行配置 | 项目管理器中的名称为“吴家村生存指南”，运行后进入新版街口。桌面与移动渲染方法字段均为 gl_compatibility，3D 物理设置为 Jolt Physics。 |
 | 语言 | 吴家村玩法使用 GDScript。造化 Godot 插件使用 GDScript 和 JavaScript。工程检查使用 PowerShell 7 与外置 GDScript。 |
 | 仓库 | 默认分支 main。仓库根容纳文档和工具，子目录 像素/ 是资源根。 |
 

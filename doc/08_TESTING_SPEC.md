@@ -49,4 +49,4 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 & $env:GODOT_BIN --path ./像素 --resolution 1560x720 --fixed-fps 60 --script res://wu_village/art_review/tests/test_street_hud.gd -- --touch-preview "--world-shot=$env:WU_ART_WORK/hud-touch.png"
 ```
 
-先建立输出目录，给同一路线传 `-- --shots=<输出目录>` 在图形进程拍摄可复核的画面。给基线检出传 `--reference` 走其默认入口并取相同机位。真实 PNG 尺寸、逻辑视口、玩家位置、yaw、相机变换、FOV、时间和现金在同一输出下的 cameras.json。连续帧间隔采样另见[性能分册](09_PERFORMANCE_SPEC.md)。
+街口路线从 Godot 实际生效的主场景启动，开局先断言小卖部模型已出现。先建立输出目录，传 `-- --shots=<输出目录>` 在图形进程拍摄可复核的画面；加 `--reference` 则打开原村庄场景，按相同机位拍对照图。真实 PNG 尺寸、逻辑视口、玩家位置、yaw、相机变换、FOV、时间和现金在同一输出下的 cameras.json。连续帧间隔采样另见[性能分册](09_PERFORMANCE_SPEC.md)。
