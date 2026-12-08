@@ -22,6 +22,7 @@ func _run() -> void:
 		quit(1)
 		return
 	game = (load(entry) as PackedScene).instantiate()
+	game.profile_path = ""
 	root.add_child(game)
 	await _frames(16)
 	if not reference:

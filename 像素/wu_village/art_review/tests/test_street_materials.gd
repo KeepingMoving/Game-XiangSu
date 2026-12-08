@@ -1,15 +1,26 @@
 extends SceneTree
 
-const MODELS := "res://wu_village/art_review/models/"
+const STREET := "res://wu_village/art_review/models/"
+const PRODUCTION := "res://wu_village/production/models/"
+
+var surfaces := 0
+var failures := 0
 
 
 func _initialize() -> void:
-	var surfaces := 0
-	var failures := 0
-	for filename in ResourceLoader.list_directory(MODELS):
+	_inspect_models(STREET)
+	if OS.get_cmdline_user_args().has("--production"):
+		_inspect_models(PRODUCTION)
+	print("STREET MATERIALS: ", surfaces, " surfaces, ", failures, " failures")
+	quit(1 if failures else 0)
+
+
+func _inspect_models(directory: String) -> void:
+	var previous_count := surfaces
+	for filename in ResourceLoader.list_directory(directory):
 		if filename.get_extension() != "glb":
 			continue
-		var model: PackedScene = load(MODELS + filename)
+		var model: PackedScene = load(directory + filename)
 		var instance := model.instantiate()
 		var roughness: Array[float] = []
 		for node: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
@@ -29,7 +40,6 @@ func _initialize() -> void:
 			printerr("Storefront tin and masonry must retain distinct PBR finishes")
 			failures += 1
 		instance.free()
-	if surfaces == 0:
+	if surfaces == previous_count:
+		printerr("No model surfaces in ", directory)
 		failures += 1
-	print("STREET MATERIALS: ", surfaces, " surfaces, ", failures, " failures")
-	quit(1 if failures else 0)

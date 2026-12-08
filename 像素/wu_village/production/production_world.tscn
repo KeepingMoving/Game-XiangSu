@@ -13,6 +13,11 @@
 [ext_resource type="ArrayMesh" path="res://wu_village/production/courtyard_soil.res" id="11"]
 [ext_resource type="Script" path="res://wu_village/production/square_hens.gd" id="12"]
 [ext_resource type="PackedScene" path="res://wu_village/production/village_fringe.tscn" id="13"]
+[ext_resource type="Script" path="res://wu_village/production/entrance_soil.gd" id="14"]
+[ext_resource type="Material" path="res://wu_village/production/rural_ground.tres" id="15"]
+
+[sub_resource type="BoxShape3D" id="YardCameraShape"]
+size = Vector3(2.9, 3, 3.05)
 
 [node name="ProductionVillage" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -24,6 +29,12 @@ west_garden_at = Vector3(6.55, 0, -15.85)
 
 [node name="StreetApron" parent="." index="2"]
 mesh = ExtResource("11")
+
+[node name="EntranceSoil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 14)
+cast_shadow = 0
+material_override = ExtResource("15")
+script = ExtResource("14")
 
 [node name="VillageStation" parent="." instance=ExtResource("3")]
 position = Vector3(10.9, 0, 10.7)
@@ -38,6 +49,18 @@ position = Vector3(0, 3.0, 4.50)
 light_color = Color(1, 0.89, 0.77, 1)
 light_energy = 0.95
 omni_range = 5.0
+
+[node name="AltarLamplight" type="OmniLight3D" parent="AncestralHall"]
+position = Vector3(0.45, 2.48, 0.32)
+light_color = Color(1, 0.79, 0.64, 1)
+light_energy = 1.18
+omni_range = 4.30
+
+[node name="MeetingCamera" type="Camera3D" parent="AncestralHall"]
+position = Vector3(0.88, 1.98, 0.72)
+rotation = Vector3(-0.12, 0.30, 0)
+fov = 51.0
+near = 0.06
 
 [node name="CarvedSign" type="Sprite3D" parent="AncestralHall"]
 position = Vector3(0, 2.81, 2.883)
@@ -57,6 +80,14 @@ double_sided = false
 position = Vector3(15.25, 0.035, -7.14)
 rotation = Vector3(0, -0.52, 0)
 
+[node name="OrchardYardCameraBoundary" type="StaticBody3D" parent="."]
+position = Vector3(17.02, 1.43, -8.05)
+collision_layer = 32
+collision_mask = 0
+
+[node name="LowRoofSignAndTrunk" type="CollisionShape3D" parent="OrchardYardCameraBoundary"]
+shape = SubResource("YardCameraShape")
+
 [node name="KennelTag" type="Sprite3D" parent="DogKennel"]
 position = Vector3(0, 0.938, 0.65)
 texture = ExtResource("10")
@@ -74,11 +105,6 @@ aabb = AABB(-0.5, 0, -0.95, 1.65, 0.85, 1.4)
 [node name="BuffHen" parent="SquareHens" instance=ExtResource("6")]
 rotation = Vector3(0, -0.83, 0)
 scale = Vector3(0.87, 0.87, 0.87)
-
-[node name="Pullet" parent="SquareHens" instance=ExtResource("6")]
-position = Vector3(0.59, 0, -0.43)
-rotation = Vector3(0, 0.64, 0)
-scale = Vector3(0.68, 0.68, 0.68)
 
 [node name="BenchNotice" type="Sprite3D" parent="."]
 position = Vector3(14.78, 0.78, -9.75)

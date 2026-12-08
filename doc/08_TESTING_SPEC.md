@@ -13,6 +13,14 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 ## 吴家村玩法与双端输入
 
+0.7.0 的正常入口位于 `res://wu_village/world/village.tscn`。全村巡览允许传入 `-- --shots=<已存在的绝对目录>`，在有图形输出的进程中保存九处正常镜头。事件点回归使用实际玩家走上台阶、进堂并检验会面镜头、警示圈与大黄的可见性。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_production_world.gd
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/production/test_event_sites.gd
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/production/test_rural_route.gd
+```
+
 ```powershell
 & $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/tests/run_smoke_tests.gd
 & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_boot_route.gd
@@ -21,6 +29,41 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 ```
 
 这些回归依次覆盖领域规则、原首切片、新版购物与村务、桌面触控模拟。原路线与新路线从配置的主入口走实际碰撞、导航和按钮，触控模拟还通过实际按钮坐标完成一次小卖部购买。[首版证据](devhandoff/wu-village-first-playable-preview.md) · [新版验证记录](devhandoff/wu-village-local-life.md)
+
+0.3 新增事件顺序、入村与档案的回归。两条旧路线与触控预览使用内存档案。新路线默认使用独立临时档案，也可通过 `--profile-path=` 指定测试输出。截屏只在图形模式传入 `--shots=` 时进行。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_p0_events_route.gd
+& $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/profile/test_village_profile.gd
+```
+
+[0.3.0 版本交接与结果](devhandoff/wu-village-p0-events.md)
+
+0.4 的导航路线可独立运行。它验证从标题进村、六地标映射、面向提示、货箱、购票、离村和重开后的夜路折返。实际图形窗口可为各比例传入不同截图目录。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_navigation_route.gd
+```
+
+[0.4.0 画面与测试交接](devhandoff/wu-village-navigation.md)
+
+0.5 新增实际会话字幕回归和需要图形窗口的声音混音回归。无界面模式断言事件时序与状态生命周期。图形窗口测试另从主声道取样，分别核对铃声、冲击、位置脚步与静音时的字幕。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_sound_route.gd
+& $env:GODOT_BIN --path ./像素 --script res://wu_village/tests/test_sound_mix.gd
+```
+
+可给混音回归传入 `--audio-shots=` 指定已有的输出目录。[0.5.0 混音验收](devhandoff/wu-village-audio.md)
+
+0.6 的结算回归覆盖三种结局、两种失败原因、已清偿记录、事故页和重开。录制与实时性能采样分开执行。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_ending_reports.gd
+& $env:GODOT_BIN --path ./像素 --resolution 1920x1080 --disable-vsync --max-fps 120 --script res://wu_village/tests/test_release_performance.gd -- --output=E:/zRubbish/codex/2026-12-08/wu-village-release/work/windows-performance.json
+```
+
+[发布验收与三段录制](devhandoff/wu-village-release.md)
 
 ## 工程检查器
 

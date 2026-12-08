@@ -1,6 +1,8 @@
 extends Node3D
 
 var _time := 0.0
+var _charging := false
+var _releasing := false
 
 
 func _ready() -> void:
@@ -11,8 +13,20 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time = fmod(_time + delta, 8.0)
-	$BuffHen.rotation.x = _peck(_time)
-	$Pullet.rotation.x = _peck(fmod(_time + 3.14, 8.0))
+	if _charging:
+		$BuffHen.rotation.x = 0.30
+		$BuffHen.position.y = -0.043
+	elif _releasing:
+		$BuffHen.rotation.x = -0.32
+		$BuffHen.position.y = 0.135
+	else:
+		$BuffHen.rotation.x = _peck(_time)
+		$BuffHen.position.y = 0.0
+
+
+func set_warning_pose(charging: bool, releasing: bool) -> void:
+	_charging = charging
+	_releasing = releasing
 
 
 func _peck(phase: float) -> float:

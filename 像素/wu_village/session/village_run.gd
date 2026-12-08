@@ -22,6 +22,7 @@ var debt: int:
 			total += amount
 		return total
 var heat := 0
+var ancestor_waiting := false
 var elapsed := 0.0
 var ticket := false
 var carrying_cane := false
@@ -30,6 +31,7 @@ var drink_seconds := 0.0
 var paper := Paper.AVAILABLE
 var reason: StringName = &""
 var records: Array[StringName] = []
+var incident_results: Dictionary[StringName, StringName] = {}
 var good_deeds: Array[StringName] = []
 var last_settlement: Dictionary[StringName, int] = {}
 var errands := Errands.new()
@@ -51,7 +53,11 @@ func advance(delta: float, warning_seconds := 10.0) -> StringName:
 	if elapsed >= DEADLINE:
 		reason = &"late"
 		return reason
-	var notice: StringName = &"last_call" if prior < LAST_CALL and elapsed >= LAST_CALL else &""
+	var notice: StringName = &""
+	if prior < STATION_CLOSE and elapsed >= STATION_CLOSE:
+		notice = &"station_stopped"
+	elif prior < LAST_CALL and elapsed >= LAST_CALL:
+		notice = &"last_call"
 	if heat == 1:
 		_warning_time += delta
 		if _warning_time >= warning_seconds:
@@ -94,6 +100,22 @@ func apply(action: StringName) -> StringName:
 			return &"bought"
 		&"board":
 			return _board()
+		&"apply_resident":
+			var status := resident_status()
+			if status == &"resident_eligible":
+				reason = &"resident"
+				return reason
+			return status
+		&"ancestor_apologize", &"ancestor_refuse":
+			if not ancestor_waiting or heat < 4:
+				return &"unavailable"
+			ancestor_waiting = false
+			incident_results[&"e10"] = action
+			if action == &"ancestor_refuse":
+				reason = &"ancestor_refused"
+				return reason
+			heat = 0
+			return &"ancestor_apologized"
 		&"take_cane":
 			if _cane_taken or heat >= 2:
 				return &"unavailable"
@@ -171,14 +193,39 @@ func apply(action: StringName) -> StringName:
 	return &"unavailable"
 
 
+func add_attention(amount: int) -> void:
+	if reason != &"":
+		return
+	heat = mini(4, heat + amount)
+	_warning_time = 0.0
+
+
+func remember_incident(id: StringName) -> bool:
+	if records.has(id) or reason != &"":
+		return false
+	records.append(id)
+	return true
+
+
+func resident_status() -> StringName:
+	for deed: StringName in [&"t01", &"t02", &"t03"]:
+		if not good_deeds.has(deed):
+			return &"resident_needs_deeds"
+	if debt > 0:
+		return &"has_debt"
+	if heat > 0:
+		return &"has_heat"
+	return &"resident_eligible"
+
+
 func has_debt(id: StringName) -> bool:
 	return _ledger.has(id)
 
 
 func _log_debt(id: StringName, amount: int) -> void:
 	_ledger[id] = amount
-	heat += 2
-	records.append(id)
+	add_attention(2)
+	remember_incident(id)
 
 
 func _buy_good(action: StringName) -> StringName:

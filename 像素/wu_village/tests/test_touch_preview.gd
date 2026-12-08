@@ -14,6 +14,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
 	game = scene.instantiate()
+	game.profile_path = ""
 	root.add_child(game)
 	await _frames(24)
 	_check(game.hud.touches != null, "launch test with --touch-preview")
@@ -70,10 +71,61 @@ func _run() -> void:
 	_check(game.mode == Game.Mode.PAUSE and game.intent.move.is_zero_approx(), "C06 background resets controls")
 	await _capture()
 	await _shop_interaction()
+	await _rope_interaction()
+	await _map_interaction()
 	print("WU_VILLAGE TOUCH PREVIEW: %d assertions, %d failures" % [checks, failures])
 	game.queue_free()
 	await _frames(8)
 	quit(1 if failures else 0)
+
+
+func _map_interaction() -> void:
+	var map := game.hud.overlay.find_child("VillageMinimap", true, false) as Control
+	_check(map != null and map.visible, "normal touch exploration shows map")
+	if map == null:
+		return
+	var touch := game.hud.touches
+	var footprint := map.get_global_rect()
+	for action: StringName in touch.CIRCLES:
+		var center: Vector2 = touch._center(action)
+		var nearest := center.clamp(footprint.position, footprint.end)
+		_check(center.distance_to(nearest) > touch._radius(action) + 4.0, "map clears full touch hit area " + action)
+	var finance := game.hud._money_card.get_global_rect()
+	_check(not map.get_global_rect().intersects(finance), "touch map clears finances")
+	for action: StringName in [&"guide", &"pause"]:
+		var center: Vector2 = touch._center(action)
+		var nearest := center.clamp(finance.position, finance.end)
+		_check(center.distance_to(nearest) > touch._radius(action) + 4.0, "finance clears full utility hit area " + action)
+	var look := map.get_global_rect().get_center()
+	var initial_yaw := game.player.yaw
+	_contact(32, look, true)
+	_drag(32, look + Vector2(80, 0), Vector2(80, 0))
+	await _frames(10)
+	_contact(32, look + Vector2(80, 0), false)
+	_check(absf(wrapf(game.player.yaw - initial_yaw, -PI, PI)) > 0.05, "touch over map still rotates camera")
+
+
+func _rope_interaction() -> void:
+	var at := game.world.targets[&"red_rope"] + Vector3(-1.05, 0.08, 1.2)
+	var toward := game.world.targets[&"red_rope"] - at
+	game.player.relocate(at, atan2(-toward.x, -toward.z))
+	await _frames(10)
+	var touch := game.hud.touches
+	var center := touch.center()
+	var interaction := touch._center(&"interact")
+	_check(game.target == &"red_rope", "M3 actual rope target on touch")
+	_contact(20, center + Vector2(0, -41), true)
+	_contact(21, interaction, true)
+	await _frames(4)
+	_contact(21, interaction, false)
+	_check(game._inline_rope and not game.intent.move.is_zero_approx(),
+		"M3 touch confirmation leaves first move contact active")
+	_contact(21, interaction, true)
+	await _frames(4)
+	_contact(21, interaction, false)
+	_check(game.state.records.has(&"e04") and game.intent.move.is_zero_approx(),
+		"M3 touch confirm relocates and drops the old move contact")
+	_contact(20, center, false)
 
 
 func _contact(id: int, position: Vector2, pressed: bool) -> void:

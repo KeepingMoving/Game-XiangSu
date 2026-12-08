@@ -2,6 +2,7 @@ extends Control
 
 const Icons = preload("res://wu_village/art_review/ui/street_icons.gd")
 const Run = preload("res://wu_village/session/village_run.gd")
+const Touch = preload("res://wu_village/ui/touch_hud.gd")
 const ICONS := {
 	"CashIcon": &"cash", "ClockIcon": &"clock", "GoalIcon": &"goal", "ReceiptIcon": &"receipt",
 	"PaperIcon": &"paper", "TicketIcon": &"ticket", "CaneIcon": &"cane",
@@ -33,10 +34,11 @@ func layout_mobile(padding: Vector4) -> void:
 	%Ledger.offset_left = -269 - padding.z
 	%Ledger.offset_right = -16 - padding.z
 	%Ledger.offset_top = 10 + padding.y
-	%StreetMap.offset_left = -110 - padding.z
-	%StreetMap.offset_right = -16 - padding.z
-	%StreetMap.offset_top = 135 + padding.y
-	%StreetMap.offset_bottom = 229 + padding.y
+	var map_top := Touch.UTILITY_CENTER_Y + Touch.UTILITY_RADIUS + 12.0 + padding.y
+	%VillageMinimap.offset_left = -136 - padding.z
+	%VillageMinimap.offset_right = -16 - padding.z
+	%VillageMinimap.offset_top = map_top
+	%VillageMinimap.offset_bottom = map_top + 120
 	%PlaceTab.hide()
 	%Inventory.offset_left = -486 - padding.z
 	%Inventory.offset_right = -232 - padding.z
@@ -49,6 +51,10 @@ func layout_mobile(padding: Vector4) -> void:
 	%Toast.offset_top = -198 - padding.w
 	%PromptDock.offset_top = -106 - padding.w
 	%PromptDock.offset_bottom = -47 - padding.w
+
+
+func set_action_key_visible(value: bool) -> void:
+	%ActionCap.visible = value
 
 
 func render_state(state: Run) -> void:

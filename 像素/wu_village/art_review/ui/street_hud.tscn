@@ -102,6 +102,14 @@ text = "找吴主任接送报委托"
 size_flags_horizontal = 3
 autowrap_mode = 2
 
+[node name="Destination" type="Label" parent="TaskCard/TaskLines"]
+unique_name_in_owner = true
+mouse_filter = 2
+visible = false
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.96, 0.79, 0.45, 1)
+autowrap_mode = 2
+
 [node name="AttentionCard" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 mouse_filter = 2
@@ -189,9 +197,9 @@ anchor_left = 1
 anchor_right = 1
 anchor_top = 0
 anchor_bottom = 0
-offset_left = -397.0
+offset_left = -427.0
 offset_top = 15.0
-offset_right = -153.0
+offset_right = -183.0
 offset_bottom = 15.0
 alignment = 2
 
@@ -265,21 +273,21 @@ theme_override_colors/font_color = Color(0.196, 0.149, 0.12, 1)
 text = "16:00"
 
 
-[node name="StreetMap" type="Control" parent="."]
+[node name="VillageMinimap" type="Control" parent="."]
 unique_name_in_owner = true
 mouse_filter = 2
 anchor_left = 1
 anchor_right = 1
 anchor_top = 0
 anchor_bottom = 0
-offset_left = -143.0
+offset_left = -173.0
 offset_top = 14.0
 offset_right = -17.0
-offset_bottom = 140.0
+offset_bottom = 170.0
 visible = false
 script = ExtResource("map")
 
-[node name="Terrain" type="TextureRect" parent="StreetMap"]
+[node name="Terrain" type="TextureRect" parent="VillageMinimap"]
 unique_name_in_owner = true
 mouse_filter = 2
 layout_mode = 1
@@ -290,7 +298,7 @@ grow_horizontal = 2
 grow_vertical = 2
 expand_mode = 1
 
-[node name="PlayerArrow" type="TextureRect" parent="StreetMap"]
+[node name="PlayerArrow" type="TextureRect" parent="VillageMinimap"]
 unique_name_in_owner = true
 mouse_filter = 2
 offset_right = 15.0
@@ -298,7 +306,7 @@ offset_bottom = 15.0
 pivot_offset = Vector2(7.5,7.5)
 expand_mode = 1
 
-[node name="PlaceTab" type="PanelContainer" parent="StreetMap"]
+[node name="PlaceTab" type="PanelContainer" parent="VillageMinimap"]
 unique_name_in_owner = true
 mouse_filter = 2
 theme_type_variation = &"Key"
@@ -311,7 +319,7 @@ offset_top = -4.0
 offset_right = 30.0
 offset_bottom = -4.0
 
-[node name="VillageName" type="Label" parent="StreetMap/PlaceTab"]
+[node name="VillageName" type="Label" parent="VillageMinimap/PlaceTab"]
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_font_sizes/font_size = 13

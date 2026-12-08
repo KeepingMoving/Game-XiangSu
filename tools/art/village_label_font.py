@@ -16,7 +16,7 @@ def main():
     old_font = TTFont(game/"ui/wu_village_sans.ttf")
     needed = set()
     for file in sorted(game.rglob("*")):
-        if file.suffix not in {".gd", ".tscn"} or "tests" in file.parts:
+        if file.suffix not in {".gd", ".tscn"} or "tests" in file.parts or file.name.startswith("test_"):
             continue
         for literal in re.findall(r'"([^"\n]*)"', file.read_text(encoding="utf-8")):
             needed.update(ord(char) for char in literal if ord(char) >= 0x3000)
@@ -28,7 +28,7 @@ def main():
     chars.populate(unicodes=extras)
     chars.subset(font)
     font = instantiateVariableFont(font, {"wght": 540}, inplace=True)
-    names = {1: "Wu Village Labels", 2: "Regular", 3: "WuVillageLabels-0.3",
+    names = {1: "Wu Village Labels", 2: "Regular", 3: "WuVillageLabels-0.7",
              4: "Wu Village Labels", 6: "WuVillageLabels", 16: "Wu Village Labels", 17: "Regular"}
     for record in font["name"].names:
         if record.nameID in names:

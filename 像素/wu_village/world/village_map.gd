@@ -3,8 +3,14 @@ extends Node3D
 const Voxels = preload("res://wu_village/world/voxel_batch.gd")
 const Person = preload("res://wu_village/world/villager_model.gd")
 const Dog = preload("res://wu_village/world/friendly_dog.gd")
+const EventProps = preload("res://wu_village/world/village_event_props.gd")
 const MAX_BOUNDS := Rect2(-23, -34, 46, 52)
 const SIGN_FONT := preload("res://wu_village/ui/village_font.tres")
+const OLD_TREE_AT := Vector3(4.0, 0, -18.5)
+const TEMPLE_AT := Vector3(10.2, 0, -25.0)
+const DUSK_START := 17.0 * 60.0 + 40.0
+const NIGHT_START := 18.0 * 60.0
+const FULL_NIGHT := NIGHT_START + 12.0
 
 @export var start := Vector3(0, 0.08, 9.2)
 @export_range(-180, 180, 1, "radians_as_degrees") var start_heading := 0.0
@@ -17,13 +23,31 @@ const SIGN_FONT := preload("res://wu_village/ui/village_font.tres")
 @export var cane_at := Vector3(-6.8, 0, -12.2)
 @export var dog_at := Vector3(-13.05, 0, 6.28)
 @export var dog_heading := -0.55
+@export var red_rope_at := Vector3(4.02, 0, -17.87)
+@export var chicken_at := Vector3(1.32, 0, -16.2)
+@export var ancestor_scroll_at := Vector3(9.30, 0, -20.56)
+@export var ancestor_at := Vector3(10.65, 0, -21.22)
+@export var rope_arrival := Vector3(-2.1, 0.08, -12.0)
+@export var ancestor_arrival := Vector3(10.65, 0.08, -18.65)
+@export var night_reentry := Vector3(0, 0.08, 12.65)
 @export var baked_navigation: NavigationMesh
 
+var overview_roads: Array[Rect2]:
+	get: return minimap_roads
+var overview_roofs: Array[Rect2]:
+	get: return minimap_buildings
 var targets: Dictionary[StringName, Vector3] = {}
 var active_targets: Dictionary[StringName, Vector3] = {}
+var event_anchors: Dictionary[StringName, Vector3] = {}
 var navigation: NavigationRegion3D
 var cane_prop: Node3D
 var dog: Dog
+var _event_props: EventProps
+var _ancestor: Node3D
+var _environment: Environment
+var _sky_material: ProceduralSkyMaterial
+var _sun: DirectionalLight3D
+var _light_blend := Vector3(-1, -1, -1)
 var _life_markers: Dictionary[StringName, Node3D] = {}
 var _geometry: Node3D
 var _mesh: Voxels
@@ -58,7 +82,7 @@ func build(mobile: bool) -> void:
 	_cane_plot()
 	_bus()
 	_walls_and_props()
-	_tree(Vector3(4.0, 0, -18.5), 1.23, true)
+	_tree(OLD_TREE_AT, 1.23, true)
 	_tree(Vector3(-5.0, 0, 4.5), 0.84, true)
 	_tree(Vector3(-16.3, 0, -3.6), 0.72, false)
 	_tree(Vector3(15.0, 0, -7.0), 0.79, false)
@@ -74,6 +98,7 @@ func build(mobile: bool) -> void:
 	targets = {&"director": director_at, &"shop": shop_at, &"station": station_at, &"cane": cane_at}
 	_mesh = Voxels.new()
 	_build_local_life()
+	_build_event_sites()
 	_mesh.attach(_geometry, _material)
 	active_targets.assign(targets)
 	set_life_targets(true, [], [])
@@ -81,6 +106,63 @@ func build(mobile: bool) -> void:
 		navigation.navigation_mesh = baked_navigation
 	else:
 		_bake_navigation()
+
+
+func show_ancestor(value: bool) -> void:
+	_ancestor.visible = value
+
+
+func show_warning(center: Vector3, radius: float) -> void:
+	_event_props.show_warning(center, radius)
+	dog.set_charging(dog.global_position.is_equal_approx(center))
+
+
+func pulse_warning(center: Vector3, radius: float) -> void:
+	_event_props.pulse_warning(center, radius)
+	if dog.global_position.is_equal_approx(center):
+		dog.release_charge()
+
+
+func hide_warning() -> void:
+	_event_props.hide_warning()
+	dog.set_charging(false)
+
+
+func _build_event_sites() -> void:
+	targets[&"red_rope"] = red_rope_at
+	targets[&"chicken"] = chicken_at
+	targets[&"ancestor_scroll"] = ancestor_scroll_at
+	event_anchors = {
+		&"rope_arrival": rope_arrival,
+		&"ancestor_arrival": ancestor_arrival,
+		&"night_reentry": night_reentry,
+	}
+	_event_props = EventProps.new()
+	_event_props.name = "EventProps"
+	add_child(_event_props)
+	_dress_event_sites()
+	_plate(Vector3(-3.35, 1.71, 15.6), "村外道路  ↑\n18:00 后道路折返", 2.54, 0.73,
+		Color("#dbc497"), Color("#553c29"), true, PI)
+	_ancestor = _person(&"ancestor", ancestor_at, PI)
+	_ancestor.name = "Ancestor"
+	show_ancestor(false)
+
+
+func _dress_event_sites() -> void:
+	_event_props.build(OLD_TREE_AT, chicken_at, TEMPLE_AT, ancestor_scroll_at, _material, _uses_authored_rope())
+	_plate(red_rope_at + Vector3(0.86, 0.88, 0), "红绳勿碰", 0.89, 0.30,
+		Color("#914d39"), Color("#ffebc5"), true)
+	_plate(chicken_at + Vector3(1.10, 0.77, -0.36), "村口鸡\n切磋请先备案", 1.22, 0.52,
+		Color("#d9bf8d"), Color("#593f2b"), true)
+	_plate(TEMPLE_AT + Vector3(0, 2.65, 3.30), "吴 氏 祠 堂", 2.67, 0.51, Color("#683f34"))
+	_plate(ancestor_scroll_at + Vector3(0, 0.72, 0.20), "祠堂登记簿", 0.77, 0.27,
+		Color("#d1ad7b"), Color("#523a2c"))
+	_plate(Vector3(4.90, 1.30, -19.75), "祠堂  →", 1.54, 0.39,
+		Color("#dbc497"), Color("#553c29"), true)
+
+
+func _uses_authored_rope() -> bool:
+	return false
 
 
 func set_life_targets(can_take_cane: bool, cargo: Array[StringName], work: Array[StringName]) -> void:
@@ -177,38 +259,61 @@ func _life_point(id: StringName, at: Vector3, label_text: String, cargo := false
 
 
 func _light(mobile: bool) -> void:
-	var environment := Environment.new()
+	_environment = Environment.new()
 	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("#7b9eaf")
-	sky_material.sky_horizon_color = Color("#e6c8b0")
-	sky_material.ground_horizon_color = Color("#bba387")
-	sky_material.ground_bottom_color = Color("#767760")
-	sky_material.sky_curve = 0.42
-	sky_material.sun_angle_max = 21.0
-	sky_material.sun_curve = 0.16
-	sky.sky_material = sky_material
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#d2dbe3")
-	environment.ambient_light_energy = 0.42
-	environment.ambient_light_sky_contribution = 0.18
-	environment.fog_enabled = true
-	environment.fog_light_color = Color("#b6afa0")
-	environment.fog_density = 0.008
-	environment.fog_sky_affect = 0.0
+	_sky_material = ProceduralSkyMaterial.new()
+	_sky_material.sky_curve = 0.42
+	_sky_material.sun_angle_max = 21.0
+	_sky_material.sun_curve = 0.16
+	sky.sky_material = _sky_material
+	_environment.background_mode = Environment.BG_SKY
+	_environment.sky = sky
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_environment.ambient_light_sky_contribution = 0.18
+	_environment.fog_enabled = true
+	_environment.fog_sky_affect = 0.0
 	var world := WorldEnvironment.new()
-	world.environment = environment
+	world.environment = _environment
 	add_child(world)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-34, -38, 0)
-	sun.light_color = Color("#ffe4bf")
-	sun.light_energy = 0.74
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 32.0 if mobile else 62.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	add_child(sun)
+	_sun = DirectionalLight3D.new()
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 32.0 if mobile else 62.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(_sun)
+	set_light_phase(16.0 * 60.0, 0.0)
+
+
+func set_light_phase(minute: float, anomaly: float) -> void:
+	# Minute of day drives the sunset. The event supplies its own blend strength.
+	var dusk := snappedf(smoothstep(DUSK_START, NIGHT_START, minute), 1.0 / 80.0)
+	var night := snappedf(smoothstep(NIGHT_START, FULL_NIGHT, minute), 1.0 / 80.0)
+	var strange := snappedf(clampf(anomaly, 0.0, 1.0), 1.0 / 48.0)
+	var blend := Vector3(dusk, night, strange)
+	if blend == _light_blend:
+		return
+	_light_blend = blend
+	_apply_daylight(dusk, night, strange)
+
+
+func _apply_daylight(dusk: float, night: float, strange: float) -> void:
+	_sky_material.sky_top_color = Color("#7b9eaf").lerp(Color("#a1818d"), dusk) \
+		.lerp(Color("#434f71"), night).lerp(Color("#554367"), strange)
+	_sky_material.sky_horizon_color = Color("#e6c8b0").lerp(Color("#dfaa8e"), dusk) \
+		.lerp(Color("#8292a9"), night).lerp(Color("#a883ae"), strange)
+	_sky_material.ground_horizon_color = Color("#bba387").lerp(Color("#b9907b"), dusk) \
+		.lerp(Color("#69788a"), night).lerp(Color("#856c88"), strange)
+	_sky_material.ground_bottom_color = Color("#767760").lerp(Color("#85665d"), dusk) \
+		.lerp(Color("#50596a"), night).lerp(Color("#51485f"), strange)
+	_environment.ambient_light_color = Color("#d2dbe3").lerp(Color("#d9c7c5"), dusk) \
+		.lerp(Color("#abbdda"), night).lerp(Color("#b4a4cb"), strange)
+	_environment.ambient_light_energy = lerpf(lerpf(0.42, 0.38, dusk), 0.48, night) * lerpf(1.0, 0.79, strange)
+	_environment.fog_light_color = Color("#b6afa0").lerp(Color("#b9998d"), dusk) \
+		.lerp(Color("#748399"), night).lerp(Color("#9681a5"), strange)
+	_environment.fog_density = lerpf(lerpf(0.008, 0.010, night), 0.016, strange)
+	_sun.rotation_degrees = Vector3(lerpf(lerpf(-34.0, -14.0, dusk), -26.0, night), -38.0, 0.0)
+	_sun.light_color = Color("#ffe4bf").lerp(Color("#ffc29b"), dusk) \
+		.lerp(Color("#98acd6"), night).lerp(Color("#ab93ce"), strange)
+	_sun.light_energy = lerpf(lerpf(0.74, 0.58, dusk), 0.35, night) * lerpf(1.0, 0.56, strange)
 
 
 func _terrain() -> void:
@@ -217,8 +322,7 @@ func _terrain() -> void:
 	for position: Vector3 in [Vector3(0, -0.003, -8), Vector3(-15.8, -0.003, -8.0), Vector3(6.9, -0.003, -2.85)]:
 		var width := 5.4 if position.x == 0.0 else (2.9 if position.x < 0.0 else 5.2)
 		var length := 52.0 if position.x == 0.0 else (35.0 if position.x < 0.0 else 29.0)
-		minimap_roads.append(Rect2(position.x - width / 2, position.z - length / 2, width, length))
-		_box(position, Vector3(width, 0.014, length), Color("#a09582"))
+		_road(position, width, length)
 		for patch in 340:
 			var at := position + Vector3(_rng.randf_range(-width / 2.08, width / 2.08),
 				0.012 + float(patch % 3) * 0.002, _rng.randf_range(-length / 2.06, length / 2.06))
@@ -227,8 +331,7 @@ func _terrain() -> void:
 			_box(at, Vector3(_rng.randf_range(0.04, 0.42), 0.004, _rng.randf_range(0.06, 0.45)),
 				_tint(Color("#a09582"), 0.14))
 	for z: float in [-19.2, 0.0, 10.4]:
-		minimap_roads.append(Rect2(-16.1, z - 1.9, 22, 3.8))
-		_box(Vector3(-5.1, 0.009, z), Vector3(22.0, 0.014, 3.8), Color("#a09582"))
+		_road(Vector3(-5.1, 0.009, z), 22.0, 3.8)
 		for patch in 210:
 			var at := Vector3(_rng.randf_range(-15.9, 5.6), 0.018, z + _rng.randf_range(-1.8, 1.8))
 			_box(at, Vector3(_rng.randf_range(0.035, 0.32), 0.003, _rng.randf_range(0.05, 0.36)),
@@ -268,7 +371,7 @@ func _service_building() -> void:
 
 
 func _ancestral_site() -> void:
-	_building(Vector3(10.2, 0, -25.0), 6.1, 6.0, 3.4, Color("#a87456"))
+	_building(TEMPLE_AT, 6.1, 6.0, 3.4, Color("#a87456"))
 
 
 func _shop_building() -> void:
@@ -276,8 +379,18 @@ func _shop_building() -> void:
 	_plate(Vector3(8.5, 2.89, -8.07), "吴家村小卖部", 5.2, 0.74, Color("#d6b086"), Color("#873d35"))
 
 
+func _road(origin: Vector3, width: float, depth: float) -> void:
+	minimap_roads.append(_footprint(origin, width, depth))
+	_box(origin, Vector3(width, 0.014, depth), Color("#a09582"))
+
+
+func _footprint(origin: Vector3, width: float, depth: float) -> Rect2:
+	var extent := Vector2(width, depth)
+	return Rect2(Vector2(origin.x, origin.z) - extent * 0.5, extent)
+
+
 func _building(origin: Vector3, width: float, depth: float, height: float, brick: Color, awning := false) -> void:
-	minimap_buildings.append(Rect2(origin.x - width / 2, origin.z - depth / 2, width, depth))
+	minimap_buildings.append(_footprint(origin, width, depth))
 	var front := origin.z + depth / 2.0
 	_box(origin + Vector3(0, height / 2.0, 0), Vector3(width, height, depth), brick.darkened(0.18))
 	_collision(origin + Vector3(0, height / 2.0, 0), Vector3(width, height, depth))
@@ -507,22 +620,23 @@ func _longest_line(message: String) -> int:
 	return count
 
 
-func _person(role: StringName, at: Vector3, yaw: float) -> void:
+func _person(role: StringName, at: Vector3, yaw: float) -> Node3D:
 	var person := Person.new()
 	add_child(person)
 	person.position = at
 	person.rotation.y = yaw
 	person.build(role)
+	return person
 
 
 func _box(at: Vector3, size: Vector3, color: Color, basis := Basis.IDENTITY) -> void:
 	_mesh.box(at, size, color, basis)
 
 
-func _collision(at: Vector3, size: Vector3, yaw := 0.0) -> void:
+func _collision(at: Vector3, size: Vector3, yaw := 0.0, pitch := 0.0) -> void:
 	var body := StaticBody3D.new()
 	body.position = at
-	body.rotation.y = yaw
+	body.rotation = Vector3(pitch, yaw, 0)
 	body.collision_layer = 1
 	body.collision_mask = 0
 	var shape := CollisionShape3D.new()

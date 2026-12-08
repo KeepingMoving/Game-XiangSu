@@ -7,6 +7,13 @@ const Keeper := preload("res://wu_village/art_review/street_keeper.gd")
 @export var animal_visual: Script
 @export var notice_board_at := Vector3(17.65, 0, -4.80)
 
+var _starting_sun_color: Color
+var _starting_sun_energy: float
+var _starting_fog: Color
+var _starting_ambient: Color
+var _starting_ambient_energy: float
+var _starting_fog_density: float
+
 
 func build(mobile: bool) -> void:
 	Finish.weather(_material, 0.38)
@@ -19,8 +26,36 @@ func build(mobile: bool) -> void:
 
 
 func _light(mobile: bool) -> void:
-	var sun := $AfternoonSun as DirectionalLight3D
-	sun.directional_shadow_max_distance = 32.0 if mobile else 65.0
+	_sun = $AfternoonSun as DirectionalLight3D
+	_sun.directional_shadow_max_distance = 32.0 if mobile else 65.0
+	_environment = ($WorldEnvironment.environment as Environment).duplicate(true)
+	$WorldEnvironment.environment = _environment
+	_starting_sun_color = _sun.light_color
+	_starting_sun_energy = _sun.light_energy
+	_starting_fog = _environment.fog_light_color
+	_starting_fog_density = _environment.fog_density
+	_starting_ambient = _environment.ambient_light_color
+	_starting_ambient_energy = _environment.ambient_light_energy
+
+
+func _apply_daylight(dusk: float, night: float, strange: float) -> void:
+	var sky := _environment.sky.sky_material as ShaderMaterial
+	sky.set_shader_parameter("phase", Vector3(dusk, night, strange))
+	_sun.light_color = _starting_sun_color.lerp(Color("#f1a486"), dusk).lerp(Color("#a5b6dc"), night).lerp(Color("#b29bcd"), strange)
+	_sun.light_energy = _starting_sun_energy * (1.0 - 0.23*dusk) * (1.0 - 0.48*night) * (1.0 - 0.39*strange)
+	_environment.ambient_light_color = _starting_ambient.lerp(Color("#bec2d6"), night).lerp(Color("#bca7ce"), strange)
+	_environment.ambient_light_energy = _starting_ambient_energy * (1.0 - 0.21*night) * (1.0 - 0.18*strange)
+	_environment.fog_light_color = _starting_fog.lerp(Color("#a5939c"), dusk).lerp(Color("#6e7b93"), night).lerp(Color("#967f9f"), strange)
+	_environment.fog_density = _starting_fog_density + 0.003*night + 0.004*strange
+
+
+func _build_event_sites() -> void:
+	red_rope_at = $OldLocust.position + Vector3(-0.15, 0, 0.92)
+	super._build_event_sites()
+
+
+func _uses_authored_rope() -> bool:
+	return true
 
 
 func _service_building() -> void:
@@ -66,7 +101,7 @@ func _tree(at: Vector3, scale_factor: float, trunk_collision: bool) -> void:
 		super._tree(at, scale_factor, trunk_collision)
 
 
-func _person(role: StringName, at: Vector3, yaw: float) -> void:
+func _person(role: StringName, at: Vector3, yaw: float) -> Node3D:
 	if role == &"shopkeeper":
 		var shop: Node3D = $ShopExterior
 		var keeper := Keeper.new()
@@ -74,8 +109,8 @@ func _person(role: StringName, at: Vector3, yaw: float) -> void:
 		keeper.position = shop.transform * Vector3(-0.79, 0.14, 2.65)
 		keeper.rotation.y = yaw + shop.rotation.y
 		add_child(keeper)
-	else:
-		super._person(role, at, yaw)
+		return keeper
+	return super._person(role, at, yaw)
 
 
 func _notice_board() -> void:

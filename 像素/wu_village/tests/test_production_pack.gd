@@ -32,6 +32,12 @@ func _run() -> void:
 		if world:
 			for landmark in ["ShopExterior", "VillageStation", "AncestralHall", "DogKennel", "SquareHens"]:
 				_check(world.has_node(NodePath(landmark)), "missing the authored landmark " + landmark)
+			var targets: Dictionary = world.get("active_targets")
+			for id: StringName in [&"red_rope", &"chicken", &"ancestor_scroll"]:
+				_check(targets.has(id), "missing release interaction " + str(id))
+		var hud: Node = game.get("hud")
+		_check(hud != null and hud.get("broadcast") != null, "missing release broadcast")
+		_check(game.get("profile_path") == "user://wu_village_profile.json", "changed release profile location")
 		var portrait := game.find_child("Portrait", true, false) as TextureRect
 		_check(portrait != null and portrait.texture != null, "missing the live HUD portrait")
 		for model in ["char_tourist", "char_dahuang", "env_shop", "env_locust", "env_lane",

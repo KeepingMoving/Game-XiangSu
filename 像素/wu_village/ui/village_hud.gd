@@ -7,6 +7,10 @@ const Touch = preload("res://wu_village/ui/touch_hud.gd")
 const RULES = preload("res://wu_village/session/village_run.gd")
 const Errands = preload("res://wu_village/errands/village_errands.gd")
 
+const Minimap = preload("res://wu_village/ui/village_minimap.gd")
+const Caption = preload("res://wu_village/ui/broadcast_caption.gd")
+const Guidance = preload("res://wu_village/session/village_guidance.gd")
+
 var overlay: Control
 var touches: Touch
 var _hud: Control
@@ -18,6 +22,9 @@ var _clock: Label
 var _money: Label
 var _debt: Label
 var _item: Label
+var _minimap: Minimap
+var broadcast: Caption
+var _destination: Label
 var _prompt: Label
 var _prompt_frame: PanelContainer
 var _toast: PanelContainer
@@ -30,7 +37,7 @@ var _active_buttons: Array[Button] = []
 var _mobile := false
 var _task_card: PanelContainer
 var _attention_card: PanelContainer
-var _money_card: PanelContainer
+var _money_card: Control
 var _fade: ColorRect
 var _street: Control
 var _attention_color := Color.TRANSPARENT
@@ -47,6 +54,14 @@ func build(mobile: bool, street_skin := false) -> void:
 		_build_street_hud()
 	else:
 		_build_hud()
+	broadcast = Caption.new()
+	broadcast.name = "BroadcastCaption"
+	_hud.add_child(broadcast)
+	_place(broadcast, Vector2(0.5, 0), Rect2(-248, 102, 496, 0))
+	if street_skin:
+		broadcast.theme = _street.theme
+		broadcast.theme_type_variation = &"Dark"
+		broadcast.remove_theme_stylebox_override("panel")
 	if mobile:
 		touches = Touch.new()
 		touches.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -71,6 +86,9 @@ func _build_street_hud() -> void:
 	_street.setup(_mobile)
 	_objective = _street.get_node("%Objective")
 	_help = _street.get_node("%Help")
+	_destination = _street.get_node("%Destination")
+	_minimap = _street.get_node("%VillageMinimap")
+	_money_card = _street.get_node("%Ledger")
 	_money = _street.get_node("%Money")
 	_debt = _street.get_node("%Debt")
 	_clock = _street.get_node("%Clock")
@@ -83,16 +101,6 @@ func _build_street_hud() -> void:
 	_reticle = _street.get_node("%Reticle")
 
 
-func configure_street_map(bounds: Rect2, roads: Array[Rect2], buildings: Array[Rect2], places: Dictionary) -> void:
-	if _street:
-		_street.get_node("%StreetMap").configure(bounds, roads, buildings, places)
-
-
-func update_street_position(at: Vector3, forward: Vector3) -> void:
-	if _street:
-		_street.get_node("%StreetMap").move_player(at, forward)
-
-
 func _build_hud() -> void:
 	var task := _card(_hud, false)
 	_task_card = task
@@ -103,6 +111,9 @@ func _build_hud() -> void:
 	task_layout.add_child(_objective)
 	_help = Style.text("找吴主任接送报委托", 15, Style.MUTED)
 	task_layout.add_child(_help)
+	_destination = Style.text("", 15, Style.GOLD)
+	task_layout.add_child(_destination)
+	_destination.hide()
 
 	var wanted := _card(_hud, false)
 	_attention_card = wanted
@@ -134,6 +145,12 @@ func _build_hud() -> void:
 	row.add_child(_clock)
 	_debt = Style.text("欠款  ¥0", 16, Style.RED)
 	money_column.add_child(_debt)
+
+	_minimap = Minimap.new()
+	_minimap.name = "VillageMinimap"
+	_hud.add_child(_minimap)
+	_place_minimap(0.0, 0.0)
+	_minimap.hide()
 
 	var hints := _card(_hud, false)
 	_place(hints, Vector2(0, 1), Rect2(22, -73, 0, 0))
@@ -175,12 +192,39 @@ func _build_hud() -> void:
 
 
 func _layout_mobile_hud(padding: Vector4) -> void:
+	_place(broadcast, Vector2(0.5, 0), Rect2(-228, 102 + padding.y, 456, 0))
 	if _street:
 		_street.layout_mobile(padding)
 		return
 	_place(_task_card, Vector2.ZERO, Rect2(22 + padding.x, 18 + padding.y, 259, 0))
 	_place(_attention_card, Vector2(0.5, 0), Rect2(-132, 18 + padding.y, 264, 0))
 	_place(_money_card, Vector2(1, 0), Rect2(-245 - padding.z, 18 + padding.y, 223, 0))
+	_place_minimap(padding.z, padding.y)
+
+
+func _place_minimap(right_inset: float, top_inset: float) -> void:
+	var diameter := 134.0 if _mobile else 192.0
+	var top := Touch.UTILITY_CENTER_Y + Touch.UTILITY_RADIUS + 12.0 if _mobile else 122.0
+	_place(_minimap, Vector2(1, 0), Rect2(-22.0 - diameter - right_inset,
+		top + top_inset, diameter, diameter))
+
+
+func configure_navigation(bounds: Rect2, roads: Array[Rect2], roofs: Array[Rect2],
+		targets: Dictionary[StringName, Vector3]) -> void:
+	_minimap.configure(bounds, roads, roofs, targets)
+
+
+func update_navigation(position: Vector3, facing: Vector3, destination: StringName,
+		anchor: Vector3, can_interact: bool, show_world: bool) -> void:
+	_minimap.visible = show_world
+	_destination.visible = show_world and Guidance.NAMES.has(destination)
+	if not show_world:
+		return
+	_minimap.update_markers(position, facing, destination)
+	if _destination.visible:
+		var caption := "%s  %s" % [Guidance.bearing(position, facing, anchor, can_interact), Guidance.NAMES[destination]]
+		if _destination.text != caption:
+			_destination.text = caption
 
 
 func capture_fade(strength: float) -> void:
@@ -193,7 +237,7 @@ func confirm_focused() -> void:
 		control.pressed.emit()
 
 
-func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> void:
+func refresh(state: RULES, aim: String, chasing: String, show_world: bool, destination: StringName = &"") -> void:
 	_money.text = "¥%d" % state.cash
 	_debt.text = "欠款  ¥%d" % state.debt
 	var time := state.minute()
@@ -202,9 +246,7 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 		_street.render_state(state)
 	else:
 		_stars.text = "★".repeat(state.heat) + "☆".repeat(4 - state.heat)
-	_attention.text = chasing if not chasing.is_empty() else ("不太懂规矩" if state.heat == 1 else "普通游客")
-	if _street and state.heat >= 2 and chasing.is_empty():
-		_attention.text = "村民正在关注"
+	_attention.text = chasing if not chasing.is_empty() else ["普通游客", "不太懂规矩", "重点关注", "惊动全村", "惊动老祖"][state.heat]
 	var color := Color("#ffb08b") if state.heat > 0 else Style.MUTED
 	if color != _attention_color:
 		_attention_color = color
@@ -212,12 +254,18 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 	_objective.text = "攒够 50 元车费"
 	match state.paper:
 		RULES.Paper.AVAILABLE: _help.text = "找吴主任接送报委托"
-		RULES.Paper.IN_HAND: _help.text = "把报纸送到蓝棚小卖部"
-		RULES.Paper.DELIVERED: _help.text = "回服务点买票，再去车站"
+		RULES.Paper.IN_HAND:
+			_objective.text = "送报委托"
+			_help.text = "把报纸交给蓝棚下的吴姨"
+		RULES.Paper.DELIVERED:
+			if state.cash >= RULES.TICKET_PRICE:
+				_objective.text = "办理离村车票"
+			_help.text = "回服务点买票，再去车站"
 	if state.ticket:
 		_objective.text = "去车站办理离村"
 		_help.text = "18:00 前持票上车"
 	if state.debt > 0:
+		_objective.text = "处理欠款"
 		_help.text = "回服务点还蔗或办理补救" if state.carrying_cane else "结清水账或接义务劳动"
 	elif state.cash < 50 and not state.ticket and state.paper == RULES.Paper.DELIVERED:
 		_help.text = "去村委接零工再攒些车费"
@@ -226,12 +274,41 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 		_help.text = "三处村务已登记，回村委交单" if state.errands.work_ready() else (
 			"登记甘蔗地、小卖部旁和老槐树  %d/3" % state.errands.work_count())
 	elif state.errands.cargo == Errands.Cargo.ACTIVE and state.debt == 0:
+		_objective.text = "帮小卖部搬货"
 		_help.text = "回柜台找吴姨交货" if state.errands.cargo_ready() else "登记小卖部旁货箱  %d/2" % state.errands.cargo_count()
 	elif state.has_sausage and state.debt == 0 and state.paper != RULES.Paper.IN_HAND:
-		_help.text = "去狗窝给大黄加餐"
-	if not _street:
+		_objective.text = "给大黄加餐"
+		_help.text = "把火腿肠送到狗窝"
+	if state.elapsed >= RULES.STATION_CLOSE:
+		if state.resident_status() == &"resident_eligible":
+			_objective.text = "可以申请入村"
+			_help.text = "去服务点找吴主任"
+		elif state.debt == 0 and state.errands.cycle == Errands.Cycle.NONE \
+				and state.errands.cargo != Errands.Cargo.ACTIVE and not state.has_sausage:
+			_objective.text = "末班车已停办"
+			_help.text = "解除关注后可申请入村" if state.good_deeds.size() == 3 else (
+				"完成善举，18:30 前申请入村")
+	elif state.resident_status() == &"resident_eligible" and not state.ticket \
+			and state.errands.cycle == Errands.Cycle.NONE:
+		_objective.text = "可以申请入村"
+		_help.text = "三件善举已登记"
+	if state.heat >= 4:
+		_objective.text = "等待老祖会面"
+		_help.text = "普通追捕已暂停"
+	elif state.heat >= 2:
+		_objective.text = "处理村民关注"
+		_help.text = "跑开躲避，或去服务点投案"
+	elif destination == &"station":
+		_objective.text = "去车站办理离村"
+		_help.text = "18:00 前持票上车"
+	elif state.ticket and destination.is_empty() and state.heat == 1 and state.elapsed < RULES.STATION_CLOSE:
+		_objective.text = "等待关注解除"
+		_help.text = "解除关注后可持票上车"
+	if _street:
+		_street.set_action_key_visible(not _mobile and not aim.begins_with("确定"))
+	else:
 		_refresh_item_text(state)
-	_prompt.text = ("" if _mobile or _street else "E   ·   ") + aim
+	_prompt.text = ("" if _mobile or _street or aim.begins_with("确定") else "E   ·   ") + aim
 	_prompt_frame.visible = show_world and not aim.is_empty()
 	_reticle.visible = show_world
 	_reticle.color = Style.GOLD if not aim.is_empty() else Color("#ffedc5b5")
@@ -261,6 +338,7 @@ func tell(title: String, message: String, duration := 3.7) -> void:
 
 
 func tick(delta: float) -> void:
+	broadcast.tick(delta)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast.visible = _toast_time > 0.0
@@ -269,6 +347,7 @@ func tick(delta: float) -> void:
 func show_hud(value: bool) -> void:
 	_hud.visible = value
 	if not value:
+		broadcast.clear()
 		_toast.hide()
 		_toast_time = 0.0
 
@@ -317,20 +396,24 @@ func show_title() -> void:
 	spacer.custom_minimum_size.y = 7
 	title.add_child(spacer)
 	_action(title, "进入吴家村", &"start", true)
+	_action(title, "村民档案", &"archive")
 	_action(title, "退出游戏", &"quit")
 	if not _mobile:
 		_active_buttons[0].grab_focus.call_deferred()
 
 
 func show_panel(kicker: String, title: String, body: String, options: Array,
-		wide := false, danger := false) -> void:
+		wide := false, danger := false, side := false, seal := "", ink := Style.RED) -> void:
 	dismiss()
 	_screen = _full_control(overlay)
-	_scrim(_screen, Color("#281c17aa"))
+	_scrim(_screen, Color("#281c175c") if side else Color("#281c17aa"))
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if side and overlay.size.x >= 1100:
+		center.anchor_left = 0.59
+		center.offset_right = -22
 	var card := _card(center, true)
 	card.custom_minimum_size.x = minf(570 if wide else 478, overlay.size.x - 54)
 	if _street:
@@ -338,28 +421,65 @@ func show_panel(kicker: String, title: String, body: String, options: Array,
 		card.theme_type_variation = &"Paper"
 		card.remove_theme_stylebox_override("panel")
 		var padded := card.get_theme_stylebox("panel").duplicate() as StyleBox
-		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			padded.set_content_margin(side, 22.0)
+		for edge: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			padded.set_content_margin(edge, 22.0)
 		card.add_theme_stylebox_override("panel", padded)
 		card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	else:
 		card.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, Style.INK, Color("#b0885c"), 22))
 	var column := _column(card, 10)
-	column.add_child(Style.text(kicker, 15, Style.RED))
+	_add_panel_header(column, kicker, seal, ink)
 	column.add_child(Style.text(title, 31, Style.INK))
 	var rule := ColorRect.new()
 	rule.color = Color("#a9845d")
 	rule.custom_minimum_size.y = 2
 	column.add_child(rule)
 	var description := Style.text(body, 18, Style.INK)
+	description.name = "PanelDescription"
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.add_theme_constant_override("line_spacing", 5)
-	column.add_child(description)
+	if body.count("\n") >= 6:
+		var scroll := ScrollContainer.new()
+		scroll.name = "PanelScroll"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.custom_minimum_size.y = minf(225.0, overlay.size.y * 0.37)
+		column.add_child(scroll)
+		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(description)
+	else:
+		column.add_child(description)
 	for row: Array in options:
 		_action(column, row[0], row[1], row[2] if row.size() > 2 else false)
 	if not _mobile and not _active_buttons.is_empty():
 		var initial: Button = _active_buttons.back() if danger else _active_buttons[0]
 		initial.grab_focus.call_deferred()
+
+
+func scroll_panel_page(direction: int) -> void:
+	if not is_instance_valid(_screen):
+		return
+	var scroll := _screen.find_child("PanelScroll", true, false) as ScrollContainer
+	if scroll:
+		scroll.scroll_vertical += direction * maxi(24, roundi(scroll.size.y) - 36)
+
+
+func _add_panel_header(column: VBoxContainer, kicker: String, seal: String, ink: Color) -> void:
+	var label := Style.text(kicker, 15, Style.RED)
+	if seal.is_empty():
+		column.add_child(label)
+		return
+	var header := HBoxContainer.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(header)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(label)
+	var stamp := PanelContainer.new()
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, ink, ink.lightened(0.35), 8))
+	header.add_child(stamp)
+	var mark := Style.text(seal, 17, ink)
+	mark.name = "OutcomeSeal"
+	stamp.add_child(mark)
 
 
 func _action(parent: Control, value: String, action: StringName, primary := false) -> void:

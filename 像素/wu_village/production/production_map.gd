@@ -1,13 +1,55 @@
 extends "res://wu_village/production/rural_map.gd"
 
 const CivicActor = preload("res://wu_village/production/civic_actor.gd")
+const ELDER := preload("res://wu_village/production/models/char_ancestor.glb")
+
+var _exploration_camera: Camera3D
+
+
+func show_ancestor(value: bool) -> void:
+	super.show_ancestor(value)
+	var meeting_view: Camera3D = $AncestralHall/MeetingCamera
+	if value and not is_instance_valid(_exploration_camera):
+		_exploration_camera = get_viewport().get_camera_3d()
+		meeting_view.make_current()
+	elif not value and is_instance_valid(_exploration_camera):
+		_exploration_camera.make_current()
+		_exploration_camera = null
 
 
 func _ancestral_site() -> void:
 	var at: Vector3 = $AncestralHall.position
 	var size := Vector2(6.1, 6.0)
 	minimap_buildings.append(Rect2(Vector2(at.x, at.z) - size / 2.0, size))
-	_collision(at + Vector3.UP * 1.7, Vector3(size.x, 3.4, size.y))
+	_collision(at + Vector3(0, 0.22, 0), Vector3(6.1, 0.44, 5.90))
+	# The continuous slope follows the three small visible risers.
+	_collision(at + Vector3(0, 0.235, 3.38), Vector3(3.76, 0.08, 1.48), 0.0, 0.44)
+	_collision(at + Vector3(0, 1.68, -2.65), Vector3(5.85, 2.60, 0.20))
+	_collision(at + Vector3(0, 0.77, -2.04), Vector3(2.43, 0.65, 0.59))
+	for side: float in [-1.0, 1.0]:
+		_collision(at + Vector3(side*2.85, 1.68, -0.42), Vector3(0.18, 2.60, 4.63))
+		_collision(at + Vector3(side*1.92, 1.68, 1.81), Vector3(1.82, 2.60, 0.23))
+		_collision(at + Vector3(side*1.04, 1.60, 1.25), Vector3(0.15, 2.30, 1.02))
+		for column: float in [1.15, 2.71]:
+			_collision(at + Vector3(side*column, 1.75, 2.66), Vector3(0.29, 2.66, 0.29))
+
+
+func _build_event_sites() -> void:
+	chicken_at = $SquareHens/BuffHen.global_position
+	var hall: Node3D = $AncestralHall
+	ancestor_scroll_at = hall.to_global(Vector3(-1.76, 0.0, 3.12))
+	ancestor_at = hall.to_global(Vector3(0, 0.47, -1.10))
+	ancestor_arrival = hall.to_global(Vector3(0, 0.50, 1.20))
+	rope_arrival = Vector3(13.65, 0.08, -13.82)
+	super._build_event_sites()
+
+
+func _dress_event_sites() -> void:
+	var bird: Node3D = $SquareHens/BuffHen
+	_event_props.bind_authored_chicken(bird)
+	_event_props.chicken_pose_changed.connect($SquareHens.set_warning_pose)
+	_plate(chicken_at + Vector3(0.79, 0.68, -0.39),"村口鸡\n切磋请先备案",1.12,0.45,
+		Color("#d2b68c"),Color("#604532"),true,-0.35)
 
 
 func _walls_and_props() -> void:
@@ -31,13 +73,19 @@ func _dog_yard() -> void:
 	_box(notice.position - notice.basis.z * 0.035, Vector3(0.57, 0.27, 0.055), Color("#705541"), notice.basis)
 
 
-func _person(role: StringName, at: Vector3, yaw: float) -> void:
+func _person(role: StringName, at: Vector3, yaw: float) -> Node3D:
+	if role == &"ancestor":
+		var elder := ELDER.instantiate() as Node3D
+		elder.position = at
+		elder.rotation.y = yaw
+		add_child(elder)
+		return elder
 	if role != &"director":
-		super._person(role, at, yaw)
-		return
+		return super._person(role, at, yaw)
 	var director := CivicActor.new()
 	director.name = "Director"
 	director.position = director_at + Vector3(-0.12, 0, 0.42)
 	director.rotation.y = yaw
 	add_child(director)
 	director.build(role)
+	return director

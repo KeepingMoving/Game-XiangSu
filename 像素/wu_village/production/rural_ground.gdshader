@@ -51,5 +51,13 @@ void fragment() {
 	// COLOR_0 through the post-importer; match that response on procedural soil.
 	vec3 calibrated = OUTPUT_IS_SRGB ? pow(soil, vec3(2.2)) : soil;
 	ALBEDO = calibrated * earth_reflectance * clamp(0.99 + 0.24*mottling + 0.23*grain + weather*0.085,0.69,1.27);
+	// The entrance wash carries the packed lane's palette at its northern rim.
+	// The plain field mesh uses its default opaque vertex color throughout.
+	if (COLOR.a < 1.0) {
+		vec3 packed = COLOR.rgb * texture(mineral, vec2(p.x, -p.y) * 0.38).rgb;
+		float aggregate = texture(mineral, (floor(p * 20.0) + 0.5) * 0.087).r;
+		packed *= clamp(0.99 + (aggregate - 0.86) * 0.90, 0.88, 1.10);
+		ALBEDO = mix(packed, ALBEDO, COLOR.a);
+	}
 	ROUGHNESS = 0.98;
 }

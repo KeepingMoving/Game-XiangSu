@@ -191,6 +191,13 @@ def leg(farmer, s, name):
 
 
 def build(name, farmer, models, sources):
+    parts = [torso(farmer), face(farmer)]
+    for side, label in ((-1, "Left"), (1, "Right")):
+        parts += [arm(farmer, side, label), leg(farmer, side, label)]
+    export_actor(name, parts, models, sources)
+
+
+def export_actor(name, parts, models, sources):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     collection = bpy.data.collections.new("Actor")
@@ -198,9 +205,6 @@ def build(name, farmer, models, sources):
     root = bpy.data.objects.new(name,None)
     collection.objects.link(root)
     root.empty_display_size = .12
-    parts = [torso(farmer),face(farmer)]
-    for side, label in ((-1,"Left"),(1,"Right")):
-        parts += [arm(farmer,side,label),leg(farmer,side,label)]
     objects = {}
     palette = vertex_material()
     for part in parts:

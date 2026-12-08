@@ -1,6 +1,6 @@
 # 《像素》文档导航
 
-吴家村正式版 0.3.0 已接入全村美术。[正式村庄实拍与验收](audits/WU_VILLAGE_PRODUCTION.md) · [午后街口同机位对照](audits/WU_VILLAGE_STREET_REVIEW.md) · [基础模型与 HUD 再生产](design/wu-village-v1.3/street-assets.md)
+吴家村正式版 0.7.0 已接入全村美术。[正式村庄实拍与验收](audits/WU_VILLAGE_PRODUCTION.md) · [午后街口同机位对照](audits/WU_VILLAGE_STREET_REVIEW.md) · [基础模型与 HUD 再生产](design/wu-village-v1.3/street-assets.md)
 
 新加入项目先看[项目简报](00_PROJECT_BRIEF.md)和[当前交接](11_CODEX_HANDOFF.md)。编辑器导入、运行与 CI 的命令在[测试分册](08_TESTING_SPEC.md)。按任务选择下面的入口。
 
@@ -26,6 +26,10 @@
 - [GDD v1.3 原始 ZIP](design/wu-village-v1.3/Wu_Village_GDD_v1.3_Cross_Platform_Pack.zip) · [原版 Markdown](design/wu-village-v1.3/GDD_v1.3.md) · [ART-MASTER-001 视觉母版](design/wu-village-v1.3/reference/ART_MASTER_001.png)
 - [首个可玩切片评审稿](design/wu-village-v1.3/first-playable-review.md)包括试玩流程、GDD 需求映射及里程碑。
 - [首个 Windows 试玩交接](devhandoff/wu-village-first-playable-preview.md)包括启动方法、检查证据与 Android 真机待办。
-- [吴家村 0.2.0 村中生活](devhandoff/wu-village-local-life.md)包括小卖部、村务、喂食和新版验证。
+- [吴家村 0.2.0 村中生活](devhandoff/wu-village-local-life.md)包括小卖部、村务、喂食和版本验证。
+- [吴家村 0.3.0 七条村规](devhandoff/wu-village-p0-events.md)包括新事件、三种结局、跨局档案与 Windows 验证。
+- [吴家村 0.4.0 村路引导](devhandoff/wu-village-navigation.md)包括北向地图、事务目的地和多画布验收。
+- [吴家村 0.5.0 村广播与声场](devhandoff/wu-village-audio.md)包括广播时机、素材、声音设置及实机混音。
+- [吴家村 0.6.0 结算与 Windows 发布验收](devhandoff/wu-village-release.md)包括结局数据、代表片段与实时渲染采样。
 
 [初始架构审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)保留变更前的证据。[工程验证模块](modules/PROJECT_VALIDATION.md)解释检查器如何运行。重大决策使用 `adr/`，复杂阶段交接使用 `devhandoff/`，可复用技术调研使用 `research/`；出现实际记录时创建。

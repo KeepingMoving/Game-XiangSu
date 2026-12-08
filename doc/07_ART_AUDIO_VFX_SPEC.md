@@ -10,6 +10,10 @@
 
 工具、真实小卖部机位和六维差距已在试玩提交 `d57b285` 上核对。[2026-12-08 审计](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [街口设计](../openspec/changes/establish-wu-village-art-pipeline/design.md)
 
+## 吴家村 0.5.0 声场
+
+10 段原创单声道 WAV 由 [Python 生成器](../tools/audio/build_wu_village_cues.py)重建，收录于[声音清单](../tools/audio/README.md)。风声使用完整 7.2 秒 PCM 循环。其他短音使用 Godot 短音压缩。昼夜与重要反馈的环境响度在 [first_playable.tres](../像素/wu_village/session/first_playable.tres) 调整。广播铃走独立音源，位置音源用既有世界坐标，静音时仍可看字幕与警示。复核命令和 Windows 实际混音见[交接](devhandoff/wu-village-audio.md)。
+
 ## 吴家村首切片
 
 [ART-MASTER-001](design/wu-village-v1.3/reference/ART_MASTER_001.png) 确定暖色真实体素和纸本像素 HUD。村庄建筑、地形、标牌、农作物、角色、面板和短音均由本项目源文件构造。地形不投射阴影，房屋和树的简化碰撞与视觉网格分开。中文通过本地字体资源绘制，标牌文字和 HUD 实时更新。

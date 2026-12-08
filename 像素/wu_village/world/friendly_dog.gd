@@ -6,12 +6,15 @@ const TAN := Color("#d8a25a")
 const CREAM := Color("#e9cc91")
 const DARK := Color("#493426")
 const COLLAR := Color("#985b46")
+const RELEASE_TIME := 0.24
 
 var _tail: Node3D
 var _head: Node3D
 var _age := 0.0
 var _fed_animation := 0.0
 var _base_heading := 0.0
+var _charging := false
+var _release_remaining := 0.0
 
 
 func bind_rig(parts: Array[Node3D]) -> void:
@@ -60,24 +63,45 @@ func build() -> void:
 func reset_pose(heading: float) -> void:
 	_base_heading = heading
 	_fed_animation = 0.0
+	set_charging(false)
 	rotation.y = heading
 	_head.rotation = Vector3.ZERO
 
 
 func feed(toward: Vector3) -> void:
+	face_observer(toward)
+	_fed_animation = 2.8
+
+
+func face_observer(toward: Vector3) -> void:
 	var direction := toward - global_position
 	if Vector2(direction.x, direction.z).length_squared() > 0.05:
 		_base_heading = atan2(-direction.x, -direction.z)
-	_fed_animation = 2.8
+
+
+func set_charging(value: bool) -> void:
+	_charging = value
+	_release_remaining = 0.0
+
+
+func release_charge() -> void:
+	_charging = false
+	_release_remaining = RELEASE_TIME
 
 
 func tick(delta: float) -> void:
 	_age += delta
 	_fed_animation = maxf(0.0, _fed_animation - delta)
+	_release_remaining = maxf(0.0, _release_remaining - delta)
 	rotation.y = lerp_angle(rotation.y, _base_heading, minf(delta * 7.0, 1.0))
 	var eating := _fed_animation > 1.2
 	var pitch := (0.26 + cos(_age * 19.0) * 0.10) if eating else sin(_age * 1.8) * 0.05
+	if _charging:
+		pitch = 0.32
+	elif _release_remaining > 0.0:
+		pitch = -0.32 * sin(_release_remaining / RELEASE_TIME * PI)
 	_head.rotation.x = lerpf(_head.rotation.x, pitch, minf(delta * 10.0, 1.0))
 	var wag_speed := 15.0 if _fed_animation > 0.0 else 2.9
 	var amplitude := 0.79 if _fed_animation > 0.0 else 0.23
-	_tail.rotation.y = sin(_age * wag_speed) * amplitude
+	var tail_heading := 0.06 if _charging else sin(_age * wag_speed) * amplitude
+	_tail.rotation.y = lerpf(_tail.rotation.y, tail_heading, minf(delta * 16.0, 1.0))

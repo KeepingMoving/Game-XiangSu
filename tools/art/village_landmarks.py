@@ -45,8 +45,9 @@ def hall(g):
     for col in range(11):
         g.box((col - 5) * .548, .42, 2.92, .54, .16, .24, STONE[col % 5])
     g.group("Fired brick walls and raised gables")
-    g.box(0, 1.65, -.48, 5.75, 2.63, 4.45, "78665b")
+    g.box(0, 1.69, -2.66, 5.79, 2.50, .18, "78665b")
     for side in (-1, 1):
+        g.box(side*2.81,1.69,-.42,.17,2.50,4.50,"8c7867")
         for course in range(15):
             y = .53 + course * .185
             for col in range(12):
@@ -56,13 +57,15 @@ def hall(g):
             g.box(side * 2.86, 3.25 + level * .252, -.10, .34, .29, 5.35 - level * .91, BRICK[2])
             g.box(side * 2.86, 3.42 + level * .252, -.10, .47, .089, 5.44 - level * .91, TILE[4])
     g.group("Red lacquer doors, open lattice bays and carved porch", "wood")
-    g.box(0, 1.70, 1.77, 5.63, 2.54, .12, "513d36")
+    g.box(0, 2.89, 1.77, 5.63, .32, .15, "513d36")
     for side in (-1, 1):
-        g.box(side * .52, 1.50, 1.88, 1.01, 2.10, .12, RED[0])
+        g.box(side*1.91,1.70,1.77,1.80,2.54,.12,"513d36")
+        # The scarlet doors stand open against the inner jambs.
+        g.box(side*1.04,1.52,1.25,.13,2.12,1.01,RED[0])
         for row in range(5):
             for col in range(3):
-                g.box(side * (.16 + col * .31), .83 + row * .34, 1.96, .051, .051, .043, "ba9360")
-        g.box(side * .14, 1.56, 1.99, .072, .135, .07, "a98755")
+                g.box(side*.96,.83+row*.34,.86+col*.31,.036,.051,.051,"ba9360")
+        g.box(side*.945,1.54,.88,.07,.135,.072,"a98755")
         g.box(side * 1.97, 1.57, 1.92, 1.55, 1.84, .12, "3d3831")
         for col in range(7):
             g.box(side * (1.30 + col * .224), 1.66, 2.00, .055, 1.56, .085, WOOD[col % 5])
@@ -104,6 +107,26 @@ def hall(g):
             g.box(-1.76 + side*(.044 + row*.033), 1.223, 2.72, .009, .007, .18 - (row%2)*.042, "8f8066", (3,))
     g.box(-1.76, 1.223, 2.75, .018, .014, .37, "5d6d72")
     g.beam((-1.36,1.17,2.57),(-1.29,1.17,2.83),.021,.021,"5c4941")
+    g.group("Stone-paved chamber, memorial tablets and family altar", "wood")
+    for i in range(8):
+        for j in range(6):
+            g.box((i-3.5)*.69,.458,-2.28+j*.69,.678,.022,.676,STONE[(3*i+j)%len(STONE)])
+    g.box(0,.98,-2.02,2.43,.14,.59,WOOD[0])
+    for x in (-.98,.98):
+        g.box(x,.70,-2.02,.19,.49,.39,WOOD[1])
+    g.box(0,1.14,-2.15,1.47,.20,.41,RED[0])
+    for k in range(5):
+        x = (k-2)*.246
+        h = .50 + .09*(2-abs(k-2))
+        g.box(x,1.24+h/2,-2.15,.18,h,.09,"544537")
+        g.box(x,1.24+h*.58,-2.089,.035,h*.55,.017,"b69766")
+    for x in (-.97,.97):
+        g.box(x,1.13,-1.90,.14,.12,.14,"a88b56")
+        g.box(x,1.30,-1.90,.058,.25,.057,RED[1])
+    for x in (-1.73,1.73):
+        g.box(x,2.05,-2.52,.23,1.17,.042,"915146")
+        for line in range(6):
+            g.box(x,1.63+line*.14,-2.488,.049,.062,.019,"bca475")
 
 
 def kennel(g):
@@ -195,9 +218,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models", required=True, type=Path)
     parser.add_argument("--sources", required=True, type=Path)
+    parser.add_argument("--asset", choices=("hall","kennel","hen","headland"), action="append")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     for directory in (args.models, args.sources):
         directory.mkdir(parents=True, exist_ok=True)
     for name, builder in (("hall", hall), ("kennel", kennel), ("hen", hen), ("headland", headland)):
+        if args.asset and name not in args.asset:
+            continue
         build_asset(name, args.models, args.sources, builder)
         validate(name, args.models, args.sources)

@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const Tuning = preload("res://wu_village/session/village_tuning.gd")
 const Person = preload("res://wu_village/world/villager_model.gd")
+const EXPLORATION_SHOULDER := 0.46
 
 var camera: Camera3D
 var yaw := 0.0
@@ -11,6 +12,8 @@ var tuning: Tuning
 var _head: Node3D
 var _arm: SpringArm3D
 var _model: Person
+var _observation_target: Node3D
+var _observation_range := 0.0
 
 
 func build(values: Tuning, visual: Script = null) -> void:
@@ -35,9 +38,10 @@ func build(values: Tuning, visual: Script = null) -> void:
 	_head.position.y = 1.52
 	add_child(_head)
 	_arm = SpringArm3D.new()
-	_arm.position.x = 0.46
+	_arm.position.x = EXPLORATION_SHOULDER
 	_arm.spring_length = tuning.camera_distance
-	_arm.collision_mask = 1
+	# The additional layer protects the view around dense scenery without changing walkability.
+	_arm.collision_mask = 1 | 32
 	_arm.margin = 0.13
 	var spring_shape := SphereShape3D.new()
 	spring_shape.radius = 0.18
@@ -59,6 +63,7 @@ func turn(radians: Vector2) -> void:
 
 
 func tick(delta: float, stick: Vector2, sprint: bool, jumping: bool, boosted := false) -> void:
+	_frame_observation(delta)
 	var direction := Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, yaw)
 	var speed := tuning.sprint_speed if sprint else tuning.walk_speed
 	var target := direction * (tuning.drink_speed if boosted else speed)
@@ -77,6 +82,14 @@ func tick(delta: float, stick: Vector2, sprint: bool, jumping: bool, boosted := 
 	_model.animate(delta, actual.length(), not is_on_floor())
 
 
+func push_from(center: Vector3) -> void:
+	var offset := global_position - center
+	var away := Vector3(offset.x, 0.0, offset.z).normalized()
+	if away.is_zero_approx():
+		away = -facing()
+	move_and_collide(away * 0.95)
+
+
 func pause_motion() -> void:
 	velocity = Vector3.ZERO
 	_model.animate(0.0, 0.0)
@@ -85,6 +98,9 @@ func pause_motion() -> void:
 func relocate(at: Vector3, heading: float) -> void:
 	position = at
 	pause_motion()
+	_arm.position = Vector3(EXPLORATION_SHOULDER,0.0,0.0)
+	_arm.spring_length = tuning.camera_distance
+	camera.rotation = Vector3.ZERO
 	yaw = heading
 	pitch = _resting_pitch
 	_model.rotation.y = heading
@@ -96,6 +112,29 @@ func set_resting_tilt(degrees_down: float) -> void:
 	_resting_pitch = -deg_to_rad(degrees_down)
 	pitch = _resting_pitch
 	_apply_look()
+
+
+func bind_observation_target(actor: Node3D, distance: float) -> void:
+	_observation_target = actor
+	_observation_range = distance
+
+
+func _frame_observation(delta: float) -> void:
+	if not is_instance_valid(_observation_target):
+		return
+	var flat := (_observation_target.global_position-global_position) * Vector3(1,0,1)
+	var distance := flat.length()
+	var close := 1.0 - smoothstep(_observation_range*0.78, _observation_range, distance)
+	var facing_actor := smoothstep(0.48,0.86,facing().dot(flat.normalized()))
+	# More space over the shoulder keeps a small animal clear of the tourist's silhouette.
+	var observing := close*facing_actor
+	var blend := 1.0-exp(-delta*16.0)
+	_arm.position.x = lerpf(_arm.position.x, EXPLORATION_SHOULDER + observing*0.94, blend)
+	_arm.position.y = lerpf(_arm.position.y, observing*0.38, blend)
+	_arm.spring_length = lerpf(_arm.spring_length, lerpf(tuning.camera_distance,1.22,observing),blend)
+	# Compensate for the shoulder movement while preserving the player's look input.
+	camera.rotation.y = atan2(_arm.position.x-EXPLORATION_SHOULDER, maxf(0.50,distance+camera_clearance()))
+	camera.rotation.x = -atan2(_arm.position.y, maxf(0.50,distance+camera_clearance())) - observing*0.065
 
 
 func display_cane(value: bool) -> void:

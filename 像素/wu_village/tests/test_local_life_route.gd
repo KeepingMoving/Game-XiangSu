@@ -8,6 +8,7 @@ func _run() -> void:
 	var entry: String = ProjectSettings.get_setting_with_override("application/run/main_scene")
 	var scene: PackedScene = load(entry)
 	game = scene.instantiate()
+	game.profile_path = ""
 	root.add_child(game)
 	await _frames(20)
 	await _click(0)

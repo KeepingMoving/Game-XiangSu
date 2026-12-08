@@ -1,5 +1,38 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 正式村庄 0.7.0
+
+`promote-wu-village-production-art` 合并发行线 `e36e2f7` 和全村美术 `0be8a40`。Godot 4.7.2 在 [project.godot](../像素/project.godot) 按 F5，或启动普通 Windows 导出的 `WuVillage.exe`。Enter 入村，WASD 移动，E 互动，Tab 查村规，Esc 暂停。七条村规、末班车、村务和结局继续共用 0.6.0 本地档案格式。六处地标、源文件、渲染检查、包验证与真机待验项汇总在[本次交接](audits/WU_VILLAGE_PRODUCTION.md)。
+
+本次可追溯入口包括[正式规格](../openspec/specs/wu-village-production-world/spec.md)、[归档变更](../openspec/changes/archive/2026-12-08-promote-wu-village-production-art/tasks.md)及[最终性能实测](09_PERFORMANCE_SPEC.md)。普通包与项目入口均实测启动，旧版真实档案与三种结局已回归。Android 真机验收和全村观感评审仍待玩家。
+
+## 2026-12-08 · 《吴家村生存指南》0.6.0 结算与 Windows 发布验收
+
+主题分支 `feat/wu-village-release`，基线 `e3bfc57`。Change ID 为 `prepare-wu-village-windows-release`。三个结局使用真实统计和独立事故页，多个画布已检查。Windows 发布 ZIP 已原生启动，包内主线与重开、九组回归和两种画布均通过。交付包括三个实拍片段、四种场景实时数据和已签名 Android ARM64 调试包。[启动、附件和限制](devhandoff/wu-village-release.md)
+
+下一步仍需 Android 真机与独立街口样板评审。主玩法和美术样板继续在各自入口验证。
+
+## 2026-12-08 · 《吴家村生存指南》0.5.0 村广播与声场
+
+主题分支 `feat/wu-village-audio` 从 `a42f8c8` 继续。Change ID 为 `add-wu-village-audio`。主试玩加入原创昼夜环境、空间脚步与事件音效、独立广播字幕。[启动、试听和验收](devhandoff/wu-village-audio.md) · [素材来路及重建](../tools/audio/README.md)
+
+后续继续街口视觉评审、代表事件录制与双端发布。Android 真机验证补音量、通知或切后台的焦点变化、暂停恢复和持续运行。
+
+## 2026-12-08 · 《吴家村生存指南》0.4.0 村路引导
+
+主题分支 `feat/wu-village-navigation`，从 0.3.0 的 `f75c6d8` 开始。Change ID 为 `add-wu-village-navigation`。[启动和验收](devhandoff/wu-village-navigation.md) · [任务](../openspec/changes/add-wu-village-navigation/tasks.md)
+
+普通入口加入六地标北向地图、朝向和即时事务指引。购票、临时追捕、货箱登记、夜间入村和靠近目标都会更新地图或目标提示。测试从普通标题进入，校准六处位置，覆盖 720p、1080p、16:10 与 20:9 桌面触控布局。下一阶段留待街口美术评审，以及有设备后的 Android 真机与双端发布验收。
+
+## 2026-12-08 · 《吴家村生存指南》0.3.0 七条村规
+
+| 接手问题 | 当前答案 |
+|---|---|
+| 分支与变更 | `feat/wu-village-p0-events` 从 `9e1c3e1` 继续。`add-wu-village-p0-events`。[OpenSpec](../openspec/changes/add-wu-village-p0-events/tasks.md) |
+| 可玩内容 | 七条村规、九个 P0 事故入口、四星会面和离村／滞留／入村三种结局。本地档案记录发现与设置。 |
+| 启动与回归 | Windows 原生包与实机截图见任务输出目录，命令、路线与验证见 [0.3.0 试玩交接](devhandoff/wu-village-p0-events.md)。 |
+| 下一步 | Android 真机验收待设备。M4 按 GDD 打磨美术和玩法手感。独立美术工作树继续其现有评审。 |
+
 ## 2026-12-08 · 午后街口精修试玩
 
 分支 `feat/wu-village-art-pipeline`，Change ID `establish-wu-village-art-pipeline`，上一轮普通入口修复为 `25b543d`。用户反馈街口仍粗糙、氛围不足后，本轮重做七件可编辑模型，调整服务点、店面朝向、吴姨、槐树、沿街路肩、宣传栏、肩后构图和日照。Godot 项目管理器选「吴家村生存指南」点「运行」，编辑器内按 F5。打开标题便能看见侧坐的大黄，按 Enter 后从服务点出发。

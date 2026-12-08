@@ -10,7 +10,9 @@
 
 [早期村庄场景](../像素/wu_village/world/classic_village.tscn)由 [VillageGame](../像素/wu_village/session/village_game.gd) 组装世界、角色、双端输入、HUD 和声音。每局重新实例化玩家与追捕者并重建数据状态。静态村庄和烘焙导航由入口复用，回合中单独恢复可见甘蔗。规则在 RefCounted 对象内提交，UI、导航与音画仅提交意图或消费结果。
 
-坐标单位为米，Y 向上，X 向东，−Z 向北。环境碰撞在第 1 层，玩家第 2 层，NPC 第 3 层。相机与视线仅查询第 1 层。首切片目标通过世界锚点、距离、朝向和射线判断，经实体触发区扩展时预留第 4、5 层。初值见 [Inspector 参数资源](../像素/wu_village/session/first_playable.tres)。[烘焙器](../像素/wu_village/tests/bake_village_navigation.gd)从相同静态碰撞重建共享导航。
+坐标单位为米，Y 向上，X 向东，−Z 向北。环境碰撞在第 1 层，玩家第 2 层，NPC 第 3 层。交互视线查询第 1 层。肩后相机同时查询第 1 层和仅供镜头避让的第 6 层（位掩码 32），树冠、狗窝屋顶及公告板可收短镜头，玩家和寻路仍使用原环境层。首切片目标通过世界锚点、距离、朝向和射线判断，经实体触发区扩展时预留第 4、5 层。初值见 [Inspector 参数资源](../像素/wu_village/session/first_playable.tres)。[烘焙器](../像素/wu_village/tests/bake_village_navigation.gd)从相同静态碰撞重建共享导航。
+
+[RuleEvents](../像素/wu_village/incident/rule_events.gd)通过有效时间、玩家位置和视线处理事故冷却、预警与升星。入口按同帧的硬截止、四星、捕获、普通异常优先级提交场景结果，攻击圈和灯光消费同一判定或时钟。轻度事件叠到二星沿用吴大爷追捕。[VillageProfile](../像素/wu_village/profile/village_profile.gd)持有本地设置和收集档案，生命周期独立于每局。资料导入入口可传空路径供无需文件的回归使用。
 
 ## 通用工程基线
 

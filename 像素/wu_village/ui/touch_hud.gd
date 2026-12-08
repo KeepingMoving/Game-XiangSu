@@ -4,6 +4,8 @@ signal safe_area_changed(padding: Vector4)
 
 const Style = preload("res://wu_village/ui/village_style.gd")
 const CIRCLES: Array[StringName] = [&"interact", &"jump", &"sprint", &"guide", &"pause"]
+const UTILITY_CENTER_Y := 144.0
+const UTILITY_RADIUS := 24.0
 
 var move := Vector2.ZERO
 var sprinting := false
@@ -78,15 +80,15 @@ func _center(action: StringName) -> Vector2:
 		&"interact": return Vector2(right - 91, bottom - 112)
 		&"jump": return Vector2(right - 70, bottom - 207)
 		&"sprint": return Vector2(right - 175, bottom - 57)
-		&"guide": return Vector2(right - 104, 98 + _padding.y)
-		&"pause": return Vector2(right - 44, 98 + _padding.y)
+		&"guide": return Vector2(right - 104, UTILITY_CENTER_Y + _padding.y)
+		&"pause": return Vector2(right - 44, UTILITY_CENTER_Y + _padding.y)
 	return Vector2.ZERO
 
 
 func _radius(action: StringName) -> float:
 	match action:
 		&"interact": return 44.0
-		&"guide", &"pause": return 24.0
+		&"guide", &"pause": return UTILITY_RADIUS
 	return 32.0
 
 

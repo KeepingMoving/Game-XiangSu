@@ -14,18 +14,15 @@ func _initialize() -> void:
 func _run() -> void:
 	var hud := Hud.new()
 	root.add_child(hud)
-	if not hud.has_method("configure_street_map"):
-		_check(false, "Street HUD must accept the same road footprints the level draws")
-		hud.free()
-		quit(1)
-		return
 	var mobile := "--touch-preview" in OS.get_cmdline_user_args()
-	hud.callv("build", [mobile, true])
+	hud.build(mobile, true)
 	var roads: Array[Rect2] = [Rect2(-2, -20, 4, 40)]
 	var roofs: Array[Rect2] = [Rect2(6, -9, 7, 8)]
-	hud.call("configure_street_map", Rect2(-20, -20, 40, 40), roads, roofs, {&"shop": Vector3(8, 0, -3)})
-	hud.call("update_street_position", Vector3(8, 0, -3), Vector3.RIGHT)
-	var map: Control = hud.overlay.find_child("StreetMap", true, false)
+	var shop := Vector3(8, 0, -3)
+	var targets: Dictionary[StringName, Vector3] = {&"shop": shop}
+	hud.configure_navigation(Rect2(-20, -20, 40, 40), roads, roofs, targets)
+	hud.update_navigation(shop, Vector3.RIGHT, &"shop", shop, true, true)
+	var map: Control = hud.overlay.find_child("VillageMinimap", true, false)
 	_check(map != null and map.visible, "Map appears with surveyed geometry")
 	if not map:
 		hud.free()
@@ -54,8 +51,11 @@ func _run() -> void:
 	var arrow: TextureRect = map.get_node("PlayerArrow")
 	var mark: Vector2 = map.call("project_world", Vector3(8, 0, -3))
 	_check((arrow.position + arrow.size / 2).distance_to(mark) <= 1.5, "Player occupies the surveyed shop location")
-	_check(mark.distance_to(map.size * Vector2(0.68333, 0.43125)) < 2,
+	var metres_to_pixels := (minf(map.size.x, map.size.y) * 0.5 - 18.0) / Vector2(20, 20).length()
+	_check(mark.distance_to(map.size * 0.5 + Vector2(8, -3) * metres_to_pixels) < 1,
 		"East and north project to the surveyed position within two logical pixels")
+	_check(map.get("goal_id") == &"shop" and hud._destination.text.contains("小卖部"),
+		"Map highlight and skinned task card refer to the same destination")
 	_check(absf(angle_difference(arrow.rotation, PI / 2)) < 0.001, "East-facing player rotates arrow clockwise")
 	var terrain: Image = map.get_node("Terrain").texture.get_image()
 	var center := terrain.get_size() / 2
@@ -86,6 +86,7 @@ func _world_shot(path: String) -> void:
 	var entry: String = ProjectSettings.get_setting_with_override("application/run/main_scene")
 	var scene := load(entry) as PackedScene
 	var game := scene.instantiate() as Game
+	game.profile_path = ""
 	root.add_child(game)
 	for i in 6:
 		await physics_frame
