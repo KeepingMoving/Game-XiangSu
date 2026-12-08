@@ -28,10 +28,10 @@ func has_warning() -> bool:
 	return _warning_kind != &""
 
 
-func cancel_warning(state: Run) -> void:
+func cancel_warning(state: Run, outcome: StringName = &"pulse_cancelled") -> void:
 	match _warning_kind:
-		&"dog": state.incident_results[&"e03"] = &"pulse_cancelled"
-		&"duty": state.incident_results[&"e08"] = &"pulse_cancelled"
+		&"dog": state.incident_results[&"e03"] = outcome
+		&"duty": state.incident_results[&"e08"] = outcome
 	_warning_kind = &""
 	_duty_queued = false
 	_gaze = 0.0

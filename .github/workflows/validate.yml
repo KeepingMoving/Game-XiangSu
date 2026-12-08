@@ -72,6 +72,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_sound_route.gd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_ending_reports.gd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify launch and failure handling on fixtures
         shell: pwsh
         run: ./tools/test_project_check.ps1

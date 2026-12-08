@@ -13,7 +13,8 @@ const INCIDENTS := {
 	&"e08": "08  大黄出勤", &"e09": "09  夜路折返", &"e10": "10  吴家老祖会面",
 }
 const RECORD_RESULTS := {
-	&"pulse_cancelled": "会面优先，警示取消", &"pulse_hit": "受到冲击", &"pulse_dodged": "及时躲开",
+	&"pulse_cancelled": "会面优先，警示取消", &"pulse_capture": "已被带回，警示取消",
+	&"pulse_deadline": "时限结束，警示中止", &"pulse_hit": "受到冲击", &"pulse_dodged": "及时躲开",
 	&"ancestor_apologize": "认错并继续", &"ancestor_refuse": "不服，滞留",
 }
 const PRODUCT_PAGES := {&"view_water": &"buy_water", &"view_sausage": &"buy_sausage", &"view_drink": &"buy_drink"}
@@ -225,10 +226,14 @@ static func feedback(result: StringName, state: Rules, action: StringName) -> Ar
 static func record_text(state: Rules) -> String:
 	var lines := PackedStringArray()
 	for id: StringName in state.records:
-		var label := "事故 " + str(INCIDENTS.get(id, id))
-		if DEBT_LABELS.has(id):
-			label += " · " + ("待清偿" if state.has_debt(id) else "已清偿")
-		elif state.incident_results.has(id):
-			label += " · " + str(RECORD_RESULTS[state.incident_results[id]])
-		lines.append(label)
+		lines.append(record_entry(state, id))
 	return "暂无事故。" if lines.is_empty() else "\n".join(lines)
+
+
+static func record_entry(state: Rules, id: StringName) -> String:
+	var label := "事故 " + str(INCIDENTS.get(id, id))
+	if DEBT_LABELS.has(id):
+		label += " · " + ("待清偿" if state.has_debt(id) else "已清偿")
+	elif state.incident_results.has(id):
+		label += " · " + str(RECORD_RESULTS[state.incident_results[id]])
+	return label

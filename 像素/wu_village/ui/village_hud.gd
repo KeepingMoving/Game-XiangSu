@@ -352,7 +352,7 @@ func show_title() -> void:
 
 
 func show_panel(kicker: String, title: String, body: String, options: Array,
-		wide := false, danger := false, side := false) -> void:
+		wide := false, danger := false, side := false, seal := "", ink := Style.RED) -> void:
 	dismiss()
 	_screen = _full_control(overlay)
 	_scrim(_screen, Color("#281c175c") if side else Color("#281c17aa"))
@@ -367,17 +367,19 @@ func show_panel(kicker: String, title: String, body: String, options: Array,
 	card.custom_minimum_size.x = minf(570 if wide else 478, overlay.size.x - 54)
 	card.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, Style.INK, Color("#b0885c"), 22))
 	var column := _column(card, 10)
-	column.add_child(Style.text(kicker, 15, Style.RED))
+	_add_panel_header(column, kicker, seal, ink)
 	column.add_child(Style.text(title, 31, Style.INK))
 	var rule := ColorRect.new()
 	rule.color = Color("#a9845d")
 	rule.custom_minimum_size.y = 2
 	column.add_child(rule)
 	var description := Style.text(body, 18, Style.INK)
+	description.name = "PanelDescription"
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.add_theme_constant_override("line_spacing", 5)
 	if body.count("\n") >= 6:
 		var scroll := ScrollContainer.new()
+		scroll.name = "PanelScroll"
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.custom_minimum_size.y = minf(225.0, overlay.size.y * 0.37)
 		column.add_child(scroll)
@@ -390,6 +392,33 @@ func show_panel(kicker: String, title: String, body: String, options: Array,
 	if not _mobile and not _active_buttons.is_empty():
 		var initial: Button = _active_buttons.back() if danger else _active_buttons[0]
 		initial.grab_focus.call_deferred()
+
+
+func scroll_panel_page(direction: int) -> void:
+	if not is_instance_valid(_screen):
+		return
+	var scroll := _screen.find_child("PanelScroll", true, false) as ScrollContainer
+	if scroll:
+		scroll.scroll_vertical += direction * maxi(24, roundi(scroll.size.y) - 36)
+
+
+func _add_panel_header(column: VBoxContainer, kicker: String, seal: String, ink: Color) -> void:
+	var label := Style.text(kicker, 15, Style.RED)
+	if seal.is_empty():
+		column.add_child(label)
+		return
+	var header := HBoxContainer.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(header)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(label)
+	var stamp := PanelContainer.new()
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, ink, ink.lightened(0.35), 8))
+	header.add_child(stamp)
+	var mark := Style.text(seal, 17, ink)
+	mark.name = "OutcomeSeal"
+	stamp.add_child(mark)
 
 
 func _action(parent: Control, value: String, action: StringName, primary := false) -> void:

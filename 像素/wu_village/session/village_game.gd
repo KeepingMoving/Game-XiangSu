@@ -14,6 +14,8 @@ const LifePanels = preload("res://wu_village/ui/local_life_panels.gd")
 const Errands = preload("res://wu_village/errands/village_errands.gd")
 const Events = preload("res://wu_village/incident/rule_events.gd")
 const RulePanels = preload("res://wu_village/ui/rule_panels.gd")
+const Ending = preload("res://wu_village/ui/ending_report.gd")
+const Style = preload("res://wu_village/ui/village_style.gd")
 const Guidance = preload("res://wu_village/session/village_guidance.gd")
 const Profile = preload("res://wu_village/profile/village_profile.gd")
 const EVENT_TARGETS: Array[StringName] = [&"red_rope", &"chicken", &"ancestor_scroll"]
@@ -96,6 +98,8 @@ var _event_fade := 0.0
 var _view_shake := 0.0
 var _ancestor_origin := Vector3.ZERO
 var _ancestor_heading := 0.0
+var _ending_report: Ending
+var _ending_details := false
 
 
 func _ready() -> void:
@@ -273,7 +277,7 @@ func _tick_chase(delta: float, at: Vector3) -> bool:
 	match result:
 		&"captured":
 			if state.apply(&"captured") == &"captured":
-				_events.cancel_warning(state)
+				_events.cancel_warning(state, &"pulse_capture")
 				_sound.cancel_incident_sounds()
 				world.hide_warning()
 				_capture_left = 1.25
@@ -426,6 +430,11 @@ func _keyboard(event: InputEventKey) -> void:
 		_set_mode(Mode.PLAYING)
 		get_viewport().set_input_as_handled()
 		return
+	if mode == Mode.ENDING and _ending_details and event.pressed:
+		if event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+			hud.scroll_panel_page(1 if event.keycode == KEY_PAGEDOWN else -1)
+			get_viewport().set_input_as_handled()
+			return
 	if mode != Mode.PLAYING or _mobile:
 		if not _mobile and event.is_action_pressed(&"interact"):
 			hud.confirm_focused()
@@ -533,6 +542,8 @@ func _set_mode(next: Mode) -> void:
 
 
 func _title() -> void:
+	_ending_report = null
+	_ending_details = false
 	_set_mode(Mode.TITLE)
 	_sound.reset_world()
 	world.hide_warning()
@@ -544,6 +555,8 @@ func _title() -> void:
 
 
 func _start() -> void:
+	_ending_report = null
+	_ending_details = false
 	_sound.reset_world()
 	hud.broadcast.clear()
 	state = Rules.new()
@@ -565,11 +578,11 @@ func _start() -> void:
 
 
 func _panel(kicker: String, title: String, body: String, options: Array,
-		wide := false, danger := false, side := false) -> void:
+		wide := false, danger := false, side := false, seal := "", ink := Style.RED) -> void:
 	_actions.clear()
 	for option: Array in options:
 		_actions.append(option[1])
-	hud.show_panel(kicker, title, body, options, wide, danger, side)
+	hud.show_panel(kicker, title, body, options, wide, danger, side, seal, ink)
 	_play_sound(&"tap")
 
 
@@ -651,6 +664,9 @@ func _back() -> void:
 				_set_mode(Mode.PLAYING)
 			else:
 				_pause()
+		Mode.ENDING:
+			if _ending_details:
+				_show_ending(false)
 		Mode.TITLE:
 			if _title_confirm:
 				_title()
@@ -740,6 +756,8 @@ func _choose(action: StringName) -> void:
 			_title()
 		&"archive":
 			_show_archive()
+		&"ending_summary", &"ending_records":
+			_show_ending(action == &"ending_records")
 		&"guide_rules", &"guide_tasks", &"guide_records":
 			_show_guide(action)
 		&"ancestor_apologize", &"ancestor_refuse":
@@ -867,31 +885,34 @@ func _commit_interaction(action: StringName) -> void:
 
 
 func _finish() -> void:
+	if state.reason == &"late":
+		_events.cancel_warning(state, &"pulse_deadline")
 	_set_mode(Mode.ENDING)
 	_sound.reset_world()
 	world.hide_warning()
 	world.show_ancestor(false)
 	_observe_records()
-	var ending := &"end02"
-	var verdict := "末班车已收工。请明日再来。"
-	match state.reason:
-		&"left":
-			ending = &"end01"
-			verdict = "经核验，您仍为普通人。"
-		&"resident":
-			ending = &"end03"
-			verdict = "试用村民证已签发。恭喜成为新村民。明早六点浇地。"
-		&"ancestor_refused":
-			verdict = "切磋申请未通过。吴家老祖已办结此案。"
-	_profile.remember_ending(ending)
-	var title: String = RulePanels.ENDINGS[ending]
-	var elapsed := floori(state.elapsed)
-	var body := "%s\n\n剩余现金  ¥%d       欠款  ¥%d\n游玩时间  %d 分 %02d 秒      善举  %d / 3\n%s" % [
-		verdict, state.cash, state.debt, floori(elapsed / 60.0), elapsed % 60,
-		state.good_deeds.size(), LifePanels.record_text(state)]
-	_panel("吴家村村委会  /  处理结果", title, body,
-		[["再试一次", &"retry", true], ["返回标题", &"menu"]], true)
+	_ending_report = Ending.new(state)
+	_profile.remember_ending(_ending_report.id)
+	_show_ending(false)
 	_play_sound(&"stamp")
+
+
+func _show_ending(details: bool) -> void:
+	if mode != Mode.ENDING or not _ending_report:
+		return
+	_ending_details = details
+	var options := [["再试一次", &"retry", true], ["返回标题", &"menu"]]
+	var title := _ending_report.title
+	var body := _ending_report.summary
+	if details:
+		title = "本局事故记录"
+		body = _ending_report.records
+		options.append(["返回结算", &"ending_summary"])
+	else:
+		options.append(["查看本局事故", &"ending_records"])
+	_panel("吴家村村委会  /  处理结果", title, body, options, true, false, false,
+		_ending_report.seal, _ending_report.ink)
 
 
 func _reply(result: StringName, action: StringName = &"") -> void:

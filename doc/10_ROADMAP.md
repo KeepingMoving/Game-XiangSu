@@ -9,6 +9,7 @@
 | 七条村规 0.3.0 | In Progress | 九个 P0 事故入口、三种结局及重开已在 Windows 和规则层验证 | [交接](devhandoff/wu-village-p0-events.md)。Android 真机待验。 |
 | 村路引导 0.4.0 | In Progress | Windows 主入口已有六地标与即时事务指引 | 复核 GDD VIS-05、VIS-06、VIS-13。移动端真机待验。[交接](devhandoff/wu-village-navigation.md) |
 | 村广播与声场 0.5.0 | In Progress | Windows 主入口具备可区分的世界音效与静音可读广播 | Android 设备的音量和焦点仍待验。[交接](devhandoff/wu-village-audio.md) |
-| 双端发布与打磨 | In Progress | 已推进导航、布局与声音 | 按 GDD 继续视觉、手感、持续性能和真机验收。P1 按原设计优先级推进。 |
+| 结算与 Windows 发布验收 0.6.0 | In Progress | 三结局与事故页、三段录制、1080p 四场景实测 | [Windows 验收交接](devhandoff/wu-village-release.md)。Android 真机和街口样板评审继续待办。 |
+| 双端发布与打磨 | In Progress | 已推进导航、声音和 Windows 发布验收 | 按 GDD 完成美术评审与真机验收。P1 按原设计优先级推进。 |
 
 第一个主场景、角色交互、资源格式或运行平台发生重大变化时，按[协作规则](../AGENTS.md)评估是否需要 ADR。活动任务清单只在对应 OpenSpec 变更维护。

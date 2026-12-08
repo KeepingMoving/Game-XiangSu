@@ -48,6 +48,15 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 可给混音回归传入 `--audio-shots=` 指定已有的输出目录。[0.5.0 混音验收](devhandoff/wu-village-audio.md)
 
+0.6 的结算回归覆盖三种结局、两种失败原因、已清偿记录、事故页和重开。录制与实时性能采样分开执行。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_ending_reports.gd
+& $env:GODOT_BIN --path ./像素 --resolution 1920x1080 --disable-vsync --max-fps 120 --script res://wu_village/tests/test_release_performance.gd -- --output=E:/zRubbish/codex/2026-12-08/wu-village-release/work/windows-performance.json
+```
+
+[发布验收与三段录制](devhandoff/wu-village-release.md)
+
 ## 工程检查器
 
 | 命令或方式 | 实际覆盖与判定 |

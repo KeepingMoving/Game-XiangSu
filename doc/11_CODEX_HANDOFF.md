@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 《吴家村生存指南》0.6.0 结算与 Windows 发布验收
+
+主题分支 `feat/wu-village-release`，基线 `e3bfc57`。Change ID 为 `prepare-wu-village-windows-release`。三个结局使用真实统计和独立事故页，多个画布已检查。Windows 发布 ZIP 已原生启动，包内主线与重开、九组回归和两种画布均通过。交付包括三个实拍片段、四种场景实时数据和已签名 Android ARM64 调试包。[启动、附件和限制](devhandoff/wu-village-release.md)
+
+下一步仍需 Android 真机与独立街口样板评审。主玩法和美术样板继续在各自入口验证。
+
 ## 2026-12-08 · 《吴家村生存指南》0.5.0 村广播与声场
 
 主题分支 `feat/wu-village-audio` 从 `a42f8c8` 继续。Change ID 为 `add-wu-village-audio`。主试玩加入原创昼夜环境、空间脚步与事件音效、独立广播字幕。[启动、试听和验收](devhandoff/wu-village-audio.md) · [素材来路及重建](../tools/audio/README.md)
