@@ -8,7 +8,9 @@
 
 试玩时重点观察店面与大黄的第一眼可读性，以及从窗边朝巷内转镜时的远近关系。全村推广等候用户认可本轮实拍。Android 持续触控、发热与帧时间等候真机。
 
-本轮交付目录名为 `wu-village-atmosphere`。直接运行 `outputs/release/Windows/WuVillageStreet.exe`；Windows ZIP、Android ARM64 APK 和美术源 ZIP 的 SHA-256 分别以 `a9013f21`、`390f3862`、`96bf7104` 开头。完整校验在 `outputs/release/SHA256SUMS.txt`。Windows 原生 EXE 从新解压目录启动后已通过 Enter、W 和三帧截图复核。Windows 内嵌 PCK 与 Android 包内资源分别回读，核实 8 个模型、3 张印刷和矿物纹理、231 个导航多边形，并分别通过 28 项路线、47 项角色、22 个材质表面。源 ZIP 共 109 项，已逐项重新打开核对。
+本轮可玩提交为 `c0327410f7f55549a2a253de909e2565d236f10e`，交付目录名为 `wu-village-atmosphere`。直接运行 `outputs/release/Windows/WuVillageStreet.exe`。Windows ZIP、Android ARM64 APK 和美术源 ZIP 的 SHA-256 分别以 `a9013f21`、`390f3862`、`96bf7104` 开头。完整校验在 `outputs/release/SHA256SUMS.txt`。Windows 原生 EXE 从新解压目录启动后已通过 Enter、W 和三帧截图复核。Windows 内嵌 PCK 与 Android 包内资源分别回读，核实 8 个模型、3 张印刷和矿物纹理、231 个导航多边形，并分别通过 28 项路线、47 项角色、22 个材质表面。源 ZIP 共 109 项，已逐项重新打开核对。
+
+本地严格工程、仓库及全部 OpenSpec 验证已通过。Git 读回远端主题分支并核对了可玩提交，GitHub 的 Actions 与提交状态 API 当次查询均返回 404，远端 CI 结论待核。
 
 ## 2026-12-08 · 首个街口视觉切片
 
