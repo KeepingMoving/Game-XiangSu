@@ -1,0 +1,333 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="map-title map-desc" xml:lang="zh-CN">
+<title id="map-title">吴家村 · 村落生活图</title>
+<desc id="map-desc">GDD v2.1 候选地理示意，广场为原点、北向上。十六处建筑与七处活动地点以道路相连，着色线追踪奶奶采购、钢卷短坡与平路、土狗西田逃路。东南有村务、车站与住宿。</desc>
+<defs>
+ <pattern id="paper" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="3" cy="6" r="0.85" fill="#968863" opacity=".18"/><circle cx="22" cy="21" r=".6" fill="#968863" opacity=".16"/></pattern>
+ <pattern id="plot" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><path d="M3 0V13 M7 0V13" stroke="#9ba574" stroke-width="1.15" opacity=".65"/></pattern>
+ <clipPath id="map-frame"><rect width="1170" height="910" rx="6"/></clipPath>
+ <style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','SimHei',sans-serif;fill:#273c33} .title{font-size:58px;font-weight:700;letter-spacing:3px} .micro{font-size:14px;letter-spacing:1px} .eng{font-family:'Arial',sans-serif;font-weight:700;letter-spacing:2px} .house{font-size:18px;font-weight:700} .hid{font-family:'Arial',sans-serif;font-size:14px;font-weight:700;letter-spacing:.6px;fill:#fffdf5} .legend{font-size:17px;font-weight:700}.sub{font-size:15px;fill:#526354}.land{font-size:16px;fill:#687659;font-weight:bold;letter-spacing:2px;paint-order:stroke;stroke:#eef0dc;stroke-width:4px;stroke-linejoin:round}.hint{font-size:14px;fill:#4f5f48;paint-order:stroke;stroke:#f6f2df;stroke-width:4;stroke-linejoin:round}.rd{fill:none;stroke-linecap:round;stroke-linejoin:round}.route{fill:none;stroke-linecap:round;stroke-linejoin:round}</style>
+</defs>
+<rect x="0" y="0" width="1600" height="1160" fill="#faf7e9"/>
+<rect x="0" y="0" width="1600" height="1160" fill="url(#paper)"/>
+<rect x="52" y="37" width="45" height="5" fill="#b15c3d"/>
+<text x="109" y="45" class="micro">吴家村生存指南 ／ 策划工作台</text>
+<text x="48" y="112" class="title">村落生活图</text>
+<text x="391" y="108" font-size="22" fill="#536449">居民从哪里出门，事情在哪里碰头</text>
+<text x="1544" y="63" text-anchor="end" font-size="23" font-weight="700">生活分册 v2.2</text>
+<text x="1544" y="94" text-anchor="end" class="sub">评审候选  ·  空间及动线纸测</text>
+<path d="M52 133 H1548" stroke="#647561" stroke-width="1.4"/>
+<g id="map" transform="translate(52 162)">
+<rect x="0" y="0" width="1170" height="910" rx="6" fill="#f0edda" stroke="#a0a588"/>
+<g clip-path="url(#map-frame)">
+<g id="terrain"><path d="M0 2 H1170 V169 Q1077 178 1026 151 T915 170 Q859 198 785 161 Q726 132 660 149 Q554 178 472 151 Q389 131 323 158 Q232 188 165 152 Q92 123 0 160Z" fill="#dce3c9"/>
+<path d="M0 114 Q60 77 132 100 T267 108 Q344 80 399 121" fill="none" stroke="#aebc98" stroke-width="1.3"/>
+<path d="M0 128 Q66 91 137 114 T269 122 Q344 92 394 131" fill="none" stroke="#aebc98" stroke-width="1.3"/>
+<path d="M632 45 Q694 25 734 56 T826 69 Q900 43 940 60 T1058 77 Q1121 54 1196 81" fill="none" stroke="#aebc98" stroke-width="1.3"/>
+<path d="M634 57 Q696 36 733 68 T827 80 Q898 56 938 71 T1061 89 Q1124 65 1197 91" fill="none" stroke="#aebc98" stroke-width="1.3"/>
+<path d="M893 101 Q944 90 989 112 T1106 117 Q1154 104 1191 117" fill="none" stroke="#aebc98" stroke-width="1.3"/>
+<path d="M0 176 Q65 156 149 171 Q224 177 224 218 L213 286 Q212 301 194 301 L141 297 L79 324 Q52 340 0 327Z" fill="#cdd7ae" stroke="#a2b084"/>
+<path d="M0 176 Q65 156 149 171 Q224 177 224 218 L213 286 Q212 301 194 301 L141 297 L79 324 Q52 340 0 327Z" fill="url(#plot)"/>
+<path d="M0 534 Q59 506 122 515 L221 532 L196 610 L0 636Z" fill="#e0dfb8" stroke="#c8c89f"/>
+<path d="M0 534 Q59 506 122 515 L221 532 L196 610 L0 636Z" fill="url(#plot)"/>
+<path d="M996 759 Q1065 735 1170 761 V910 H921 Q939 832 996 759Z" fill="#e2e5cd"/>
+<path d="M423 38 Q454 7 509 13 Q549 23 589 13 Q637 8 666 37 Q687 64 655 82 Q625 96 602 114 Q552 142 515 125 Q483 106 456 108 Q425 104 415 77 Q405 57 423 38Z" fill="#a7cac0" stroke="#749e90" stroke-width="2"/>
+<path d="M439 48 Q453 44 472 48 T506 49" fill="none" stroke="#76a99d" stroke-width="1.6"/>
+<path d="M455 65 Q473 60 490 64 T517 65" fill="none" stroke="#76a99d" stroke-width="1.6"/>
+<path d="M601 40 Q614 37 628 40 T651 41" fill="none" stroke="#76a99d" stroke-width="1.6"/>
+<path d="M460 88 Q474 84 490 89" fill="none" stroke="#76a99d" stroke-width="1.6"/>
+<path d="M591 107 Q602 102 617 102" fill="none" stroke="#76a99d" stroke-width="1.6"/>
+<path d="M449 380 Q497 351 576 368 Q619 372 652 409 Q667 448 632 477 Q565 497 503 474 Q477 448 449 437Z" fill="#d9dfbe"/>
+<path d="M510 427 Q513 407 535 405 Q538 381 565 394 Q591 382 596 407 Q621 411 602 431 Q600 450 573 449 H534 Q516 448 510 427Z" fill="#aec29a" stroke="#819778"/>
+<path d="M99 710 Q145 693 216 705 Q255 713 272 732 L248 801 H102 Q86 759 99 710Z" fill="#e0dec2"/>
+<rect x="0" y="0" width="1170" height="910" fill="url(#paper)"/></g>
+<g id="roads"><path d="M325 452 V477 Q325 493 343 493 H741 Q759 493 759 477 V451" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M719 470 Q671 469 667 442 V406 Q667 375 651 357 L609 328 Q568 310 548 277" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M719 470 Q683 461 658 482 Q634 507 599 507 H494 Q448 507 444 472 L436 397 Q432 352 450 334 Q467 318 494 312 Q524 302 542 277" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M144 279 Q146 308 176 336 Q170 355 151 370 L112 391 Q94 400 85 412" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M56 470 Q72 477 118 477 H183 Q214 477 241 491 L270 499 Q284 500 323 493" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M241 491 Q246 462 247 416 V343 Q245 320 220 316 L183 308 Q163 303 144 279" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M118 477 Q100 468 85 449" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M247 416 Q240 372 200 354 L176 336" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M147 279 Q174 256 209 264 L275 280 Q291 287 315 279 L343 268" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M343 268 Q360 278 389 303 L450 334" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M260 296 Q256 241 255 174 Q254 148 282 147 H376 Q395 145 395 128 Q395 111 376 111 H357" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M376 147 L456 168 Q492 176 514 152 L541 127" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M609 328 Q658 296 699 307 Q720 314 743 328 H985 Q1011 328 1028 308" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M743 328 Q757 294 800 279 Q818 274 819 249" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M801 278 Q761 234 753 204 Q745 151 804 141 Q837 137 835 109" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M759 482 Q803 500 850 483 Q904 459 931 473 Q971 493 993 457" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M949 478 Q1023 481 1066 516 Q1102 545 1116 588" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M624 502 Q644 528 649 556 V694 Q649 718 620 727 L593 737 Q575 742 575 759" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M897 478 Q898 517 858 538 L813 566 Q792 580 792 601" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M858 538 Q902 570 909 607 Q912 638 955 656" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M909 607 Q968 585 1003 609 Q1058 641 1115 615" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M94 664 Q139 694 210 687 Q261 676 311 698 Q337 709 339 735 L344 759" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M210 687 Q244 644 271 623 Q299 604 301 568 L305 499" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M301 568 Q352 547 396 568 Q434 591 473 592 Q508 592 508 609" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M473 592 Q522 571 552 575 H649" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M148 649 Q171 653 187 683" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M205 753 Q233 733 273 741 L344 759" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M344 807 Q428 842 487 818 Q535 799 575 803" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M575 803 Q609 845 655 849 Q685 850 704 869" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M689 858 Q764 852 786 832 L818 814" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M625 725 Q652 727 655 749 L661 799 Q663 829 680 850" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M649 691 Q691 690 726 710 Q769 733 826 705 L927 677" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M792 648 Q798 676 826 705" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M822 707 Q814 750 834 764" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M85 412 Q59 389 62 362 Q64 344 91 335 L142 317 Q156 311 159 304" class="rd" stroke="#c6c3a8" stroke-width="12"/>
+<path d="M325 452 V477 Q325 493 343 493 H741 Q759 493 759 477 V451" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M719 470 Q671 469 667 442 V406 Q667 375 651 357 L609 328 Q568 310 548 277" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M719 470 Q683 461 658 482 Q634 507 599 507 H494 Q448 507 444 472 L436 397 Q432 352 450 334 Q467 318 494 312 Q524 302 542 277" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M144 279 Q146 308 176 336 Q170 355 151 370 L112 391 Q94 400 85 412" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M56 470 Q72 477 118 477 H183 Q214 477 241 491 L270 499 Q284 500 323 493" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M241 491 Q246 462 247 416 V343 Q245 320 220 316 L183 308 Q163 303 144 279" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M118 477 Q100 468 85 449" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M247 416 Q240 372 200 354 L176 336" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M147 279 Q174 256 209 264 L275 280 Q291 287 315 279 L343 268" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M343 268 Q360 278 389 303 L450 334" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M260 296 Q256 241 255 174 Q254 148 282 147 H376 Q395 145 395 128 Q395 111 376 111 H357" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M376 147 L456 168 Q492 176 514 152 L541 127" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M609 328 Q658 296 699 307 Q720 314 743 328 H985 Q1011 328 1028 308" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M743 328 Q757 294 800 279 Q818 274 819 249" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M801 278 Q761 234 753 204 Q745 151 804 141 Q837 137 835 109" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M759 482 Q803 500 850 483 Q904 459 931 473 Q971 493 993 457" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M949 478 Q1023 481 1066 516 Q1102 545 1116 588" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M624 502 Q644 528 649 556 V694 Q649 718 620 727 L593 737 Q575 742 575 759" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M897 478 Q898 517 858 538 L813 566 Q792 580 792 601" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M858 538 Q902 570 909 607 Q912 638 955 656" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M909 607 Q968 585 1003 609 Q1058 641 1115 615" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M94 664 Q139 694 210 687 Q261 676 311 698 Q337 709 339 735 L344 759" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M210 687 Q244 644 271 623 Q299 604 301 568 L305 499" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M301 568 Q352 547 396 568 Q434 591 473 592 Q508 592 508 609" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M473 592 Q522 571 552 575 H649" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M148 649 Q171 653 187 683" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M205 753 Q233 733 273 741 L344 759" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M344 807 Q428 842 487 818 Q535 799 575 803" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M575 803 Q609 845 655 849 Q685 850 704 869" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M689 858 Q764 852 786 832 L818 814" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M625 725 Q652 727 655 749 L661 799 Q663 829 680 850" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M649 691 Q691 690 726 710 Q769 733 826 705 L927 677" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M792 648 Q798 676 826 705" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M822 707 Q814 750 834 764" class="rd" stroke="#fff9e7" stroke-width="9"/>
+<path d="M85 412 Q59 389 62 362 Q64 344 91 335 L142 317 Q156 311 159 304" class="rd" stroke="#fff9e7" stroke-width="9"/></g>
+<g id="routes"><path d="M325 452 V477 Q325 493 343 493 H741 Q759 493 759 477 V451" class="route" stroke="#fffbea" stroke-width="8"/>
+<path d="M325 452 V477 Q325 493 343 493 H741 Q759 493 759 477 V451" class="route" stroke="#39795e" stroke-width="4.6" />
+<path d="M719 470 Q683 461 658 482 Q634 507 599 507 H494 Q448 507 444 472 L436 397 Q432 352 450 334 Q467 318 494 312 Q524 302 542 277" class="route" stroke="#fffbea" stroke-width="8"/>
+<path d="M719 470 Q683 461 658 482 Q634 507 599 507 H494 Q448 507 444 472 L436 397 Q432 352 450 334 Q467 318 494 312 Q524 302 542 277" class="route" stroke="#286c85" stroke-width="4.6" stroke-dasharray="12 8"/>
+<path d="M719 470 Q671 469 667 442 V406 Q667 375 651 357 L609 328 Q568 310 548 277" class="route" stroke="#fffbea" stroke-width="8"/>
+<path d="M719 470 Q671 469 667 442 V406 Q667 375 651 357 L609 328 Q568 310 548 277" class="route" stroke="#a74330" stroke-width="4.6" />
+<path d="M144 279 Q146 308 176 336 Q170 355 151 370 L112 391 Q94 400 85 412" class="route" stroke="#fffbea" stroke-width="8"/>
+<path d="M144 279 Q146 308 176 336 Q170 355 151 370 L112 391 Q94 400 85 412" class="route" stroke="#926619" stroke-width="4.6" stroke-dasharray="3 7"/></g>
+<g id="arrows"><path d="M-7 -5 L4 0 L-7 5" fill="none" stroke="#39795e" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(395 493) rotate(0)"/>
+<path d="M-7 -5 L4 0 L-7 5" fill="none" stroke="#39795e" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(670 493) rotate(0)"/>
+<path d="M-7 -5 L4 0 L-7 5" fill="none" stroke="#a74330" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(667 404) rotate(-90)"/>
+<path d="M-7 -5 L4 0 L-7 5" fill="none" stroke="#a74330" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(593 320) rotate(-147)"/>
+<path d="M-7 -5 L4 0 L-7 5" fill="none" stroke="#286c85" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(523 507) rotate(180)"/>
+<path d="M-7 -5 L4 0 L-7 5" fill="none" stroke="#286c85" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(438 404) rotate(-94)"/>
+<path d="M-7 -5 L4 0 L-7 5" fill="none" stroke="#926619" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(134 380) rotate(148)"/></g>
+<g id="road-notes"><text x="603" y="389" class="hint">短坡</text>
+<text x="451" y="387" class="hint">平缓弯道</text>
+<text x="163" y="394" class="hint">田埂岔口</text>
+<text x="368" y="522" class="hint">采购街面</text>
+<text x="655" y="574" class="hint">南街</text>
+<text x="92" y="365" class="hint">近埂</text>
+<text x="457" y="148" class="hint">塘岸</text>
+<text x="950" y="198" class="hint">北巷</text>
+<text x="547" y="890" class="hint">南口进村 →</text>
+<text x="800" y="894" class="micro" fill="#74816a">东  +X  →</text></g>
+<g id="buildings"><g id="H01"><title>H01 奶奶家·鸡舍</title>
+<rect x="242.5" y="408" width="169" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="240.5" y="404" width="169" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M241.5 408H408.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="246.5" y="415" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="265.5" y="431" class="hid" text-anchor="middle">H01</text>
+<text x="290.5" y="432" class="house">奶奶家·鸡舍</text></g>
+<g id="H02"><title>H02 吴大爷家</title>
+<rect x="272.5" y="226" width="145" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="270.5" y="222" width="145" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M271.5 226H414.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="276.5" y="233" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="295.5" y="249" class="hid" text-anchor="middle">H02</text>
+<text x="320.5" y="250" class="house">吴大爷家</text></g>
+<g id="H03"><title>H03 蓝棚小卖部</title>
+<rect x="681.5" y="409" width="161" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="679.5" y="405" width="161" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M680.5 409H839.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="685.5" y="416" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="704.5" y="432" class="hid" text-anchor="middle">H03</text>
+<text x="729.5" y="433" class="house">蓝棚小卖部</text></g>
+<g id="H04"><title>H04 吴建国家</title>
+<rect x="233.5" y="88" width="147" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="231.5" y="84" width="147" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M232.5 88H377.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="237.5" y="95" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="256.5" y="111" class="hid" text-anchor="middle">H04</text>
+<text x="281.5" y="112" class="house">吴建国家</text></g>
+<g id="H05"><title>H05 吴二爷家</title>
+<rect x="475.5" y="233" width="145" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="473.5" y="229" width="145" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M474.5 233H617.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="479.5" y="240" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="498.5" y="256" class="hid" text-anchor="middle">H05</text>
+<text x="523.5" y="257" class="house">吴二爷家</text></g>
+<g id="H06"><title>H06 修车铺</title>
+<rect x="726.5" y="606" width="135" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="724.5" y="602" width="135" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M725.5 606H858.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="730.5" y="613" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="749.5" y="629" class="hid" text-anchor="middle">H06</text>
+<text x="774.5" y="630" class="house">修车铺</text></g>
+<g id="H07"><title>H07 村务服务点</title>
+<rect x="496.5" y="761" width="161" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="494.5" y="757" width="161" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M495.5 761H654.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="500.5" y="768" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="519.5" y="784" class="hid" text-anchor="middle">H07</text>
+<text x="544.5" y="785" class="house">村务服务点</text></g>
+<g id="H08"><title>H08 吴氏祠堂</title>
+<rect x="764" y="66" width="148" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="762" y="62" width="148" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M763 66H909" stroke="#8d9e77" stroke-width="3"/>
+<rect x="768" y="73" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="787" y="89" class="hid" text-anchor="middle">H08</text>
+<text x="812" y="90" class="house">吴氏祠堂</text></g>
+<g id="H09"><title>H09 村小学</title>
+<rect x="754" y="206" width="134" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="752" y="202" width="134" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M753 206H885" stroke="#8d9e77" stroke-width="3"/>
+<rect x="758" y="213" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="777" y="229" class="hid" text-anchor="middle">H09</text>
+<text x="802" y="230" class="house">村小学</text></g>
+<g id="H10"><title>H10 卫生室</title>
+<rect x="908" y="653" width="136" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="906" y="649" width="136" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M907 653H1041" stroke="#8d9e77" stroke-width="3"/>
+<rect x="912" y="660" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="931" y="676" class="hid" text-anchor="middle">H10</text>
+<text x="956" y="677" class="house">卫生室</text></g>
+<g id="H11"><title>H11 快递驿站</title>
+<rect x="921" y="413" width="148" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="919" y="409" width="148" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M920 413H1066" stroke="#8d9e77" stroke-width="3"/>
+<rect x="925" y="420" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="944" y="436" class="hid" text-anchor="middle">H11</text>
+<text x="969" y="437" class="house">快递驿站</text></g>
+<g id="H12"><title>H12 废品站</title>
+<rect x="1051" y="585" width="118" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="1049" y="581" width="118" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M1050 585H1166" stroke="#8d9e77" stroke-width="3"/>
+<rect x="1055" y="592" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="1074" y="608" class="hid" text-anchor="middle">H12</text>
+<text x="1099" y="609" class="house">废品站</text></g>
+<g id="H13"><title>H13 旅店</title>
+<rect x="287.5" y="762" width="117" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="285.5" y="758" width="117" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M286.5 762H401.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="291.5" y="769" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="310.5" y="785" class="hid" text-anchor="middle">H13</text>
+<text x="335.5" y="786" class="house">旅店</text></g>
+<g id="H14"><title>H14 牛棚</title>
+<rect x="88" y="618" width="118" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="86" y="614" width="118" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M87 618H203" stroke="#8d9e77" stroke-width="3"/>
+<rect x="92" y="625" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="111" y="641" class="hid" text-anchor="middle">H14</text>
+<text x="136" y="642" class="house">牛棚</text></g>
+<g id="H15"><title>H15 集市·棋牌房</title>
+<rect x="755.5" y="770" width="165" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="753.5" y="766" width="165" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M754.5 770H917.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="759.5" y="777" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="778.5" y="793" class="hid" text-anchor="middle">H15</text>
+<text x="803.5" y="794" class="house">集市·棋牌房</text></g>
+<g id="H16"><title>H16 普通民居组</title>
+<rect x="964.5" y="264" width="157" height="44" rx="4" fill="#b0b69c" opacity=".47"/>
+<rect x="962.5" y="260" width="157" height="44" rx="4" fill="#fff9e8" stroke="#4e6655" stroke-width="1.7"/>
+<path d="M963.5 264H1118.5" stroke="#8d9e77" stroke-width="3"/>
+<rect x="968.5" y="271" width="38" height="23" rx="3" fill="#526b55"/>
+<text x="987.5" y="287" class="hid" text-anchor="middle">H16</text>
+<text x="1012.5" y="288" class="house">普通民居组</text></g></g>
+<g id="places"><g id="poi-A"><title>A 甘蔗地</title>
+<rect x="85.5" y="236" width="113" height="36" rx="18" fill="#eef1df" stroke="#577567" stroke-width="1.6"/>
+<circle cx="104.5" cy="254" r="14" fill="#366957"/>
+<text x="104.5" y="259" class="hid" text-anchor="middle">A</text>
+<text x="124.5" y="260" class="house">甘蔗地</text></g>
+<g id="poi-B"><title>B 后山鱼塘</title>
+<rect x="479" y="54" width="140" height="36" rx="18" fill="#eef1df" stroke="#577567" stroke-width="1.6"/>
+<circle cx="498" cy="72" r="14" fill="#366957"/>
+<text x="498" y="77" class="hid" text-anchor="middle">B</text>
+<text x="518" y="78" class="house">后山鱼塘</text></g>
+<g id="poi-C"><title>C 槐树广场</title>
+<rect x="488" y="425" width="140" height="36" rx="18" fill="#eef1df" stroke="#577567" stroke-width="1.6"/>
+<circle cx="507" cy="443" r="14" fill="#366957"/>
+<text x="507" y="448" class="hid" text-anchor="middle">C</text>
+<text x="527" y="449" class="house">槐树广场</text></g>
+<g id="poi-D"><title>D 宴席场</title>
+<rect x="446.5" y="615" width="119" height="36" rx="18" fill="#eef1df" stroke="#577567" stroke-width="1.6"/>
+<circle cx="465.5" cy="633" r="14" fill="#366957"/>
+<text x="465.5" y="638" class="hid" text-anchor="middle">D</text>
+<text x="485.5" y="639" class="house">宴席场</text></g>
+<g id="poi-E"><title>E 外来者营地</title>
+<rect x="100" y="756" width="154" height="36" rx="18" fill="#eef1df" stroke="#577567" stroke-width="1.6"/>
+<circle cx="119" cy="774" r="14" fill="#366957"/>
+<text x="119" y="779" class="hid" text-anchor="middle">E</text>
+<text x="139" y="780" class="house">外来者营地</text></g>
+<g id="poi-F"><title>F 客车站</title>
+<rect x="637" y="865" width="126" height="36" rx="18" fill="#eef1df" stroke="#577567" stroke-width="1.6"/>
+<circle cx="656" cy="883" r="14" fill="#366957"/>
+<text x="656" y="888" class="hid" text-anchor="middle">F</text>
+<text x="676" y="889" class="house">客车站</text></g>
+<g id="poi-G"><title>G 隔壁村入口</title>
+<rect x="6" y="415" width="150" height="36" rx="18" fill="#eef1df" stroke="#577567" stroke-width="1.6"/>
+<circle cx="25" cy="433" r="14" fill="#366957"/>
+<text x="25" y="438" class="hid" text-anchor="middle">G</text>
+<text x="45" y="439" class="house">隔壁村入口</text></g></g>
+<g id="anchor-labels"><circle cx="719" cy="470" r="5.5" fill="#fff9e8" stroke="#384e43" stroke-width="2"/>
+<path d="M724 474 L772 516 H783" fill="none" stroke="#67725f" stroke-width="1.1"/> <text x="787" y="522" class="hint">卸货口</text>
+<circle cx="546" cy="276" r="4.5" fill="#fff9e8" stroke="#384e43" stroke-width="2"/>
+<text x="555" y="289" class="hint">院门</text>
+<circle cx="176" cy="336" r="4.5" fill="#fff9e8" stroke="#775d35" stroke-width="2"/>
+<text x="213" y="462" class="hint">大黄窝</text>
+<path d="M258 455 L279 446" stroke="#67725f" fill="none"/></g>
+<g id="north" transform="translate(1105 58)">
+<circle cx="0" cy="0" r="27" fill="#f5f4e5" stroke="#81937a"/>
+<path d="M0 -17 L9 12 L0 6 L-9 12Z" fill="#4e6a58"/>
+<text x="0" y="50" text-anchor="middle" font-size="16" font-weight="bold">北  −Z</text>
+</g></g></g>
+<g id="legend"><text x="1261" y="193" font-size="30" font-weight="700">读图</text>
+<text x="1261" y="225" class="sub">从广场向北看，鱼塘在左手，</text>
+<text x="1261" y="248" class="sub">祠堂在右手。</text>
+<path d="M1261 273 H1548" stroke="#9aab8f"/>
+<text x="1261" y="313" font-size="24" font-weight="700">四条事发路线</text>
+<path d="M1261 357 h50" class="route" stroke="#39795e" stroke-width="5" />
+<text x="1327" y="362" class="legend">采购</text>
+<text x="1261" y="392" class="sub">奶奶院 → 广场南沿 → 店门</text>
+<path d="M1261 438 h50" class="route" stroke="#a74330" stroke-width="5" />
+<text x="1327" y="443" class="legend">推卷 · 短坡</text>
+<text x="1261" y="473" class="sub">店侧卸货口 → 盲弯 → 二爷院门</text>
+<path d="M1261 519 h50" class="route" stroke="#286c85" stroke-width="5" stroke-dasharray="12 8"/>
+<text x="1327" y="524" class="legend">推卷 · 平缓</text>
+<text x="1261" y="554" class="sub">店侧卸货口 → 广场西侧 → 院门</text>
+<path d="M1261 600 h50" class="route" stroke="#926619" stroke-width="5" stroke-dasharray="3 7"/>
+<text x="1327" y="605" class="legend">追蔗 · 西田</text>
+<text x="1261" y="635" class="sub">蔗地 → 田埂岔口 → 隔壁村口</text>
+<path d="M1261 668 H1548" stroke="#9aab8f"/>
+<text x="1261" y="709" font-size="24" font-weight="700">地点与道路</text>
+<rect x="1261" y="734" width="42" height="27" rx="3" fill="#526b55"/>
+<text x="1282" y="752" class="hid" text-anchor="middle">H01</text>
+<text x="1319" y="755" class="sub">院落、铺面与公共建筑</text>
+<circle cx="1281" cy="794" r="14" fill="#366957"/>
+<text x="1281" y="799" class="hid" text-anchor="middle">A</text>
+<text x="1319" y="800" class="sub">田野、广场等活动地点</text>
+<path d="M1262 838 H1304" class="rd" stroke="#c6c3a8" stroke-width="10"/>
+<path d="M1262 838 H1304" class="rd" stroke="#fff9e7" stroke-width="7"/>
+<text x="1319" y="844" class="sub">一般步行通道</text>
+<path d="M1261 883 H1548" stroke="#9aab8f"/>
+<text x="1261" y="927" font-size="24" font-weight="700">开摊日</text>
+<text x="1261" y="962" class="sub">D1 周一。H15 启用后，</text>
+<text x="1261" y="989" class="sub">仅周三、周六开市时摆摊。</text>
+<text x="1261" y="1032" class="sub">各地点开放层级见地点分册。</text></g>
+<path d="M52 1096 H1548" stroke="#647561" stroke-width="1.4"/>
+<text x="52" y="1129" class="sub">地理取自 GDD v2.1 候选 XZ 方位。相邻距离、坡度与碰撞留待白盒实走。</text>
+<text x="1548" y="1129" text-anchor="end" class="sub">吴家村  /  地点与生活路线</text>
+</svg>
