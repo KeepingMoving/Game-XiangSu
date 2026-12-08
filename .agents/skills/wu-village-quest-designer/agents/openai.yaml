@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 任务与事件编剧"
+  short_description: "从村民的私事生成可干预、可错过、有后续痕迹的多解法任务和事件。"
+  default_prompt: "用 $wu-village-quest-designer 起草一个玩家可以调解、捣乱或错过的村庄事件，并追踪其后果。"

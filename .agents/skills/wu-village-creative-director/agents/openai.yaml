@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 创意总监"
+  short_description: "把吴家村重大创意展开为可比较的方向，决策前留下可验证的玩法取舍。"
+  default_prompt: "用 $wu-village-creative-director 比较让村民在玩家缺席时仍会行动的三种设计方向。"

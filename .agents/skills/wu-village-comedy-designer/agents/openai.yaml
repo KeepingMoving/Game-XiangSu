@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 喜剧策划"
+  short_description: "把村民的体面与日常分工写进误会、升级、连锁反应及事后收场。"
+  default_prompt: "用 $wu-village-comedy-designer 让一个普通村务误会在无对白时也能被玩家看懂和干预。"

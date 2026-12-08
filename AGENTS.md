@@ -41,6 +41,7 @@
 
 ## 设计、代码与资源
 
+- 吴家村核心玩法重构从[策划工作台](doc/design/wu-village-workshop/README.md)进入。按问题选择项目角色，查 GDD 与正式村庄证据，在对应分册并列比较重大创意的三个方向，并交未参与起草的评审者走读。候选设定经用户确认后再同步到正式规范。
 - 吴家村的角色、建筑、场景、HUD 与触控美术由[项目美术主控 Skill](.agents/skills/wu-village-art-pipeline/SKILL.md)组织。沿用 ART-MASTER-001、真实状态字段和现有输入/规则接口。每项资产保留可编辑源、生产来路与可重建的运行时文件。用实际游戏进程截图、六维差距与目标设备记录验收；用户认可首个街口后再推广到全村。
 - 午后街口已获用户认可。后续常规美术与玩法从[正式村庄](像素/wu_village/world/village.tscn)及普通 Windows/Android 预设验收，Street 预设保留样板。正式包的资源过滤、入口或导航变更，须从导出成品回读并实际走通受影响路线。[正式村庄验收](doc/audits/WU_VILLAGE_PRODUCTION.md)
 

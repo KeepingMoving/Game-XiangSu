@@ -21,6 +21,7 @@
 
 ## 《吴家村生存指南》
 
+- [核心重构策划工作台](design/wu-village-workshop/README.md)收录八个项目岗位和九份策划分册。选型依据、许可证、Codex 发现与独立评审记录见[技能核查](design/wu-village-workshop/audit.md)。
 - [美术管线工具审计与当前实机图](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [街口视觉切片评审](../openspec/changes/establish-wu-village-art-pipeline/design.md) · [实施计划](superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)
 
 - [GDD v1.3 原始 ZIP](design/wu-village-v1.3/Wu_Village_GDD_v1.3_Cross_Platform_Pack.zip) · [原版 Markdown](design/wu-village-v1.3/GDD_v1.3.md) · [ART-MASTER-001 视觉母版](design/wu-village-v1.3/reference/ART_MASTER_001.png)

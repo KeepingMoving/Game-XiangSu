@@ -1,5 +1,9 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 核心重构策划工作流
+
+从[策划工作台](design/wu-village-workshop/README.md)按问题选角色。基线为 GDD v1.3 与正式村庄 0.7.2，当前阶段在分册中比较生活模拟、多解任务与系统喜剧的纸面方案。可从[湿账页的三个方向](design/wu-village-workshop/events.md)继续推演。人物亲缘、自主作息与记忆持久化待用户选定。工作流改动可用 `git log -1 -- .agents/skills/wu-village-creative-director` 定位。[上游版本、兼容性及试跑](design/wu-village-workshop/audit.md)
+
 ## 2026-12-08 · 正式村庄 0.7.2 指南封面与游戏界面
 
 可玩提交 `87f3dbf426f481e2f91630879c2f56f80e49e6c7` 已推送到美术主题分支和 `feat/wu-village-release`，承接祠堂修复 `0a85b23`。变更编号 `redesign-wu-village-field-guide-ui`。在原有项目管理器条目点“运行”，或在编辑器按 F5。启动后可见左侧宋体书名、右侧大黄与小卖部的插画。按 Enter 进村，WASD 移动，E 互动，Tab 查村规，Esc 暂停。

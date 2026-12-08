@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 关卡策划"
+  short_description: "把村民生活和玩家干预落实到地标、时窗、视线以及双端可达的路线。"
+  default_prompt: "用 $wu-village-level-designer 走读一个村民事件的空间，标出居民路线、玩家观察位和绕行点。"

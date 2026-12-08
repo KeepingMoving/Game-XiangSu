@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 人物策划"
+  short_description: "用需求、义务和记忆解释村民的自主行为，并把变化落到关系和日程。"
+  default_prompt: "用 $wu-village-character-designer 从吴姨一天最想办成的一件事出发，起草人物档案、关系和日程。"

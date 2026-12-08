@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 独立设计评审"
+  short_description: "让独立评审用同一初态挑战可玩性、原创性、设定一致性和制作成本。"
+  default_prompt: "用 $wu-village-design-reviewer 独立评审所附吴家村候选案，指出最先暴露的问题、证据和复验条件。"

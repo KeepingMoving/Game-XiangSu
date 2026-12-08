@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 世界观策划"
+  short_description: "从乡村生活的实际需要出发，建立可预见、可补救的民俗和异常规则。"
+  default_prompt: "用 $wu-village-worldbuilder 给一条待讨论村规设计来源、预警、例外与补救，并检查既有依据。"

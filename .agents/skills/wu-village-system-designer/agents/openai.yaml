@@ -1,0 +1,4 @@
+interface:
+  display_name: "吴家村 · 系统策划"
+  short_description: "用最少的状态推演村民互助、记账和关注度，检验缺席及中断后的结果。"
+  default_prompt: "用 $wu-village-system-designer 用纸上状态表推演一次村民互助，比较游客帮忙、捣乱和缺席。"
