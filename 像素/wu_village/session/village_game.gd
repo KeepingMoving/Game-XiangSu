@@ -14,6 +14,7 @@ const LifePanels = preload("res://wu_village/ui/local_life_panels.gd")
 const Errands = preload("res://wu_village/errands/village_errands.gd")
 const Events = preload("res://wu_village/incident/rule_events.gd")
 const RulePanels = preload("res://wu_village/ui/rule_panels.gd")
+const Guidance = preload("res://wu_village/session/village_guidance.gd")
 const Profile = preload("res://wu_village/profile/village_profile.gd")
 const EVENT_TARGETS: Array[StringName] = [&"red_rope", &"chicken", &"ancestor_scroll"]
 const TARGET_RULES := {
@@ -117,6 +118,7 @@ func _ready() -> void:
 	hud = HUD.new()
 	add_child(hud)
 	hud.build(_mobile)
+	hud.configure_navigation(Map.MAX_BOUNDS, world.overview_roads, world.overview_roofs, world.targets)
 	hud.chosen.connect(_queue)
 	_sound = Sound.new()
 	add_child(_sound)
@@ -322,6 +324,7 @@ func _event_result(result: StringName) -> void:
 
 func _event_relocate(id: StringName, heading: float) -> void:
 	player.relocate(world.event_anchors[id], heading)
+	target = &""
 	_safe_at = player.global_position
 	_safe_heading = heading
 	_reset_input()
@@ -896,7 +899,11 @@ func _refresh_hud() -> void:
 	var prompt: String = TARGET_LABELS.get(target, "")
 	if _inline_rope:
 		prompt = "确定拉红绳？再按互动，指南取消" if _mobile else "确定拉红绳？E 确认  /  Esc 取消"
-	hud.refresh(state, prompt, attention, mode == Mode.PLAYING)
+	var walking := mode == Mode.PLAYING
+	var destination := Guidance.destination(state) if walking else &""
+	hud.refresh(state, prompt, attention, walking, destination)
+	hud.update_navigation(player.global_position, player.facing(), destination,
+		world.targets.get(destination, Vector3.ZERO), target == destination, walking)
 	if _mobile:
 		hud.touches.move = intent.move
 		hud.touches.sprinting = intent.sprinting

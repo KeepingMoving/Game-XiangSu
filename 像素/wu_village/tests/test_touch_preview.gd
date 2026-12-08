@@ -72,10 +72,37 @@ func _run() -> void:
 	await _capture()
 	await _shop_interaction()
 	await _rope_interaction()
+	await _map_interaction()
 	print("WU_VILLAGE TOUCH PREVIEW: %d assertions, %d failures" % [checks, failures])
 	game.queue_free()
 	await _frames(8)
 	quit(1 if failures else 0)
+
+
+func _map_interaction() -> void:
+	var map := game.hud.overlay.find_child("VillageMinimap", true, false) as Control
+	_check(map != null and map.visible, "normal touch exploration shows map")
+	if map == null:
+		return
+	var touch := game.hud.touches
+	var footprint := map.get_global_rect()
+	for action: StringName in touch.CIRCLES:
+		var center: Vector2 = touch._center(action)
+		var nearest := center.clamp(footprint.position, footprint.end)
+		_check(center.distance_to(nearest) > touch._radius(action) + 4.0, "map clears full touch hit area " + action)
+	var finance := game.hud._money_card.get_global_rect()
+	_check(not map.get_global_rect().intersects(finance), "touch map clears finances")
+	for action: StringName in [&"guide", &"pause"]:
+		var center: Vector2 = touch._center(action)
+		var nearest := center.clamp(finance.position, finance.end)
+		_check(center.distance_to(nearest) > touch._radius(action) + 4.0, "finance clears full utility hit area " + action)
+	var look := map.get_global_rect().get_center()
+	var initial_yaw := game.player.yaw
+	_contact(32, look, true)
+	_drag(32, look + Vector2(80, 0), Vector2(80, 0))
+	await _frames(10)
+	_contact(32, look + Vector2(80, 0), false)
+	_check(absf(wrapf(game.player.yaw - initial_yaw, -PI, PI)) > 0.05, "touch over map still rotates camera")
 
 
 func _rope_interaction() -> void:

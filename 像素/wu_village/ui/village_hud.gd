@@ -7,6 +7,9 @@ const Touch = preload("res://wu_village/ui/touch_hud.gd")
 const RULES = preload("res://wu_village/session/village_run.gd")
 const Errands = preload("res://wu_village/errands/village_errands.gd")
 
+const Minimap = preload("res://wu_village/ui/village_minimap.gd")
+const Guidance = preload("res://wu_village/session/village_guidance.gd")
+
 var overlay: Control
 var touches: Touch
 var _hud: Control
@@ -18,6 +21,8 @@ var _clock: Label
 var _money: Label
 var _debt: Label
 var _item: Label
+var _minimap: Minimap
+var _destination: Label
 var _prompt: Label
 var _prompt_frame: PanelContainer
 var _toast: PanelContainer
@@ -67,6 +72,9 @@ func _build_hud() -> void:
 	task_layout.add_child(_objective)
 	_help = Style.text("找吴主任接送报委托", 15, Style.MUTED)
 	task_layout.add_child(_help)
+	_destination = Style.text("", 15, Style.GOLD)
+	task_layout.add_child(_destination)
+	_destination.hide()
 
 	var wanted := _card(_hud, false)
 	_attention_card = wanted
@@ -98,6 +106,12 @@ func _build_hud() -> void:
 	row.add_child(_clock)
 	_debt = Style.text("欠款  ¥0", 16, Style.RED)
 	money_column.add_child(_debt)
+
+	_minimap = Minimap.new()
+	_minimap.name = "VillageMinimap"
+	_hud.add_child(_minimap)
+	_place_minimap(0.0, 0.0)
+	_minimap.hide()
 
 	var hints := _card(_hud, false)
 	_place(hints, Vector2(0, 1), Rect2(22, -73, 0, 0))
@@ -142,6 +156,32 @@ func _layout_mobile_hud(padding: Vector4) -> void:
 	_place(_task_card, Vector2.ZERO, Rect2(22 + padding.x, 18 + padding.y, 259, 0))
 	_place(_attention_card, Vector2(0.5, 0), Rect2(-132, 18 + padding.y, 264, 0))
 	_place(_money_card, Vector2(1, 0), Rect2(-245 - padding.z, 18 + padding.y, 223, 0))
+	_place_minimap(padding.z, padding.y)
+
+
+func _place_minimap(right_inset: float, top_inset: float) -> void:
+	var diameter := 134.0 if _mobile else 192.0
+	var top := Touch.UTILITY_CENTER_Y + Touch.UTILITY_RADIUS + 12.0 if _mobile else 122.0
+	_place(_minimap, Vector2(1, 0), Rect2(-22.0 - diameter - right_inset,
+		top + top_inset, diameter, diameter))
+
+
+func configure_navigation(bounds: Rect2, roads: Array[Rect2], roofs: Array[Rect2],
+		targets: Dictionary[StringName, Vector3]) -> void:
+	_minimap.configure(bounds, roads, roofs, targets)
+
+
+func update_navigation(position: Vector3, facing: Vector3, destination: StringName,
+		anchor: Vector3, can_interact: bool, show_world: bool) -> void:
+	_minimap.visible = show_world
+	_destination.visible = show_world and Guidance.NAMES.has(destination)
+	if not show_world:
+		return
+	_minimap.update_markers(position, facing, destination)
+	if _destination.visible:
+		var caption := "%s  %s" % [Guidance.bearing(position, facing, anchor, can_interact), Guidance.NAMES[destination]]
+		if _destination.text != caption:
+			_destination.text = caption
 
 
 func capture_fade(strength: float) -> void:
@@ -154,7 +194,7 @@ func confirm_focused() -> void:
 		control.pressed.emit()
 
 
-func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> void:
+func refresh(state: RULES, aim: String, chasing: String, show_world: bool, destination: StringName) -> void:
 	_money.text = "¥%d" % state.cash
 	_debt.text = "欠款  ¥%d" % state.debt
 	var time := state.minute()
@@ -165,12 +205,18 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 	_objective.text = "攒够 50 元车费"
 	match state.paper:
 		RULES.Paper.AVAILABLE: _help.text = "找吴主任接送报委托"
-		RULES.Paper.IN_HAND: _help.text = "把报纸送到蓝棚小卖部"
-		RULES.Paper.DELIVERED: _help.text = "回服务点买票，再去车站"
+		RULES.Paper.IN_HAND:
+			_objective.text = "送报委托"
+			_help.text = "把报纸交给蓝棚下的吴姨"
+		RULES.Paper.DELIVERED:
+			if state.cash >= RULES.TICKET_PRICE:
+				_objective.text = "办理离村车票"
+			_help.text = "回服务点买票，再去车站"
 	if state.ticket:
 		_objective.text = "去车站办理离村"
 		_help.text = "18:00 前持票上车"
 	if state.debt > 0:
+		_objective.text = "处理欠款"
 		_help.text = "回服务点还蔗或办理补救" if state.carrying_cane else "结清水账或接义务劳动"
 	elif state.cash < 50 and not state.ticket and state.paper == RULES.Paper.DELIVERED:
 		_help.text = "去村委接零工再攒些车费"
@@ -179,17 +225,36 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 		_help.text = "三处村务已登记，回村委交单" if state.errands.work_ready() else (
 			"登记甘蔗地、小卖部旁和老槐树  %d/3" % state.errands.work_count())
 	elif state.errands.cargo == Errands.Cargo.ACTIVE and state.debt == 0:
+		_objective.text = "帮小卖部搬货"
 		_help.text = "回柜台找吴姨交货" if state.errands.cargo_ready() else "登记小卖部旁货箱  %d/2" % state.errands.cargo_count()
 	elif state.has_sausage and state.debt == 0 and state.paper != RULES.Paper.IN_HAND:
-		_help.text = "去狗窝给大黄加餐"
+		_objective.text = "给大黄加餐"
+		_help.text = "把火腿肠送到狗窝"
 	if state.elapsed >= RULES.STATION_CLOSE:
-		_objective.text = "末班车已停办"
 		if state.resident_status() == &"resident_eligible":
-			_help.text = "去服务点找吴主任申请入村"
-		elif state.debt == 0:
-			_help.text = "完成三件善举，18:30 前可申请入村"
-	elif state.resident_status() == &"resident_eligible":
-		_help.text = "可找吴主任申请入村"
+			_objective.text = "可以申请入村"
+			_help.text = "去服务点找吴主任"
+		elif state.debt == 0 and state.errands.cycle == Errands.Cycle.NONE \
+				and state.errands.cargo != Errands.Cargo.ACTIVE and not state.has_sausage:
+			_objective.text = "末班车已停办"
+			_help.text = "解除关注后可申请入村" if state.good_deeds.size() == 3 else (
+				"完成善举，18:30 前申请入村")
+	elif state.resident_status() == &"resident_eligible" and not state.ticket \
+			and state.errands.cycle == Errands.Cycle.NONE:
+		_objective.text = "可以申请入村"
+		_help.text = "三件善举已登记"
+	if state.heat >= 4:
+		_objective.text = "等待老祖会面"
+		_help.text = "普通追捕已暂停"
+	elif state.heat >= 2:
+		_objective.text = "处理村民关注"
+		_help.text = "跑开躲避，或去服务点投案"
+	elif destination == &"station":
+		_objective.text = "去车站办理离村"
+		_help.text = "18:00 前持票上车"
+	elif state.ticket and destination.is_empty() and state.heat == 1 and state.elapsed < RULES.STATION_CLOSE:
+		_objective.text = "等待关注解除"
+		_help.text = "解除关注后可持票上车"
 	var items := PackedStringArray()
 	if state.ticket:
 		items.append("离村车票")

@@ -28,6 +28,8 @@ const FULL_NIGHT := NIGHT_START + 12.0
 @export var night_reentry := Vector3(0, 0.08, 12.65)
 @export var baked_navigation: NavigationMesh
 
+var overview_roads: Array[Rect2] = []
+var overview_roofs: Array[Rect2] = []
 var targets: Dictionary[StringName, Vector3] = {}
 var active_targets: Dictionary[StringName, Vector3] = {}
 var event_anchors: Dictionary[StringName, Vector3] = {}
@@ -304,7 +306,7 @@ func _terrain() -> void:
 	for position: Vector3 in [Vector3(0, -0.003, -8), Vector3(-15.8, -0.003, -8.0), Vector3(6.9, -0.003, -2.85)]:
 		var width := 5.4 if position.x == 0.0 else (2.9 if position.x < 0.0 else 5.2)
 		var length := 52.0 if position.x == 0.0 else (35.0 if position.x < 0.0 else 29.0)
-		_box(position, Vector3(width, 0.014, length), Color("#a09582"))
+		_road(position, width, length)
 		for patch in 340:
 			var at := position + Vector3(_rng.randf_range(-width / 2.08, width / 2.08),
 				0.012 + float(patch % 3) * 0.002, _rng.randf_range(-length / 2.06, length / 2.06))
@@ -313,7 +315,7 @@ func _terrain() -> void:
 			_box(at, Vector3(_rng.randf_range(0.04, 0.42), 0.004, _rng.randf_range(0.06, 0.45)),
 				_tint(Color("#a09582"), 0.14))
 	for z: float in [-19.2, 0.0, 10.4]:
-		_box(Vector3(-5.1, 0.009, z), Vector3(22.0, 0.014, 3.8), Color("#a09582"))
+		_road(Vector3(-5.1, 0.009, z), 22.0, 3.8)
 		for patch in 210:
 			var at := Vector3(_rng.randf_range(-15.9, 5.6), 0.018, z + _rng.randf_range(-1.8, 1.8))
 			_box(at, Vector3(_rng.randf_range(0.035, 0.32), 0.003, _rng.randf_range(0.05, 0.36)),
@@ -348,7 +350,18 @@ func _terrain() -> void:
 				_tint(Color("#837765"), 0.15))
 
 
+func _road(origin: Vector3, width: float, depth: float) -> void:
+	overview_roads.append(_footprint(origin, width, depth))
+	_box(origin, Vector3(width, 0.014, depth), Color("#a09582"))
+
+
+func _footprint(origin: Vector3, width: float, depth: float) -> Rect2:
+	var extent := Vector2(width, depth)
+	return Rect2(Vector2(origin.x, origin.z) - extent * 0.5, extent)
+
+
 func _building(origin: Vector3, width: float, depth: float, height: float, brick: Color, awning := false) -> void:
+	overview_roofs.append(_footprint(origin, width, depth))
 	var front := origin.z + depth / 2.0
 	_box(origin + Vector3(0, height / 2.0, 0), Vector3(width, height, depth), brick.darkened(0.18))
 	_collision(origin + Vector3(0, height / 2.0, 0), Vector3(width, height, depth))

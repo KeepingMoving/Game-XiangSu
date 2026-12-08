@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 《吴家村生存指南》0.4.0 村路引导
+
+主题分支 `feat/wu-village-navigation`，从 0.3.0 的 `f75c6d8` 开始。Change ID 为 `add-wu-village-navigation`。[启动和验收](devhandoff/wu-village-navigation.md) · [任务](../openspec/changes/add-wu-village-navigation/tasks.md)
+
+普通入口加入六地标北向地图、朝向和即时事务指引。购票、临时追捕、货箱登记、夜间入村和靠近目标都会更新地图或目标提示。测试从普通标题进入，校准六处位置，覆盖 720p、1080p、16:10 与 20:9 桌面触控布局。下一阶段留待街口美术评审，以及有设备后的 Android 真机与双端发布验收。
+
 ## 2026-12-08 · 《吴家村生存指南》0.3.0 七条村规
 
 | 接手问题 | 当前答案 |

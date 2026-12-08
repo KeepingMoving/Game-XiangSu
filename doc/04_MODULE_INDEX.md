@@ -15,5 +15,6 @@
 | In Progress | [大黄](../像素/wu_village/world/friendly_dog.gd) | 狗窝是世界交互点。只有收到已提交的喂食结果才播放转身、低头和摇尾。 |
 | Implemented | [村规事故规则](../像素/wu_village/incident/rule_events.gd)、[事件世界表现](../像素/wu_village/world/village_event_props.gd) | 按有效时间与实际位置处理凝视、警示和升星，世界用同一位置与半径呈现。 |
 | Implemented | [村民档案](../像素/wu_village/profile/village_profile.gd) | 版本化 JSON，保存设置、已阅村规、事故和结局。新的一局由会话创建。 |
+| Implemented | [只读引路](../像素/wu_village/session/village_guidance.gd)、[北向地图](../像素/wu_village/ui/village_minimap.gd) | 主场景传入真实锚点、朝向和任务状态，地图绘制道路、地标及有效事务。 |
 
 增加条目时写清入口、状态所有者、公开接口及验收证据。游戏模块在设计获批或代码落地后单独建档。

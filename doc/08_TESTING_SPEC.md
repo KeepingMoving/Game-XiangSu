@@ -31,6 +31,14 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 [0.3.0 版本交接与结果](devhandoff/wu-village-p0-events.md)
 
+0.4 的导航路线可独立运行。它验证从标题进村、六地标映射、面向提示、货箱、购票、离村和重开后的夜路折返。实际图形窗口可为各比例传入不同截图目录。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_navigation_route.gd
+```
+
+[0.4.0 画面与测试交接](devhandoff/wu-village-navigation.md)
+
 ## 工程检查器
 
 | 命令或方式 | 实际覆盖与判定 |
