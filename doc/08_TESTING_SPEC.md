@@ -84,6 +84,8 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 正式村庄的 `test_production_world.gd` 默认读生效入口，`-- --baseline` 固定读认可样板，另传 `--shots=<目录>` 输出相同镜头的 PNG 与相机 JSON。完成功能后依次回归 `test_boot_route.gd`、`test_local_life_route.gd`、`production/test_rural_route.gd`。地面重建与逐顶点核对用 `tests/bake_production_apron.gd -- --check`，正式导航重烘用 `tests/bake_village_navigation.gd -- --production`。两个普通预设均经实际资源包回读，命令见[持续集成](../.github/workflows/validate.yml)。
 
+祠堂门口用 `production/test_event_sites.gd` 从室外接近并以普通移动进门，再原路走下台阶。成人高度射线和导航路径只能证明通道连通，不能替代实际角色的双向碰撞检查。
+
 从仓库根执行，当前 Godot 与 CI 均使用固定版本。路线在真实游戏中走到柜台，检查资金只能结算一次、相机下狗脸没有被村务牌挡住，并完成离村和重新游玩。
 
 ```powershell

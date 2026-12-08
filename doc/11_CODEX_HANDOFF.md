@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 正式村庄 0.7.1 祠堂通行
+
+基线为 `07ffeb5`，沿用正式村庄 OpenSpec 的双向通行要求。祠堂踏步的斜面现在接到室内地面高度。重烘正式导航后仍为相同的 245 个多边形。新增原路出门的真实角色回归，旧版能进不能出，新版通过。
+
+正常 Windows ZIP 解压后可用 `WuVillage.exe` 启动。正式包的图形进程从标题接收 Enter 并以普通移动进出祠堂，入口外的起测站位由复测脚本设置。发布目录 `outputs/0.7.1/` 含截图、Windows ZIP、已验证签名的 Android ARM64 调试包及 `SHA256SUMS.txt`。Android 真机仍待验证。用 `git log -1 -- 像素/wu_village/production/production_map.gd` 定位修复提交。
+
 ## 2026-12-08 · 正式村庄 0.7.0
 
 可玩提交为 `5a1413d162d2c93eaafa3772db9e1f1039e81ffb`。Windows ZIP 的 SHA-256 以 `87402b35` 开头，Android APK 为 `d81861d4`，源包为 `91a421a4`。完整校验值与产物同目录，源包中 312 个与仓库同路径的文件已逐字节核对。

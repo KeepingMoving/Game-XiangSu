@@ -37,6 +37,10 @@ func _run() -> void:
 			print("DOOR HIT ",hit.get_position()," normal=",hit.get_normal()," at=",hit.get_collider().global_position)
 	_check(game.player.global_position.y > 0.40 and game.player.global_position.z < hall.z-0.25,
 		"the normal tourist controller climbs the porch and walks through the doorway")
+	var outside := hall + Vector3(0, 0.08, 4.9)
+	await _walk(outside)
+	_check(game.player.global_position.z > hall.z + 4.5 and game.player.global_position.y < 0.20,
+		"the tourist can walk out through the same doorway and down the steps without jumping")
 	var sun := map.get_node("AfternoonSun") as DirectionalLight3D
 	var original := sun.light_energy
 	map.set_light_phase(18.2*60.0,0.0)

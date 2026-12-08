@@ -21,9 +21,15 @@ func _ancestral_site() -> void:
 	var at: Vector3 = $AncestralHall.position
 	var size := Vector2(6.1, 6.0)
 	minimap_buildings.append(Rect2(Vector2(at.x, at.z) - size / 2.0, size))
-	_collision(at + Vector3(0, 0.22, 0), Vector3(6.1, 0.44, 5.90))
-	# The continuous slope follows the three small visible risers.
-	_collision(at + Vector3(0, 0.235, 3.38), Vector3(3.76, 0.08, 1.48), 0.0, 0.44)
+	var floor_size := Vector3(6.1, 0.44, 5.90)
+	_collision(at + Vector3.UP * floor_size.y * 0.5, floor_size)
+	# Join the ramp's top edge to the hall floor so neither direction hits a lip.
+	var threshold := Vector3(0, floor_size.y, floor_size.z * 0.5)
+	var foot := Vector3(0, -0.02, 4.10)
+	var pitch := atan2(threshold.y - foot.y, foot.z - threshold.z)
+	var thickness := 0.08
+	var ramp_center := (threshold + foot) * 0.5 - Vector3.UP.rotated(Vector3.RIGHT, pitch) * thickness * 0.5
+	_collision(at + ramp_center, Vector3(3.76, thickness, threshold.distance_to(foot)), 0.0, pitch)
 	_collision(at + Vector3(0, 1.68, -2.65), Vector3(5.85, 2.60, 0.20))
 	_collision(at + Vector3(0, 0.77, -2.04), Vector3(2.43, 0.65, 0.59))
 	for side: float in [-1.0, 1.0]:
