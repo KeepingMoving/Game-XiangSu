@@ -81,5 +81,10 @@ func _run() -> void:
 	_check(game.mode == Game.Mode.PLAYING and game.state.cash == 30, "can play again")
 	game.queue_free()
 	await _frames(4)
+	if DisplayServer.get_name() != "headless":
+		# Fixed-FPS test ticks can outrun the audio thread retiring the last UI and footstep WAVs.
+		var audio_deadline := Time.get_ticks_msec() + 180
+		while Time.get_ticks_msec() < audio_deadline:
+			await process_frame
 	print("STREET ROUTE: %s assertions, %s failures" % [checks, failures])
 	quit(1 if failures else 0)
