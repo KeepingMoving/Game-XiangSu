@@ -2,9 +2,9 @@
 
 ## 2026-12-08 · 正式村庄 0.7.2 指南封面与游戏界面
 
-分支 `feat/wu-village-art-pipeline`，承接祠堂修复 `0a85b23`。变更编号 `redesign-wu-village-field-guide-ui`。在原有项目管理器条目点“运行”，或在编辑器按 F5。启动后可见左侧宋体书名、右侧大黄与小卖部的插画。按 Enter 进村，WASD 移动，E 互动，Tab 查村规，Esc 暂停。
+可玩提交 `87f3dbf426f481e2f91630879c2f56f80e49e6c7` 已推送到美术主题分支和 `feat/wu-village-release`，承接祠堂修复 `0a85b23`。变更编号 `redesign-wu-village-field-guide-ui`。在原有项目管理器条目点“运行”，或在编辑器按 F5。启动后可见左侧宋体书名、右侧大黄与小卖部的插画。按 Enter 进村，WASD 移动，E 互动，Tab 查村规，Esc 暂停。
 
-[验收记录](audits/WU_VILLAGE_FIELD_GUIDE_UI.md)含新旧对照、资产来源、打包与复测方法。下一位开发者可从[可编辑封面](../像素/wu_village/ui/field_guide/guide_cover.tscn)或[文书组件](../像素/wu_village/ui/document_panel.gd)调整排版。下一次真人试玩优先看第一次进村能否找到吴主任，以及在手机上能否读清货价、用拇指选中正确的操作。
+Windows ZIP、Android APK、工程美术源 ZIP 的 SHA-256 依次以 `4da015b7`、`66602ec8`、`fb947760` 开头。完整哈希随包发放。[验收记录](audits/WU_VILLAGE_FIELD_GUIDE_UI.md)含新旧对照、资产来源、打包与复测方法。下一位开发者可从[可编辑封面](../像素/wu_village/ui/field_guide/guide_cover.tscn)或[文书组件](../像素/wu_village/ui/document_panel.gd)调整排版。下一次真人试玩优先看第一次进村能否找到吴主任，以及在手机上能否读清货价、用拇指选中正确的操作。
 
 ## 2026-12-08 · 正式村庄 0.7.1 祠堂通行
 

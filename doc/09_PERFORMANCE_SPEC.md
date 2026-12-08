@@ -1,5 +1,16 @@
 # 09 · 性能测量
 
+## 0.7.2 首页与入村 HUD
+
+从 0.7.1 和 0.7.2 的正式 Windows EXE 回读资源，在同一台 RTX 4060 Laptop（驱动 566.26）用 Godot 4.7.2 OpenGL Compatibility 运行。原生窗口及实读帧缓冲均为 1280×720，关闭 VSync 和帧率上限。分别在标题、按 Enter 入村后的静止镜头采集一次 30 秒的逐帧 post_draw 墙钟间隔。
+
+| 场景 | 0.7.1 P50 / P95（ms） | 0.7.2 P50 / P95（ms） | 绘制调用中位数（旧 → 新） |
+|---|---:|---:|---:|
+| 标题 | 1.004 / 1.722 | 0.984 / 1.225 | 192 → 196 |
+| 入村 HUD | 1.101 / 1.739 | 1.073 / 1.394 | 300 → 283 |
+
+逐场结果保存在此次交付的 `outputs/performance/title-hud-comparison.json` 和同名 CSV；单次桌面数据的适用范围为这两个静止机位。[UI 实测](audits/WU_VILLAGE_FIELD_GUIDE_UI.md)
+
 ## 0.7.0 启动与再玩
 
 最终正式组合使用 RTX 4060 Laptop、Windows、Godot 4.7.2 Compatibility。独立桌面实读窗口与帧缓冲均为 1920×1080，VSync 关闭，上限 120 FPS。采样来自正常游戏会话，只累计符合该场景的连续绘制帧。原始报告在交付的 `0.7.0/performance/four-scenes.json`。
