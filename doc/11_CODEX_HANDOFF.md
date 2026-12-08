@@ -12,6 +12,8 @@
 
 实测记录包括 104 项规则、90 项原入口、77 项生活玩法、13 项原触控，街口窗口路线 33 项、角色 47 项、材质 17 个表面、桌面 HUD 各 19 项、模拟触控 HUD 34 项。16 项工程检查器用例和 8 项仓库检查器用例通过。采样、启动和重开时间见[性能分册](09_PERFORMANCE_SPEC.md)。
 
+成品复核分两步。直接运行解压的 EXE，从原生标题按 Enter 进入游戏并截取两帧。发行 EXE 未执行外置测试脚本；从同一 EXE 提取并核对 PCK 原字节后，以官方同版引擎加载最终打包资源，从标题完成送报、复访、购票、结算和再开，28 项通过。`release/windows-final-pck-route.json` 和 `release/windows-native-playing.jpg` 可分别复核。测试收尾提交为 `d8a3cd9`。Git 已核对远端主题分支；当前 Actions API 返回 404，本机未取得服务器 CI 结果。
+
 ## 2026-12-08 · 吴家村美术管线审阅
 
 分支 `feat/wu-village-art-pipeline` 从试玩提交 `d57b285` 建立，Change ID 为 `establish-wu-village-art-pipeline`。本轮重新核实原件、基线实机和三项生产工具。[工具审计与实机图](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [范围与取舍](../openspec/changes/establish-wu-village-art-pipeline/design.md) · [实施计划](superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)
