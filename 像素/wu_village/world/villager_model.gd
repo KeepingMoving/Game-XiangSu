@@ -9,6 +9,9 @@ const SHOE := Color("#302d28")
 
 var material: StandardMaterial3D
 var carried: Node3D
+var _water: MeshInstance3D
+var _energy: MeshInstance3D
+var _drinking := 0.0
 var _limbs: Array[Node3D] = []
 var _animation := 0.0
 
@@ -78,6 +81,24 @@ func build(role: StringName) -> void:
 				Vector3(0.075, 0.075, 0.027), Color("#b9aa63"))
 		cane.attach(carried, material)
 		carried.hide()
+		_water = _bottle(Color("#96b5a9"), Color("#5f8290"))
+		_energy = _bottle(Color("#d2a454"), Color("#8a563b"))
+
+
+func _bottle(tint: Color, cap: Color) -> MeshInstance3D:
+	var vox := Voxels.new()
+	vox.box(Vector3(0.02, -0.35, -0.13), Vector3(0.064, 0.13, 0.066), tint)
+	vox.box(Vector3(0.02, -0.425, -0.13), Vector3(0.050, 0.039, 0.055), cap)
+	var mesh := vox.attach(_limbs[0], material)
+	mesh.hide()
+	return mesh
+
+
+func play_drink(energy: bool) -> void:
+	if _water:
+		_drinking = 0.72
+		_water.visible = not energy
+		_energy.visible = energy
 
 
 func _pivot(at: Vector3) -> Node3D:
@@ -90,6 +111,10 @@ func _pivot(at: Vector3) -> Node3D:
 
 func animate(delta: float, speed: float, airborne := false) -> void:
 	_animation += delta * (5.8 + speed * 0.95)
+	_drinking = maxf(0.0, _drinking - delta)
+	if _water and _drinking <= 0.0:
+		_water.hide()
+		_energy.hide()
 	var swing := sin(_animation) * minf(speed * 0.105, 0.67)
 	if airborne:
 		_limbs[0].rotation.x = -0.21
@@ -98,6 +123,12 @@ func animate(delta: float, speed: float, airborne := false) -> void:
 		_limbs[3].rotation.x = -0.32
 		return
 	_limbs[0].rotation.x = swing * 0.85
+	if _drinking > 0.0:
+		var lift := minf(smoothstep(0.05, 0.22, _drinking), 1.0 - smoothstep(0.58, 0.72, _drinking))
+		_limbs[0].rotation.x = lerpf(_limbs[0].rotation.x, 1.93, lift)
+		_limbs[0].rotation.z = lift * 0.34
+	else:
+		_limbs[0].rotation.z = 0.0
 	_limbs[1].rotation.x = -swing
 	_limbs[2].rotation.x = -0.68 if carried and carried.visible else -swing * 0.85
 	_limbs[3].rotation.x = swing

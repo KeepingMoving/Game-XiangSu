@@ -16,10 +16,11 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 ```powershell
 & $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/tests/run_smoke_tests.gd
 & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_boot_route.gd
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_local_life_route.gd
 & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_touch_preview.gd -- --touch-preview
 ```
 
-第一条覆盖时间、经济、追捕和触点状态。第二条从配置的主入口启动，沿实际碰撞与导航移动，通过实际 UI 信号结算与重开。第三条把独立多指事件送进同一个视口，覆盖触控、失焦和清理，作为 Windows 上的 Android 输入模拟证据。[Windows 试玩交接与证据](devhandoff/wu-village-first-playable-preview.md)
+这些回归依次覆盖领域规则、原首切片、新版购物与村务、桌面触控模拟。原路线与新路线从配置的主入口走实际碰撞、导航和按钮，触控模拟还通过实际按钮坐标完成一次小卖部购买。[首版证据](devhandoff/wu-village-first-playable-preview.md) · [新版验证记录](devhandoff/wu-village-local-life.md)
 
 ## 工程检查器
 

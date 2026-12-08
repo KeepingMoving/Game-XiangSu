@@ -26,6 +26,11 @@ func stop() -> void:
 	_search = 0.0
 
 
+func resume_search() -> void:
+	stop()
+	phase = Phase.SEARCH
+
+
 func advance(delta: float, visible: bool, distance: float, route_failed := false) -> StringName:
 	if phase == Phase.IDLE:
 		return &""

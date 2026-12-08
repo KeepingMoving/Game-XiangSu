@@ -54,9 +54,10 @@ func turn(radians: Vector2) -> void:
 	_apply_look()
 
 
-func tick(delta: float, stick: Vector2, sprint: bool, jumping: bool) -> void:
+func tick(delta: float, stick: Vector2, sprint: bool, jumping: bool, boosted := false) -> void:
 	var direction := Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, yaw)
-	var target := direction * (tuning.sprint_speed if sprint else tuning.walk_speed)
+	var speed := tuning.sprint_speed if sprint else tuning.walk_speed
+	var target := direction * (tuning.drink_speed if boosted else speed)
 	var rate := tuning.acceleration if not stick.is_zero_approx() else tuning.braking
 	var flat := Vector2(velocity.x, velocity.z).move_toward(Vector2(target.x, target.z), rate * delta)
 	velocity.x = flat.x
@@ -89,6 +90,10 @@ func relocate(at: Vector3, heading: float) -> void:
 
 func display_cane(value: bool) -> void:
 	_model.carried.visible = value
+
+
+func drink(energy: bool) -> void:
+	_model.play_drink(energy)
 
 
 func facing() -> Vector3:

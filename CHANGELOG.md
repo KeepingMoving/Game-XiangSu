@@ -4,6 +4,12 @@
 
 - 核实七项上游工具，实测 Blender MCP、ImageGen 和 Godot MCP，重跑 Windows 基线并留存蓝棚小卖部实机截图。提出六项资产与独立街口验证关卡。[审计与工具实测](doc/audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [可观察验收与计划](doc/superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)
 
+## 2026-12-08 · 《吴家村生存指南》0.2.0 村中生活
+
+- 开放小卖部矿泉水、火腿肠和运动饮料，接入独立的拿水记账回执与追捕。
+- 新增登记货箱、给大黄加餐、可重复零工和义务劳动。劳动按接单时的欠款逐笔处理。保留送报、偷蔗补救、正常离村和重开。
+- Windows 交付 0.2.0 原生包。共享触控通过桌面模拟，Android 真机继续待验。[新版交接](doc/devhandoff/wu-village-local-life.md)
+
 ## 2026-12-08 · 《吴家村生存指南》Windows 首次试玩
 
 - 接通送报、购票、甘蔗违规、真实追捕、被抓与逃脱、归还道歉、超时和重开。引入第三人称可探索体素村、四星纸本 HUD、键鼠及横屏触控。Windows x86_64 与 Android ARM64 预览分别导出。Windows 已完成两条可玩路线，Android 等待真机。[启动、截图和验证](doc/devhandoff/wu-village-first-playable-preview.md)

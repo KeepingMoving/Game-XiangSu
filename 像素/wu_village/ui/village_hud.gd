@@ -5,6 +5,7 @@ signal chosen(action: StringName)
 const Style = preload("res://wu_village/ui/village_style.gd")
 const Touch = preload("res://wu_village/ui/touch_hud.gd")
 const RULES = preload("res://wu_village/session/village_run.gd")
+const Errands = preload("res://wu_village/errands/village_errands.gd")
 
 var overlay: Control
 var touches: Touch
@@ -170,13 +171,27 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 		_objective.text = "去车站办理离村"
 		_help.text = "18:00 前持票上车"
 	if state.debt > 0:
-		_help.text = "去服务点归还甘蔗并道歉"
+		_help.text = "回服务点还蔗或办理补救" if state.carrying_cane else "结清水账或接义务劳动"
+	elif state.cash < 50 and not state.ticket and state.paper == RULES.Paper.DELIVERED:
+		_help.text = "去村委接零工再攒些车费"
+	if state.errands.cycle != Errands.Cycle.NONE:
+		_objective.text = "义务劳动" if state.errands.cycle == Errands.Cycle.DUTY else "村务零工"
+		_help.text = "三处村务已登记，回村委交单" if state.errands.work_ready() else (
+			"登记甘蔗地、小卖部旁和老槐树  %d/3" % state.errands.work_count())
+	elif state.errands.cargo == Errands.Cargo.ACTIVE and state.debt == 0:
+		_help.text = "回柜台找吴姨交货" if state.errands.cargo_ready() else "登记小卖部旁货箱  %d/2" % state.errands.cargo_count()
+	elif state.has_sausage and state.debt == 0 and state.paper != RULES.Paper.IN_HAND:
+		_help.text = "去狗窝给大黄加餐"
 	var items := PackedStringArray()
 	if state.ticket:
 		items.append("离村车票")
 	if state.carrying_cane:
 		items.append("甘蔗 × 1")
+	if state.has_sausage:
+		items.append("火腿肠 × 1")
 	_item.text = "   ·   ".join(items)
+	if state.drink_seconds > 0.0:
+		_item.text += ("\n" if not _item.text.is_empty() else "") + "饮料加速  %d 秒" % ceili(state.drink_seconds)
 	_prompt.text = ("" if _mobile else "E   ·   ") + aim
 	_prompt_frame.visible = show_world and not aim.is_empty()
 	_reticle.visible = show_world

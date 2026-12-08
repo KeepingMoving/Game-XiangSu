@@ -69,6 +69,7 @@ func _run() -> void:
 	await _frames(4)
 	_check(game.mode == Game.Mode.PAUSE and game.intent.move.is_zero_approx(), "C06 background resets controls")
 	await _capture()
+	await _shop_interaction()
 	print("WU_VILLAGE TOUCH PREVIEW: %d assertions, %d failures" % [checks, failures])
 	game.queue_free()
 	await _frames(8)
@@ -101,6 +102,41 @@ func _capture() -> void:
 		await RenderingServer.frame_post_draw
 		var result := root.get_texture().get_image().save_png(arg.trim_prefix("--shot="))
 		_check(result == OK, "desktop-rendered touch layout")
+
+
+func _shop_interaction() -> void:
+	if game.mode == Game.Mode.PAUSE:
+		await _tap_menu(&"back")
+	game.player.relocate(game.world.shop_at + Vector3(-0.32, 0.08, 1.25), 0.0)
+	await _frames(14)
+	var interact_at := game.hud.touches._center(&"interact")
+	_check(game.target == &"shop", "M2 mobile fixture faces the actual counter")
+	_contact(10, interact_at, true)
+	await _frames(5)
+	_contact(10, interact_at, false)
+	_check(game.mode == Game.Mode.PANEL, "M2 interaction touch opens the real counter")
+	await _tap_menu(&"menu_shop")
+	await _tap_menu(&"view_water")
+	await _tap_menu(&"buy_water")
+	_check(game.mode == Game.Mode.PLAYING and game.state.cash == 29,
+		"M2 touch-simulated menu clicks buy water once")
+
+
+func _tap_menu(action: StringName) -> void:
+	var index := game._actions.find(action)
+	if index < 0:
+		_check(false, "M2 mobile menu action missing: " + action)
+		return
+	var button: Button = game.hud._active_buttons[index]
+	var point := button.get_global_rect().get_center()
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.global_position = point
+		event.pressed = pressed
+		root.push_input(event, true)
+	await _frames(5)
 
 
 func _frames(count: int) -> void:

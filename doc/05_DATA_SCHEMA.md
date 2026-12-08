@@ -12,3 +12,5 @@
 | 导入器 | [icon.svg.import](../像素/icon.svg.import) | 保存纹理 UID、源文件和转换参数。生成的 .ctex 放入忽略的 .godot/。 |
 
 [单局规则](../像素/wu_village/session/village_run.gd)拥有现金、带事件 ID 的欠款、时钟、关注、任务、车票、在手甘蔗和事故记录。[参数资源](../像素/wu_village/session/first_playable.tres)保存移动、交互和追捕 Inspector 初值。重开重新构造状态对象。持久化数据在后续里程碑确定版本、旧数据读取、写入中断与恢复用例。
+
+账目以 `e01` 甘蔗和 `e02` 矿泉水分别去重。义务劳动保存接单时的 ID 快照，完工逐项清偿仍存在的账目。商品资料见[店铺目录](../像素/wu_village/market/shop_catalog.gd)，限时饮料以有效局内秒数推进。火腿肠、善举、任务和增益随开新局重置。
