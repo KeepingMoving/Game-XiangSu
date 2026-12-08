@@ -50,7 +50,6 @@ const REPLIES := {
 	&"chasing": ["重新被发现", "吴大爷又追上来了。"],
 	&"escaped": ["暂时脱离  ·  欠款仍在", "吴大爷：“老伴催吃饭，先记账上。”"],
 	&"clear": ["关注解除", "请在离村前到村委服务点处理欠款。"],
-	&"last_call": ["村广播  ·  末班车", "请还未上车的游客尽快办理手续。"],
 	&"unavailable": ["暂无法办理", "请查看当前任务或返回村庄。"],
 	&"busy": ["村民正在追捕", "普通委托暂缓。可去服务点主动投案处理。"],
 }
@@ -120,9 +119,10 @@ func _ready() -> void:
 	hud.build(_mobile)
 	hud.configure_navigation(Map.MAX_BOUNDS, world.overview_roads, world.overview_roofs, world.targets)
 	hud.chosen.connect(_queue)
+	hud.broadcast.aired.connect(func() -> void: _play_sound(&"broadcast"))
 	_sound = Sound.new()
 	add_child(_sound)
-	_sound.build()
+	_sound.build(tuning, world.targets[&"chicken"], world.targets[&"dog"])
 	_apply_preferences()
 	_spawn_people()
 	player.relocate(world.start, -0.16)
@@ -154,14 +154,18 @@ func _physics_process(delta: float) -> void:
 	if _mobile:
 		_poll_mobile_layout(delta)
 	var advancing := mode == Mode.PLAYING or mode == Mode.CAPTURE or _pursuit_panel
+	var clock_notice: StringName = &""
 	if advancing:
-		var tick := state.advance(delta, tuning.warning_seconds)
-		if tick == &"late":
+		clock_notice = state.advance(delta, tuning.warning_seconds)
+		if clock_notice == &"late":
 			_finish()
 			return
-		_reply(tick)
+		if clock_notice == &"clear":
+			_reply(clock_notice)
+			clock_notice = &""
 	if advancing and state.heat >= 4:
 		_tick_world(delta, false, false)
+		_announce_clock(clock_notice)
 		hud.tick(delta)
 		_refresh_hud()
 		return
@@ -179,7 +183,7 @@ func _physics_process(delta: float) -> void:
 			_safe_at = world.start
 			_safe_heading = -0.75
 			_set_mode(Mode.PLAYING)
-			_reply(&"captured")
+		_announce_clock(clock_notice)
 		_refresh_hud()
 		return
 	var rope_requested := false
@@ -194,9 +198,15 @@ func _physics_process(delta: float) -> void:
 		rope_requested = _read_world_interaction()
 	if mode == Mode.PLAYING or _pursuit_panel:
 		_tick_world(delta, mode == Mode.PLAYING, rope_requested)
+	_announce_clock(clock_notice)
 	if advancing:
 		hud.tick(delta)
 	_refresh_hud()
+
+
+func _announce_clock(notice: StringName) -> void:
+	if notice != &"" and state.reason == &"":
+		hud.broadcast.announce(notice)
 
 
 func _read_world_interaction() -> bool:
@@ -257,10 +267,14 @@ func _sync_chase(at: Vector3) -> void:
 func _tick_chase(delta: float, at: Vector3) -> bool:
 	_sync_chase(at)
 	var result := farmer.tick(delta, at, state.heat)
+	var velocity_now := farmer.get_real_velocity()
+	_sound.farmer_step(delta, farmer.global_position, Vector2(velocity_now.x, velocity_now.z).length(),
+		farmer.is_on_floor() and farmer.rules.phase == Chase.Phase.CHASE)
 	match result:
 		&"captured":
 			if state.apply(&"captured") == &"captured":
 				_events.cancel_warning(state)
+				_sound.cancel_incident_sounds()
 				world.hide_warning()
 				_capture_left = 1.25
 				_set_mode(Mode.CAPTURE)
@@ -307,11 +321,13 @@ func _event_result(result: StringName) -> void:
 			_event_relocate(&"night_reentry", 0.0)
 		&"ancestor_pending":
 			farmer.stop_chase()
+			_sound.cancel_incident_sounds()
 			world.hide_warning()
 			if mode != Mode.PLAYING:
 				_set_mode(Mode.PLAYING)
 			_inline_rope = false
 		&"ancestor_meeting":
+			hud.broadcast.dismiss_current()
 			_ancestor_origin = _safe_at
 			_ancestor_heading = player.yaw
 			_event_relocate(&"ancestor_arrival", 0.0)
@@ -369,6 +385,9 @@ func _poll_mobile_layout(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		_focused = false
+		if is_instance_valid(_sound):
+			_sound.set_world_running(false)
+			_sound.stop_ui()
 		if is_instance_valid(hud):
 			_reset_input()
 			if mode == Mode.PLAYING:
@@ -377,6 +396,7 @@ func _notification(what: int) -> void:
 		_focused = true
 		if is_instance_valid(hud):
 			_reset_input()
+			_sync_sound_context()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(hud):
 		_back()
 
@@ -505,6 +525,8 @@ func _set_mode(next: Mode) -> void:
 	hud.dismiss()
 	hud.capture_fade(0.0)
 	hud.show_hud(mode not in [Mode.TITLE, Mode.ENDING])
+	_sync_sound_context()
+	hud.broadcast.set_world_visible(mode == Mode.PLAYING or _pursuit_panel)
 	_reset_input()
 	if DisplayServer.get_name() != "headless" and not _mobile:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if mode == Mode.PLAYING else Input.MOUSE_MODE_VISIBLE
@@ -512,6 +534,7 @@ func _set_mode(next: Mode) -> void:
 
 func _title() -> void:
 	_set_mode(Mode.TITLE)
+	_sound.reset_world()
 	world.hide_warning()
 	world.show_ancestor(false)
 	world.set_light_phase(Rules.START_MINUTE, 0.0)
@@ -521,6 +544,8 @@ func _title() -> void:
 
 
 func _start() -> void:
+	_sound.reset_world()
+	hud.broadcast.clear()
 	state = Rules.new()
 	_events = Events.new(tuning)
 	_observed_records = 0
@@ -843,6 +868,7 @@ func _commit_interaction(action: StringName) -> void:
 
 func _finish() -> void:
 	_set_mode(Mode.ENDING)
+	_sound.reset_world()
 	world.hide_warning()
 	world.show_ancestor(false)
 	_observe_records()
@@ -869,6 +895,7 @@ func _finish() -> void:
 
 
 func _reply(result: StringName, action: StringName = &"") -> void:
+	hud.broadcast.announce(result)
 	var reply := LifePanels.feedback(result, state, action)
 	if reply.is_empty():
 		reply = RulePanels.FEEDBACK.get(result, REPLIES.get(result, []))
@@ -876,7 +903,19 @@ func _reply(result: StringName, action: StringName = &"") -> void:
 		return
 	hud.tell(reply[0], reply[1], 4.4)
 	match result:
-		&"cane_taken", &"water_taken", &"chasing", &"last_call", &"ancestor_pending", &"chicken_warning", &"dog_warning", &"duty_warning": _play_sound(&"alarm")
+		&"cane_taken", &"chasing": _play_sound(&"alarm")
+		&"water_taken", &"water_bought", &"water_paid": _play_sound(&"tally")
+		&"chicken_warning": _sound.spatial_cue(&"hen_call", _events.warning_center)
+		&"dog_warning", &"duty_warning": _sound.spatial_cue(&"dog_bark", _events.warning_center)
+		&"chicken_hit", &"chicken_dodged":
+			if result == &"chicken_hit":
+				_sound.spatial_cue(&"impact", _events.warning_center)
+			_sound.reply_hen(_events.warning_center)
+		&"dog_hit", &"duty_hit": _sound.spatial_cue(&"impact", _events.warning_center)
+		&"dog_dodged", &"duty_dodged": _play_sound(&"good")
+		&"sky_changed": _play_sound(&"sky_waver")
+		&"rope_moved", &"road_folded": _play_sound(&"rope_warp")
+		&"ancestor_pending": pass
 		&"delivered", &"bought", &"cane_returned", &"escaped", &"dog_fed": _play_sound(&"good")
 		&"cargo_delivered", &"work_paid", &"duty_completed", &"sausage_bought", &"drink_bought": _play_sound(&"good")
 		&"captured": _play_sound(&"stamp")
@@ -884,11 +923,18 @@ func _reply(result: StringName, action: StringName = &"") -> void:
 
 
 func _play_sound(id: StringName) -> void:
-	if _sound_enabled:
+	if _focused and _sound_enabled:
 		_sound.cue(id)
 
 
+func _sync_sound_context() -> void:
+	_sound.set_world_running(_focused and (mode == Mode.PLAYING or _pursuit_panel))
+	_sound.set_night(state.elapsed >= Rules.STATION_CLOSE)
+
+
 func _refresh_hud() -> void:
+	_sync_sound_context()
+	hud.broadcast.set_world_visible(mode == Mode.PLAYING or _pursuit_panel)
 	var attention := ""
 	if farmer.rules.phase == Chase.Phase.CHASE:
 		attention = "吴大爷正在追捕"

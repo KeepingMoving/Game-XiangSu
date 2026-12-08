@@ -25,5 +25,6 @@
 - [吴家村 0.2.0 村中生活](devhandoff/wu-village-local-life.md)包括小卖部、村务、喂食和版本验证。
 - [吴家村 0.3.0 七条村规](devhandoff/wu-village-p0-events.md)包括新事件、三种结局、跨局档案与 Windows 验证。
 - [吴家村 0.4.0 村路引导](devhandoff/wu-village-navigation.md)包括北向地图、事务目的地和多画布验收。
+- [吴家村 0.5.0 村广播与声场](devhandoff/wu-village-audio.md)包括广播时机、素材、声音设置及实机混音。
 
 [初始架构审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)保留变更前的证据。[工程验证模块](modules/PROJECT_VALIDATION.md)解释检查器如何运行。重大决策使用 `adr/`，复杂阶段交接使用 `devhandoff/`，可复用技术调研使用 `research/`；出现实际记录时创建。

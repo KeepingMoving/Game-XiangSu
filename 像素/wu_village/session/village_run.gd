@@ -53,7 +53,11 @@ func advance(delta: float, warning_seconds := 10.0) -> StringName:
 	if elapsed >= DEADLINE:
 		reason = &"late"
 		return reason
-	var notice: StringName = &"last_call" if prior < LAST_CALL and elapsed >= LAST_CALL else &""
+	var notice: StringName = &""
+	if prior < STATION_CLOSE and elapsed >= STATION_CLOSE:
+		notice = &"station_stopped"
+	elif prior < LAST_CALL and elapsed >= LAST_CALL:
+		notice = &"last_call"
 	if heat == 1:
 		_warning_time += delta
 		if _warning_time >= warning_seconds:

@@ -8,6 +8,7 @@ const RULES = preload("res://wu_village/session/village_run.gd")
 const Errands = preload("res://wu_village/errands/village_errands.gd")
 
 const Minimap = preload("res://wu_village/ui/village_minimap.gd")
+const Caption = preload("res://wu_village/ui/broadcast_caption.gd")
 const Guidance = preload("res://wu_village/session/village_guidance.gd")
 
 var overlay: Control
@@ -22,6 +23,7 @@ var _money: Label
 var _debt: Label
 var _item: Label
 var _minimap: Minimap
+var broadcast: Caption
 var _destination: Label
 var _prompt: Label
 var _prompt_frame: PanelContainer
@@ -92,6 +94,11 @@ func _build_hud() -> void:
 	_attention.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	wanted_layout.add_child(_attention)
 
+	broadcast = Caption.new()
+	broadcast.name = "BroadcastCaption"
+	_hud.add_child(broadcast)
+	_place(broadcast, Vector2(0.5, 0), Rect2(-248, 102, 496, 0))
+
 	var money_box := _card(_hud, true)
 	_money_card = money_box
 	_place(money_box, Vector2(1, 0), Rect2(-245, 22, 223, 0))
@@ -155,6 +162,7 @@ func _build_hud() -> void:
 func _layout_mobile_hud(padding: Vector4) -> void:
 	_place(_task_card, Vector2.ZERO, Rect2(22 + padding.x, 18 + padding.y, 259, 0))
 	_place(_attention_card, Vector2(0.5, 0), Rect2(-132, 18 + padding.y, 264, 0))
+	_place(broadcast, Vector2(0.5, 0), Rect2(-228, 102 + padding.y, 456, 0))
 	_place(_money_card, Vector2(1, 0), Rect2(-245 - padding.z, 18 + padding.y, 223, 0))
 	_place_minimap(padding.z, padding.y)
 
@@ -282,6 +290,7 @@ func tell(title: String, message: String, duration := 3.7) -> void:
 
 
 func tick(delta: float) -> void:
+	broadcast.tick(delta)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast.visible = _toast_time > 0.0
@@ -290,6 +299,7 @@ func tick(delta: float) -> void:
 func show_hud(value: bool) -> void:
 	_hud.visible = value
 	if not value:
+		broadcast.clear()
 		_toast.hide()
 		_toast_time = 0.0
 

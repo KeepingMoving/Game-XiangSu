@@ -30,7 +30,8 @@ func run(tests: SceneTree) -> void:
 	late.apply(&"buy_ticket")
 	tests.check(late.advance(599.99) == &"" and late.advance(0.02) == &"last_call"
 		and late.advance(1.0) == &"", "R10 one 17:40 announcement")
-	late.advance(120.0)
+	tests.check(late.advance(120.0) == &"station_stopped" and late.advance(1.0) == &"",
+		"R10 one 18:00 stop announcement")
 	tests.check(late.apply(&"board") == &"station_closed", "R09 no boarding at 18:00")
 	tests.check(late.advance(300.0) == &"late" and late.reason == &"late"
 		and late.elapsed == 900.0 and late.advance(1.0) == &"", "R10 hard cutoff once")
@@ -48,6 +49,10 @@ func run(tests: SceneTree) -> void:
 		and cane.heat == 0 and not cane.carrying_cane and cane.records.size() == 1
 		and cane.apply(&"take_cane") == &"unavailable", "R07 exact apology and record")
 	tests.check(cane.apply(&"board") == &"left", "R07 leave after apology")
+	var crossed = rules.new()
+	tests.check(crossed.advance(rules.STATION_CLOSE) == &"station_stopped",
+		"when both boundaries are crossed only the current closure is announced")
+	tests.check(rules.new().advance(rules.DEADLINE) == &"late", "ending wins over both announcements")
 	var concurrent = rules.new()
 	concurrent.advance(590.0)
 	concurrent.apply(&"take_cane")

@@ -39,6 +39,15 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 [0.4.0 画面与测试交接](devhandoff/wu-village-navigation.md)
 
+0.5 新增实际会话字幕回归和需要图形窗口的声音混音回归。无界面模式断言事件时序与状态生命周期。图形窗口测试另从主声道取样，分别核对铃声、冲击、位置脚步与静音时的字幕。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_sound_route.gd
+& $env:GODOT_BIN --path ./像素 --script res://wu_village/tests/test_sound_mix.gd
+```
+
+可给混音回归传入 `--audio-shots=` 指定已有的输出目录。[0.5.0 混音验收](devhandoff/wu-village-audio.md)
+
 ## 工程检查器
 
 | 命令或方式 | 实际覆盖与判定 |

@@ -16,5 +16,6 @@
 | Implemented | [村规事故规则](../像素/wu_village/incident/rule_events.gd)、[事件世界表现](../像素/wu_village/world/village_event_props.gd) | 按有效时间与实际位置处理凝视、警示和升星，世界用同一位置与半径呈现。 |
 | Implemented | [村民档案](../像素/wu_village/profile/village_profile.gd) | 版本化 JSON，保存设置、已阅村规、事故和结局。新的一局由会话创建。 |
 | Implemented | [只读引路](../像素/wu_village/session/village_guidance.gd)、[北向地图](../像素/wu_village/ui/village_minimap.gd) | 主场景传入真实锚点、朝向和任务状态，地图绘制道路、地标及有效事务。 |
+| Implemented | [村庄声场](../像素/wu_village/world/village_sound.gd)、[广播字幕](../像素/wu_village/ui/broadcast_caption.gd) | 播放已提交的时钟和事件反馈。世界声受局内生命周期控制，字幕有独立时序，静音仍可读。 |
 
 增加条目时写清入口、状态所有者、公开接口及验收证据。游戏模块在设计获批或代码落地后单独建档。

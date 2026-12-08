@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 《吴家村生存指南》0.5.0 村广播与声场
+
+主题分支 `feat/wu-village-audio` 从 `a42f8c8` 继续。Change ID 为 `add-wu-village-audio`。主试玩加入原创昼夜环境、空间脚步与事件音效、独立广播字幕。[启动、试听和验收](devhandoff/wu-village-audio.md) · [素材来路及重建](../tools/audio/README.md)
+
+后续继续街口视觉评审、代表事件录制与双端发布。Android 真机验证补音量、通知或切后台的焦点变化、暂停恢复和持续运行。
+
 ## 2026-12-08 · 《吴家村生存指南》0.4.0 村路引导
 
 主题分支 `feat/wu-village-navigation`，从 0.3.0 的 `f75c6d8` 开始。Change ID 为 `add-wu-village-navigation`。[启动和验收](devhandoff/wu-village-navigation.md) · [任务](../openspec/changes/add-wu-village-navigation/tasks.md)

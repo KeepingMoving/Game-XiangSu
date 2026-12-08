@@ -29,3 +29,8 @@ extends Resource
 @export var event_windup := 0.8
 @export var event_cooldown := 20.0
 @export var ancestor_delay := 3.0
+
+@export_group("World audio")
+@export_range(-42.0, -9.0, 0.5) var world_ambience_db := -20.0
+@export_range(0.0, 18.0, 0.5) var night_ambience_drop_db := 7.0
+@export_range(0.0, 18.0, 0.5) var incident_ambience_drop_db := 8.0
