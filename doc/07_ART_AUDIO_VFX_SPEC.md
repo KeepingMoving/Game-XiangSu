@@ -1,5 +1,7 @@
 # 07 · 美术、音频与特效
 
+正式界面采用午后村口插画、米纸纹理、墨绿主色和赭色提示。生图原件为无字封面、纸纹与六枚插画的透明底图集；工具将其导出为可平铺纸纹、封面和独立小图。HUD 的纸色、墨绿、赭色九宫格使用同一纸纹派生。车票和回执可引用对应插画；金额、标题和选项使用可聚焦的原生界面绘制。封面中文使用单独的思源宋体系 Noto Serif SC 字形子集。[素材处理脚本](../tools/art/build_field_guide_assets.py) · [HUD 九宫格](../tools/art/street_hud.py) · [宋体许可](../像素/wu_village/ui/OFL-NotoSerifSC.txt)
+
 正式村庄的站车、主任、农户、田间作物、附属农具、祠堂、狗窝、母鸡与南侧田坎由项目美术管线维护。定稿前同时检查各 POI 的正常肩后镜头、可交互轮廓及玩家退路。生产资产清单附可编辑生成器、实拍及发现遮挡或曝光问题后的修正记录。[全村交接](audits/WU_VILLAGE_PRODUCTION.md)
 
 吴家村从[项目美术 Skill](../.agents/skills/wu-village-art-pipeline/SKILL.md)进入生产。街口的 BLEND 源、GLB、配色、脚本、九宫格、肖像、场景和取证机位见[资产清单](design/wu-village-v1.3/street-assets.md)。评审阶段将局部补光、观察角度和遮挡修改与[实拍前后图](audits/WU_VILLAGE_STREET_REVIEW.md)共同交接。

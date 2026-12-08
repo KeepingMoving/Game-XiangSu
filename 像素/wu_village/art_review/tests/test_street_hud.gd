@@ -30,6 +30,10 @@ func _run() -> void:
 		return
 	var state := Run.new()
 	hud.refresh(state, "", "", true)
+	_check(not hud._debt.visible and not hud._attention.visible,
+		"A new arrival sees only the wallet and the quiet attention scale")
+	_check(hud._help.get_theme_font_size("font_size") > hud._objective.get_theme_font_size("font_size"),
+		"The immediate action has the strongest typographic emphasis")
 	var stars := hud.overlay.find_child("Stars", true, false)
 	var unlit: Texture2D = stars.get_child(0).texture
 	state.apply(&"accept_papers")
@@ -38,6 +42,15 @@ func _run() -> void:
 	hud.refresh(state, "小卖部", "", true)
 	await process_frame
 	await process_frame
+	var ledger := hud._money_card.get_global_rect()
+	_check(ledger.encloses(hud._clock.get_global_rect()) and ledger.encloses(hud._money.get_global_rect()) and
+		ledger.encloses(hud._debt.get_global_rect()) and not ledger.intersects(map.get_global_rect()),
+		"Time, cash and active debt share a strip clear of the map")
+	var task_card: Control = hud._street.get_node("%TaskCard")
+	var attention_card: Control = hud._street.get_node("%AttentionCard")
+	_check(attention_card.position.y >= task_card.position.y + task_card.size.y and
+		attention_card.size.x < task_card.size.x and hud._attention.is_visible_in_tree(),
+		"The warning sits below the current task and labels active heat")
 	_check(stars.get_child_count() == 4, "Wanted strip always has four individual stars")
 	_check(stars.get_child(0).texture != unlit and stars.get_child(0).texture == stars.get_child(1).texture and
 		stars.get_child(2).texture == unlit and stars.get_child(3).texture == unlit, "Two heat points light precisely two stars")
@@ -97,6 +110,12 @@ func _world_shot(path: String) -> void:
 	game.player.relocate(Vector3(7.60, 0.04, -6.86), 0.03)
 	for i in 14:
 		await physics_frame
+	# Photograph normal counter exploration after the initial input tutorial closes.
+	for i in 420:
+		if not game.hud._toast.is_visible_in_tree():
+			break
+		await physics_frame
+	_check(not game.hud._toast.is_visible_in_tree(), "The first-arrival receipt clears on its normal timer")
 	_check(game.hud._prompt_frame.is_visible_in_tree(), "Counter photograph has the legal aim prompt")
 	_check(game.hud._street.get_node("%PaperSlot").is_visible_in_tree(), "Counter photograph shows the carried delivery")
 	await RenderingServer.frame_post_draw

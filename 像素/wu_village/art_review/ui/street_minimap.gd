@@ -2,7 +2,7 @@ extends "res://wu_village/ui/village_minimap.gd"
 
 const Icons = preload("res://wu_village/art_review/ui/street_icons.gd")
 const RESOLUTION := 144
-const BORDER := 6
+const BORDER := 4
 const ATLAS_PINS := {
 	&"director": &"director", &"station": &"station", &"cane": &"cane", &"shop": &"shop",
 	&"red_rope": &"tree", &"dog": &"dog", &"ancestor_scroll": &"hall",
@@ -24,17 +24,17 @@ func _reproject() -> void:
 	if not is_node_ready() or not bounds.has_area() or size.x <= 0.0:
 		return
 	var image := Image.create_empty(RESOLUTION, RESOLUTION, false, Image.FORMAT_RGBA8)
-	image.fill(Color("#727558"))
+	image.fill(Color("#819583"))
 	for road: Rect2 in roads:
-		image.fill_rect(_pixel_rect(road), Color("#b0a488"))
+		image.fill_rect(_pixel_rect(road), Color("#dacba8"))
 	for building: Rect2 in roofs:
 		var roof := _pixel_rect(building)
-		image.fill_rect(Rect2i(roof.position + Vector2i(1, 2), roof.size), Color("#564d40"))
-		image.fill_rect(roof, Color("#726055"))
+		image.fill_rect(Rect2i(roof.position + Vector2i(1, 2), roof.size), Color("#536659"))
+		image.fill_rect(roof, Color("#75685a"))
 		if roof.size.x > 2 and roof.size.y > 2:
-			image.fill_rect(roof.grow(-1), Color("#887268"))
+			image.fill_rect(roof.grow(-1), Color("#b3957c"))
 		var ridge := Rect2i(roof.position + Vector2i(0, floori(roof.size.y / 2.0)), Vector2i(roof.size.x, 1))
-		image.fill_rect(ridge, Color("#ab9275"))
+		image.fill_rect(ridge, Color("#d8baa0"))
 	var sheet := Icons.SHEET.get_image()
 	for id: StringName in ATLAS_PINS:
 		if not _labels.has(id):
@@ -50,10 +50,10 @@ func _reproject() -> void:
 			var edge := RESOLUTION / 2.0 - delta.length()
 			if edge <= 0:
 				image.set_pixel(x, y, Color.TRANSPARENT)
-			elif edge < 2 or (edge > 3.5 and edge < BORDER):
-				image.set_pixel(x, y, Color("#3b3028"))
-			elif edge <= 3.5:
-				image.set_pixel(x, y, Color("#e2c697") if x + y < RESOLUTION else Color("#9b805b"))
+			elif edge < 1.5 or (edge > 3 and edge < BORDER):
+				image.set_pixel(x, y, Color("#31473d"))
+			elif edge <= 3:
+				image.set_pixel(x, y, Color("#d6cba8"))
 	$Terrain.texture = ImageTexture.create_from_image(image)
 	player_pixel = project_world(_player_world)
 	_place_arrow()
@@ -97,4 +97,8 @@ func _place_arrow() -> void:
 
 
 func _draw() -> void:
+	if not bounds.has_area():
+		return
+	draw_string(FONT, Vector2(size.x * 0.5 - 9, 17), "北", HORIZONTAL_ALIGNMENT_CENTER,
+		18, 12, Color("#233d34"))
 	_draw_destination()

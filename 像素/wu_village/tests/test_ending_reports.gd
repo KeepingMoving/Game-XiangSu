@@ -40,6 +40,7 @@ func _run() -> void:
 	_check(game.state.good_deeds.is_empty() and game.state.cash == 30 and game.state.elapsed < 1.0,
 		"new run clears all previous report statistics")
 	await _long_record_fixture()
+	await _archive_paging()
 	game.queue_free()
 	await _frames(12)
 	if DisplayServer.get_name() != "headless":
@@ -68,6 +69,24 @@ func _late_with_debt() -> void:
 		_check(body.contains("大黄出勤") and body.contains("时限结束，警示中止"),
 			"ending notes the real warning interrupted before its hit result")
 	await _pick(&"retry")
+
+
+func _archive_paging() -> void:
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _frames(4)
+	await _pick(&"ask_title")
+	await _pick(&"menu")
+	await _pick(&"archive")
+	var scroll := game.hud.overlay.find_child("PanelScroll", true, false) as ScrollContainer
+	_key(KEY_PAGEDOWN, true)
+	_key(KEY_PAGEDOWN, false)
+	await _frames(4)
+	_check(scroll != null and scroll.scroll_vertical > 0, "Page Down reaches the completed village archive")
+	_key(KEY_PAGEUP, true)
+	_key(KEY_PAGEUP, false)
+	await _frames(4)
+	_check(scroll != null and scroll.scroll_vertical == 0, "Page Up returns to the archive totals")
 
 
 func _compensated_departure() -> void:

@@ -1,6 +1,6 @@
 # 《像素》文档导航
 
-吴家村正式版 0.7.0 已接入全村美术。[正式村庄实拍与验收](audits/WU_VILLAGE_PRODUCTION.md) · [午后街口同机位对照](audits/WU_VILLAGE_STREET_REVIEW.md) · [基础模型与 HUD 再生产](design/wu-village-v1.3/street-assets.md)
+吴家村正式版 0.7.2 的首页、HUD、商店和结算使用同套纸本界面。[新旧实机对照、素材与操作](audits/WU_VILLAGE_FIELD_GUIDE_UI.md) · [正式村庄实拍与验收](audits/WU_VILLAGE_PRODUCTION.md) · [午后街口同机位对照](audits/WU_VILLAGE_STREET_REVIEW.md) · [基础模型与 HUD 再生产](design/wu-village-v1.3/street-assets.md)
 
 新加入项目先看[项目简报](00_PROJECT_BRIEF.md)和[当前交接](11_CODEX_HANDOFF.md)。编辑器导入、运行与 CI 的命令在[测试分册](08_TESTING_SPEC.md)。按任务选择下面的入口。
 

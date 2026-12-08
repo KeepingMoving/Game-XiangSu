@@ -2,6 +2,8 @@ extends RefCounted
 
 const Icons = preload("res://wu_village/art_review/ui/street_icons.gd")
 const CONTROLS = preload("res://wu_village/art_review/ui/touch_controls.png")
+const FONT = preload("res://wu_village/ui/village_font.tres")
+const CAPTIONS := {&"interact": "互动", &"jump": "跳跃", &"sprint": "冲刺"}
 var pressed: Dictionary[int, StringName] = {}
 
 
@@ -14,10 +16,15 @@ func draw(hud: Control) -> void:
 		var radius: float = hud._radius(action)
 		var held := pressed.values().has(action)
 		var available: bool = (action == &"interact" and hud.has_target) or (action == &"sprint" and hud.sprinting)
-		var color := Color("#ffffffae") if action == &"interact" and not hud.has_target else Color.WHITE
+		var color := Color("#ffffffcf") if action == &"interact" and not hud.has_target else Color.WHITE
 		_stamp(hud, at, 2 * radius, 3 if available or held else 2, color)
-		var icon_size := Vector2.ONE * roundf(radius * 1.01)
+		var icon_size := Vector2.ONE * roundf(radius * 0.92)
 		var offset := Vector2(0, 2) if held else Vector2.ZERO
+		if CAPTIONS.has(action):
+			offset.y -= 7
+			var caption_position := at + Vector2(-radius, radius * 0.53)
+			hud.draw_string(FONT, caption_position, CAPTIONS[action], HORIZONTAL_ALIGNMENT_CENTER,
+				radius * 2, 14, Color("#fff6db"))
 		hud.draw_texture_rect(Icons.icon(action), Rect2(at - icon_size / 2 + offset, icon_size), false, color)
 
 

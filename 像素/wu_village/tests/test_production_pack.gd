@@ -37,6 +37,10 @@ func _run() -> void:
 				_check(targets.has(id), "missing release interaction " + str(id))
 		var hud: Node = game.get("hud")
 		_check(hud != null and hud.get("broadcast") != null, "missing release broadcast")
+		var art := game.find_child("CoverArt", true, false) as TextureRect
+		_check(art != null and art.texture != null, "the official pack must open on the illustrated cover")
+		for license in ["OFL-NotoSansSC.txt", "OFL-NotoSerifSC.txt"]:
+			_check(FileAccess.file_exists("res://wu_village/ui/" + license), "missing font license " + license)
 		_check(game.get("profile_path") == "user://wu_village_profile.json", "changed release profile location")
 		var portrait := game.find_child("Portrait", true, false) as TextureRect
 		_check(portrait != null and portrait.texture != null, "missing the live HUD portrait")

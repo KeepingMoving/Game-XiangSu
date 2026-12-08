@@ -4,6 +4,7 @@
 |---|---|---|
 | Implemented | [正式村庄 0.7.0](../像素/wu_village/world/village.tscn)与[功能资产](../像素/wu_village/production) | 组合六处地标、田间和住宅实例、正式导航、站牌与农户动作。普通双端预设与默认入口共用。[资产与实拍](audits/WU_VILLAGE_PRODUCTION.md) |
 | Implemented | [街口组装、模型和正式 HUD](../像素/wu_village/art_review) | 使用独立场景和 street_review 导出特性；[可编辑源、脚本与运行资产映射](design/wu-village-v1.3/street-assets.md)。真人视觉验收另见[对照报告](audits/WU_VILLAGE_STREET_REVIEW.md)。 |
+| Implemented | [指南封面](../像素/wu_village/ui/field_guide/guide_cover.tscn)与[村务册页](../像素/wu_village/ui/document_panel.gd) | 封面提交进入、查档与退出意图。册页排版现有菜单和结算，映射按钮至原动作 ID。页面生命周期和键盘焦点由村庄 HUD 组装。[界面规范](06_UI_UX_SPEC.md) |
 | Implemented | [工程配置](../像素/project.godot) | 引擎读取项目名、图标、窗口、物理和渲染设置。[数据分册](05_DATA_SCHEMA.md) |
 | Implemented | [项目图标](../像素/icon.svg)与[导入设置](../像素/icon.svg.import) | 两项可编辑输入重建导入纹理。[视听分册](07_ART_AUDIO_VFX_SPEC.md) |
 | Implemented | [Zaohua Platform](../像素/addons/zaohua_platform/plugin.cfg) 与 [Windows Web 构建脚本](../像素/build-web.cmd) | Godot 插件 0.1.0 来自 `@zaohua/game-builder@1.1.155`。编辑器注册 Web 导出钩子，游戏进程加载 `/root/Zaohua`。[生命周期](03_ARCHITECTURE.md) · [MIT 许可证](licenses/zaohua-game-builder-MIT.txt) |

@@ -1,5 +1,7 @@
 # 08 · 测试与验证
 
+正式首页和全程离村使用 `test_boot_route.gd`，覆盖首焦、按钮可达、档案返回与安全退出。设置调节后须保留原控件焦点。结算的滚动正文、危险确认、横屏触控和正常包入口的操作见[界面验收](audits/WU_VILLAGE_FIELD_GUIDE_UI.md)。
+
 在仓库根使用 PowerShell 7。参数 `-Godot`、环境变量 `GODOT_BIN` 或 PATH 中的 `godot`／`godot4` 可定位编辑器。完整版本须与[固定版本](../tools/godot-version.txt)一致。在 Windows 上优先选发行包的控制台可执行文件。
 
 ```powershell

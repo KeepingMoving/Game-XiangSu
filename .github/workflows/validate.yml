@@ -74,6 +74,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_ending_reports.gd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/tests/test_document_safe_area.gd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_production_world.gd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/production/test_rural_route.gd

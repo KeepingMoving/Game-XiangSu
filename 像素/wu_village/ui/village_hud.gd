@@ -3,6 +3,9 @@ extends CanvasLayer
 signal chosen(action: StringName)
 
 const Style = preload("res://wu_village/ui/village_style.gd")
+const CoverScene = preload("res://wu_village/ui/field_guide/guide_cover.tscn")
+const Cover = preload("res://wu_village/ui/field_guide/guide_cover.gd")
+const DocumentPanel = preload("res://wu_village/ui/document_panel.gd")
 const Touch = preload("res://wu_village/ui/touch_hud.gd")
 const RULES = preload("res://wu_village/session/village_run.gd")
 const Errands = preload("res://wu_village/errands/village_errands.gd")
@@ -34,6 +37,7 @@ var _toast_time := 0.0
 var _reticle: ColorRect
 var _screen: Control
 var _active_buttons: Array[Button] = []
+var _safe_padding := Vector4.ZERO
 var _mobile := false
 var _task_card: PanelContainer
 var _attention_card: PanelContainer
@@ -57,7 +61,7 @@ func build(mobile: bool, street_skin := false) -> void:
 	broadcast = Caption.new()
 	broadcast.name = "BroadcastCaption"
 	_hud.add_child(broadcast)
-	_place(broadcast, Vector2(0.5, 0), Rect2(-248, 102, 496, 0))
+	_place(broadcast, Vector2(0.5, 0), Rect2(-210, 22, 420, 0) if street_skin else Rect2(-248, 102, 496, 0))
 	if street_skin:
 		broadcast.theme = _street.theme
 		broadcast.theme_type_variation = &"Dark"
@@ -192,7 +196,9 @@ func _build_hud() -> void:
 
 
 func _layout_mobile_hud(padding: Vector4) -> void:
-	_place(broadcast, Vector2(0.5, 0), Rect2(-228, 102 + padding.y, 456, 0))
+	_safe_padding = padding
+	var area := Rect2(-210, 22 + padding.y, 420, 0) if _street else Rect2(-228, 102 + padding.y, 456, 0)
+	_place(broadcast, Vector2(0.5, 0), area)
 	if _street:
 		_street.layout_mobile(padding)
 		return
@@ -362,139 +368,61 @@ func dismiss() -> void:
 
 func show_title() -> void:
 	dismiss()
-	_screen = _full_control(overlay)
-	_scrim(_screen, Color("#241e2416") if _street else Color("#271f1c43"))
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0, 0.47, 1])
-	gradient.colors = PackedColorArray([Color("#211712f7"), Color("#2c1f16b0"), Color("#2c1f1600")])
-	if _street:
-		gradient.offsets = PackedFloat32Array([0, 0.37, 0.74])
-		gradient.colors = PackedColorArray([Color("#261e25ee"), Color("#38282c99"), Color("#37292a00")])
-	var shade_texture := GradientTexture2D.new()
-	shade_texture.gradient = gradient
-	shade_texture.width = 512
-	shade_texture.height = 16
-	var shade := TextureRect.new()
-	shade.texture = shade_texture
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_screen.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var title := VBoxContainer.new()
-	title.add_theme_constant_override("separation", 10)
-	_screen.add_child(title)
-	_place(title, Vector2(0, 0.5), Rect2(66, -186, 415, 0))
-	title.add_child(Style.text("吴 家 村   /   村 务 服 务 点", 17, Style.GOLD))
-	var name := Style.text("吴家村\n生存指南", 66)
-	name.add_theme_constant_override("line_spacing", -9)
-	name.add_theme_constant_override("outline_size", 11)
-	name.add_theme_color_override("font_outline_color", Color("#271913"))
-	title.add_child(name)
-	title.add_child(Style.text("末班车 18:00  ·  车票 ¥50", 19, Style.MUTED))
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 7
-	title.add_child(spacer)
-	_action(title, "进入吴家村", &"start", true)
-	_action(title, "村民档案", &"archive")
-	_action(title, "退出游戏", &"quit")
+	var cover := CoverScene.instantiate() as Cover
+	_screen = cover
+	overlay.add_child(cover)
+	cover.set_safe_padding(_safe_padding)
+	if touches:
+		touches.safe_area_changed.connect(cover.set_safe_padding)
+	cover.selected.connect(func(action: StringName) -> void: chosen.emit(action))
+	_active_buttons.assign(cover.buttons)
 	if not _mobile:
 		_active_buttons[0].grab_focus.call_deferred()
 
 
 func show_panel(kicker: String, title: String, body: String, options: Array,
 		wide := false, danger := false, side := false, seal := "", ink := Style.RED) -> void:
+	var previous: StringName = &""
+	var focused := get_viewport().gui_get_focus_owner()
+	if is_instance_valid(_screen) and _screen.get_meta(&"panel_title", "") == title and focused in _active_buttons:
+		previous = focused.get_meta(&"action_id", &"")
+	var book_cover := _screen as Cover
+	if book_cover:
+		_screen = null
 	dismiss()
-	_screen = _full_control(overlay)
-	_scrim(_screen, Color("#281c175c") if side else Color("#281c17aa"))
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_screen.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if side and overlay.size.x >= 1100:
-		center.anchor_left = 0.59
-		center.offset_right = -22
-	var card := _card(center, true)
-	card.custom_minimum_size.x = minf(570 if wide else 478, overlay.size.x - 54)
-	if _street:
-		card.theme = _street.theme
-		card.theme_type_variation = &"Paper"
-		card.remove_theme_stylebox_override("panel")
-		var padded := card.get_theme_stylebox("panel").duplicate() as StyleBox
-		for edge: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			padded.set_content_margin(edge, 22.0)
-		card.add_theme_stylebox_override("panel", padded)
-		card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	else:
-		card.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, Style.INK, Color("#b0885c"), 22))
-	var column := _column(card, 10)
-	_add_panel_header(column, kicker, seal, ink)
-	column.add_child(Style.text(title, 31, Style.INK))
-	var rule := ColorRect.new()
-	rule.color = Color("#a9845d")
-	rule.custom_minimum_size.y = 2
-	column.add_child(rule)
-	var description := Style.text(body, 18, Style.INK)
-	description.name = "PanelDescription"
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.add_theme_constant_override("line_spacing", 5)
-	if body.count("\n") >= 6:
-		var scroll := ScrollContainer.new()
-		scroll.name = "PanelScroll"
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.custom_minimum_size.y = minf(225.0, overlay.size.y * 0.37)
-		column.add_child(scroll)
-		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scroll.add_child(description)
-	else:
-		column.add_child(description)
-	for row: Array in options:
-		_action(column, row[0], row[1], row[2] if row.size() > 2 else false)
+	var document := DocumentPanel.new()
+	_screen = document
+	overlay.add_child(document)
+	document.set_meta(&"panel_title", title)
+	document.build(kicker, title, body, options, wide, danger, side, seal, ink)
+	document.set_safe_padding(_safe_padding)
+	if touches:
+		touches.safe_area_changed.connect(document.set_safe_padding)
+	if book_cover:
+		for button in book_cover.buttons:
+			button.focus_mode = Control.FOCUS_NONE
+			button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		book_cover.reparent(document, false)
+		document.move_child(book_cover, 0)
+	document.selected.connect(func(action: StringName) -> void: chosen.emit(action))
+	_active_buttons.assign(document.buttons)
 	if not _mobile and not _active_buttons.is_empty():
 		var initial: Button = _active_buttons.back() if danger else _active_buttons[0]
+		if not danger and previous != &"":
+			for button: Button in _active_buttons:
+				if button.get_meta(&"action_id") == previous:
+					initial = button
+					break
 		initial.grab_focus.call_deferred()
 
 
-func scroll_panel_page(direction: int) -> void:
+func scroll_panel_page(direction: int) -> bool:
 	if not is_instance_valid(_screen):
-		return
+		return false
 	var scroll := _screen.find_child("PanelScroll", true, false) as ScrollContainer
 	if scroll:
 		scroll.scroll_vertical += direction * maxi(24, roundi(scroll.size.y) - 36)
-
-
-func _add_panel_header(column: VBoxContainer, kicker: String, seal: String, ink: Color) -> void:
-	var label := Style.text(kicker, 15, Style.RED)
-	if seal.is_empty():
-		column.add_child(label)
-		return
-	var header := HBoxContainer.new()
-	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(header)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(label)
-	var stamp := PanelContainer.new()
-	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stamp.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, ink, ink.lightened(0.35), 8))
-	header.add_child(stamp)
-	var mark := Style.text(seal, 17, ink)
-	mark.name = "OutcomeSeal"
-	stamp.add_child(mark)
-
-
-func _action(parent: Control, value: String, action: StringName, primary := false) -> void:
-	var control := Style.button(value, primary)
-	if _street:
-		control.theme = _street.theme
-		control.theme_type_variation = &"PrimaryButton" if primary else &"Button"
-		for state: String in ["normal", "hover", "pressed"]:
-			control.remove_theme_stylebox_override(state)
-		control.add_theme_color_override("font_hover_color", Style.INK)
-		control.add_theme_color_override("font_pressed_color", Style.LIGHT)
-		control.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	parent.add_child(control)
-	control.pressed.connect(func() -> void: chosen.emit(action))
-	_active_buttons.append(control)
+	return scroll != null
 
 
 func _full_control(parent: Node) -> Control:
@@ -503,14 +431,6 @@ func _full_control(parent: Node) -> Control:
 	parent.add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return view
-
-
-func _scrim(parent: Control, color: Color) -> void:
-	var dimmer := ColorRect.new()
-	dimmer.color = color
-	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
-	parent.add_child(dimmer)
-	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _place(control: Control, anchor: Vector2, rect: Rect2) -> void:

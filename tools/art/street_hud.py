@@ -1,7 +1,7 @@
 """Regenerate the Wu Village review HUD sprites with Pillow. Artwork is drawn on a 20 px grid."""
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 
 HERE = Path(__file__).resolve().parent
@@ -11,36 +11,23 @@ BLUE, LEAF, RED = "#7295a5", "#74824f", "#ac5141"
 
 
 def frames():
-    source = Image.open(HERE / "street_hud.source.png").convert("RGBA")
-    opaque = source.getchannel("A").point(lambda value: 255 if value >= 160 else 0)
-    paper = source.crop(opaque.getbbox()).resize((176, 49), Image.Resampling.BOX)
-    # Snap edge coverage to the pixel grid. Preserve the approved frame, including
-    # its lower bevel, weak paper grain and double stair-stepped corner.
-    for y in range(paper.height):
-        for x in range(paper.width):
-            r, g, b, a = paper.getpixel((x, y))
-            paper.putpixel((x, y), (r, g, b, 255) if a >= 128 else (0, 0, 0, 0))
-    paper.save(OUT / "paper_frame.png")
-    for filename, fill, rim, shine in [
-        ("dark_frame", (49, 37, 29, 232), (117, 91, 62, 255), (163, 134, 94, 255)),
-        ("wanted_frame", (101, 51, 42, 239), (140, 86, 57, 255), (190, 139, 85, 255)),
+    source = OUT.parent.parent / "ui/field_guide/paper.webp"
+    # Take a physical paper sample once. The nine-slice preserves the binding and
+    # corners; the middle repeats this subtle fiber instead of stretching it.
+    with Image.open(source) as plate:
+        fibers = ImageOps.autocontrast(plate.convert("L")).resize((96, 96), Image.Resampling.BOX)
+    for filename, shadow, light, edge, highlight, binding in [
+        ("paper_frame.png", "#ded5b9", "#f2edda", "#8c876d", "#f7efda", "#72806b"),
+        ("dark_frame.png", "#253e37", "#334d42", "#233931", "#6c7863", "#bb9c6a"),
+        ("wanted_frame.png", "#794333", "#975944", "#533c31", "#c88a67", "#e0be84"),
     ]:
-        result = paper.copy()
-        for y in range(result.height):
-            for x in range(result.width):
-                r, g, b, a = paper.getpixel((x, y))
-                if a == 0:
-                    continue
-                if r < 130:
-                    color = (46, 34, 27, 255)
-                elif b < 170:
-                    color = rim
-                elif r > 247 and b > 226:
-                    color = shine
-                else:
-                    color = fill
-                result.putpixel((x, y), color)
-        result.save(OUT / (filename + ".png"))
+        panel = ImageOps.colorize(fibers, shadow, light)
+        pen = ImageDraw.Draw(panel)
+        pen.rectangle((0, 0, 95, 95), outline=edge)
+        pen.line((2, 1, 93, 1), fill=highlight)
+        pen.rectangle((2, 2, 3, 93), fill=binding)
+        pen.line((3, 94, 93, 94), fill=edge)
+        panel.save(OUT / filename)
 
 
 def icon_atlas():
@@ -168,19 +155,19 @@ def touch_controls():
     for i, kind in enumerate(["stick", "knob", "button", "pressed"]):
         sprite = Image.new("RGBA", (80, 80))
         d = ImageDraw.Draw(sprite)
-        for inset, color in [(1, "#30241ed9"), (3, "#c9ae83dd"), (4, "#5c4938df"),
-                             (6, "#e6c887ee" if kind == "pressed" else "#907954c9"),
-                             (7, "#715134d9" if kind == "pressed" else "#3b3026b0")]:
-            d.ellipse((inset, inset, 79 - inset, 79 - inset), fill=color)
+        active = kind == "pressed"
+        d.ellipse((2,2,77,77), fill="#1c322cd6", outline="#243b32e0", width=2)
+        d.ellipse((4,4,75,75), outline="#e5c68aff" if active else "#cbd0b6cd", width=2)
         if kind == "stick":
-            d.ellipse((13,13,66,66), outline="#bea27979", width=1)
-            for x,y in [(39,10),(39,68),(10,39),(68,39)]:
-                d.rectangle((x-1,y-1,x+1,y+1), fill="#e8ce9bb5")
+            d.ellipse((14,14,65,65), outline="#9daa9170", width=1)
+            for x,y in [(39,9),(39,69),(9,39),(69,39)]:
+                d.rectangle((x-1,y-1,x+1,y+1), fill="#e2dfbdc7")
         elif kind == "knob":
-            d.ellipse((9,9,70,70), fill="#ac916dd8")
-            d.arc((12,12,67,67), 190, 263, fill="#f0d7ace4", width=3)
-        else:
-            d.arc((8,8,71,71), 195, 267, fill="#f0d7aca0", width=2)
+            d.ellipse((6,6,73,73), fill="#b4c1a4db", outline="#365349ed", width=2)
+            d.arc((9,9,70,70), 190, 263, fill="#f3edcfdd", width=2)
+        elif active:
+            d.ellipse((7,7,72,72), fill="#426448ea")
+            d.arc((8,8,71,71), 200, 252, fill="#e5c68aff", width=2)
         sheet.paste(sprite, (i*80, 0))
     sheet.save(OUT / "touch_controls.png")
 

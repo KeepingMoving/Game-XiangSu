@@ -29,6 +29,7 @@ func _run() -> void:
 		RenderingServer.frame_post_draw.connect(_sample_frame)
 	await _frames(20)
 	_check(game.mode == Game.Mode.TITLE, "normal entry opens title")
+	await _check_cover()
 	await _shot("01-title")
 	await _click(0)
 	_check(game.mode == Game.Mode.PLAYING and game.state.cash == 30, "R01 begin via menu")
@@ -54,6 +55,7 @@ func _run() -> void:
 	await _interact()
 	_check(game.mode == Game.Mode.PANEL and game.state.debt == 0, "R03 deliberate choice")
 	_check(root.gui_get_focus_owner() == game.hud._active_buttons[1], "C04 risk modal defaults to the safe option")
+	await _shot("03a-cane-confirmation")
 	game.hud._active_buttons[0].pressed.emit()
 	game.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await _frames(4)
@@ -95,6 +97,26 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 
+func _check_cover() -> void:
+	var cover := game.hud._screen
+	var art := cover.get_node_or_null("CoverArt") as TextureRect
+	_check(art != null and art.texture != null, "formal title loads its illustrated cover")
+	_check(root.gui_get_focus_owner() == game.hud._active_buttons[0], "first focus enters the village")
+	for button: Button in game.hud._active_buttons:
+		_check(button.size.y >= 48 and cover.get_global_rect().encloses(button.get_global_rect()),
+			"visible and reachable title action: " + button.text)
+	await _click(1)
+	_check(game._actions.has(&"title_back"), "archive can return to the title")
+	_check(game.hud._screen.find_child("CoverArt", true, false) != null,
+		"archive stays on the cover before the player enters the village")
+	_check(root.gui_get_focus_owner() == game.hud._active_buttons[0], "the archive owns keyboard focus")
+	await _click(0)
+	await _click(2)
+	_check(root.gui_get_focus_owner() == game.hud._active_buttons.back(), "quit confirmation focuses return")
+	await _interact()
+	_check(game.mode == Game.Mode.TITLE and game._actions.has(&"start"), "cancel quit returns to the cover")
+
+
 func _movement_check() -> void:
 	var start := game.player.global_position
 	_key(KEY_W, true)
@@ -123,6 +145,20 @@ func _movement_check() -> void:
 	await _click(0)
 	await _frames(12)
 	_check(game.mode == Game.Mode.PLAYING and game.player.velocity.length() < 0.25, "C05 guide resumes cleanly")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _frames(3)
+	await _click(game._actions.find(&"settings"))
+	var volume_index: int = game._actions.find(&"volume")
+	var volume_before := game._profile.volume
+	game.hud._active_buttons[volume_index].grab_focus()
+	await _interact()
+	_check(not is_equal_approx(game._profile.volume, volume_before), "settings applies the focused volume control")
+	_check(root.gui_get_focus_owner() == game.hud._active_buttons[volume_index],
+		"settings keeps focus on the edited control when its value changes")
+	await _shot("02a-settings")
+	await _click(game._actions.find(&"pause_menu"))
+	await _click(game._actions.find(&"back"))
 	var safe := game.player.global_position
 	game.player.position.y = -4.0
 	await _frames(6)

@@ -441,11 +441,11 @@ func _keyboard(event: InputEventKey) -> void:
 		_set_mode(Mode.PLAYING)
 		get_viewport().set_input_as_handled()
 		return
-	if mode == Mode.ENDING and _ending_details and event.pressed:
+	if mode != Mode.PLAYING and event.pressed:
 		if event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
-			hud.scroll_panel_page(1 if event.keycode == KEY_PAGEDOWN else -1)
-			get_viewport().set_input_as_handled()
-			return
+			if hud.scroll_panel_page(1 if event.keycode == KEY_PAGEDOWN else -1):
+				get_viewport().set_input_as_handled()
+				return
 	if mode != Mode.PLAYING or _mobile:
 		if not _mobile and event.is_action_pressed(&"interact"):
 			hud.confirm_focused()
@@ -688,7 +688,7 @@ func _back() -> void:
 func _pause() -> void:
 	_set_mode(Mode.PAUSE)
 	_pause_page = &"root"
-	_panel("暂停", "村里稍等", "松开旧按键或触点，继续后重新操作。",
+	_panel("暂停", "村里稍等", "村里的时间已暂停。",
 		[["继续", &"back", true], ["设置", &"settings"], ["重开本局", &"ask_retry"], ["回到标题", &"ask_title"]])
 
 
@@ -843,7 +843,7 @@ func _settings(action: StringName) -> void:
 	else:
 		options.append(["显示  ·  " + ("全屏" if _profile.fullscreen else "窗口"), &"fullscreen"])
 	options.append(["返回", &"pause_menu"])
-	_panel("暂停", "操作与声音", "设置会即时生效并保存在本机。", options)
+	_panel("暂停", "操作与声音", "每按一次切到下一档，设置会保存在本机。", options)
 
 
 func _world_choice(action: StringName) -> void:
