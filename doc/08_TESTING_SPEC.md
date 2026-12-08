@@ -11,6 +11,18 @@
 npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all --strict
 ```
 
+## 吴家村玩法与双端输入
+
+```powershell
+& $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/tests/run_smoke_tests.gd
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_boot_route.gd
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_touch_preview.gd -- --touch-preview
+```
+
+第一条覆盖时间、经济、追捕和触点状态。第二条从配置的主入口启动，沿实际碰撞与导航移动，通过实际 UI 信号结算与重开。第三条把独立多指事件送进同一个视口，覆盖触控、失焦和清理，作为 Windows 上的 Android 输入模拟证据。[Windows 试玩交接与证据](devhandoff/wu-village-first-playable-preview.md)
+
+## 工程检查器
+
 | 命令或方式 | 实际覆盖与判定 |
 |---|---|
 | 工程检查加 `-AllowEmptyProject` | 运行 headless 导入，加载项目图标和资源，报告场景数。仅零场景且无主入口时输出 `IMPORT PASSED / SMOKE BLOCKED`。 |
@@ -23,4 +35,4 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 本阶段采用 Godot 自身解析器与 ResourceLoader、PowerShell 回归夹具和 [GitHub Actions](../.github/workflows/validate.yml)。同一引擎步骤的时限涵盖进程和管道读取，非零退出或 stderr 中的引擎错误会使检查失败。关闭 stderr 的工程在临时目录生成诊断副本并重新导入，源工程的配置和用户覆盖保留原样。大型工程使用此模式时应预留一份源文件和导入缓存的空间。CI 在 Ubuntu 上校验官方引擎压缩包的 SHA-256，执行相同脚本，并要求导入后工作树可复现。工程缺入口的限制单独在日志和[审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)中披露。
 
-项目当前没有独立的生产规则单元。第一条规则出现时先写期望失败的单元测试；多模块、资源生命周期与 Bug 进入集成、场景和回归测试。届时按现有语言和规模评估一个框架（如 GUT 或 GdUnit4），再确定 lint 工具和范围。图像、声音及帧时间需另行实测。
+项目使用 Godot 的 SceneTree 驱动首个玩法和场景回归。图像、声音及帧时间单独进行实际运行检查。

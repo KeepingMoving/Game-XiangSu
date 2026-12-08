@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-08 · 《吴家村生存指南》Windows 首次试玩
+
+- 接通送报、购票、甘蔗违规、真实追捕、被抓与逃脱、归还道歉、超时和重开。引入第三人称可探索体素村、四星纸本 HUD、键鼠及横屏触控。Windows x86_64 与 Android ARM64 预览分别导出。Windows 已完成两条可玩路线，Android 等待真机。[启动、截图和验证](doc/devhandoff/wu-village-first-playable-preview.md)
+
 ## 2026-12-08 · 归档《吴家村生存指南》设计
 
 - 保存 [GDD v1.3 原包](doc/design/wu-village-v1.3/Wu_Village_GDD_v1.3_Cross_Platform_Pack.zip)及原格式文档和视觉参考，建立 [首个切片评审稿](doc/design/wu-village-v1.3/first-playable-review.md)和 `add-wu-village-first-playable` 提案。当前等待首个切片审阅。

@@ -1,0 +1,21 @@
+extends Resource
+
+@export_group("Movement")
+@export var walk_speed := 4.5
+@export var sprint_speed := 7.0
+@export var acceleration := 18.0
+@export var braking := 22.0
+@export var jump_speed := 4.5
+@export var gravity := 18.0
+@export var camera_distance := 4.5
+@export var camera_fov := 75.0
+@export var interaction_distance := 2.5
+
+@export_group("Sugarcane chase")
+@export var chase_speed := 6.2
+@export var catch_distance := 1.5
+@export var catch_seconds := 0.5
+@export var lost_distance := 12.0
+@export var lost_seconds := 2.0
+@export var search_seconds := 12.0
+@export var warning_seconds := 10.0

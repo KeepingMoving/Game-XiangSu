@@ -1,5 +1,9 @@
 # 01 · 游戏设计
 
+当前游戏为《吴家村生存指南》。产品设定、Windows 和 Android 离线首发目标、第三人称与暖色体素风以 [GDD v1.3](design/wu-village-v1.3/GDD_v1.3.md) 为准。[首切片范围与完整需求映射](design/wu-village-v1.3/first-playable-review.md)
+
+## 工程初始化历史
+
 | 设计项 | 状态 | 当前依据 |
 |---|---|---|
 | 项目定位 | 已确认 | 暂名《像素》的 3D／2.5D 游戏。项目名由原始配置保留。 |

@@ -1,0 +1,115 @@
+extends SceneTree
+
+const Game = preload("res://wu_village/session/village_game.gd")
+
+var failures := 0
+var checks := 0
+var game: Game
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
+	game = scene.instantiate()
+	root.add_child(game)
+	await _frames(24)
+	_check(game.hud.touches != null, "launch test with --touch-preview")
+	if game.hud.touches == null:
+		quit(1)
+		return
+	game.hud._active_buttons[0].pressed.emit()
+	await _frames(20)
+	var touch := game.hud.touches
+	var center := touch.center()
+	var camera_start := game.player.yaw
+	var start := game.player.position
+	var look := Vector2(touch.size.x * 0.67, touch.size.y * 0.49)
+	_contact(0, center + Vector2(3, 0), true)
+	await _frames(14)
+	_check(game.intent.move.is_zero_approx(), "C02 dead-zone input")
+	_drag(0, center + Vector2(24, -78), Vector2(21, -78))
+	_contact(1, look, true)
+	_drag(1, look + Vector2(80, 0), Vector2(80, 0))
+	_contact(2, touch._center(&"sprint"), true)
+	_contact(2, touch._center(&"sprint"), false)
+	await _frames(24)
+	_check(game.intent.sprinting, "C03 sprint stays engaged while the move contact is held")
+	_check(game.player.position.distance_to(start) > 0.8, "C02 parallel touch look and sprint move")
+	_check(absf(wrapf(game.player.yaw - camera_start, -PI, PI)) > 0.07,
+		"C02 right touch turns camera")
+	_contact(3, touch._center(&"jump"), true)
+	await _frames(6)
+	_check(game.player.position.y > 0.13, "C02 third touch jumps while moving and looking")
+	_contact(3, touch._center(&"jump"), false)
+	_contact(0, center, false)
+	_contact(1, look, false)
+	await _frames(43)
+	_check(game.intent.move.is_zero_approx() and not game.intent.sprinting
+		and game.player.velocity.length() < 0.25, "C03 touch release and brake")
+	_contact(4, center + Vector2(0, -60), true)
+	_contact(5, touch._center(&"guide"), true)
+	await _frames(5)
+	_check(game.mode == Game.Mode.GUIDE and game.intent.move.is_zero_approx(), "C05 guide consumes contacts")
+	_contact(5, touch._center(&"guide"), false)
+	if game.mode != Game.Mode.GUIDE or game.hud._active_buttons.is_empty():
+		quit(1)
+		return
+	game.hud._active_buttons[0].pressed.emit()
+	await _frames(8)
+	_drag(4, center + Vector2(0, -68), Vector2(0, -8))
+	_check(game.mode == Game.Mode.PLAYING and game.intent.move.is_zero_approx(), "C05 no dragging a stale contact")
+	_contact(6, center + Vector2(0, -60), true)
+	await _frames(5)
+	game.notification(NOTIFICATION_APPLICATION_PAUSED)
+	await _frames(10)
+	game.notification(NOTIFICATION_APPLICATION_RESUMED)
+	await _frames(4)
+	_check(game.mode == Game.Mode.PAUSE and game.intent.move.is_zero_approx(), "C06 background resets controls")
+	await _capture()
+	print("WU_VILLAGE TOUCH PREVIEW: %d assertions, %d failures" % [checks, failures])
+	game.queue_free()
+	await _frames(8)
+	quit(1 if failures else 0)
+
+
+func _contact(id: int, position: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = id
+	event.position = position
+	event.pressed = pressed
+	root.push_input(event, true)
+
+
+func _drag(id: int, position: Vector2, difference: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = id
+	event.position = position
+	event.relative = difference
+	event.screen_relative = difference
+	root.push_input(event, true)
+
+
+func _capture() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if not arg.begins_with("--shot="):
+			continue
+		game.hud._active_buttons[0].pressed.emit()
+		await _frames(8)
+		await RenderingServer.frame_post_draw
+		var result := root.get_texture().get_image().save_png(arg.trim_prefix("--shot="))
+		_check(result == OK, "desktop-rendered touch layout")
+
+
+func _frames(count: int) -> void:
+	for frame in count:
+		await physics_frame
+
+
+func _check(value: bool, message: String) -> void:
+	checks += 1
+	if not value:
+		failures += 1
+		printerr("FAIL ", message)

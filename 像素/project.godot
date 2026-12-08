@@ -10,7 +10,9 @@ config_version=5
 
 [application]
 
-config/name="像素"
+config/name="吴家村生存指南"
+run/main_scene="res://wu_village/world/village.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,8 +22,13 @@ Zaohua="*res://addons/zaohua_platform/runtime/zaohua.gd"
 
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [editor_plugins]
 
@@ -30,9 +37,11 @@ enabled=PackedStringArray("res://addons/zaohua_platform/plugin.cfg")
 [physics]
 
 3d/physics_engine="Jolt Physics"
+3d/default_gravity=18.0
 
 [rendering]
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

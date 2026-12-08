@@ -7,5 +7,9 @@
 | Implemented | [Zaohua Platform](../像素/addons/zaohua_platform/plugin.cfg) 与 [Windows Web 构建脚本](../像素/build-web.cmd) | Godot 插件 0.1.0 来自 `@zaohua/game-builder@1.1.155`。编辑器注册 Web 导出钩子，游戏进程加载 `/root/Zaohua`。[生命周期](03_ARCHITECTURE.md) · [MIT 许可证](licenses/zaohua-game-builder-MIT.txt) |
 | Implemented | [验证驱动](../tools/check_project.ps1)、[资源探针](../tools/check_resources.gd)、[回归夹具](../tools/test_project_check.ps1) | 接收指定工程和引擎，返回导入与启动状态。[模块接口](modules/PROJECT_VALIDATION.md) |
 | Implemented | [仓库检查](../tools/check_repository.ps1)、[链接回归](../tools/test_repository_check.ps1)与[CI](../.github/workflows/validate.yml) | 读取 Git 索引、文档和固定工具版本，传播问题及退出状态。[测试分册](08_TESTING_SPEC.md) |
+| In Progress | [吴家村入口](../像素/wu_village/session/village_game.gd)与[单局规则](../像素/wu_village/session/village_run.gd) | 接收委托、违规和乘车意图，拥有状态、时钟和结局。双端验收待真机。 |
+| In Progress | [追捕判定](../像素/wu_village/incident/chase_rules.gd)与[吴大爷](../像素/wu_village/incident/cane_farmer.gd) | 处理发现、追赶、丢失、被抓和搜索，输出事件给单局入口。 |
+| In Progress | [角色与相机](../像素/wu_village/player/tourist.gd)、[触点状态](../像素/wu_village/player/input_intent.gd)与[HUD](../像素/wu_village/ui/village_hud.gd) | 使用归一化意图与同一第三人称物理。设备差异在输入采集、呈现和生命周期边缘处理。 |
+| In Progress | [体素村庄](../像素/wu_village/world/village_map.gd)、[导航网格](../像素/wu_village/world/village_walkable.tres)与[原生导出](../像素/export_presets.cfg) | Windows 与 Android 共用实际可探索的村庄。预览交付看[试玩交接](devhandoff/wu-village-first-playable-preview.md)。 |
 
 增加条目时写清入口、状态所有者、公开接口及验收证据。游戏模块在设计获批或代码落地后单独建档。

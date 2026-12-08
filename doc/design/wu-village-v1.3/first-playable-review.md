@@ -1,6 +1,6 @@
 # 《吴家村生存指南》首个可玩切片评审稿
 
-状态为 Planned，等待范围及开工确认。分支为 `feat/wu-village-first-playable`，起点 `5b8e2b301d9e5d6cdf51d3033d0ae62e707776c3`，Change ID 为 `add-wu-village-first-playable`。[GDD v1.3](GDD_v1.3.md) · [技术设计](../../../openspec/changes/add-wu-village-first-playable/design.md) · [实施任务](../../../openspec/changes/add-wu-village-first-playable/tasks.md)
+方案 B 已获实施确认，切片状态为 In Progress。分支为 `feat/wu-village-first-playable`，起点 `5b8e2b301d9e5d6cdf51d3033d0ae62e707776c3`，Change ID 为 `add-wu-village-first-playable`。[GDD v1.3](GDD_v1.3.md) · [技术设计](../../../openspec/changes/add-wu-village-first-playable/design.md) · [实施任务](../../../openspec/changes/add-wu-village-first-playable/tasks.md) · [试玩交接](../../devhandoff/wu-village-first-playable-preview.md)
 
 ## 玩家打开后会玩到什么
 
@@ -18,7 +18,7 @@
 
 GDD 已定第三人称暖色真实体素、母版、双端离线、四星上限、车票、时钟和原始价格。首切片沿用已写明的初值，只放开到二星；三星、四星行为按 M3 扩展。实施建议为 A/B/E 三个紧凑地点、两条真实绕行路径、归还道歉作为首条补救路径、路牌和目标提示先承接导航。总单局时长保持 GDD 的 12 分钟停办、15 分钟硬截止，切片正常通关无需刻意等待。切片结算做 END-01 及 END-02 的超时原因，老祖失败和入村后续实现。道歉保留事故记录。以上是可逆范围与布局取舍，完整优先级见下表。
 
-**需要审阅的唯一范围决定**是是否以方案 B 作为首个交给玩家的切片。首发验收按 GDD 保留 Windows 和 Android。真机若暂时不在手边，建议 Windows 预览先给你，Android 开发继续，双端里程碑待真机补齐。Android 型号和可用时间会影响预览交付顺序。
+首发验收按 GDD 保留 Windows 和 Android。已决定先交 Windows 预览，同时完成 Android 触控与导出。双端里程碑待 Android 真机补齐。
 
 ## GDD 追踪与验收
 

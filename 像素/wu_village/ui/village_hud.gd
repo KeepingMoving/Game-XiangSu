@@ -1,0 +1,333 @@
+extends CanvasLayer
+
+signal chosen(action: StringName)
+
+const Style = preload("res://wu_village/ui/village_style.gd")
+const Touch = preload("res://wu_village/ui/touch_hud.gd")
+const RULES = preload("res://wu_village/session/village_run.gd")
+
+var overlay: Control
+var touches: Touch
+var _hud: Control
+var _objective: Label
+var _help: Label
+var _stars: Label
+var _attention: Label
+var _clock: Label
+var _money: Label
+var _debt: Label
+var _item: Label
+var _prompt: Label
+var _prompt_frame: PanelContainer
+var _toast: PanelContainer
+var _toast_title: Label
+var _toast_message: Label
+var _toast_time := 0.0
+var _reticle: ColorRect
+var _screen: Control
+var _active_buttons: Array[Button] = []
+var _mobile := false
+var _task_card: PanelContainer
+var _attention_card: PanelContainer
+var _money_card: PanelContainer
+var _fade: ColorRect
+
+
+func build(mobile: bool) -> void:
+	_mobile = mobile
+	overlay = Control.new()
+	add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud = _full_control(overlay)
+	_build_hud()
+	if mobile:
+		touches = Touch.new()
+		touches.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hud.add_child(touches)
+		touches.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		touches.resized.connect(touches.update_safe_area)
+		touches.safe_area_changed.connect(_layout_mobile_hud)
+		touches.update_safe_area.call_deferred()
+	_fade = ColorRect.new()
+	_fade.color = Color.TRANSPARENT
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(_fade)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _build_hud() -> void:
+	var task := _card(_hud, false)
+	_task_card = task
+	_place(task, Vector2.ZERO, Rect2(22, 22, 259 if _mobile else 285, 0))
+	var task_layout := _column(task, 4)
+	task_layout.add_child(Style.text("吴家村  /  外来人员", 16, Style.GOLD))
+	_objective = Style.text("攒够 50 元车费", 24)
+	task_layout.add_child(_objective)
+	_help = Style.text("找吴主任接送报委托", 15, Style.MUTED)
+	task_layout.add_child(_help)
+
+	var wanted := _card(_hud, false)
+	_attention_card = wanted
+	wanted.add_theme_stylebox_override("panel", Style.frame(Color("#51342bf5"), Style.INK, Color("#a17148"), 8))
+	_place(wanted, Vector2(0.5, 0), Rect2(-132, 22, 264, 0))
+	var wanted_layout := _column(wanted, 1)
+	var strip := HBoxContainer.new()
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	strip.add_theme_constant_override("separation", 10)
+	wanted_layout.add_child(strip)
+	strip.add_child(Style.text("村民关注度", 15, Style.LIGHT))
+	_stars = Style.text("☆☆☆☆", 24, Style.GOLD)
+	strip.add_child(_stars)
+	_attention = Style.text("普通游客", 13, Style.MUTED)
+	_attention.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wanted_layout.add_child(_attention)
+
+	var money_box := _card(_hud, true)
+	_money_card = money_box
+	_place(money_box, Vector2(1, 0), Rect2(-245, 22, 223, 0))
+	var money_column := _column(money_box, 6)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 11)
+	money_column.add_child(row)
+	_money = Style.text("¥30", 27, Style.INK)
+	_money.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_money)
+	_clock = Style.text("16:00", 23, Style.INK)
+	row.add_child(_clock)
+	_debt = Style.text("欠款  ¥0", 16, Style.RED)
+	money_column.add_child(_debt)
+
+	var hints := _card(_hud, false)
+	_place(hints, Vector2(0, 1), Rect2(22, -73, 0, 0))
+	var hint_col := _column(hints, 3)
+	hint_col.add_child(Style.text("WASD 移动   Shift 冲刺   空格 跳跃", 14, Style.MUTED))
+	hint_col.add_child(Style.text("Tab 村规与记录   Esc 暂停", 14, Style.LIGHT))
+	hints.visible = not _mobile
+
+	_item = Style.text("", 15, Style.LIGHT)
+	_place(_item, Vector2(1, 1), Rect2(-280, -62 if not _mobile else -255, 255, 0))
+	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_item.add_theme_constant_override("outline_size", 6)
+	_item.add_theme_color_override("font_outline_color", Style.INK)
+	_hud.add_child(_item)
+
+	_prompt_frame = _card(_hud, false)
+	_place(_prompt_frame, Vector2(0.5, 1), Rect2(-216, -81 if not _mobile else -100, 432, 0))
+	_prompt = Style.text("", 19)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_frame.add_child(_prompt)
+	_prompt_frame.hide()
+
+	_toast = _card(_hud, true)
+	_place(_toast, Vector2(0, 1) if not _mobile else Vector2(0.5, 1),
+		Rect2(22 if not _mobile else -177, -204 if not _mobile else -208, 354, 0))
+	var toast_layout := _column(_toast, 2)
+	_toast_title = Style.text("", 19, Style.RED)
+	_toast_message = Style.text("", 15, Style.INK)
+	_toast_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast_layout.add_child(_toast_title)
+	toast_layout.add_child(_toast_message)
+	_toast.hide()
+
+	_reticle = ColorRect.new()
+	_reticle.color = Color("#ffedc5c0")
+	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_reticle)
+	_place(_reticle, Vector2(0.5, 0.5), Rect2(-2, -2, 4, 4))
+
+
+func _layout_mobile_hud(padding: Vector4) -> void:
+	_place(_task_card, Vector2.ZERO, Rect2(22 + padding.x, 18 + padding.y, 259, 0))
+	_place(_attention_card, Vector2(0.5, 0), Rect2(-132, 18 + padding.y, 264, 0))
+	_place(_money_card, Vector2(1, 0), Rect2(-245 - padding.z, 18 + padding.y, 223, 0))
+
+
+func capture_fade(strength: float) -> void:
+	_fade.color = Color(0.09, 0.061, 0.043, clampf(strength, 0.0, 0.84))
+
+
+func confirm_focused() -> void:
+	var control := get_viewport().gui_get_focus_owner()
+	if control is Button and _active_buttons.has(control):
+		control.pressed.emit()
+
+
+func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> void:
+	_money.text = "¥%d" % state.cash
+	_debt.text = "欠款  ¥%d" % state.debt
+	var time := state.minute()
+	_clock.text = "%02d:%02d" % [floori(time / 60.0), time % 60]
+	_stars.text = "★".repeat(state.heat) + "☆".repeat(4 - state.heat)
+	_attention.text = chasing if not chasing.is_empty() else ("不太懂规矩" if state.heat == 1 else "普通游客")
+	_attention.add_theme_color_override("font_color", Color("#ffb08b") if state.heat > 0 else Style.MUTED)
+	_objective.text = "攒够 50 元车费"
+	match state.paper:
+		RULES.Paper.AVAILABLE: _help.text = "找吴主任接送报委托"
+		RULES.Paper.IN_HAND: _help.text = "把报纸送到蓝棚小卖部"
+		RULES.Paper.DELIVERED: _help.text = "回服务点买票，再去车站"
+	if state.ticket:
+		_objective.text = "去车站办理离村"
+		_help.text = "18:00 前持票上车"
+	if state.debt > 0:
+		_help.text = "去服务点归还甘蔗并道歉"
+	var items := PackedStringArray()
+	if state.ticket:
+		items.append("离村车票")
+	if state.carrying_cane:
+		items.append("甘蔗 × 1")
+	_item.text = "   ·   ".join(items)
+	_prompt.text = ("" if _mobile else "E   ·   ") + aim
+	_prompt_frame.visible = show_world and not aim.is_empty()
+	_reticle.visible = show_world
+	_reticle.color = Style.GOLD if not aim.is_empty() else Color("#ffedc5b5")
+	if touches:
+		touches.visible = show_world
+		touches.has_target = not aim.is_empty()
+
+
+func tell(title: String, message: String, duration := 3.7) -> void:
+	_toast_title.text = title
+	_toast_message.text = message
+	_toast_time = duration
+	_toast.show()
+
+
+func tick(delta: float) -> void:
+	if _toast_time > 0.0:
+		_toast_time -= delta
+		_toast.visible = _toast_time > 0.0
+
+
+func show_hud(value: bool) -> void:
+	_hud.visible = value
+	if not value:
+		_toast.hide()
+		_toast_time = 0.0
+
+
+func dismiss() -> void:
+	if is_instance_valid(_screen):
+		_screen.hide()
+		_screen.queue_free()
+	_screen = null
+	_active_buttons.clear()
+
+
+func show_title() -> void:
+	dismiss()
+	_screen = _full_control(overlay)
+	_scrim(_screen, Color("#271f1c43"))
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0, 0.47, 1])
+	gradient.colors = PackedColorArray([Color("#211712f7"), Color("#2c1f16b0"), Color("#2c1f1600")])
+	var shade_texture := GradientTexture2D.new()
+	shade_texture.gradient = gradient
+	shade_texture.width = 512
+	shade_texture.height = 16
+	var shade := TextureRect.new()
+	shade.texture = shade_texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var title := VBoxContainer.new()
+	title.add_theme_constant_override("separation", 10)
+	_screen.add_child(title)
+	_place(title, Vector2(0, 0.5), Rect2(66, -186, 415, 0))
+	title.add_child(Style.text("吴 家 村   /   村 务 服 务 点", 17, Style.GOLD))
+	var name := Style.text("吴家村\n生存指南", 66)
+	name.add_theme_constant_override("line_spacing", -9)
+	name.add_theme_constant_override("outline_size", 11)
+	name.add_theme_color_override("font_outline_color", Color("#271913"))
+	title.add_child(name)
+	title.add_child(Style.text("末班车 18:00  ·  车票 ¥50", 19, Style.MUTED))
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 7
+	title.add_child(spacer)
+	_action(title, "进入吴家村", &"start", true)
+	_action(title, "退出游戏", &"quit")
+	if not _mobile:
+		_active_buttons[0].grab_focus.call_deferred()
+
+
+func show_panel(kicker: String, title: String, body: String, options: Array,
+		wide := false, danger := false) -> void:
+	dismiss()
+	_screen = _full_control(overlay)
+	_scrim(_screen, Color("#281c17aa"))
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := _card(center, true)
+	card.custom_minimum_size.x = minf(570 if wide else 478, overlay.size.x - 54)
+	card.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, Style.INK, Color("#b0885c"), 22))
+	var column := _column(card, 10)
+	column.add_child(Style.text(kicker, 15, Style.RED))
+	column.add_child(Style.text(title, 31, Style.INK))
+	var rule := ColorRect.new()
+	rule.color = Color("#a9845d")
+	rule.custom_minimum_size.y = 2
+	column.add_child(rule)
+	var description := Style.text(body, 18, Style.INK)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.add_theme_constant_override("line_spacing", 5)
+	column.add_child(description)
+	for row: Array in options:
+		_action(column, row[0], row[1], row[2] if row.size() > 2 else false)
+	if not _mobile and not _active_buttons.is_empty():
+		var initial: Button = _active_buttons.back() if danger else _active_buttons[0]
+		initial.grab_focus.call_deferred()
+
+
+func _action(parent: Control, value: String, action: StringName, primary := false) -> void:
+	var control := Style.button(value, primary)
+	parent.add_child(control)
+	control.pressed.connect(func() -> void: chosen.emit(action))
+	_active_buttons.append(control)
+
+
+func _full_control(parent: Node) -> Control:
+	var view := Control.new()
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(view)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return view
+
+
+func _scrim(parent: Control, color: Color) -> void:
+	var dimmer := ColorRect.new()
+	dimmer.color = color
+	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(dimmer)
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _place(control: Control, anchor: Vector2, rect: Rect2) -> void:
+	control.anchor_left = anchor.x
+	control.anchor_right = anchor.x
+	control.anchor_top = anchor.y
+	control.anchor_bottom = anchor.y
+	control.offset_left = rect.position.x
+	control.offset_top = rect.position.y
+	control.offset_right = rect.end.x
+	control.offset_bottom = rect.end.y
+
+
+func _card(parent: Control, paper: bool) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(card)
+	var base := Style.PAPER if paper else Style.DARK
+	card.add_theme_stylebox_override("panel", Style.frame(base, Style.INK, Color("#ae8659")))
+	return card
+
+
+func _column(parent: Control, gap: int) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", gap)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(column)
+	return column

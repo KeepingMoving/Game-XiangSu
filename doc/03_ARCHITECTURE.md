@@ -1,5 +1,13 @@
 # 03 · 架构与依赖
 
+## 吴家村首切片
+
+[主场景](../像素/wu_village/world/village.tscn)由 [VillageGame](../像素/wu_village/session/village_game.gd) 组装世界、角色、双端输入、HUD 和声音。每局重新实例化玩家与追捕者并重建数据状态。静态村庄和烘焙导航由入口复用，回合中单独恢复可见甘蔗。规则在 RefCounted 对象内提交，UI、导航与音画仅提交意图或消费结果。
+
+坐标单位为米，Y 向上，X 向东，−Z 向北。环境碰撞在第 1 层，玩家第 2 层，NPC 第 3 层。相机与视线仅查询第 1 层。首切片目标通过世界锚点、距离、朝向和射线判断，经实体触发区扩展时预留第 4、5 层。初值见 [Inspector 参数资源](../像素/wu_village/session/first_playable.tres)。[烘焙器](../像素/wu_village/tests/bake_village_navigation.gd)从相同静态碰撞重建共享导航。
+
+## 通用工程基线
+
 [工程配置](../像素/project.godot)是当前唯一的游戏侧组装信息。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。
 
 ```mermaid
