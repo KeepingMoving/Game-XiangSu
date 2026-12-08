@@ -7,7 +7,15 @@ const Catalog = preload("res://wu_village/market/shop_catalog.gd")
 const VILLAGE := "吴家村村委会"
 const SHOP := "吴家村小卖部"
 const DEBT_LABELS := {&"e01": "甘蔗", &"e02": "矿泉水"}
-const RECORD_LABELS := {&"e01": "事故 01 · 战略甘蔗", &"e02": "事故 02 · 拿水记账"}
+const INCIDENTS := {
+	&"e01": "01  战略甘蔗", &"e02": "02  拿水记账", &"e03": "03  大黄三秒凝视",
+	&"e04": "04  红绳传送", &"e05": "05  户籍日期溢出", &"e06": "06  村口鸡切磋",
+	&"e08": "08  大黄出勤", &"e09": "09  夜路折返", &"e10": "10  吴家老祖会面",
+}
+const RECORD_RESULTS := {
+	&"pulse_cancelled": "会面优先，警示取消", &"pulse_hit": "受到冲击", &"pulse_dodged": "及时躲开",
+	&"ancestor_apologize": "认错并继续", &"ancestor_refuse": "不服，滞留",
+}
 const PRODUCT_PAGES := {&"view_water": &"buy_water", &"view_sausage": &"buy_sausage", &"view_drink": &"buy_drink"}
 const REPLIES := {
 	&"water_bought": ["已饮用矿泉水  −¥1", "经检验，本品确实普通。"],
@@ -86,6 +94,8 @@ static func _director(state: Rules) -> Array:
 	options.append(["办理村务", &"menu_work"])
 	if state.debt > 0:
 		options.append(["查看及清偿欠款", &"menu_bills"])
+	if state.good_deeds.size() >= 3:
+		options.append(["申请成为新村民", &"resident_application"])
 	options.append(["离开", &"back"])
 	return [VILLAGE, "吴主任", "车票五十，十八点停办。想赚车费，也可接村务零工。", options]
 
@@ -215,6 +225,10 @@ static func feedback(result: StringName, state: Rules, action: StringName) -> Ar
 static func record_text(state: Rules) -> String:
 	var lines := PackedStringArray()
 	for id: StringName in state.records:
-		var status := "待清偿" if state.has_debt(id) else "已清偿"
-		lines.append("%s · %s" % [RECORD_LABELS.get(id, id), status])
+		var label := "事故 " + str(INCIDENTS.get(id, id))
+		if DEBT_LABELS.has(id):
+			label += " · " + ("待清偿" if state.has_debt(id) else "已清偿")
+		elif state.incident_results.has(id):
+			label += " · " + str(RECORD_RESULTS[state.incident_results[id]])
+		lines.append(label)
 	return "暂无事故。" if lines.is_empty() else "\n".join(lines)

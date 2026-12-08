@@ -13,6 +13,7 @@ func _run() -> void:
 		"res://wu_village/session/test_village_run.gd",
 		"res://wu_village/session/test_local_life.gd",
 		"res://wu_village/incident/test_cane_chase.gd",
+		"res://wu_village/incident/test_rule_events.gd",
 		"res://wu_village/player/test_village_input.gd",
 	]
 	for path: String in suite_paths:

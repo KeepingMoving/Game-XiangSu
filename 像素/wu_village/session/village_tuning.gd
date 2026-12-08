@@ -21,3 +21,11 @@ extends Resource
 @export var lost_seconds := 2.0
 @export var search_seconds := 12.0
 @export var warning_seconds := 10.0
+
+@export_group("Rule events")
+@export var gaze_distance := 4.0
+@export var dog_radius := 3.75
+@export var chicken_radius := 3.0
+@export var event_windup := 0.8
+@export var event_cooldown := 20.0
+@export var ancestor_delay := 3.0

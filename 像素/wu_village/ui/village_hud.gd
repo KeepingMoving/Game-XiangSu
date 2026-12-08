@@ -160,7 +160,7 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 	var time := state.minute()
 	_clock.text = "%02d:%02d" % [floori(time / 60.0), time % 60]
 	_stars.text = "★".repeat(state.heat) + "☆".repeat(4 - state.heat)
-	_attention.text = chasing if not chasing.is_empty() else ("不太懂规矩" if state.heat == 1 else "普通游客")
+	_attention.text = chasing if not chasing.is_empty() else ["普通游客", "不太懂规矩", "重点关注", "惊动全村", "惊动老祖"][state.heat]
 	_attention.add_theme_color_override("font_color", Color("#ffb08b") if state.heat > 0 else Style.MUTED)
 	_objective.text = "攒够 50 元车费"
 	match state.paper:
@@ -182,6 +182,14 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 		_help.text = "回柜台找吴姨交货" if state.errands.cargo_ready() else "登记小卖部旁货箱  %d/2" % state.errands.cargo_count()
 	elif state.has_sausage and state.debt == 0 and state.paper != RULES.Paper.IN_HAND:
 		_help.text = "去狗窝给大黄加餐"
+	if state.elapsed >= RULES.STATION_CLOSE:
+		_objective.text = "末班车已停办"
+		if state.resident_status() == &"resident_eligible":
+			_help.text = "去服务点找吴主任申请入村"
+		elif state.debt == 0:
+			_help.text = "完成三件善举，18:30 前可申请入村"
+	elif state.resident_status() == &"resident_eligible":
+		_help.text = "可找吴主任申请入村"
 	var items := PackedStringArray()
 	if state.ticket:
 		items.append("离村车票")
@@ -192,7 +200,7 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool) -> vo
 	_item.text = "   ·   ".join(items)
 	if state.drink_seconds > 0.0:
 		_item.text += ("\n" if not _item.text.is_empty() else "") + "饮料加速  %d 秒" % ceili(state.drink_seconds)
-	_prompt.text = ("" if _mobile else "E   ·   ") + aim
+	_prompt.text = ("" if _mobile or aim.begins_with("确定") else "E   ·   ") + aim
 	_prompt_frame.visible = show_world and not aim.is_empty()
 	_reticle.visible = show_world
 	_reticle.color = Style.GOLD if not aim.is_empty() else Color("#ffedc5b5")
@@ -262,20 +270,24 @@ func show_title() -> void:
 	spacer.custom_minimum_size.y = 7
 	title.add_child(spacer)
 	_action(title, "进入吴家村", &"start", true)
+	_action(title, "村民档案", &"archive")
 	_action(title, "退出游戏", &"quit")
 	if not _mobile:
 		_active_buttons[0].grab_focus.call_deferred()
 
 
 func show_panel(kicker: String, title: String, body: String, options: Array,
-		wide := false, danger := false) -> void:
+		wide := false, danger := false, side := false) -> void:
 	dismiss()
 	_screen = _full_control(overlay)
-	_scrim(_screen, Color("#281c17aa"))
+	_scrim(_screen, Color("#281c175c") if side else Color("#281c17aa"))
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if side and overlay.size.x >= 1100:
+		center.anchor_left = 0.59
+		center.offset_right = -22
 	var card := _card(center, true)
 	card.custom_minimum_size.x = minf(570 if wide else 478, overlay.size.x - 54)
 	card.add_theme_stylebox_override("panel", Style.frame(Style.PAPER, Style.INK, Color("#b0885c"), 22))
@@ -289,7 +301,15 @@ func show_panel(kicker: String, title: String, body: String, options: Array,
 	var description := Style.text(body, 18, Style.INK)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.add_theme_constant_override("line_spacing", 5)
-	column.add_child(description)
+	if body.count("\n") >= 6:
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.custom_minimum_size.y = minf(225.0, overlay.size.y * 0.37)
+		column.add_child(scroll)
+		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(description)
+	else:
+		column.add_child(description)
 	for row: Array in options:
 		_action(column, row[0], row[1], row[2] if row.size() > 2 else false)
 	if not _mobile and not _active_buttons.is_empty():

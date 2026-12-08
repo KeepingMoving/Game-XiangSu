@@ -22,6 +22,15 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 这些回归依次覆盖领域规则、原首切片、新版购物与村务、桌面触控模拟。原路线与新路线从配置的主入口走实际碰撞、导航和按钮，触控模拟还通过实际按钮坐标完成一次小卖部购买。[首版证据](devhandoff/wu-village-first-playable-preview.md) · [新版验证记录](devhandoff/wu-village-local-life.md)
 
+0.3 新增事件顺序、入村与档案的回归。两条旧路线与触控预览使用内存档案。新路线默认使用独立临时档案，也可通过 `--profile-path=` 指定测试输出。截屏只在图形模式传入 `--shots=` 时进行。
+
+```powershell
+& $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_p0_events_route.gd
+& $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/profile/test_village_profile.gd
+```
+
+[0.3.0 版本交接与结果](devhandoff/wu-village-p0-events.md)
+
 ## 工程检查器
 
 | 命令或方式 | 实际覆盖与判定 |

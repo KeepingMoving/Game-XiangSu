@@ -73,6 +73,14 @@ func tick(delta: float, stick: Vector2, sprint: bool, jumping: bool, boosted := 
 	_model.animate(delta, actual.length(), not is_on_floor())
 
 
+func push_from(center: Vector3) -> void:
+	var offset := global_position - center
+	var away := Vector3(offset.x, 0.0, offset.z).normalized()
+	if away.is_zero_approx():
+		away = -facing()
+	move_and_collide(away * 0.95)
+
+
 func pause_motion() -> void:
 	velocity = Vector3.ZERO
 	_model.animate(0.0, 0.0)

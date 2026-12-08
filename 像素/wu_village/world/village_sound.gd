@@ -4,6 +4,7 @@ var _ui: AudioStreamPlayer
 var _foot: AudioStreamPlayer
 var _streams: Dictionary[StringName, AudioStreamWAV] = {}
 var _step_elapsed := 0.0
+var _volume := 1.0
 
 
 func build() -> void:
@@ -22,15 +23,27 @@ func build() -> void:
 	_streams[&"foot"] = _sound(0.112, 80.0, 0.74, 0.51, 15)
 
 
-func cue(id: StringName) -> void:
+func set_effect_volume(value: float) -> void:
+	_volume = clampf(value, 0.0, 1.0)
 	if not _ui:
+		return
+	var db := linear_to_db(maxf(_volume, 0.001))
+	_ui.volume_db = -12.0 + db
+	_foot.volume_db = -18.0 + db
+	if is_zero_approx(_volume):
+		_ui.stop()
+		_foot.stop()
+
+
+func cue(id: StringName) -> void:
+	if not _ui or is_zero_approx(_volume):
 		return
 	_ui.stream = _streams[id]
 	_ui.play()
 
 
 func step(delta: float, speed: float, grounded: bool) -> void:
-	if not _foot:
+	if not _foot or is_zero_approx(_volume):
 		return
 	if not grounded or speed < 0.5:
 		_step_elapsed = 0.13

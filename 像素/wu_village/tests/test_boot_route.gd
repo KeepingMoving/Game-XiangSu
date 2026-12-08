@@ -23,6 +23,7 @@ func _run() -> void:
 	var entry: String = ProjectSettings.get_setting("application/run/main_scene")
 	var scene: PackedScene = load(entry)
 	game = scene.instantiate()
+	game.profile_path = ""
 	root.add_child(game)
 	if not _shots.is_empty():
 		RenderingServer.frame_post_draw.connect(_sample_frame)

@@ -6,6 +6,8 @@
 
 坐标单位为米，Y 向上，X 向东，−Z 向北。环境碰撞在第 1 层，玩家第 2 层，NPC 第 3 层。相机与视线仅查询第 1 层。首切片目标通过世界锚点、距离、朝向和射线判断，经实体触发区扩展时预留第 4、5 层。初值见 [Inspector 参数资源](../像素/wu_village/session/first_playable.tres)。[烘焙器](../像素/wu_village/tests/bake_village_navigation.gd)从相同静态碰撞重建共享导航。
 
+[RuleEvents](../像素/wu_village/incident/rule_events.gd)通过有效时间、玩家位置和视线处理事故冷却、预警与升星。入口按同帧的硬截止、四星、捕获、普通异常优先级提交场景结果，攻击圈和灯光消费同一判定或时钟。轻度事件叠到二星沿用吴大爷追捕。[VillageProfile](../像素/wu_village/profile/village_profile.gd)持有本地设置和收集档案，生命周期独立于每局。资料导入入口可传空路径供无需文件的回归使用。
+
 ## 通用工程基线
 
 [工程配置](../像素/project.godot)是当前唯一的游戏侧组装信息。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。

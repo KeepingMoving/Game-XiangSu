@@ -1,5 +1,14 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 《吴家村生存指南》0.3.0 七条村规
+
+| 接手问题 | 当前答案 |
+|---|---|
+| 分支与变更 | `feat/wu-village-p0-events` 从 `9e1c3e1` 继续。`add-wu-village-p0-events`。[OpenSpec](../openspec/changes/add-wu-village-p0-events/tasks.md) |
+| 可玩内容 | 七条村规、九个 P0 事故入口、四星会面和离村／滞留／入村三种结局。本地档案记录发现与设置。 |
+| 启动与回归 | Windows 原生包与实机截图见任务输出目录，命令、路线与验证见 [0.3.0 试玩交接](devhandoff/wu-village-p0-events.md)。 |
+| 下一步 | Android 真机验收待设备。M4 按 GDD 打磨美术和玩法手感。独立美术工作树继续其现有评审。 |
+
 ## 2026-12-08 · 《吴家村生存指南》0.2.0 村中生活
 
 | 接手问题 | 当前答案 |

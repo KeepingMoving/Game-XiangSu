@@ -19,25 +19,35 @@ var _animation := 0.0
 func build(role: StringName) -> void:
 	material = Voxels.palette_material()
 	var shirt := Color("#c0ac8d")
+	var hair := Color("#c6bfb3") if role == &"ancestor" else HAIR
+	var pants := Color("#3c3b3c") if role == &"ancestor" else PANTS
 	match role:
+		&"ancestor": shirt = Color("#525e72")
 		&"farmer": shirt = Color("#948776")
 		&"director": shirt = Color("#b1b5a4")
 		&"shopkeeper": shirt = Color("#a99d83")
 	var torso := Voxels.new()
 	torso.box(Vector3(0, 1.08, 0), Vector3(0.43, 0.43, 0.28), shirt)
-	torso.box(Vector3(0, 0.87, 0), Vector3(0.38, 0.14, 0.26), PANTS)
+	torso.box(Vector3(0, 0.87, 0), Vector3(0.38, 0.14, 0.26), pants)
 	torso.box(Vector3(0, 1.32, 0), Vector3(0.14, 0.11, 0.15), SKIN)
 	torso.box(Vector3(0, 1.52, 0), Vector3(0.34, 0.32, 0.31), SKIN_LIGHT)
-	torso.box(Vector3(0, 1.65, 0.035), Vector3(0.38, 0.13, 0.34), HAIR)
-	torso.box(Vector3(-0.14, 1.56, 0.074), Vector3(0.10, 0.16, 0.28), HAIR)
-	torso.box(Vector3(0.13, 1.57, 0.105), Vector3(0.10, 0.15, 0.20), HAIR)
-	torso.box(Vector3(0, 1.54, 0.138), Vector3(0.31, 0.19, 0.08), HAIR)
+	torso.box(Vector3(0, 1.65, 0.035), Vector3(0.38, 0.13, 0.34), hair)
+	torso.box(Vector3(-0.14, 1.56, 0.074), Vector3(0.10, 0.16, 0.28), hair)
+	torso.box(Vector3(0.13, 1.57, 0.105), Vector3(0.10, 0.15, 0.20), hair)
+	torso.box(Vector3(0, 1.54, 0.138), Vector3(0.31, 0.19, 0.08), hair)
 	for side: float in [-1.0, 1.0]:
 		torso.box(Vector3(0.168 * side, 1.49, -0.008), Vector3(0.045, 0.085, 0.07), SKIN)
 		torso.box(Vector3(0.083 * side, 1.53, -0.158), Vector3(0.046, 0.039, 0.015), HAIR)
 	torso.box(Vector3(0, 1.475, -0.165), Vector3(0.053, 0.062, 0.051), SKIN)
 	torso.box(Vector3(0.014, 1.424, -0.157), Vector3(0.064, 0.016, 0.018), Color("#79493b"))
 	match role:
+		&"ancestor":
+			torso.box(Vector3(0, 1.091, -0.155), Vector3(0.042, 0.34, 0.040), Color("#3e4756"))
+			torso.box(Vector3(0, 1.26, -0.147), Vector3(0.19, 0.056, 0.043), Color("#717885"))
+			torso.box(Vector3(0, 1.435, -0.168), Vector3(0.17, 0.027, 0.041), hair)
+			torso.box(Vector3(0, 1.366, -0.15), Vector3(0.09, 0.10, 0.057), hair)
+			for side: float in [-1.0, 1.0]:
+				torso.box(Vector3(side * 0.086, 1.571, -0.163), Vector3(0.071, 0.021, 0.027), hair)
 		&"player":
 			var strap_color := Color("#56563b")
 			torso.box(Vector3(0.01, 1.06, 0.153), Vector3(0.064, 0.50, 0.038), strap_color,
@@ -65,7 +75,7 @@ func build(role: StringName) -> void:
 		arm_mesh.attach(arm, material)
 		var leg := _pivot(Vector3(side * 0.107, 0.83, 0.0))
 		var leg_mesh := Voxels.new()
-		leg_mesh.box(Vector3(0, -0.345, 0), Vector3(0.182, 0.69, 0.228), PANTS)
+		leg_mesh.box(Vector3(0, -0.345, 0), Vector3(0.182, 0.69, 0.228), pants)
 		leg_mesh.box(Vector3(0, -0.745, -0.044), Vector3(0.194, 0.16, 0.307), SHOE)
 		leg_mesh.box(Vector3(0, -0.803, -0.044), Vector3(0.196, 0.052, 0.312), Color("#726657"))
 		leg_mesh.attach(leg, material)
