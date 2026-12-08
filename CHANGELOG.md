@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-08 · 吴家村美术管线环境与切片审阅
+
+- 核实七项上游工具，实测 Blender MCP、ImageGen 和 Godot MCP，重跑 Windows 基线并留存蓝棚小卖部实机截图。提出六项资产与独立街口验证关卡。[审计与工具实测](doc/audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [可观察验收与计划](doc/superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)
+
 ## 2026-12-08 · 《吴家村生存指南》Windows 首次试玩
 
 - 接通送报、购票、甘蔗违规、真实追捕、被抓与逃脱、归还道歉、超时和重开。引入第三人称可探索体素村、四星纸本 HUD、键鼠及横屏触控。Windows x86_64 与 Android ARM64 预览分别导出。Windows 已完成两条可玩路线，Android 等待真机。[启动、截图和验证](doc/devhandoff/wu-village-first-playable-preview.md)

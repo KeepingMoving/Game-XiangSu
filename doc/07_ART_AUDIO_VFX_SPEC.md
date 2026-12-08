@@ -1,5 +1,9 @@
 # 07 · 美术、音频与特效
 
+## 吴家村美术生产筹备
+
+工具、真实小卖部机位和六维差距已在试玩提交 `d57b285` 上核对。[2026-12-08 审计](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [待审街口方案](../openspec/changes/establish-wu-village-art-pipeline/design.md)
+
 ## 吴家村首切片
 
 [ART-MASTER-001](design/wu-village-v1.3/reference/ART_MASTER_001.png) 确定暖色真实体素和纸本像素 HUD。村庄建筑、地形、标牌、农作物、角色、面板和短音均由本项目源文件构造。地形不投射阴影，房屋和树的简化碰撞与视觉网格分开。中文通过本地字体资源绘制，标牌文字和 HUD 实时更新。

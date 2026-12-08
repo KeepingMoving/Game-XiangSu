@@ -19,6 +19,8 @@
 
 ## 《吴家村生存指南》
 
+- [美术管线工具审计与当前实机图](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [街口视觉切片评审](../openspec/changes/establish-wu-village-art-pipeline/design.md) · [实施计划](superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)
+
 - [GDD v1.3 原始 ZIP](design/wu-village-v1.3/Wu_Village_GDD_v1.3_Cross_Platform_Pack.zip) · [原版 Markdown](design/wu-village-v1.3/GDD_v1.3.md) · [ART-MASTER-001 视觉母版](design/wu-village-v1.3/reference/ART_MASTER_001.png)
 - [首个可玩切片评审稿](design/wu-village-v1.3/first-playable-review.md)包括试玩流程、GDD 需求映射及里程碑。
 - [首个 Windows 试玩交接](devhandoff/wu-village-first-playable-preview.md)包括启动方法、检查证据与 Android 真机待办。

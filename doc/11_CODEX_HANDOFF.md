@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-08 · 吴家村美术管线审阅
+
+分支 `feat/wu-village-art-pipeline` 从试玩提交 `d57b285` 建立，Change ID 为 `establish-wu-village-art-pipeline`。本轮重新核实原件、基线实机和三项生产工具。[工具审计与实机图](audits/WU_VILLAGE_ART_PIPELINE_AUDIT.md) · [范围与取舍](../openspec/changes/establish-wu-village-art-pipeline/design.md) · [实施计划](superpowers/plans/2026-12-08-establish-wu-village-art-pipeline.md)
+
+仍可用 F5 启动原试玩。基线严格启动、65 项规则、90 项入口、10 项触控模拟、98 项窗口路线均已通过。首个美术关卡等待实施确认；随后在独立关卡制作六项资产并提交截图。全村推广另待用户认可，Android 真机待测。交接时应检查生活玩法分支的新提交和本地改动，再处理接口衔接。
+
 ## 2026-12-08 · 《吴家村生存指南》Windows 首个试玩
 
 | 接手问题 | 当前答案 |
