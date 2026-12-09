@@ -1,8 +1,8 @@
 # 吴家村策划工作台
 
-[进村试玩第一天](playtest/first-day-player.pdf) · [主持人记录首个动作和十五分钟去向](playtest/host.md)
+[先耕地，再钓鱼 · 本轮可点选试玩册](playtest/field-and-fishing.pdf) · [文字试玩](playtest/field-and-fishing.md#f01) · [主持人手卡](playtest/host.md#two-jobs)
 
-新版先看西田的红布桩。拿一件寻常农活检验玩家能否自己找到目标、动手改变结果，院里的鸡鸭、槐树下的大黄和独立试钓各试另一种反差。[首日三种走法](first-day.md) · [喜剧设计圣经](comedy.md)
+本轮从西田的红布桩开始。玩家帮吴大爷带巨犁绕开蔗苗，再沿院口外的北岔到塘岸，向吴建国借竿。先测玩家能否读出犁尖与浮漂、在失手时换个做法。整日版另供自由探索。[两段操作与备选方案](first-day.md) · [整日试玩册](playtest/first-day-player.pdf)
 
 **当前先做第一天。** 从[首日与前 15 分钟体验稿](first-day.md)进入，先验证一个新玩家能不能主动做出选择、看到村民如何回应，并在午后找到想再去的地方。全村档案供查人、查路、查因果。
 

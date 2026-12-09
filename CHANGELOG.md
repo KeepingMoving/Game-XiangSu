@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-09 · 首日先耕地，再钓鱼
+
+- 将前十五分钟收成可以接连试玩的两件事。先在西田带巨犁绕苗转弯，再去后山塘岸自己选落点、抛钩、读漂。补入赶晚、错手、交还及现场痕迹的裁决。[双段试玩册](doc/design/wu-village-workshop/playtest/field-and-fishing.pdf) · [设计与观察目标](doc/design/wu-village-workshop/first-day.md)
+
 ## 2026-12-09 · 首日纸测的荒诞农活与任务指引
 
 - 西田巨兽的犁跟着界桩走，鸡鸭、看家狗和可选试钓也由玩家的动作决定现场后果。重写玩家卡的入村线索、现场目标、中退和迟到提示，补齐主持裁决。[首日试玩](doc/design/wu-village-workshop/playtest/first-day-player.pdf) · [首日体验稿](doc/design/wu-village-workshop/first-day.md)

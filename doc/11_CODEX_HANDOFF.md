@@ -1,5 +1,9 @@
 # 11 · 开发交接
 
+## 2026-12-09 · 先做一垄地和一竿鱼
+
+当前优先试玩[西田到塘岸的双段纸测](design/wu-village-workshop/playtest/field-and-fishing.pdf)。从南口开新局，或接回 09:38 村务窗的文字局。先检验玩家从兽头和犁尖的错位辨出转弯，再检验能否根据浮漂、尾叉和钓线改变手法。开场的 30 秒只用新玩家新局计；旧局的 30 元、绑好的蔗和目击关系照原状。主持人用[观察单](design/wu-village-workshop/playtest/host.md#two-jobs)单列亲手、交还和错过。[本轮设计](design/wu-village-workshop/first-day.md)列出决策依据与双端待测项。真人时长及乐趣仍待观察。
+
 ## 2026-12-09 · 首日纸测按试玩意见修订
 
 玩家认可邻里的淳朴感，反馈耕田、鸡鸭和狗的异常尺度不足，逛街时也缺一件能立即追踪的事。新版从南口提供西田的可选线索，以翻地巨兽、红布桩和一行蔗苗演示完整任务。另用鸡鸭院、槐树与后山试钓验证不同动词。[新版玩家卡](design/wu-village-workshop/playtest/player-cards.md) · [目标与观察](design/wu-village-workshop/first-day.md)
