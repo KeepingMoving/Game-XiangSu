@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://wu_village/art_review/street_game.gd" id="1"]
+[ext_resource type="Script" path="res://wu_village/first_day/production_game.gd" id="1"]
 [ext_resource type="Resource" path="res://wu_village/session/first_playable.tres" id="2"]
 [ext_resource type="NavigationMesh" path="res://wu_village/production/walkable.tres" id="3"]
 [ext_resource type="PackedScene" path="res://wu_village/production/production_world.tscn" id="4"]
@@ -14,3 +14,4 @@ village_navigation = ExtResource("3")
 street_world = ExtResource("4")
 player_visual = ExtResource("5")
 farmer_visual = ExtResource("6")
+morning_scene_path = "res://wu_village/first_day/morning.tscn"

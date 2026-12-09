@@ -2,6 +2,7 @@
 
 | 状态 | 所有者与位置 | 输入、输出和维护入口 |
 |---|---|---|
+| Implemented | [首日上午两段农活](../像素/wu_village/first_day) | 西田拥有红桩、转犁与田痕，塘岸拥有投点、张力、当竿及其归宿。上午会话提供时钟、当前位置、主副动作与回访入口，记录仅属于当前局。 |
 | Implemented | [正式村庄 0.7.0](../像素/wu_village/world/village.tscn)与[功能资产](../像素/wu_village/production) | 组合六处地标、田间和住宅实例、正式导航、站牌与农户动作。普通双端预设与默认入口共用。[资产与实拍](audits/WU_VILLAGE_PRODUCTION.md) |
 | Implemented | [街口组装、模型和正式 HUD](../像素/wu_village/art_review) | 使用独立场景和 street_review 导出特性；[可编辑源、脚本与运行资产映射](design/wu-village-v1.3/street-assets.md)。真人视觉验收另见[对照报告](audits/WU_VILLAGE_STREET_REVIEW.md)。 |
 | Implemented | [指南封面](../像素/wu_village/ui/field_guide/guide_cover.tscn)与[村务册页](../像素/wu_village/ui/document_panel.gd) | 封面提交进入、查档与退出意图。册页排版现有菜单和结算，映射按钮至原动作 ID。页面生命周期和键盘焦点由村庄 HUD 组装。[界面规范](06_UI_UX_SPEC.md) |

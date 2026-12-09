@@ -25,6 +25,7 @@ var _clock: Label
 var _money: Label
 var _debt: Label
 var _item: Label
+var _guide_hint: Label
 var _minimap: Minimap
 var broadcast: Caption
 var _destination: Label
@@ -45,6 +46,7 @@ var _money_card: Control
 var _fade: ColorRect
 var _street: Control
 var _attention_color := Color.TRANSPARENT
+var _morning_layout := false
 
 
 func build(mobile: bool, street_skin := false) -> void:
@@ -99,6 +101,7 @@ func _build_street_hud() -> void:
 	_attention = _street.get_node("%Attention")
 	_prompt = _street.get_node("%Prompt")
 	_prompt_frame = _street.get_node("%PromptFrame")
+	_guide_hint = _street.get_node("%Hints/Controls/Guide/GuideAction")
 	_toast = _street.get_node("%Toast")
 	_toast_title = _street.get_node("%ToastTitle")
 	_toast_message = _street.get_node("%ToastMessage")
@@ -160,7 +163,8 @@ func _build_hud() -> void:
 	_place(hints, Vector2(0, 1), Rect2(22, -73, 0, 0))
 	var hint_col := _column(hints, 3)
 	hint_col.add_child(Style.text("WASD 移动   Shift 冲刺   空格 跳跃", 14, Style.MUTED))
-	hint_col.add_child(Style.text("Tab 村规与记录   Esc 暂停", 14, Style.LIGHT))
+	_guide_hint = Style.text("Tab 村规与记录   Esc 暂停", 14, Style.LIGHT)
+	hint_col.add_child(_guide_hint)
 	hints.visible = not _mobile
 
 	_item = Style.text("", 15, Style.LIGHT)
@@ -221,14 +225,16 @@ func configure_navigation(bounds: Rect2, roads: Array[Rect2], roofs: Array[Rect2
 
 
 func update_navigation(position: Vector3, facing: Vector3, destination: StringName,
-		anchor: Vector3, can_interact: bool, show_world: bool) -> void:
+		anchor: Vector3, can_interact: bool, show_world: bool, display_name := "") -> void:
 	_minimap.visible = show_world
-	_destination.visible = show_world and Guidance.NAMES.has(destination)
+	var place_name := display_name if not display_name.is_empty() else String(Guidance.NAMES.get(destination, ""))
+	_destination.visible = show_world and not place_name.is_empty()
+	_minimap.set_goal_anchor(anchor if show_world and not display_name.is_empty() else Vector3.INF)
 	if not show_world:
 		return
 	_minimap.update_markers(position, facing, destination)
 	if _destination.visible:
-		var caption := "%s  %s" % [Guidance.bearing(position, facing, anchor, can_interact), Guidance.NAMES[destination]]
+		var caption := "%s  %s" % [Guidance.bearing(position, facing, anchor, can_interact), place_name]
 		if _destination.text != caption:
 			_destination.text = caption
 
@@ -244,6 +250,7 @@ func confirm_focused() -> void:
 
 
 func refresh(state: RULES, aim: String, chasing: String, show_world: bool, destination: StringName = &"") -> void:
+	_set_morning_layout(false)
 	_money.text = "¥%d" % state.cash
 	_debt.text = "欠款  ¥%d" % state.debt
 	var time := state.minute()
@@ -323,6 +330,47 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool, desti
 		touches.has_target = not aim.is_empty()
 
 
+func refresh_morning(minute: int, objective_text: String, aim: String, secondary: String,
+		walking: bool, finished: bool) -> void:
+	_set_morning_layout(true)
+	_clock.text = "%02d:%02d" % [floori(minute / 60.0), minute % 60]
+	_money.text = "¥30"
+	_objective.text = "首日上午" if not finished else "上午收工"
+	_help.text = objective_text
+	var keys := PackedStringArray()
+	if not aim.is_empty():
+		keys.append("E  " + aim)
+	if not secondary.is_empty():
+		keys.append("F  " + secondary)
+	_prompt.text = "       ".join(keys)
+	_prompt_frame.visible = walking and not _mobile and not keys.is_empty()
+	_reticle.visible = walking and not finished
+	_reticle.color = Color("#ffedc5b5") if keys.is_empty() else Style.GOLD
+	if touches:
+		touches.visible = walking
+		touches.has_target = not aim.is_empty()
+		touches.set_morning_actions(true, aim, secondary)
+
+
+func _set_morning_layout(enabled: bool) -> void:
+	if _morning_layout == enabled:
+		return
+	_morning_layout = enabled
+	if _street:
+		_street.get_node("%AttentionCard").visible = not enabled
+		_street.get_node("%Inventory").visible = not enabled
+		_guide_hint.text = "农活记录" if enabled else "村规"
+		if enabled:
+			_street.set_action_key_visible(false)
+	else:
+		_attention_card.visible = not enabled
+		_item.visible = not enabled
+		_guide_hint.text = "Tab 农活记录   Esc 暂停" if enabled else "Tab 村规与记录   Esc 暂停"
+	_debt.visible = not enabled and not _street
+	if touches and not enabled:
+		touches.set_morning_actions(false)
+
+
 func _refresh_item_text(state: RULES) -> void:
 	var items := PackedStringArray()
 	if state.ticket:
@@ -366,9 +414,11 @@ func dismiss() -> void:
 	_active_buttons.clear()
 
 
-func show_title() -> void:
+func show_title(morning_available := false) -> void:
 	dismiss()
 	var cover := CoverScene.instantiate() as Cover
+	cover.morning_available = morning_available
+	cover.touch_layout = _mobile
 	_screen = cover
 	overlay.add_child(cover)
 	cover.set_safe_padding(_safe_padding)

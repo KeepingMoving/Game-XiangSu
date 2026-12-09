@@ -1,5 +1,7 @@
 # 吴家村策划工作台
 
+**Godot 可玩版 0.8.0** 已把西田和塘岸接入正式标题。选择“首日上午 · 耕地与钓鱼”可亲自走完两件农活，再用下面的纸测对照哪一步需要提示。[实现分工与入口](../../04_MODULE_INDEX.md)
+
 [先耕地，再钓鱼 · 本轮可点选试玩册](playtest/field-and-fishing.pdf) · [文字试玩](playtest/field-and-fishing.md#f01) · [主持人手卡](playtest/host.md#two-jobs)
 
 本轮从西田的红布桩开始。玩家帮吴大爷带巨犁绕开蔗苗，再沿院口外的北岔到塘岸，向吴建国借竿。先测玩家能否读出犁尖与浮漂、在失手时换个做法。整日版另供自由探索。[两段操作与备选方案](first-day.md) · [整日试玩册](playtest/first-day-player.pdf)

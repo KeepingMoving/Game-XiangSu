@@ -115,6 +115,19 @@ antialiased = true
 custom_minimum_size = Vector2(0, 14)
 mouse_filter = 2
 
+[node name="Morning" type="Button" parent="Content"]
+visible = false
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 20
+text = "首日上午 · 耕地与钓鱼"
+
+[node name="GapAfterMorning" type="Control" parent="Content"]
+visible = false
+custom_minimum_size = Vector2(0, 12)
+mouse_filter = 2
+
 [node name="Utilities" type="HBoxContainer" parent="Content"]
 mouse_filter = 2
 theme_override_constants/separation = 12

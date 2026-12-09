@@ -60,6 +60,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_boot_route.gd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($morningTest in @("first_day/plow/test_plow", "first_day/fishing/test_fishing", "tests/test_morning_route")) {
+            & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script "res://wu_village/$morningTest.gd"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_morning_route.gd -- --touch-preview
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_local_life_route.gd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script res://wu_village/tests/test_touch_preview.gd -- --touch-preview

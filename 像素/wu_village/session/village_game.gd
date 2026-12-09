@@ -561,6 +561,10 @@ func _title() -> void:
 	world.show_ancestor(false)
 	world.set_light_phase(Rules.START_MINUTE, 0.0)
 	_title_confirm = false
+	_show_title_choices()
+
+
+func _show_title_choices() -> void:
 	_actions.assign([&"start", &"archive", &"quit"])
 	hud.show_title()
 

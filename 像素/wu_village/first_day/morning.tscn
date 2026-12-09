@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://wu_village/first_day/morning.gd" id="1"]
+[ext_resource type="PackedScene" path="res://wu_village/first_day/plow/plow.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://wu_village/first_day/fishing/fishing.tscn" id="3"]
+
+[node name="Morning" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Field" parent="." instance=ExtResource("2")]
+position = Vector3(-17.4, 0, -13.8)
+
+[node name="Pond" parent="." instance=ExtResource("3")]
+position = Vector3(-10.4, 0, -26)
+
+[node name="FarmerAt" type="Marker3D" parent="."]
+position = Vector3(-16.45, 0.06, -15.75)

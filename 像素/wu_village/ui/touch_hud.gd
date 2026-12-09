@@ -4,6 +4,7 @@ signal safe_area_changed(padding: Vector4)
 
 const Style = preload("res://wu_village/ui/village_style.gd")
 const CIRCLES: Array[StringName] = [&"interact", &"jump", &"sprint", &"guide", &"pause"]
+const MORNING_CIRCLES: Array[StringName] = [&"interact", &"secondary", &"jump", &"sprint", &"guide", &"pause"]
 const UTILITY_CENTER_Y := 144.0
 const STREET_UTILITY_CENTER_Y := 96.0
 const UTILITY_RADIUS := 24.0
@@ -13,6 +14,9 @@ var sprinting := false
 var has_target := false
 var _padding := Vector4.ZERO
 var _street_skin: RefCounted
+var _morning := false
+var _primary_text := ""
+var _secondary_text := ""
 
 
 func _ready() -> void:
@@ -63,9 +67,48 @@ func center() -> Vector2:
 	return Vector2(111 + _padding.x, size.y - 108 - _padding.w)
 
 
+func set_morning_actions(enabled: bool, primary := "", secondary := "") -> void:
+	if _morning == enabled and _primary_text == primary and _secondary_text == secondary:
+		return
+	_morning = enabled
+	_primary_text = primary
+	_secondary_text = secondary
+	queue_redraw()
+
+
+func action_circles() -> Array[StringName]:
+	return MORNING_CIRCLES if _morning else CIRCLES
+
+
+func action_visible(action: StringName) -> bool:
+	if _morning and action == &"interact":
+		return not _primary_text.is_empty()
+	if action == &"secondary":
+		return not _secondary_text.is_empty()
+	return true
+
+
+func draw_job_caption(action: StringName, at: Vector2, radius: float) -> bool:
+	if not _morning or action not in [&"interact", &"secondary"]:
+		return false
+	var caption := _primary_text if action == &"interact" else _secondary_text
+	var width := radius * 1.58
+	var font_size := 23
+	if caption.length() >= 4 and caption.length() <= 6:
+		var middle := ceili(caption.length() * 0.5)
+		caption = caption.left(middle) + "\n" + caption.substr(middle)
+	elif caption.length() > 6:
+		font_size = 17
+	var height := Style.FONT.get_multiline_string_size(caption, HORIZONTAL_ALIGNMENT_CENTER, width, font_size).y
+	var baseline := at + Vector2(-width / 2.0, -height / 2.0 + Style.FONT.get_ascent(font_size))
+	draw_multiline_string(Style.FONT, baseline, caption, HORIZONTAL_ALIGNMENT_CENTER, width, font_size,
+			-1, Color("#fff6db"))
+	return true
+
+
 func action_at(point: Vector2) -> StringName:
-	for action: StringName in CIRCLES:
-		if point.distance_to(_center(action)) <= _radius(action) + 4:
+	for action: StringName in action_circles():
+		if action_visible(action) and point.distance_to(_center(action)) <= _radius(action) + 4:
 			return action
 	if point.distance_to(center()) <= 74:
 		return &"move"
@@ -80,6 +123,7 @@ func _center(action: StringName) -> Vector2:
 	var utility_y := (STREET_UTILITY_CENTER_Y if _street_skin else UTILITY_CENTER_Y) + _padding.y
 	match action:
 		&"interact": return Vector2(right - 91, bottom - 112)
+		&"secondary": return Vector2(right - 204, bottom - 143)
 		&"jump": return Vector2(right - 70, bottom - 207)
 		&"sprint": return Vector2(right - 175, bottom - 57)
 		&"guide": return Vector2(right - 104, utility_y)
@@ -89,7 +133,7 @@ func _center(action: StringName) -> Vector2:
 
 func _radius(action: StringName) -> float:
 	match action:
-		&"interact": return 44.0
+		&"interact", &"secondary": return 44.0
 		&"guide", &"pause": return UTILITY_RADIUS
 	return 32.0
 
@@ -107,14 +151,15 @@ func _draw() -> void:
 	var knob := base + move * 44
 	draw_circle(knob, 25, Color("#c0a175c7"), true, -1, true)
 	draw_arc(knob, 24, 0, TAU, 36, Style.PAPER, 2.0, true)
-	for action: StringName in CIRCLES:
-		_draw_action(action)
+	for action: StringName in action_circles():
+		if action_visible(action):
+			_draw_action(action)
 
 
 func _draw_action(action: StringName) -> void:
 	var at := _center(action)
 	var radius := _radius(action)
-	var lit := (action == &"interact" and has_target) or (action == &"sprint" and sprinting)
+	var lit := (action == &"interact" and has_target) or action == &"secondary" or (action == &"sprint" and sprinting)
 	var tint := Style.GOLD if lit else Style.MUTED
 	var polygon := PackedVector2Array()
 	for piece in 8:
@@ -122,12 +167,14 @@ func _draw_action(action: StringName) -> void:
 	draw_colored_polygon(polygon, Color("#553e2beb") if lit else Color("#392b23cb"))
 	polygon.append(polygon[0])
 	draw_polyline(polygon, tint, 2, true)
+	if draw_job_caption(action, at, radius):
+		return
 	var label := ""
 	match action:
 		&"interact": label = "互动"
 		&"jump": label = "跳跃"
 		&"sprint": label = "冲刺"
-		&"guide": label = "村规"
+		&"guide": label = "记录" if _morning else "村规"
 		&"pause": label = "暂停"
 	var font_size := 19 if radius >= 32 else 15
 	var width := float(Style.FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)

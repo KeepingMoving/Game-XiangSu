@@ -11,13 +11,17 @@ func draw(hud: Control) -> void:
 	var base: Vector2 = hud.center()
 	_stamp(hud, base, 138.0, 0, Color.WHITE if not hud.move.is_zero_approx() else Color("#ffffffcf"))
 	_stamp(hud, base + hud.move * 44, 52.0, 1, Color.WHITE)
-	for action: StringName in hud.CIRCLES:
+	for action: StringName in hud.action_circles():
+		if not hud.action_visible(action):
+			continue
 		var at: Vector2 = hud._center(action)
 		var radius: float = hud._radius(action)
 		var held := pressed.values().has(action)
-		var available: bool = (action == &"interact" and hud.has_target) or (action == &"sprint" and hud.sprinting)
+		var available: bool = (action == &"interact" and hud.has_target) or action == &"secondary" or (action == &"sprint" and hud.sprinting)
 		var color := Color("#ffffffcf") if action == &"interact" and not hud.has_target else Color.WHITE
 		_stamp(hud, at, 2 * radius, 3 if available or held else 2, color)
+		if hud.draw_job_caption(action, at, radius):
+			continue
 		var icon_size := Vector2.ONE * roundf(radius * 0.92)
 		var offset := Vector2(0, 2) if held else Vector2.ZERO
 		if CAPTIONS.has(action):

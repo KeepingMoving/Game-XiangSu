@@ -10,21 +10,41 @@ const RUST := Color("#974c31")
 
 @onready var content: VBoxContainer = $Content
 @onready var buttons: Array[Button] = [$Content/Start, $Content/Utilities/Archive, $Content/Utilities/Quit]
+var morning_available := false
+var touch_layout := false
 var _safe := Vector4.ZERO
 
 
 func _ready() -> void:
 	$Content/Timetable/Fare.text = "¥%d" % Rules.TICKET_PRICE
 	var actions: Array[StringName] = [&"start", &"archive", &"quit"]
+	var order := buttons.duplicate()
+	if morning_available:
+		var morning: Button = $Content/Morning
+		morning.show()
+		$Content/GapAfterMorning.show()
+		buttons.append(morning)
+		actions.append(&"morning")
+		order.insert(1, morning)
 	for i in buttons.size():
 		var button := buttons[i]
 		_style_button(button, i == 0)
+		if touch_layout and morning_available:
+			button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 88.0)
+			button.add_theme_font_size_override("font_size", 25 if i == 0 or actions[i] == &"morning" else 21)
+		button.set_meta(&"action_id", actions[i])
 		button.pressed.connect(selected.emit.bind(actions[i]))
-		button.focus_next = button.get_path_to(buttons[(i + 1) % buttons.size()])
-		button.focus_previous = button.get_path_to(buttons[posmod(i - 1, buttons.size())])
-	buttons[0].focus_neighbor_bottom = buttons[0].get_path_to(buttons[1])
-	for i in [1, 2]:
-		buttons[i].focus_neighbor_top = buttons[i].get_path_to(buttons[0])
+	for i in order.size():
+		var button: Button = order[i]
+		button.focus_next = button.get_path_to(order[(i + 1) % order.size()])
+		button.focus_previous = button.get_path_to(order[posmod(i - 1, order.size())])
+	var above_utilities: Button = $Content/Morning if morning_available else $Content/Start
+	if morning_available:
+		buttons[0].focus_neighbor_bottom = buttons[0].get_path_to(above_utilities)
+		above_utilities.focus_neighbor_top = above_utilities.get_path_to(buttons[0])
+	above_utilities.focus_neighbor_bottom = above_utilities.get_path_to(buttons[1])
+	for utility: Button in [$Content/Utilities/Archive, $Content/Utilities/Quit]:
+		utility.focus_neighbor_top = utility.get_path_to(above_utilities)
 	$Content/Start.resized.connect(_place_arrow)
 	content.resized.connect(_center_content)
 	resized.connect(_layout)

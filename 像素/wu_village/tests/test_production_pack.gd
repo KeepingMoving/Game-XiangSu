@@ -39,6 +39,12 @@ func _run() -> void:
 		_check(hud != null and hud.get("broadcast") != null, "missing release broadcast")
 		var art := game.find_child("CoverArt", true, false) as TextureRect
 		_check(art != null and art.texture != null, "the official pack must open on the illustrated cover")
+		_check(game._actions.has(&"morning"), "the ordinary cover includes the morning")
+		var morning_scene: String = game.get("morning_scene_path")
+		_check(ResourceLoader.exists(morning_scene), "the field and the pond are packed")
+		game._choose(&"morning")
+		await physics_frame
+		_check(game.morning != null and game.state.minute() == 480, "the packaged morning opens at 08:00")
 		for license in ["OFL-NotoSansSC.txt", "OFL-NotoSerifSC.txt"]:
 			_check(FileAccess.file_exists("res://wu_village/ui/" + license), "missing font license " + license)
 		_check(game.get("profile_path") == "user://wu_village_profile.json", "changed release profile location")

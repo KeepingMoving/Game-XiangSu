@@ -4,6 +4,16 @@ const CivicActor = preload("res://wu_village/production/civic_actor.gd")
 const ELDER := preload("res://wu_village/production/models/char_ancestor.glb")
 
 var _exploration_camera: Camera3D
+var _afternoon_sky: Sky
+
+
+func set_morning_sky(sky: Sky) -> void:
+	if sky:
+		_afternoon_sky = _environment.sky
+		_environment.sky = sky
+	elif _afternoon_sky:
+		_environment.sky = _afternoon_sky
+		_afternoon_sky = null
 
 
 func show_ancestor(value: bool) -> void:

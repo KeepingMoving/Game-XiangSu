@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://wu_village/first_day/fishing/fishing.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/pond_bank.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/fishing_kit.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/wu_jianguo.res" id="4"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/moon_reflection.res" id="5"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/shadow_ray.res" id="6"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/rubber_sandal.res" id="7"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/cork_float.res" id="8"]
+[ext_resource type="ArrayMesh" path="res://wu_village/first_day/fishing/models/landing_net.res" id="9"]
+[ext_resource type="Script" path="res://wu_village/first_day/fishing/float_and_line.gd" id="10"]
+
+[sub_resource type="BoxShape3D" id="DeepWater"]
+size = Vector3(5.5, 1.6, 5.4)
+
+[sub_resource type="StandardMaterial3D" id="Bamboo"]
+albedo_color = Color(0.58, 0.42, 0.20, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Tip"]
+albedo_color = Color(0.87, 0.71, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="Twine"]
+albedo_color = Color(0.89, 0.85, 0.69, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Ring"]
+albedo_color = Color(0.88, 0.90, 0.65, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="RodMesh"]
+material = SubResource("Bamboo")
+
+[sub_resource type="BoxMesh" id="TipMesh"]
+material = SubResource("Tip")
+
+[sub_resource type="BoxMesh" id="TwineMesh"]
+material = SubResource("Twine")
+
+[sub_resource type="TorusMesh" id="CastRing"]
+material = SubResource("Ring")
+inner_radius = 0.210
+outer_radius = 0.234
+rings = 24
+ring_segments = 4
+
+[node name="Fishing" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Pond" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("2")
+
+[node name="WaterBounce" type="OmniLight3D" parent="."]
+position = Vector3(-0.38, 2.7, -0.90)
+light_color = Color(0.80, 0.91, 1.0, 1)
+light_energy = 0.62
+omni_range = 5.0
+
+[node name="AnglingCamera" type="Camera3D" parent="."]
+position = Vector3(0, 4.25, 2.4)
+rotation = Vector3(-0.87, 0, 0)
+near = 0.06
+fov = 58.0
+
+[node name="DeepWater" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.72, -3.36)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="DeepWater"]
+shape = SubResource("DeepWater")
+
+[node name="Equipment" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="Jianguo" type="MeshInstance3D" parent="."]
+position = Vector3(-2.48, 0, 0.57)
+rotation = Vector3(0, -0.65, 0)
+mesh = ExtResource("4")
+
+[node name="Moon" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+position = Vector3(0.85, 0.12, -3.42)
+rotation = Vector3(0, -0.38, 0)
+mesh = ExtResource("5")
+
+[node name="ShadowRay" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+visible = false
+position = Vector3(0.70, 0.17, -2.87)
+mesh = ExtResource("6")
+
+[node name="Sandal" type="MeshInstance3D" parent="."]
+visible = false
+mesh = ExtResource("7")
+
+[node name="Net" type="MeshInstance3D" parent="."]
+position = Vector3(-1.39, 0.10, 0.89)
+rotation = Vector3(0, 0.33, 0)
+mesh = ExtResource("9")
+
+[node name="ShallowCast" type="Marker3D" parent="."]
+position = Vector3(-1.09, 0.06, 0.67)
+
+[node name="MoonCast" type="Marker3D" parent="."]
+position = Vector3(0.73, 0.06, 0.67)
+
+[node name="ReleaseStone" type="Marker3D" parent="."]
+position = Vector3(1.93, 0.07, 0.20)
+
+[node name="BorrowRod" type="Marker3D" parent="."]
+position = Vector3(-1.44, 0.06, 1.48)
+
+[node name="ShoeRock" type="Marker3D" parent="."]
+position = Vector3(1.86, 0.25, -0.54)
+
+[node name="ShallowWater" type="Marker3D" parent="."]
+position = Vector3(-1.36, 0.13, -2.22)
+
+[node name="MoonWater" type="Marker3D" parent="."]
+position = Vector3(0.90, 0.14, -3.10)
+
+[node name="CastMark" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("CastRing")
+
+[node name="RodAndLine" type="Node3D" parent="."]
+script = ExtResource("10")
+
+[node name="Grip" type="MeshInstance3D" parent="RodAndLine"]
+mesh = SubResource("RodMesh")
+
+[node name="Bamboo" type="MeshInstance3D" parent="RodAndLine"]
+mesh = SubResource("TipMesh")
+
+[node name="Tip" type="MeshInstance3D" parent="RodAndLine"]
+mesh = SubResource("RodMesh")
+
+[node name="UpperLine" type="MeshInstance3D" parent="RodAndLine"]
+mesh = SubResource("TwineMesh")
+cast_shadow = 0
+
+[node name="LowerLine" type="MeshInstance3D" parent="RodAndLine"]
+mesh = SubResource("TwineMesh")
+cast_shadow = 0
+
+[node name="Float" type="MeshInstance3D" parent="RodAndLine"]
+mesh = ExtResource("8")

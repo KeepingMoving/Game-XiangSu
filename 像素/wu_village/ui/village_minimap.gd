@@ -19,6 +19,7 @@ var bounds := Rect2()
 var player_pixel := Vector2.ZERO
 var player_heading := Vector2.UP
 var goal_id: StringName = &""
+var _goal_anchor := Vector3.INF
 
 var _labels: Dictionary[StringName, Vector3] = {}
 var _terrain: Control
@@ -66,6 +67,12 @@ func update_markers(position: Vector3, facing: Vector3, destination: StringName)
 	player_heading = heading
 	goal_id = destination
 	queue_redraw()
+
+
+func set_goal_anchor(anchor: Vector3) -> void:
+	if anchor != _goal_anchor:
+		_goal_anchor = anchor
+		queue_redraw()
 
 
 func _reproject() -> void:
@@ -127,9 +134,13 @@ func _draw() -> void:
 
 
 func _draw_destination() -> void:
-	if _labels.has(goal_id):
-		var mark := project_world(_labels[goal_id])
-		draw_polyline(PackedVector2Array([
-			mark + Vector2.UP * 6.0, mark + Vector2.RIGHT * 6.0, mark + Vector2.DOWN * 6.0,
-			mark + Vector2.LEFT * 6.0, mark + Vector2.UP * 6.0,
-		]), Color("#ffe79a"), 2.0, true)
+	var anchor := _goal_anchor
+	if not anchor.is_finite():
+		if not _labels.has(goal_id):
+			return
+		anchor = _labels[goal_id]
+	var mark := project_world(anchor)
+	draw_polyline(PackedVector2Array([
+		mark + Vector2.UP * 6.0, mark + Vector2.RIGHT * 6.0, mark + Vector2.DOWN * 6.0,
+		mark + Vector2.LEFT * 6.0, mark + Vector2.UP * 6.0,
+	]), Color("#ffe79a"), 2.0, true)
