@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吴家村 · 地图工坊</title>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#d6dda6"/><path d="m5 12 6-4 9 4 6-4v14l-6 4-9-4-6 4zm6-4v14m9-10v14" fill="none" stroke="#233e35" stroke-width="1.65" stroke-linejoin="round"/></svg><h1>吴家村<span>地图工坊</span></h1></div>
+  <div class="file-tools"><button id="import">打开方案</button><button id="save">保存 JSON</button><button id="export" class="primary">导出示意图 <b aria-hidden="true">↗</b></button></div>
+</header>
+<div class="toolbar">
+  <button class="mobile-toggle" id="show-library">建筑库</button>
+  <label class="plan-label">底图<select id="plan" aria-label="选择底图"><option value="proposal">完整布局草案</option><option value="current">0.9.0 游戏现状</option><option value="blank">空白新图</option></select></label>
+  <span class="divider"></span>
+  <div class="toolgroup" role="group" aria-label="地图工具">
+    <button data-tool="select" title="选择与移动（V）">↖ <span>选择</span></button><button data-tool="pan" title="平移（H），或按住空格拖动">✥ <span>平移</span></button><button data-tool="road" title="逐点画道路，双击或回车完成">⌁ <span>画路</span></button><button data-tool="water" title="逐点描水岸，双击或回车闭合">≈ <span>画水域</span></button>
+  </div>
+  <span class="divider"></span>
+  <button id="undo" title="撤销（Ctrl+Z）" aria-label="撤销">↶</button><button id="redo" title="重做（Ctrl+Shift+Z）" aria-label="重做">↷</button>
+  <div class="toolbar-end"><span id="saved" role="status"></span><button class="mobile-toggle" id="show-inspector">属性</button></div>
+</div>
+<main class="workspace">
+  <aside class="library" id="library"><div class="side-heading"><h2>建筑与地物</h2><span class="counter" id="catalog-count"></span><button class="drawer-close" aria-label="关闭建筑库">×</button></div>
+    <div class="search"><span aria-hidden="true">⌕</span><input id="search" placeholder="查找建筑、用途或住户" aria-label="搜索建筑库"></div>
+    <div class="tabs"><button data-tab="catalog" class="active">建筑库</button><button data-tab="objects">图上清单</button></div>
+    <div id="library-list" class="library-list"></div>
+  </aside>
+  <section class="map-area" aria-label="地图画布"><div class="map-title"><span class="map-kicker">村庄总平面</span><h2 id="map-name">吴家村</h2></div>
+    <svg id="map" tabindex="0" role="application" aria-label="吴家村地图，可选择和拖动地物"></svg>
+    <div class="drawing-note" id="drawing-note" hidden><span></span><button id="finish">完成</button><button id="cancel">取消</button></div>
+    <div class="map-bottom"><div class="zoom"><button id="minus" aria-label="缩小">−</button><span id="zoom-level">100%</span><button id="plus" aria-label="放大">＋</button><button id="fit" title="显示全村（0）">全图</button></div><span id="coords">X 0　Z 0 m</span></div>
+  </section>
+  <aside class="inspector" id="inspector"><div class="side-heading"><h2>图纸设置</h2><button class="drawer-close" aria-label="关闭属性">×</button></div>
+    <section class="side-block"><label class="field">方案名称<input id="plan-name" maxlength="80"></label><div class="totals" id="totals"></div></section>
+    <section class="side-block object-block"><div class="section-title"><h3>地物属性</h3><button id="deselect" title="取消选择" hidden>×</button></div>
+      <p class="empty" id="empty-selection">点建筑查看用途与开放状态，拖动即可搬家。在左侧「图上清单」点名字可放大定位。</p>
+      <div id="properties" hidden>
+        <div class="origin" id="origin"></div><label class="field">名称<input id="feature-name" maxlength="90"></label>
+        <label class="field">开放状态<select id="status"><option value="active">可使用 / 通行</option><option value="exterior">仅外观</option><option value="closed">封闭</option><option value="planned">待建设</option></select></label>
+        <div class="numbers"><label>X / 米<input id="x" type="number" step="0.1"></label><label>Z / 米<input id="z" type="number" step="0.1"></label><label>宽 / 米<input id="w" type="number" min="0.1" step="0.1"></label><label>深 / 米<input id="h" type="number" min="0.1" step="0.1"></label></div>
+        <label class="field">旋转 / 度<input id="angle" type="number" step="1"></label>
+        <label class="field">用途与依据<textarea id="notes" rows="3" maxlength="1600"></textarea></label>
+        <div class="object-actions"><button id="duplicate">复制</button><button id="delete">移除</button></div>
+      </div>
+    </section>
+    <section class="side-block"><h3>显示图层</h3><div id="layers"></div><div class="switches"><label><input id="labels" type="checkbox" checked>名称</label><label><input id="grid" type="checkbox" checked>网格</label><label><input id="snap" type="checkbox" checked>整米吸附</label></div></section>
+    <section class="side-block"><h3>开放状态</h3><div id="states" class="state-list"></div></section>
+    <section class="side-block"><h3>图纸来源</h3><div class="legend"><span><i class="line"></i>实测</span><span><i class="dashed"></i>方案改动</span></div><label class="changes-only"><input id="changes-only" type="checkbox">只看方案改动</label><button id="reset" class="text-button">恢复此底图的初始布局</button></section>
+  </aside>
+</main>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="baseline.js"></script><script src="catalog.js"></script><script src="drawing.js"></script><script src="model.js"></script><script src="export.js"></script><script src="editor.js"></script>
+</body></html>
