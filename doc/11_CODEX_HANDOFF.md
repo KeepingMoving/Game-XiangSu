@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-09 · 首日纸测按试玩意见修订
+
+玩家认可邻里的淳朴感，反馈耕田、鸡鸭和狗的异常尺度不足，逛街时也缺一件能立即追踪的事。新版从南口提供西田的可选线索，以翻地巨兽、红布桩和一行蔗苗演示完整任务。另用鸡鸭院、槐树与后山试钓验证不同动词。[新版玩家卡](design/wu-village-workshop/playtest/player-cards.md) · [目标与观察](design/wu-village-workshop/first-day.md)
+
+旧局可从 09:38 的村务窗接续。游客手上仍有 30 元，先前帮大爷绑的蔗仍然立着。阿迅可指西田的路；赶到时若尚早且该趟未收，直接读[界桩卡](design/wu-village-workshop/playtest/player-cards.md#p35)；恰到 10:00 或更晚直接读[田痕卡](design/wu-village-workshop/playtest/player-cards.md#p38)。重测开局的 30 秒可读性，另起干净初态。
+
 ## 2026-12-09 · 首日纸测开场
 
 用户选择先试玩纸测。[玩家册](design/wu-village-workshop/playtest/first-day-player.pdf)可以单人点页，也可以由另一人用[主持手卡](design/wu-village-workshop/playtest/host.md)主持。有一局非计时文字试玩：玩家先看院子，在西田主动询问、帮忙绑蔗，随后追问小卖部的厕纸、逛到旅店并看一号空房。接着回到村务窗，与吴主任和阿迅聊起那只慢钟。阿迅正在问西边田埂好不好走，现金仍为 30 元。可从窗口接话，或另起一局做双表计时；本段不作为十五分钟时长或留存证据。

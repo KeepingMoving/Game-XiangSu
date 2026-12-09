@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-09 · 首日纸测的荒诞农活与任务指引
+
+- 西田巨兽的犁跟着界桩走，鸡鸭、看家狗和可选试钓也由玩家的动作决定现场后果。重写玩家卡的入村线索、现场目标、中退和迟到提示，补齐主持裁决。[首日试玩](doc/design/wu-village-workshop/playtest/first-day-player.pdf) · [首日体验稿](doc/design/wu-village-workshop/first-day.md)
+
 ## 2026-12-09 · 首日纸上试玩
 
 - 增加能点选或按页码翻阅的[玩家试玩册](doc/design/wu-village-workshop/playtest/first-day-player.pdf)与独立[主持人手卡](doc/design/wu-village-workshop/playtest/host.md)，可从院子、店铺或站台自由开场，走到当晚离村或留宿。
