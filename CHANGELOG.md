@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-09 · 首日纸上试玩
+
+- 增加能点选或按页码翻阅的[玩家试玩册](doc/design/wu-village-workshop/playtest/first-day-player.pdf)与独立[主持人手卡](doc/design/wu-village-workshop/playtest/host.md)，可从院子、店铺或站台自由开场，走到当晚离村或留宿。
+
 ## 2026-12-08 · 首日体验优先
 
 - 收束到第一天的入村、午饭与落脚，给前 15 分钟写出帮忙、路过与迟到的玩法，以及原速和慢钟的对照方法。[首日体验稿](doc/design/wu-village-workshop/first-day.md)
