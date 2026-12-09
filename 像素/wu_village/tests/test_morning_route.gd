@@ -87,6 +87,10 @@ func _run() -> void:
 	_check(not game.morning and game.mode == game.Mode.TITLE, "return to ordinary cover")
 	await _click(&"start")
 	_check(not game.morning and game.state.minute() == 960, "ordinary 16:00 entry still opens")
+	game._title()
+	await _frames(8)
+	game.queue_free()
+	await _frames(8)
 	print("MORNING ROUTE: %d checks, %d failures, touch=%s" % [checks, failed, mobile])
 	quit(1 if failed else 0)
 
