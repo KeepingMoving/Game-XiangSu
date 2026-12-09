@@ -28,6 +28,7 @@ var _card := PanelContainer.new()
 var _content := VBoxContainer.new()
 var _actions := GridContainer.new()
 var _scroll: ScrollContainer
+var _figure: Control
 var _wide := false
 var _side := false
 var _inline := false
@@ -68,7 +69,7 @@ func build(kicker: String, heading: String, body: String, options: Array, wide: 
 	_content.add_child(_hairline())
 	if ids.size() == 1 and ids[0] == &"title_back":
 		_archive_body(body)
-	else:
+	elif not body.is_empty():
 		_body(body)
 	_action_list(options, ids, danger)
 	resized.connect(_fit)
@@ -250,6 +251,17 @@ func set_safe_padding(padding: Vector4) -> void:
 		_fit()
 
 
+func set_figure(figure: Control) -> void:
+	if is_instance_valid(_figure):
+		_content.remove_child(_figure)
+		_figure.queue_free()
+	_figure = figure
+	_figure.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content.add_child(_figure)
+	_content.move_child(_figure, _actions.get_index())
+	_fit()
+
+
 func _fit() -> void:
 	var safe_width := size.x - _safe_padding.x - _safe_padding.z
 	var safe_height := size.y - _safe_padding.y - _safe_padding.w
@@ -260,6 +272,10 @@ func _fit() -> void:
 	_center.offset_bottom = -_safe_padding.w
 	var available := safe_width * (0.43 if aside else 1.0) - 36.0
 	var width := minf(700.0 if _wide else 544.0, maxf(1.0, available))
+	if _figure:
+		width = minf(990.0, maxf(1.0, available))
+		_figure.custom_minimum_size.y = clampf(safe_height - 205.0,170.0,475.0)
+		_inline = true
 	_card.custom_minimum_size.x = width
 	_actions.columns = buttons.size() if _inline and width >= (560 if buttons.size() > 2 else 430) else 1
 	if _scroll:

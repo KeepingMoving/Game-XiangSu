@@ -21,7 +21,7 @@ func _run() -> void:
 	if game.hud.touches == null:
 		quit(1)
 		return
-	game.hud._active_buttons[0].pressed.emit()
+	game.hud._active_buttons[game._actions.find(&"start")].pressed.emit()
 	await _frames(20)
 	var touch := game.hud.touches
 	var center := touch.center()

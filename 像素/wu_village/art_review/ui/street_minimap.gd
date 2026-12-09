@@ -6,10 +6,12 @@ const BORDER := 4
 const ATLAS_PINS := {
 	&"director": &"director", &"station": &"station", &"cane": &"cane", &"shop": &"shop",
 	&"red_rope": &"tree", &"dog": &"dog", &"ancestor_scroll": &"hall",
+	&"pass_counter": &"station", &"tea": &"shop", &"dye": &"shop",
 }
 const PLACE_NAMES := {
 	&"director": "村委", &"station": "车站", &"cane": "甘蔗地", &"shop": "小卖部",
 	&"red_rope": "槐树广场", &"dog": "大黄狗窝", &"ancestor_scroll": "吴氏祠堂",
+	&"pass_counter": "南路票柜", &"tea": "三盏茶楼", &"dye": "青布染坊",
 }
 
 

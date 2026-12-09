@@ -25,6 +25,9 @@ func _run() -> void:
 	root.add_child(game)
 	await _frames(8)
 	await _shot("00-cover")
+	_check(game._actions[0] == &"morning" and game.hud._active_buttons[0].get_meta(&"action_id") == &"morning"
+			and game.hud._screen.get_node("Content/Timetable/Time").text == ProjectSettings.get_setting("application/config/version"),
+			"the ordinary front door shows this build and defaults to the new village")
 	await _click(&"morning")
 	_check(game.morning != null and game.state.minute() == 480, "cover opens at 08:00")
 	if not game.morning:
@@ -107,13 +110,14 @@ func _run() -> void:
 	await _frames(3)
 	_check(river.stage == Fishing.Stage.LANDED and not gauge.is_visible_in_tree()
 			and river.catch_kind != Fishing.Catch.NONE, "real held inputs land and reveal this catch")
-	_check(river.get_node("ShadowRay").visible or river.get_node("Sandal").visible, "landed catch appears in the scene")
+	_check(is_instance_valid(river.revealed_model()) and river.revealed_model().is_visible_in_tree(), "landed catch appears in the scene")
 	await _shot("05-river-reveal")
-	await _frames(30)
+	await _frames(90)
 	await _act(true)
 	await _frames(90)
 	_check(river.is_finished() and river.player_finished, "player decides the landed catch's fate")
 	_check(game.state.cash == 30 and game.morning.record().contains("齐垄"), "one morning and two legible outcomes")
+	_check(game._profile.vouchers == 2, "helping with field and landing the first catch pays each job once")
 	game._guide()
 	var paused := game.state.elapsed
 	await _frames(12)

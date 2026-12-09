@@ -31,7 +31,7 @@ func _run() -> void:
 	_check(game.mode == Game.Mode.TITLE, "normal entry opens title")
 	await _check_cover()
 	await _shot("01-title")
-	await _click(0)
+	await _click(game._actions.find(&"start"))
 	_check(game.mode == Game.Mode.PLAYING and game.state.cash == 30, "R01 begin via menu")
 	_check(game.world.navigation.navigation_mesh.get_polygon_count() > 10, "connected walkable navigation exists")
 	await _shot("02-village-entrance")

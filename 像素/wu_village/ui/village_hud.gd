@@ -337,7 +337,7 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool, desti
 
 
 func refresh_morning(minute: int, objective_text: String, aim: String, secondary: String,
-		walking: bool, finished: bool, reel: Dictionary = {}) -> void:
+		walking: bool, finished: bool, reel: Dictionary = {}, vouchers := 0) -> void:
 	_set_morning_layout(true)
 	var reeling := not reel.is_empty()
 	if reeling and not reel_gauge:
@@ -349,7 +349,7 @@ func refresh_morning(minute: int, objective_text: String, aim: String, secondary
 		if reeling:
 			reel_gauge.display(reel)
 	_clock.text = "%02d:%02d" % [floori(minute / 60.0), minute % 60]
-	_money.text = "¥30"
+	_money.text = "村券 %d" % vouchers
 	_objective.text = "首日上午" if not finished else "上午收工"
 	_help.text = objective_text
 	var keys := PackedStringArray()
@@ -483,6 +483,14 @@ func show_panel(kicker: String, title: String, body: String, options: Array,
 					initial = button
 					break
 		initial.grab_focus.call_deferred()
+
+
+func set_panel_figure(figure: Control) -> void:
+	var document := _screen as DocumentPanel
+	if document:
+		document.set_figure(figure)
+	else:
+		figure.free()
 
 
 func scroll_panel_page(direction: int) -> bool:

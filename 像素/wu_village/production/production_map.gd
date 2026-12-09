@@ -8,6 +8,8 @@ var _afternoon_sky: Sky
 
 
 func set_morning_sky(sky: Sky) -> void:
+	set_south_gate_open(sky != null)
+	$SouthernFields.visible = sky == null
 	# The morning channel occupies the footprint of the classic northern backdrop.
 	$NorthernHills.visible = sky == null
 	$FarHouses/Roofline.visible = sky == null

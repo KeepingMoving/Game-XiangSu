@@ -7,10 +7,13 @@ const ProductionMap = preload("res://wu_village/production/production_map.gd")
 @export_file("*.tscn") var morning_scene_path: String
 var morning: Morning
 var _hook_touch := -1
+enum Route { AUTO, STREET, FARM }
+var _route := Route.AUTO
+var _large_map := false
 
 
 func _show_title_choices() -> void:
-	_actions.assign([&"start", &"archive", &"quit", &"morning"])
+	_actions.assign([&"morning", &"archive", &"quit", &"start"])
 	hud.show_title(true)
 
 
@@ -21,6 +24,9 @@ func _title() -> void:
 
 func _clear_morning() -> void:
 	if morning:
+		_route = Route.AUTO
+		_large_map = false
+		hud.configure_navigation(Map.MAX_BOUNDS, world.overview_roads, world.overview_roofs, world.targets)
 		(world as ProductionMap).set_morning_sky(null)
 		world.remove_child(morning)
 		morning.queue_free()
@@ -34,6 +40,9 @@ func _start_morning() -> void:
 	var scene := load(morning_scene_path) as PackedScene
 	morning = scene.instantiate() as Morning
 	world.add_child(morning)
+	morning.street = Morning.Services.new(_profile, morning.districts)
+	morning.visitors.feedback.connect(_visitor_message)
+	morning.visitors.job_completed.connect(_bean_job)
 	var socket := player.find_child("CaneSocket", true, false) as Node3D
 	morning.field.hand_socket = socket
 	morning.pond.hand_socket = socket
@@ -44,25 +53,74 @@ func _start_morning() -> void:
 	world.set_light_phase(state.minute(), 0.0)
 	morning.field.feedback.connect(_field_message)
 	morning.pond.feedback.connect(_pond_message)
-	hud.tell("吴主任朝西一指", "“那边山在动？老吴翻地呢。过西边田埂，找绑红布的桩。”", 6.0)
+	hud.tell("吴主任朝西一指", "“西田的老吴正缺把手。想逛商店街？做件活挣村券，顺南路找票婶。”", 6.0)
 	_refresh_hud()
 
 
 func _field_message(message: String) -> void:
+	if morning.field.player_helped() and _profile.reward_village_job(&"west_field"):
+		message += " 大爷给了你一枚村券。"
 	hud.tell("西田 · 吴大爷", message, 4.5)
 
 
 func _pond_message(message: String) -> void:
+	if morning.pond.player_finished and _profile.reward_village_job(&"first_catch"):
+		message += " 建国给了你一枚村券。"
 	hud.tell("北河 · 吴建国", message, 4.5)
 
 
+func _visitor_message(speaker: String, message: String) -> void:
+	hud.tell(speaker, message, 4.5)
+
+
+func _bean_job() -> void:
+	if _profile.reward_village_job(&"bean_sign"):
+		hud.tell("豆角递来一枚村券", "“牌正了！拿这张去南边票柜，进街够用了。”", 5.0)
+
+
+func _recover_boundary() -> void:
+	if not morning:
+		super._recover_boundary()
+		return
+	var district: StringName = morning.districts.gate_at(player.global_position)
+	if player.global_position.y >= -3.0 and (district == &"" or (district == &"market" and _profile.market_pass)):
+		return
+	player.relocate(world.start, 0.83)
+	_safe_at = world.start
+	_safe_heading = player.yaw
+	_reset_input()
+	var reason := "前面没路了，村口那棵树又出现在你面前。"
+	if district == &"market":
+		reason = "脚刚迈过门楼，路就把你折回村口。先到南路票柜换一张通票。"
+	elif district == &"works":
+		reason = "封堤白牌翻了个面。即使有通票，工地也把你送回村口。"
+	hud.tell("吴家村 · 回头路", reason, 5.5)
+
+
 func _choose(action: StringName) -> void:
+	if morning and _actions.has(action):
+		if action == &"morning_notes":
+			_guide()
+			return
+		if action in [&"district_atlas", &"north_detail"]:
+			var detail := action == &"north_detail"
+			var zoom_option := ["查看全村", &"district_atlas"] if detail else ["放大村口和商街", &"north_detail"]
+			_panel("吴家村 · 路线", "村口与商街" if detail else "全村地图", "",
+					[["返回手记", &"morning_notes", true], zoom_option], true)
+			var atlas := preload("res://wu_village/first_day/districts/district_atlas.gd").new()
+			atlas.configure(world, morning, player.global_position, _profile.market_pass, detail, _mobile)
+			hud.set_panel_figure(atlas)
+			return
+	if morning and _actions.has(action) and action in [&"track_street", &"track_farm"]:
+		_route = Route.STREET if action == &"track_street" else Route.FARM
+		_back()
+		return
 	if _actions.has(action) and (action == &"morning" or (morning and action == &"retry")):
 		_start_morning()
 		return
 	if morning and _actions.has(action) and action in [&"ask_retry", &"ask_title"]:
 		_pause_page = &"confirm"
-		_panel("首日上午", "结束这趟农活？", "离开或重开后，本次的田痕和北河记录会清空。",
+		_panel("首日上午", "结束这趟农活？", "本次田痕和北河记录会清空。村券和已购商街通票保存在村民档案。",
 				[["确定", &"retry" if action == &"ask_retry" else &"menu", true], ["取消", &"pause_menu"]], false, true)
 		return
 	super._choose(action)
@@ -88,11 +146,17 @@ func _tick_world(delta: float, use_position: bool, rope_requested: bool) -> void
 	if was_reeling:
 		morning.pond.set_hook_held(_hook_touch >= 0 or _held.has(&"hook_key") or _held.has(&"hook_mouse"))
 	morning.pond.tick_activity(delta, minute, at)
+	morning.visitors.tick(delta, minute, at)
 	var activity := morning.nearby(at)
 	var use_primary := intent.consume(&"interact")
 	var use_secondary := intent.consume(&"secondary")
-	if use_primary and not was_reeling and not activity.primary_hint(at).is_empty():
-		activity.primary(at)
+	if use_primary and not was_reeling:
+		if not activity.primary_hint(at).is_empty():
+			activity.primary(at)
+		elif not morning.street.hint(at).is_empty():
+			hud.tell("南圩商店街", morning.street.visit(at), 5.5)
+		else:
+			morning.visitors.interact(at)
 	elif use_secondary and not activity.secondary_hint(at).is_empty():
 		activity.secondary(at)
 	if was_reeling and not morning.pond.is_reeling():
@@ -172,8 +236,11 @@ func _guide() -> void:
 		super._guide()
 		return
 	_set_mode(Mode.GUIDE)
-	_panel("吴家村 · 首日上午", "西田和北河", morning.record(),
-			[["回去看看", &"back", true]], true)
+	var notes := morning.record() + "\n\n" + morning.street.notes()
+	notes += "\n\n村口往北：北河。往西：西田。往南过路牌：票柜、染坊、茶楼。东南堤施工封闭。"
+	_panel("吴家村 · 首日上午", "村图与手记", notes,
+			[["全村地图", &"district_atlas"], ["带我去商店街", &"track_street"],
+			["看农活路线", &"track_farm"], ["回去看看", &"back", true]], true)
 
 
 func _refresh_hud() -> void:
@@ -186,8 +253,16 @@ func _refresh_hud() -> void:
 	var walking := mode == Mode.PLAYING
 	var finished := morning.pond.is_finished() and not morning.pond.is_angling() and morning.field.is_finished()
 	var objective := "两件活都收了 · 可回田边看土、去河岸看竿" if finished else guide.objective()
+	var primary := activity.primary_hint(at)
+	if primary.is_empty():
+		primary = morning.street.hint(at)
+	if primary.is_empty():
+		primary = morning.visitors.nearby_hint(at)
 	var reel := morning.pond.reel_state() if walking and morning.pond.is_reeling() else {}
-	hud.refresh_morning(state.minute(), objective, activity.primary_hint(at), activity.secondary_hint(at), walking, finished, reel)
+	var street_route := (_route == Route.STREET or (_route == Route.AUTO and at.z > 19.0)) and not morning.pond.is_angling()
+	if street_route:
+		objective = "逛商店街 · 沿街找染坊和茶楼" if _profile.market_pass else "南路票柜 · 帮豆角正路牌或做农活挣一枚村券"
+	hud.refresh_morning(state.minute(), objective, primary, activity.secondary_hint(at), walking, finished and not street_route, reel, _profile.vouchers)
 	var landmark := "西田" if guide == morning.field else "村北大河"
 	var anchor := guide.waypoint()
 	if guide == morning.field and at.x > -13.0 and at.z > -5.0:
@@ -204,6 +279,31 @@ func _refresh_hud() -> void:
 	if finished:
 		landmark = ""
 	var marker: StringName = &"" if finished else (&"west_plow" if guide == morning.field else &"north_river")
+	if _route == Route.FARM and at.z > 18.0 and not finished:
+		anchor = Vector3(0, 0, 17.5)
+		landmark = "农活 · 由北边门楼回老村"
+	if street_route:
+		marker = &"tea" if _profile.market_pass else &"pass_counter"
+		anchor = morning.districts.get_node("TeaCounter" if _profile.market_pass else "TicketCounter").global_position
+		landmark = "南圩茶楼" if _profile.market_pass else "南路票柜"
+		if at.z < 17.8:
+			anchor = Vector3(0, 0, 18)
+			landmark = "商店街 · 先过村口南路"
+	var wide := at.z > 18.0
+	if _large_map != wide:
+		_large_map = wide
+		if wide:
+			var roads: Array[Rect2] = world.overview_roads.duplicate()
+			var roofs: Array[Rect2] = world.overview_roofs.duplicate()
+			roads.append_array(morning.districts.roads)
+			roofs.append_array(morning.districts.roofs)
+			var targets := world.targets.duplicate()
+			targets[&"pass_counter"] = morning.districts.get_node("TicketCounter").global_position
+			targets[&"tea"] = morning.districts.get_node("TeaCounter").global_position
+			targets[&"dye"] = morning.districts.get_node("DyeCounter").global_position
+			hud.configure_navigation(morning.districts.minimap_bounds(), roads, roofs, targets)
+		else:
+			hud.configure_navigation(Map.MAX_BOUNDS, world.overview_roads, world.overview_roofs, world.targets)
 	hud.update_navigation(at, player.facing(), marker, anchor,
 			activity == guide and not guide.primary_hint(at).is_empty(), walking, landmark)
 	if _mobile:

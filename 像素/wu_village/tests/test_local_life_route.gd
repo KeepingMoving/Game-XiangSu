@@ -11,7 +11,7 @@ func _run() -> void:
 	game.profile_path = ""
 	root.add_child(game)
 	await _frames(20)
-	await _click(0)
+	await _click(game._actions.find(&"start"))
 	if not game.world.targets.has(&"dog"):
 		_check(false, "M2 dog, shelf and jobs exist in the default world")
 		quit(1)

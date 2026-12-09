@@ -21,10 +21,17 @@ func _ready() -> void:
 	var order := buttons.duplicate()
 	if morning_available:
 		var morning: Button = $Content/Morning
+		$Content/Start.text = "进入新村 · 首日上午"
+		morning.text = "经典下午 · 末班车"
+		$Content/Timetable/LastBus.text = "版本"
+		$Content/Timetable/Time.text = ProjectSettings.get_setting("application/config/version")
+		$Content/Timetable/FareLabel.text = "开村"
+		$Content/Timetable/Fare.text = "08:00"
 		morning.show()
 		$Content/GapAfterMorning.show()
 		buttons.append(morning)
-		actions.append(&"morning")
+		actions[0] = &"morning"
+		actions.append(&"start")
 		order.insert(1, morning)
 	for i in buttons.size():
 		var button := buttons[i]

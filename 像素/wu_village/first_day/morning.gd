@@ -2,10 +2,15 @@ extends Node3D
 
 const Activity = preload("res://wu_village/first_day/morning_activity.gd")
 const Fishing = preload("res://wu_village/first_day/fishing/fishing.gd")
+const Plow = preload("res://wu_village/first_day/plow/plow.gd")
+const Services = preload("res://wu_village/first_day/street_services.gd")
 const SKY: Sky = preload("res://wu_village/first_day/morning_sky.tres")
 
-@onready var field: Activity = $Field
+@onready var field: Plow = $Field
 @onready var pond: Fishing = $Pond
+@onready var districts = $Districts
+@onready var visitors = $Visitors
+var street: Services
 
 
 func current() -> Activity:

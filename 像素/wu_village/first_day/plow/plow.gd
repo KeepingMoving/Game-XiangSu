@@ -153,6 +153,10 @@ func is_finished() -> bool:
 	return _phase == Phase.FULL or _phase == Phase.HALF
 
 
+func player_helped() -> bool:
+	return _phase == Phase.FULL or (_phase == Phase.HALF and _called_stop)
+
+
 func result_text() -> String:
 	if _phase == Phase.FULL:
 		return "齐垄 · 湿土绕过嫩苗，大爷在外垄种下了豆子。"

@@ -2,6 +2,7 @@ extends SceneTree
 
 const RiverScene := preload("res://wu_village/first_day/fishing/fishing.tscn")
 const Fishing := preload("res://wu_village/first_day/fishing/fishing.gd")
+const Catalog := preload("res://wu_village/first_day/fishing/river_catch.gd")
 const STEP := 1.0 / 60.0
 var errors: Array[String] = []
 var checks := 0
@@ -52,9 +53,12 @@ func _hidden(river: Fishing, at: Vector3) -> bool:
 		public_words += river.objective()
 	if not river.is_finished():
 		public_words += river.result_text()
-	return river.catch_kind == Fishing.Catch.NONE and not river.get_node("Sandal").visible \
-			and not river.get_node("ShadowRay").visible and not river.get_node("Moon").visible \
-			and not public_words.contains("鞋") and not public_words.contains("鳐")
+	for entry: Dictionary in Catalog.ENTRIES.values():
+		if river.get_node(entry.model).visible or public_words.contains(entry.name):
+			return false
+	return river.catch_kind == Fishing.Catch.NONE and river.revealed_model() == null \
+			and not river.get_node("Moon").visible and not river.get_node("ShoreLife/Lantern").visible \
+			and not river.get_node("ShoreLife/Echo").visible
 
 
 func _land(river: Fishing, at: Vector3) -> void:
@@ -68,7 +72,8 @@ func _land(river: Fishing, at: Vector3) -> void:
 		river.tick_activity(STEP, 541, at)
 	_check(hidden_before_landing, "No model, hint or record exposes the catch during the fight")
 	_check(river.stage == Fishing.Stage.LANDED and not river.is_reeling(), "Following the band lands the catch")
-	river.tick_activity(0.8, 541, at)
+	_check(river.primary_hint(at).is_empty(), "The catch has an uninterrupted first beat on shore")
+	river.tick_activity(Fishing.DECISION_AT + STEP, 541, at)
 
 
 func _run() -> void:
@@ -109,15 +114,31 @@ func _run() -> void:
 	river.free()
 
 	var seen := {}
-	for roll in 24:
+	for roll in 160:
 		river = _river()
 		river.catch_rng.seed = roll + 11
+		var heard: Array[String] = []
+		river.feedback.connect(func(line: String) -> void: heard.append(line))
 		at = _cast(river, ^"MoonCast")
 		_land(river, at)
 		var kind := river.catch_kind
 		seen[kind] = roll + 11
-		_check(river.get_node("ShadowRay").visible == (kind == Fishing.Catch.RAY) and
-				river.get_node("Sandal").visible == (kind == Fishing.Catch.SANDAL), "Exactly the landed model appears")
+		var entry: Dictionary = Catalog.ENTRIES[kind]
+		var count_visible := 0
+		for check_entry: Dictionary in Catalog.ENTRIES.values():
+			if river.get_node(check_entry.model).visible:
+				count_visible += 1
+		_check(count_visible == 1 and river.revealed_model() == river.get_node(entry.model),
+				"Only the landed model appears")
+		_check(heard.back() == entry.reaction and river.objective().contains(entry.name),
+				"The landed creature has its own villager response and identity")
+		_check(river.get_node("Jianguo").position.distance_to(Vector3(-2.48, 0, 0.57)) > 1.2,
+				"The angler walks to the net to watch")
+		var first_pose := river.revealed_model().transform
+		river.tick_activity(0.16, 541, at)
+		_check(not first_pose.is_equal_approx(river.revealed_model().transform),
+				"The landed model physically moves on shore")
+		_check(heard.count(entry.reaction) == 1, "The angler responds once per catch")
 		river.primary(at)
 		river.tick_activity(1.5, 542, at)
 		if kind == Fishing.Catch.SANDAL:
@@ -125,16 +146,19 @@ func _run() -> void:
 					"The recovered shoe remains on its drying stone")
 			_test_repeat(river, at)
 		else:
-			_check(not river.get_node("ShadowRay").visible, "The examined ray swims back")
+			_check(not river.get_node(entry.model).visible and river.result_text().contains(entry.name),
+					"The catch leaves the net and has its own recorded outcome")
+			if kind in [Fishing.Catch.CRUCIAN, Fishing.Catch.CATFISH]:
+				_check(river.get_node("ShoreLife/Creel/Fish").visible, "The retained fish appears in the creel")
 			var gear := _spot(river, ^"BorrowRod")
 			river.tick_activity(STEP, 660, gear)
 			river.secondary(gear)
 			_check(not river.is_angling() and river.secondary_hint(gear).is_empty(), "A new loan cannot start at closing time")
 		river.free()
-		if seen.size() == 2:
+		if seen.size() == Catalog.ENTRIES.size():
 			break
-	_check(seen.has(Fishing.Catch.RAY) and seen.has(Fishing.Catch.SANDAL), "The same spot can yield both results")
-	if seen.size() == 2:
+	_check(seen.size() == Catalog.ENTRIES.size(), "The same spot can yield every ordinary or otherworldly catch")
+	if seen.has(Fishing.Catch.RAY) and seen.has(Fishing.Catch.SANDAL):
 		_test_bank_visit(seen)
 
 	for exit_route in [&"walk", &"return", &"cutoff"]:

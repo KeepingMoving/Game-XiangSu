@@ -13,6 +13,13 @@ const FIELD_SOIL := preload("res://wu_village/production/rural_ground.tres")
 @export_range(5, 12, 1) var cane_stools_per_row := 9
 @export var country_ground_material: Material = FIELD_SOIL
 @export var country_cottage: PackedScene = COTTAGE
+var _south_gate_wall: MeshInstance3D
+var _south_gate_body: StaticBody3D
+
+
+func set_south_gate_open(open: bool) -> void:
+	_south_gate_wall.visible = not open
+	_south_gate_body.collision_layer = 0 if open else 1
 
 
 func _building(origin: Vector3, width: float, depth: float, height: float, _brick: Color, _awning := false) -> void:
@@ -53,9 +60,21 @@ func _terrain() -> void:
 	rng.seed = 77261
 	for side: float in [-1.0, 1.0]:
 		_collision(Vector3(23.3*side,1.8,-8),Vector3(0.6,3.6,52))
-		_collision(Vector3(0,1.8,-8+26.3*side),Vector3(46,3.6,0.6))
 		_fieldstone_edge(Vector3(23.0*side,0,-34.0),Vector3.BACK,52,rng)
-		_fieldstone_edge(Vector3(-23,0,-8.0+25.8*side),Vector3.RIGHT,46,rng)
+		if side < 0.0:
+			_collision(Vector3(0,1.8,-34.3),Vector3(46,3.6,0.6))
+			_fieldstone_edge(Vector3(-23,0,-33.8),Vector3.RIGHT,46,rng)
+		else:
+			for x: float in [-13.5, 13.5]:
+				_collision(Vector3(x,1.8,18.3),Vector3(19,3.6,0.6))
+				_fieldstone_edge(Vector3(x-9.5,0,17.8),Vector3.RIGHT,19,rng)
+			_south_gate_body = _collision(Vector3(0,1.8,18.3),Vector3(8,3.6,0.6))
+			var terrain_batch := _mesh
+			_mesh = Voxels.new()
+			_fieldstone_edge(Vector3(-4,0,17.8),Vector3.RIGHT,8,rng)
+			_south_gate_wall = _mesh.attach(_geometry, _material)
+			_south_gate_wall.name = "SouthGateStonework"
+			_mesh = terrain_batch
 	var hills := DISTANT_HILLS.instantiate() as Node3D
 	hills.name = "WesternEscarpment"
 	hills.position = Vector3(-54,-1.1,-15)

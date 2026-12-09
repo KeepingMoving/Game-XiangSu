@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://wu_village/first_day/morning.gd" id="1"]
 [ext_resource type="PackedScene" path="res://wu_village/first_day/plow/plow.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://wu_village/first_day/fishing/fishing.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://wu_village/first_day/districts/district_world.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://wu_village/first_day/visitors/visitors.tscn" id="5"]
 
 [node name="Morning" type="Node3D"]
 script = ExtResource("1")
@@ -15,3 +17,7 @@ position = Vector3(-10.4, 0, -32.25)
 
 [node name="FarmerAt" type="Marker3D" parent="."]
 position = Vector3(-16.45, 0.06, -15.75)
+
+[node name="Districts" parent="." instance=ExtResource("4")]
+
+[node name="Visitors" parent="." instance=ExtResource("5")]

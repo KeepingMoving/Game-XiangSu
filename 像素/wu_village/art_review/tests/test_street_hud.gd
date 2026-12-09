@@ -103,7 +103,7 @@ func _world_shot(path: String) -> void:
 	root.add_child(game)
 	for i in 6:
 		await physics_frame
-	game.hud._active_buttons[0].pressed.emit()
+	game.hud._active_buttons[game._actions.find(&"start")].pressed.emit()
 	for i in 6:
 		await physics_frame
 	game.state.apply(&"accept_papers")

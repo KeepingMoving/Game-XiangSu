@@ -2,6 +2,8 @@ extends RefCounted
 
 const DEFAULT_PATH := "user://wu_village_profile.json"
 const FORMAT_VERSION := 1
+const VOUCHER_JOBS: Array[StringName] = [&"west_field", &"first_catch", &"bean_sign"]
+const MARKET_FARE := 1
 const SENSITIVITY_MIN := 0.5
 const SENSITIVITY_MAX := 2.0
 
@@ -47,6 +49,11 @@ var _reduced_motion := false
 var _rules: Array[StringName] = []
 var _incidents: Array[StringName] = []
 var _endings: Array[StringName] = []
+var _voucher_jobs: Array[StringName] = []
+var market_pass := false
+var vouchers: int:
+	get:
+		return maxi(0, _voucher_jobs.size() - (MARKET_FARE if market_pass else 0))
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -71,6 +78,26 @@ func _init(path: String = DEFAULT_PATH) -> void:
 	_rules = _read_ids(data.get("rules"))
 	_incidents = _read_ids(data.get("incidents"))
 	_endings = _read_ids(data.get("endings"))
+	for job: StringName in _read_ids(data.get("voucher_jobs")):
+		if VOUCHER_JOBS.has(job):
+			_voucher_jobs.append(job)
+	market_pass = _bool_preference(data.get("market_pass"), false)
+
+
+func reward_village_job(job: StringName) -> bool:
+	if not VOUCHER_JOBS.has(job) or _voucher_jobs.has(job):
+		return false
+	_voucher_jobs.append(job)
+	_save()
+	return true
+
+
+func buy_market_pass() -> bool:
+	if market_pass or vouchers < MARKET_FARE:
+		return false
+	market_pass = true
+	_save()
+	return true
 
 
 func set_preferences(muted_value: bool, sensitivity_value: float, volume_value: Variant = null,
@@ -139,6 +166,8 @@ func _save() -> void:
 		"rules": _rules,
 		"incidents": _incidents,
 		"endings": _endings,
+		"voucher_jobs": _voucher_jobs,
+		"market_pass": market_pass,
 	}
 	var stored := file.store_string(JSON.stringify(data))
 	file.flush()

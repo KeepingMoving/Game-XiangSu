@@ -1,7 +1,12 @@
 extends "res://wu_village/first_day/morning_activity.gd"
 
+const Catalog := preload("res://wu_village/first_day/fishing/river_catch.gd")
+const ShoreLife := preload("res://wu_village/first_day/fishing/shore_life.gd")
+const Catch = Catalog.Kind
+const REACTION_AT := 1.0
+const DECISION_AT := 1.25
+
 enum Stage { OFFER, AIM, CAST, REEL, LANDED, FINISHED }
-enum Catch { NONE, SANDAL, RAY }
 enum Outcome { OPEN, DRIED, EXAMINED, RELEASED, EMPTY }
 
 @export var close_minute: int = 11 * 60
@@ -22,6 +27,8 @@ enum Outcome { OPEN, DRIED, EXAMINED, RELEASED, EMPTY }
 @onready var _open_water: Marker3D = $MoonWater
 @onready var _rock: Marker3D = $ShoeRock
 @onready var _fisher: MeshInstance3D = $Jianguo
+@onready var _fisher_seat := _fisher.transform
+@onready var _shore: ShoreLife = $ShoreLife
 @onready var _rod := $RodAndLine
 @onready var _angling_camera: Camera3D = $AnglingCamera
 
@@ -48,6 +55,8 @@ var _band_center := 0.5
 var _progress := 0.35
 var _phase := 0.0
 var _exploration_camera: Camera3D
+var _catch_actor: Node3D
+var _reacted := false
 
 
 func _ready() -> void:
@@ -63,6 +72,10 @@ func is_reeling() -> bool:
 
 func is_angling() -> bool:
 	return stage != Stage.OFFER and stage != Stage.FINISHED
+
+
+func revealed_model() -> Node3D:
+	return _catch_actor if stage == Stage.LANDED else null
 
 
 func set_hook_held(held: bool) -> void:
@@ -92,6 +105,11 @@ func tick_activity(delta: float, minute: int, at: Vector3) -> void:
 			_start_reeling()
 		elif is_reeling():
 			_track_hook(delta)
+		elif stage == Stage.LANDED and _stage_time >= REACTION_AT and not _reacted:
+			_reacted = true
+			feedback.emit(Catalog.ENTRIES[catch_kind].reaction)
+	_shore.tick_angler(_fisher, _fisher_seat, delta, catch_kind, stage == Stage.LANDED,
+			stage == Stage.FINISHED and _minute >= 720)
 	_pose()
 	if stage == Stage.FINISHED and (_stage_time >= 1.0 or not _near_bank(_visitor)):
 		_restore_camera()
@@ -116,10 +134,11 @@ func _track_hook(delta: float) -> void:
 	var rate := 1.0 / fill_seconds if _in_band() else -1.0 / slip_seconds
 	_progress = clampf(_progress + delta * rate, 0, 1)
 	if _progress >= 1.0:
-		catch_kind = Catch.SANDAL if catch_rng.randi_range(0, 1) == 0 else Catch.RAY
+		catch_kind = Catalog.POOL[catch_rng.randi_range(0, Catalog.POOL.size() - 1)]
+		_catch_actor = get_node(Catalog.ENTRIES[catch_kind].model)
+		_reacted = false
 		_enter(Stage.LANDED)
-		feedback.emit("起钩了！一只湿拖鞋，鞋底还粘着河泥。" if catch_kind == Catch.SANDAL
-				else "出水了！银灰的影鳐舒开双翼，翅面竟映着对岸的灶火。")
+		feedback.emit("%s！%s" % [Catalog.ENTRIES[catch_kind].name, Catalog.ENTRIES[catch_kind].reveal])
 	elif _progress <= 0.0:
 		_enter(Stage.AIM)
 		feedback.emit("竿尖弹直了，谁也没看清水底是什么。面盆里还有饵，再抛一竿。")
@@ -171,8 +190,8 @@ func primary_hint(at: Vector3) -> String:
 		Stage.REEL:
 			return "控钩" if _near_bank(p) else ""
 		Stage.LANDED:
-			if _near_bank(p) and _stage_time >= 0.45:
-				return "倒扣在岸石上" if catch_kind == Catch.SANDAL else "托网看仔细"
+			if _near_bank(p) and _stage_time >= DECISION_AT:
+				return Catalog.ENTRIES[catch_kind].action
 		Stage.FINISHED:
 			if _near(p, _borrow.position, 2.1) or _near(p, _rock.position, 2.0):
 				return "看岸边的痕迹"
@@ -188,7 +207,7 @@ func secondary_hint(at: Vector3) -> String:
 	if stage == Stage.OFFER:
 		return "今早不钓" if _near(p, _borrow.position, 1.70) else ""
 	if stage == Stage.LANDED:
-		return "松钩放回河里" if _stage_time >= 0.45 else ""
+		return "松钩放回河里" if _stage_time >= DECISION_AT else ""
 	if _at_gear(p) or stage == Stage.AIM:
 		return "把竿交还建国"
 	return "收回空钩重抛"
@@ -200,7 +219,7 @@ func objective() -> String:
 		Stage.AIM: return "走到岸沿，朝河里抛竿"
 		Stage.CAST: return "等咬钩 · 留意红漂"
 		Stage.REEL: return "控钩 · 按住上升，松手下降，跟住水纹"
-		Stage.LANDED: return "上岸了 · 旧拖鞋" if catch_kind == Catch.SANDAL else "上岸了 · 影鳐"
+		Stage.LANDED: return "上岸了 · %s" % Catalog.ENTRIES[catch_kind].name
 		Stage.FINISHED: return _bank_observation()
 	return ""
 
@@ -235,9 +254,9 @@ func _outcome_text(by_player: bool) -> String:
 		Outcome.DRIED:
 			return "你捞起的旧拖鞋倒扣在岸石上，滴着河水。" if by_player else "建国捞起一只湿拖鞋，倒扣在岸石上。"
 		Outcome.EXAMINED:
-			return "你托住影鳐让建国看了看灶火，又把它放回了大河。" if by_player else "建国接过影鳐，解开钩让它游回大河。"
+			return ("你" if by_player else "建国") + str(Catalog.ENTRIES[catch_kind].kept)
 		Outcome.RELEASED:
-			return "你把旧拖鞋放回河里，它翻了个面，顺水漂走了。" if catch_kind == Catch.SANDAL else "你在网边松钩，把影鳐放回了大河。"
+			return "你在网边松钩，把%s放回了大河。" % Catalog.ENTRIES[catch_kind].name
 		Outcome.EMPTY:
 			return "建国收回空钩，把剩下的面饵扣进小罐。"
 	return ""
@@ -245,6 +264,7 @@ func _outcome_text(by_player: bool) -> String:
 
 func _borrow_rod() -> void:
 	catch_kind = Catch.NONE
+	_catch_actor = null
 	_outcome = Outcome.OPEN
 	_enter(Stage.AIM)
 	_take_camera()
@@ -272,6 +292,8 @@ func _finish(outcome: Outcome, by_player: bool, announce: bool) -> void:
 	_may_borrow_again = by_player
 	if outcome == Outcome.DRIED:
 		_dry_shoe()
+	elif outcome == Outcome.EXAMINED and _is_table_fish():
+		_shore.stow_fish(_catch_actor as MeshInstance3D)
 	_enter(Stage.FINISHED)
 	if announce:
 		feedback.emit(_last_record)
@@ -288,6 +310,10 @@ func _dry_shoe() -> void:
 	shoe.position = Vector3(column * 0.22, 0.16 + layer * 0.08, column * -0.03)
 	shoe.rotation = Vector3(0, -0.60 + column * 0.12, PI)
 	_drying_count += 1
+
+
+func _is_table_fish() -> bool:
+	return catch_kind == Catch.CRUCIAN or catch_kind == Catch.CATFISH
 
 
 func _enter(next: Stage) -> void:
@@ -354,24 +380,33 @@ func _pose() -> void:
 		Stage.FINISHED:
 			hook = hand + Vector3(0.31, -0.43, -0.82)
 	_rod.pose(hand, hook, bend, slack, tilt)
-	_rod.cork.visible = stage != Stage.FINISHED
+	_rod.cork.visible = stage != Stage.LANDED and stage != Stage.FINISHED
 	$Moon.visible = catch_kind == Catch.RAY and stage == Stage.LANDED
-	$ShadowRay.visible = catch_kind == Catch.RAY and (stage == Stage.LANDED or (stage == Stage.FINISHED and _stage_time < 0.9))
-	if $ShadowRay.visible:
-		var release := clampf(_stage_time / 0.9, 0, 1) if stage == Stage.FINISHED else 0.0
-		$ShadowRay.position = landing + Vector3(0, 0.16 + sin(_time * 2.2) * 0.08 - release * 0.88, -release * 3.8)
-		$ShadowRay.rotation = Vector3(-0.12 - release * 0.13, -0.3 + sin(_time) * 0.12, sin(_time * 2) * 0.09)
-	$Sandal.visible = catch_kind == Catch.SANDAL and (stage == Stage.LANDED or (_outcome == Outcome.RELEASED and _stage_time < 1.0))
-	if $Sandal.visible:
-		if _outcome == Outcome.RELEASED:
-			$Sandal.position = landing.lerp(_target, clampf(_stage_time, 0.0, 1.0))
-		else:
-			$Sandal.position = hook
-			$Sandal.rotation = Vector3(-0.48, -0.60, sin(_time * 2.2) * 0.24)
-	$Net.position = landing - Vector3(0, 0.16, -0.25) if stage == Stage.LANDED else Vector3(-1.39, 0.10, 0.89)
+	var leaving := stage == Stage.FINISHED and _stage_time < 0.90 and _outcome in [Outcome.EXAMINED, Outcome.RELEASED]
+	_shore.display(_catch_actor if stage == Stage.LANDED or leaving else null, catch_kind,
+			landing, _stage_time, leaving, _outcome == Outcome.EXAMINED and _is_table_fish())
+	_pose_net(landing, leaving)
 	if stage == Stage.FINISHED and _minute >= 720:
-		_fisher.position = Vector3(-2.54, -0.24, 0.20)
 		_rod.pose(Vector3(-1.89, 0.10, 1.36), Vector3(-0.35, 0.10, 1.36), 0.30, 0.29, 0.0)
+
+
+func _pose_net(landing: Vector3, leaving: bool) -> void:
+	var net := $Net as MeshInstance3D
+	net.rotation = Vector3.ZERO
+	if stage != Stage.LANDED and not leaving:
+		net.position = Vector3(-1.39, 0.10, 0.89)
+		return
+	net.position = landing + Vector3(0, -0.16, 0.25)
+	var reach := smoothstep(0.05, 0.75, _stage_time)
+	if catch_kind == Catch.LANTERN_JELLY and leaving and _outcome == Outcome.EXAMINED:
+		net.position.y += 1.05 * sin(PI * reach)
+		net.rotation.z = -0.78 * sin(PI * reach)
+	elif catch_kind == Catch.CATFISH:
+		net.position.x += 0.17 * sin(_time * 3.8)
+		net.rotation.z = -0.36 * reach
+	elif catch_kind == Catch.PARASOL_CRAB:
+		net.position.x += 0.37 * reach
+		net.rotation.z = 0.42 * reach
 
 
 func _take_camera() -> void:

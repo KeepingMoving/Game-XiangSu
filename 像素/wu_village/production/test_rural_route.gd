@@ -38,7 +38,7 @@ func _run() -> void:
 	_check(game.world.find_children("LinenAndWashStone","Node3D",true,false).size() >= 2, "separate stone-washing porches")
 	_check(game.world.cane_prop.name == &"HarvestableGoldenCane" and game.world.cane_prop.visible,
 		"the marked gold cane starts visible")
-	await _click(0)
+	await _click(game._actions.find(&"start"))
 	if not _shots.is_empty():
 		for title: String in FARM_VIEWS:
 			var view: Vector4 = FARM_VIEWS[title]

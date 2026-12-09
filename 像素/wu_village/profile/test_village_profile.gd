@@ -79,6 +79,16 @@ func _test_reload(profile_script: GDScript, path: String) -> void:
 		"rule order is preserved and repeats, empty IDs, and snapshot mutations are ignored")
 	_check(reloaded.incidents == [&"E04"], "an incident is remembered once across instances")
 	_check(reloaded.endings == [&"left_village"], "an ending is remembered once across instances")
+	_check(not reloaded.market_pass and reloaded.vouchers == 0 and not reloaded.buy_market_pass(),
+			"an existing archive can start the village jobs without a ticket")
+	_check(reloaded.reward_village_job(&"west_field") and not reloaded.reward_village_job(&"west_field")
+			and not reloaded.reward_village_job(&"missing_job"), "only known completed jobs pay once")
+	var cashier = profile_script.new(path)
+	_check(cashier.vouchers == 1 and cashier.buy_market_pass() and not cashier.buy_market_pass(),
+			"earned vouchers reload and the first purchase spends exactly one")
+	var returning = profile_script.new(path)
+	_check(returning.market_pass and returning.vouchers == 0 and not returning.reward_village_job(&"west_field")
+			and returning.endings == reloaded.endings, "the pass, claimed job and previous archive survive relaunch")
 
 
 func _test_corrupt(profile_script: GDScript, path: String) -> void:

@@ -2,6 +2,7 @@
 
 | 状态 | 所有者与位置 | 输入、输出和维护入口 |
 |---|---|---|
+| Implemented | [南圩与通行规则](../像素/wu_village/first_day/districts)、[游客](../像素/wu_village/first_day/visitors) | 地图持有碰撞与分区，上午会话处理回村和柜台，档案保存已领奖委托及通票。游客自行走动与会面。 |
 | Implemented | [首日上午两段农活](../像素/wu_village/first_day) | 西田拥有红桩、转犁与田痕。北河拥有钓位、漂相、控钩进度和渔获归宿。右侧量表读取当竿状态，上午会话提供时钟、输入和回访。 |
 | Implemented | [正式村庄 0.7.0](../像素/wu_village/world/village.tscn)与[功能资产](../像素/wu_village/production) | 组合六处地标、田间和住宅实例、正式导航、站牌与农户动作。普通双端预设与默认入口共用。[资产与实拍](audits/WU_VILLAGE_PRODUCTION.md) |
 | Implemented | [街口组装、模型和正式 HUD](../像素/wu_village/art_review) | 使用独立场景和 street_review 导出特性；[可编辑源、脚本与运行资产映射](design/wu-village-v1.3/street-assets.md)。真人视觉验收另见[对照报告](audits/WU_VILLAGE_STREET_REVIEW.md)。 |

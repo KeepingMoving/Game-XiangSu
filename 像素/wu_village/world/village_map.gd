@@ -633,7 +633,7 @@ func _box(at: Vector3, size: Vector3, color: Color, basis := Basis.IDENTITY) -> 
 	_mesh.box(at, size, color, basis)
 
 
-func _collision(at: Vector3, size: Vector3, yaw := 0.0, pitch := 0.0) -> void:
+func _collision(at: Vector3, size: Vector3, yaw := 0.0, pitch := 0.0) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.position = at
 	body.rotation = Vector3(pitch, yaw, 0)
@@ -645,6 +645,7 @@ func _collision(at: Vector3, size: Vector3, yaw := 0.0, pitch := 0.0) -> void:
 	shape.shape = block
 	body.add_child(shape)
 	_geometry.add_child(body)
+	return body
 
 
 func _tint(color: Color, amount: float) -> Color:

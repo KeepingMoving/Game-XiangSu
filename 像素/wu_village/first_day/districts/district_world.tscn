@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://wu_village/first_day/districts/district_world.gd" id="1"]
+[ext_resource type="Shader" path="res://wu_village/first_day/districts/district_ground.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://wu_village/art_review/materials/mineral_grain.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="Earth"]
+shader = ExtResource("2")
+shader_parameter/mineral = ExtResource("3")
+
+[node name="Districts" type="Node3D"]
+script = ExtResource("1")
+terrain_material = SubResource("Earth")
+
+[node name="TicketCounter" type="Marker3D" parent="."]
+position = Vector3(4,0,40)
+
+[node name="DyeCounter" type="Marker3D" parent="."]
+position = Vector3(-7.1,0,61)
+
+[node name="TeaCounter" type="Marker3D" parent="."]
+position = Vector3(7.1,0,82)
