@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://wu_village/first_day/fishing/reel_gauge.gd" id="gauge"]
+[ext_resource type="Theme" path="res://wu_village/art_review/ui/street_theme.tres" id="theme"]
+
+[node name="ReelGauge" type="Control"]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.23
+anchor_bottom = 0.70
+offset_left = -148.0
+offset_right = -24.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("gauge")
+
+[node name="Frame" type="PanelContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"Dark"
+
+[node name="Title" type="Label" parent="."]
+anchor_right = 1.0
+offset_top = 9.0
+offset_bottom = 37.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.91, 0.72, 1)
+text = "收线"
+horizontal_alignment = 1
+
+[node name="Lane" type="ColorRect" parent="."]
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 75.0
+offset_bottom = -61.0
+mouse_filter = 2
+color = Color(0.11, 0.18, 0.19, 1)
+
+[node name="Spine" type="ColorRect" parent="Lane"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = 1.0
+mouse_filter = 2
+color = Color(0.34, 0.46, 0.43, 1)
+
+[node name="TargetBand" type="ColorRect" parent="Lane"]
+anchor_right = 1.0
+offset_bottom = 52.0
+mouse_filter = 2
+color = Color(0.40, 0.69, 0.60, 1)
+
+[node name="TopEdge" type="ColorRect" parent="Lane/TargetBand"]
+anchor_right = 1.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(0.78, 1, 0.86, 1)
+
+[node name="BottomEdge" type="ColorRect" parent="Lane/TargetBand"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+mouse_filter = 2
+color = Color(0.78, 1, 0.86, 1)
+
+[node name="Hook" type="Node2D" parent="Lane"]
+
+[node name="Outline" type="Line2D" parent="Lane/Hook"]
+points = PackedVector2Array(4, -13, 4, 0, 2, 5, -2, 7, -6, 6, -9, 2, -9, -4, -6, -1)
+width = 7.0
+default_color = Color(0.15, 0.19, 0.19, 1)
+joint_mode = 1
+antialiased = true
+
+[node name="Metal" type="Line2D" parent="Lane/Hook"]
+points = PackedVector2Array(4, -13, 4, 0, 2, 5, -2, 7, -6, 6, -9, 2, -9, -4, -6, -1)
+width = 3.4
+default_color = Color(1.0, 0.97, 0.83, 1)
+joint_mode = 1
+antialiased = true
+
+[node name="Pointer" type="Polygon2D" parent="Lane/Hook"]
+polygon = PackedVector2Array(-32, -5, -21, 0, -32, 5)
+color = Color(1.0, 0.9, 0.62, 1)
+
+[node name="ProgressLane" type="ColorRect" parent="."]
+anchor_bottom = 1.0
+offset_left = 90.0
+offset_top = 52.0
+offset_right = 103.0
+offset_bottom = -61.0
+mouse_filter = 2
+color = Color(0.20, 0.22, 0.20, 1)
+
+[node name="Fill" type="ColorRect" parent="ProgressLane"]
+anchor_right = 1.0
+mouse_filter = 2
+color = Color(0.97, 0.76, 0.38, 1)
+
+[node name="HookLabel" type="Label" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = 77.0
+offset_top = -60.0
+offset_bottom = -38.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.82, 0.94, 0.85, 1)
+text = "钩位"
+horizontal_alignment = 1
+
+[node name="FillLabel" type="Label" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 75.0
+offset_right = 116.0
+offset_top = -60.0
+offset_bottom = -38.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.99, 0.88, 0.60, 1)
+text = "进度"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -39.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1.0, 0.96, 0.85, 1)
+text = "收紧  0%"
+horizontal_alignment = 1

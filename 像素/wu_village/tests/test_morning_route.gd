@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Entry = preload("res://wu_village/first_day/production_game.gd")
+const Fishing = preload("res://wu_village/first_day/fishing/fishing.gd")
 
 var game: Entry
 var failed := 0
@@ -30,7 +31,9 @@ func _run() -> void:
 		quit(1)
 		return
 	var field = game.morning.field
-	var pond = game.morning.pond
+	var river := game.morning.pond as Fishing
+	_check(not game.world.get_node("NorthernHills").visible and not game.world.get_node("FarHouses/Roofline").visible,
+			"classic northern scenery does not obstruct the morning river")
 	await _walk(Vector3(-15.7, 0, 0))
 	await _walk(field.waypoint())
 	_face(field.global_position + Vector3(-6, 0, -1))
@@ -50,27 +53,78 @@ func _run() -> void:
 	await _walk(Vector3(-15.1, 0, -20.0))
 	await _walk(Vector3(-14.95, 0, -22.05))
 	await _walk(Vector3(-12.7, 0, -22.02))
-	await _walk(pond.get_node("BorrowRod").global_position)
+	await _walk(river.get_node("BorrowRod").global_position)
+	_face(river.get_node("MoonWater").global_position)
+	await _frames(8)
+	await _shot("03-river-bank")
 	await _act()
-	await _walk(pond.get_node("MoonCast").global_position)
-	_face(pond.get_node("MoonWater").global_position)
+	await _walk(river.get_node("MoonCast").global_position)
+	_face(river.get_node("MoonWater").global_position)
 	await _act()
-	await _frames(110)
-	_check(pond.get_node("ShadowRay").visible, "cast from the real moon station")
-	await _act()
-	await _shot("03-moon-line")
-	await _walk(pond.get_node("ReleaseStone").global_position)
-	_face(pond.get_node("MoonWater").global_position)
+	for frame in 260:
+		if river.is_reeling():
+			break
+		await physics_frame
+	var gauge: Control = game.hud.get("reel_gauge") as Control
+	if not river.is_reeling() or not is_instance_valid(gauge):
+		_check(false, "casting from the reachable bank starts the reeling challenge")
+		game.queue_free()
+		await _frames(5)
+		quit(1)
+		return
+	await _frames(2)
+	var view := root.get_visible_rect().size
+	var bounds := gauge.get_global_rect()
+	_check(gauge.is_visible_in_tree() and bounds.get_center().x > view.x * 0.5
+			and Rect2(Vector2.ZERO, view).encloses(bounds), "reel gauge fits the right side")
+	_check(river.catch_kind == Fishing.Catch.NONE and not river.get_node("ShadowRay").visible
+			and not river.get_node("Sandal").visible, "nothing identifies the catch at the bite")
+	var start_hook := float(river.reel_state()["hook"])
+	_hold_hook(true)
+	await _frames(11)
+	_check(float(river.reel_state()["hook"]) > start_hook, "held action lifts the hook")
+	game._guide()
+	var frozen := river.reel_state().duplicate()
+	await _frames(12)
+	_check(frozen == river.reel_state() and not gauge.is_visible_in_tree(), "guide freezes fishing and hides gauge")
+	_hold_hook(false)
+	await _click(&"back")
+	await _frames(16)
+	_check(float(river.reel_state()["hook"]) < float(frozen["hook"]), "released action lets the hook sink")
+	await _shot("04-river-reel")
+	var held := false
+	for frame in 1200:
+		if not river.is_reeling():
+			break
+		var values := river.reel_state()
+		var lift := float(values["hook"]) < float(values["center"])
+		if lift != held:
+			_hold_hook(lift, true)
+			held = lift
+		await physics_frame
+	if held:
+		_hold_hook(false, true)
+	await _frames(3)
+	_check(river.stage == Fishing.Stage.LANDED and not gauge.is_visible_in_tree()
+			and river.catch_kind != Fishing.Catch.NONE, "real held inputs land and reveal this catch")
+	_check(river.get_node("ShadowRay").visible or river.get_node("Sandal").visible, "landed catch appears in the scene")
+	await _shot("05-river-reveal")
+	await _frames(30)
 	await _act(true)
-	await _frames(45)
-	_check(pond.is_finished() and pond.result_text().contains("亲手放"), "change banks and release the ray")
+	await _frames(90)
+	_check(river.is_finished() and river.player_finished, "player decides the landed catch's fate")
 	_check(game.state.cash == 30 and game.morning.record().contains("齐垄"), "one morning and two legible outcomes")
 	game._guide()
 	var paused := game.state.elapsed
 	await _frames(12)
 	_check(game.state.elapsed == paused and game.mode == game.Mode.GUIDE, "records pause the clock")
-	await _shot("04-record")
+	await _shot("06-record")
 	await _click(&"back")
+	var first_catch := river.result_text()
+	await _walk(river.get_node("BorrowRod").global_position)
+	await _act(true)
+	_check(river.is_finished() and river.is_angling() and river.result_text() == first_catch,
+			"the same morning offers a second rod while keeping the first result")
 	game._pause()
 	await _click(&"ask_retry")
 	await _click(&"retry")
@@ -80,13 +134,15 @@ func _run() -> void:
 	_check(game.morning.field.result_text().contains("半垄"), "10:00 without a visitor")
 	game.state.elapsed = 359.99
 	await _frames(3)
-	_check(game.morning.pond.result_text().contains("建国捞"), "11:00 without a visitor")
+	_check(game.morning.pond.is_finished() and game.morning.pond.result_text().contains("建国"), "11:00 without a visitor")
 	game._pause()
 	await _click(&"ask_title")
 	await _click(&"menu")
 	_check(not game.morning and game.mode == game.Mode.TITLE, "return to ordinary cover")
 	await _click(&"start")
 	_check(not game.morning and game.state.minute() == 960, "ordinary 16:00 entry still opens")
+	_check(game.world.get_node("NorthernHills").visible and game.world.get_node("FarHouses/Roofline").visible,
+			"switching to afternoon restores its northern hills and houses")
 	game._title()
 	await _frames(8)
 	game.queue_free()
@@ -151,6 +207,19 @@ func _walk(at: Vector3) -> void:
 		_key(KEY_W, false)
 	await _frames(14)
 	_check(distance < 0.45, "walk to %s (remaining %.2f)" % [at, distance])
+
+
+func _hold_hook(down: bool, mouse := false) -> void:
+	if mobile:
+		_touch(game.hud.touches._center(&"interact"), down)
+	elif mouse:
+		var button := InputEventMouseButton.new()
+		button.button_index = MOUSE_BUTTON_LEFT
+		button.pressed = down
+		button.position = root.get_visible_rect().get_center()
+		root.push_input(button, true)
+	else:
+		_key(KEY_E, down)
 
 
 func _face(at: Vector3) -> void:

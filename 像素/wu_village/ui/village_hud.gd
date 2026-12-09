@@ -13,9 +13,12 @@ const Errands = preload("res://wu_village/errands/village_errands.gd")
 const Minimap = preload("res://wu_village/ui/village_minimap.gd")
 const Caption = preload("res://wu_village/ui/broadcast_caption.gd")
 const Guidance = preload("res://wu_village/session/village_guidance.gd")
+const ReelGauge = preload("res://wu_village/first_day/fishing/reel_gauge.gd")
+const ReelGaugeScene = preload("res://wu_village/first_day/fishing/reel_gauge.tscn")
 
 var overlay: Control
 var touches: Touch
+var reel_gauge: ReelGauge
 var _hud: Control
 var _objective: Label
 var _help: Label
@@ -201,6 +204,8 @@ func _build_hud() -> void:
 
 func _layout_mobile_hud(padding: Vector4) -> void:
 	_safe_padding = padding
+	if reel_gauge:
+		reel_gauge.set_safe_padding(padding)
 	var area := Rect2(-210, 22 + padding.y, 420, 0) if _street else Rect2(-228, 102 + padding.y, 456, 0)
 	_place(broadcast, Vector2(0.5, 0), area)
 	if _street:
@@ -226,6 +231,7 @@ func configure_navigation(bounds: Rect2, roads: Array[Rect2], roofs: Array[Rect2
 
 func update_navigation(position: Vector3, facing: Vector3, destination: StringName,
 		anchor: Vector3, can_interact: bool, show_world: bool, display_name := "") -> void:
+	show_world = show_world and not (reel_gauge and reel_gauge.visible)
 	_minimap.visible = show_world
 	var place_name := display_name if not display_name.is_empty() else String(Guidance.NAMES.get(destination, ""))
 	_destination.visible = show_world and not place_name.is_empty()
@@ -331,31 +337,44 @@ func refresh(state: RULES, aim: String, chasing: String, show_world: bool, desti
 
 
 func refresh_morning(minute: int, objective_text: String, aim: String, secondary: String,
-		walking: bool, finished: bool) -> void:
+		walking: bool, finished: bool, reel: Dictionary = {}) -> void:
 	_set_morning_layout(true)
+	var reeling := not reel.is_empty()
+	if reeling and not reel_gauge:
+		reel_gauge = ReelGaugeScene.instantiate() as ReelGauge
+		_hud.add_child(reel_gauge)
+		reel_gauge.set_safe_padding(_safe_padding)
+	if reel_gauge:
+		reel_gauge.visible = reeling
+		if reeling:
+			reel_gauge.display(reel)
 	_clock.text = "%02d:%02d" % [floori(minute / 60.0), minute % 60]
 	_money.text = "¥30"
 	_objective.text = "首日上午" if not finished else "上午收工"
 	_help.text = objective_text
 	var keys := PackedStringArray()
-	if not aim.is_empty():
+	if reeling:
+		keys.append("E / 鼠标左键   按住升钩，松开降钩")
+	elif not aim.is_empty():
 		keys.append("E  " + aim)
 	if not secondary.is_empty():
 		keys.append("F  " + secondary)
 	_prompt.text = "       ".join(keys)
 	_prompt_frame.visible = walking and not _mobile and not keys.is_empty()
-	_reticle.visible = walking and not finished
+	_reticle.visible = walking and not finished and not reeling
 	_reticle.color = Color("#ffedc5b5") if keys.is_empty() else Style.GOLD
 	if touches:
 		touches.visible = walking
-		touches.has_target = not aim.is_empty()
-		touches.set_morning_actions(true, aim, secondary)
+		touches.has_target = reeling or not aim.is_empty()
+		touches.set_morning_actions(true, "控钩" if reeling else aim, secondary, reeling)
 
 
 func _set_morning_layout(enabled: bool) -> void:
 	if _morning_layout == enabled:
 		return
 	_morning_layout = enabled
+	if not enabled and reel_gauge:
+		reel_gauge.hide()
 	if _street:
 		_street.get_node("%AttentionCard").visible = not enabled
 		_street.get_node("%Inventory").visible = not enabled

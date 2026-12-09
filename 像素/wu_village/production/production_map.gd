@@ -8,6 +8,9 @@ var _afternoon_sky: Sky
 
 
 func set_morning_sky(sky: Sky) -> void:
+	# The morning channel occupies the footprint of the classic northern backdrop.
+	$NorthernHills.visible = sky == null
+	$FarHouses/Roofline.visible = sky == null
 	if sky:
 		_afternoon_sky = _environment.sky
 		_environment.sky = sky

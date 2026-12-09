@@ -76,7 +76,7 @@ func tick_activity(delta: float, minute: int, at: Vector3) -> void:
 		_turn_time += delta
 		if _turn_time >= turn_duration:
 			_finish(true)
-			feedback.emit("外半垄也翻齐了！大爷按下豆种。沿鱼篓下的北岔去塘岸。")
+			feedback.emit("外半垄也翻齐了！大爷按下豆种。“沿北岔一直走，建国在大河边等漂呢。”")
 	_elapsed = fmod(_elapsed + delta, 3600.0)
 	_pose(delta, at)
 

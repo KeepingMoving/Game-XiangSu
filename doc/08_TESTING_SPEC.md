@@ -1,6 +1,6 @@
 # 08 · 测试与验证
 
-首日上午用正式标题开局，运行 `res://wu_village/tests/test_morning_route.gd`，分别使用键鼠及 `-- --touch-preview`。测试会从村口走进西田，绕开原有矮墙从北屋之间走到塘岸，投竿、换位、收线、查看记录，再重开检验无人收场；另运行 `first_day/plow/test_plow.gd` 和 `first_day/fishing/test_fishing.gd`（相对 `res://wu_village/`）覆盖误判、两种落点与截止时刻。正常发行资源通过 `test_production_pack.gd` 从导出后回读。
+首日上午用正式标题开局，运行 `res://wu_village/tests/test_morning_route.gd`，分别使用键鼠及 `-- --touch-preview`。路线从村口步行到西田，再穿北巷走到河岸，实际抛竿、持续控钩、开关指南、起鱼和处置渔获。传入 `--shots=<目录>` 可用图形进程保存岸边、控钩、揭晓和记录画面。另运行 `first_day/plow/test_plow.gd` 和 `first_day/fishing/test_fishing.gd`（相对 `res://wu_village/`）覆盖失手、重抛、同站位不同渔获、收摊与回访。普通预设用 `test_production_pack.gd` 从成品回读。
 
 正式首页和全程离村使用 `test_boot_route.gd`，覆盖首焦、按钮可达、档案返回与安全退出。设置调节后须保留原控件焦点。结算的滚动正文、危险确认、横屏触控和正常包入口的操作见[界面验收](audits/WU_VILLAGE_FIELD_GUIDE_UI.md)。
 

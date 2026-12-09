@@ -15,6 +15,7 @@ var has_target := false
 var _padding := Vector4.ZERO
 var _street_skin: RefCounted
 var _morning := false
+var _reeling := false
 var _primary_text := ""
 var _secondary_text := ""
 
@@ -67,10 +68,11 @@ func center() -> Vector2:
 	return Vector2(111 + _padding.x, size.y - 108 - _padding.w)
 
 
-func set_morning_actions(enabled: bool, primary := "", secondary := "") -> void:
-	if _morning == enabled and _primary_text == primary and _secondary_text == secondary:
+func set_morning_actions(enabled: bool, primary := "", secondary := "", reeling := false) -> void:
+	if _morning == enabled and _primary_text == primary and _secondary_text == secondary and _reeling == reeling:
 		return
 	_morning = enabled
+	_reeling = reeling
 	_primary_text = primary
 	_secondary_text = secondary
 	queue_redraw()
@@ -81,6 +83,8 @@ func action_circles() -> Array[StringName]:
 
 
 func action_visible(action: StringName) -> bool:
+	if _reeling and action in [&"jump", &"sprint"]:
+		return false
 	if _morning and action == &"interact":
 		return not _primary_text.is_empty()
 	if action == &"secondary":
