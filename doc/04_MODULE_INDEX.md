@@ -19,9 +19,13 @@
 | Implemented | [Session](../像素/wu_village/morning/session.gd) · [数据说明](05_DATA_SCHEMA.md) | 纯规则、存档提交与只读视图。 |
 | Implemented | [Coil](../像素/wu_village/morning/coil.tscn) · [参数](../像素/wu_village/morning/coil_settings.tres) | 三档运动、圈内停稳与复位。门和槐树在同目录。 |
 | Implemented | [HUD](../像素/wu_village/ui/hud.tscn) · [角色](../像素/wu_village/actors/grandpa.gd) · [声音](../像素/wu_village/audio/soundscape.gd) | 意图与表现，读取已提交结果。 |
-| Implemented | [游戏回归](../tools/test_morning.ps1) · [Windows 预设](../像素/export_presets.cfg) | 十二组场景、数据与规则测试，正式导出不包含测试脚本。 |
+| Implemented | [游戏回归](../tools/test_morning.ps1) · [Windows 预设](../像素/export_presets.cfg) | 十六组场景、数据与规则测试，正式导出不包含测试脚本。 |
 
 ## 老槐庄到访
 
 - [首页与加载](../像素/wu_village/arrival/arrival.gd)持有标题页输入，`transition_seconds` 决定过场最短时间。
 - [街道组装](../像素/wu_village/world/landscape/hamlet.gd)按[台账摘录](../像素/wu_village/world/old_hamlet.json)放置门牌和碰撞。[村郊](../像素/wu_village/world/landscape/countryside.gd)负责田地、码头与树丛。
+
+## 乡村票据
+
+[Paper](../像素/wu_village/ui/paper.gd)组织票据控件、焦点和字号。[色板](../像素/wu_village/ui/press_inks.gd)、[票底](../像素/wu_village/ui/ticket_stock.gd)和[像素图章](../像素/wu_village/ui/village_marks.gd)只绘制。HUD 物品条与[双页账本](../像素/wu_village/ui/ledger.gd)共用 items 和[图标](../像素/wu_village/ui/item_icon.gd)。

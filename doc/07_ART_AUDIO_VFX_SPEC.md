@@ -31,3 +31,7 @@
 1. 安装 openpyxl 和 Pillow 后执行 `python tools/extract_old_hamlet.py --check`，去掉 `--check` 可[重建](../tools/extract_old_hamlet.py)台账和道路遮罩。图册第二页主路按米格转录，台账门点贴角时向内收至能放门框的位置，保留原始列。
 2. Blender 5.1.2 执行 `blender -b -t 4 --factory-startup --python-exit-code 1 -P tools/bake_old_hamlet.py -- <外部工作目录>`。[原创建模代码](../tools/bake_old_hamlet.py)保留按地址和顶点组编辑的 BLEND，核验后生成[运行模型](../像素/wu_village/world/houses/old_hamlet.glb)。Godot 使用线性顶点色，门牌另用 Label3D，主体占地使用简单碰撞。Blender 坐标为 Godot 的 (X,−Z,Y)。重烘后重新导入并跑村道测试。
 3. [首页原图](../像素/wu_village/arrival/morning.png)由 ImageGen 为本轮生成。构图提示为 16:9 无字体素乡村晨光，左侧深绿树荫留标题，右侧橘白虎斑在砖墙上看蝴蝶，红缎槐树、灰瓦红砖、蓝棚自行车。标题、花粉、行走猫和[像素图标](../像素/wu_village/ui/village_marks.gd)独立绘制。此图仅用于首页。
+
+## 票据版
+
+保留橘猫首页底图与原角色。用 [Noto Serif SC 字体许可](../像素/wu_village/arrival/OFL-NotoSerifSC.txt)对应的可变字体执行 `python tools/bake_ticket_title.py <NotoSerifSC.ttf>`。[脚本](../tools/bake_ticket_title.py)核对输入哈希并只生成 900 字重的「吴家村」。黑体正文仍按上述脚本更新。阶梯纸角、局部纤维和梯田日出由原生控件绘制，文字不烘进图片。可调标题字体见 Arrival 的 title_font。

@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-13 · 吴家村乡村票据版
+
+- [restyle-wu-village-v24-ui](openspec/changes/restyle-wu-village-v24-ui/proposal.md) 改为进村票菜单、单张回执、跟随物体的提示和只读物资账。修正键鼠接管和切分类丢失选择。沿用 v2.4 晨练与进度。[验收](doc/audits/WU_VILLAGE_V24_PRINT_UI.md)。
+
 ## 2026-12-13 · 老槐庄到访
 
 - [enhance-wu-village-v24-arrival](openspec/changes/enhance-wu-village-v24-arrival/proposal.md) 新增标题、操作指南和异步进村动画，重排对白、任务、两档进度与收据。接入 B001–056 外观、道路和植被，修复贴墙镜头、货车压路和灯笼遮牌。[验收与余项](doc/audits/WU_VILLAGE_V24_ARRIVAL.md)。

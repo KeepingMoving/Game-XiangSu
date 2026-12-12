@@ -23,7 +23,7 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 本阶段采用 Godot 自身解析器与 ResourceLoader、PowerShell 回归夹具和 [GitHub Actions](../.github/workflows/validate.yml)。同一引擎步骤的时限涵盖进程和管道读取，非零退出或 stderr 中的引擎错误会使检查失败。关闭 stderr 的工程在临时目录生成诊断副本并重新导入，源工程的配置和用户覆盖保留原样。大型工程使用此模式时应预留一份源文件和导入缓存的空间。CI 在 Ubuntu 上校验官方引擎压缩包的 SHA-256，执行相同脚本，并要求导入后工作树可复现。工程缺入口的限制单独在日志和[审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)中披露。
 
-[晨练回归](../tools/test_morning.ps1)在严格导入后逐个启动十二组无窗口 SceneTree 测试，用固定 60 Hz、退出码、脚本错误及泄漏日志判定。覆盖内容、规则、存读、角色、声音、景物、移动、界面、停稳及[主场景闭环](../像素/wu_village/world/tests/test_morning_loop.gd)。场景用例输入按键并跳过部分路程，用临时进度和重建场景测恢复。实机须另从导出包移动、退出进程及重进。
+[晨练回归](../tools/test_morning.ps1)在严格导入后逐个启动十六组无窗口 SceneTree 测试，用固定 60 Hz、退出码、脚本错误及泄漏日志判定。覆盖内容、规则、存读、角色、声音、景物、移动、界面、停稳及[主场景闭环](../像素/wu_village/world/tests/test_morning_loop.gd)。场景用例输入按键并跳过部分路程，用临时进度和重建场景测恢复。实机须另从导出包移动、退出进程及重进。
 
 ## Windows 桌面导出
 
@@ -36,3 +36,5 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 附上引擎、造化与字体许可。用隔离进度从普通 EXE 启动，不给正式进度灌测试数据。[A01–A15 证据对照](audits/WU_VILLAGE_V24_MORNING.md) · [开发机测量](09_PERFORMANCE_SPEC.md)。
 
 [界面测试](../像素/wu_village/ui/tests/test_paper.gd)验证焦点和确认。[村道测试](../像素/wu_village/world/tests/test_hamlet.gd)按实际碰撞和铺装查四邻接通路。主场景回归每次从操作页返回、重复确认进村，检查过场入框和唯一实例。固定帧循环主动让出后台加载时间。不要用极短的强制退出帧数判断加载中的资源错误。
+
+[首页](../像素/wu_village/arrival/tests/test_tickets.gd)测动画期间点选与固定热区。[票面](../像素/wu_village/ui/tests/test_imprint.gd)测鼠标微移接管和静止指针。[回执](../像素/wu_village/ui/tests/test_receipt.gd)测八项、长句、滚动与重复提交。[物资账](../像素/wu_village/ui/tests/test_ledger.gd)测空包、三件物资、切分类及跨档刷新。主线回归还验证开账停步、对话提示投影、读档后物品与数量。

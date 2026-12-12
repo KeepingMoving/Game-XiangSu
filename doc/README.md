@@ -4,6 +4,8 @@
 
 本分支的设计依据见[《欢迎来到吴家村》v2.4 原件与校验值](design/wu-village-v2.4/README.md) · [设计全稿](design/wu-village-v2.4/吴家村_AI协作设计全稿_v2.4.md) · [全境图册](design/wu-village-v2.4/吴家村_全境图册与GDD_v2.4%20%281%29.pdf) · [建筑与游线台账](design/wu-village-v2.4/吴家村_建筑与游线台账_v2.4.xlsx)。
 
+**乡村票据版**　[界面设计参考](design/wu-village-v2.4/吴家村_体素游戏UI设计与提示词.md) · [操作](06_UI_UX_SPEC.md) · [验收记录](audits/WU_VILLAGE_V24_PRINT_UI.md)
+
 **老槐庄到访**　[主页与建筑验收](audits/WU_VILLAGE_V24_ARRIVAL.md) · [建模与界面来源](07_ART_AUDIO_VFX_SPEC.md) · **先看村口晨练**　[按键与菜单](06_UI_UX_SPEC.md) · [Windows 实测](audits/WU_VILLAGE_V24_MORNING.md) ·　[首切审阅稿](superpowers/specs/2026-12-12-add-wu-village-v24-morning-design.md) · [需求与里程碑](design/wu-village-v2.4/coverage.md) · [验收场景](../openspec/changes/add-wu-village-v24-morning/specs/village-morning/spec.md) · [实施计划](superpowers/plans/2026-12-12-add-wu-village-v24-morning.md)
 
 | 文件 | 查阅内容 |

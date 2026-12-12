@@ -1,5 +1,9 @@
 # 11 · 开发交接
 
+## 2026-12-13 · 乡村票据版
+
+`feat/wu-village-v24` 功能提交 `a322ab2e8c9ca88bc4b4f55432109ff8a635f5c8`，OpenSpec [restyle-wu-village-v24-ui](../openspec/changes/restyle-wu-village-v24-ui/proposal.md)。用 Godot 4.7.2 导入 像素/project.godot，F5 选走进村子或选择进度。街上 Tab 看账，谈话 Tab 换说法。已测 11 场景、83 资源、16 组回归及 Windows 导出包重进、交差与另开新档。详见[验收与限制](audits/WU_VILLAGE_V24_PRINT_UI.md)。存档沿用原格式。待新玩家核对选项层级、物资图标和窄屏阅读，再同步归档。回退功能提交可恢复上版界面。
+
 ## 2026-12-13 · 老槐庄到访
 
 在 `feat/wu-village-v24` 检出 `61e37516cd2f00edbdc2d01459731ae7ff83b563` 或后续交接提交。`enhance-wu-village-v24-arrival` 的[提案](../openspec/changes/enhance-wu-village-v24-arrival/proposal.md)、[任务](../openspec/changes/enhance-wu-village-v24-arrival/tasks.md)和[验收](audits/WU_VILLAGE_V24_ARRIVAL.md)互引。Godot 4.7.2 打开 `像素/project.godot` 按 F5，或运行 Windows 的吴家村.exe。先走进村子，有档先选位置。已测 11 场景、74 资源、12 组回归、两档重启及交差。先约玩家观察下车、手摇、找路，视觉和手感确认后再归档。下一步优先让第一栋室内有可验证的进出与发现。回退功能提交可恢复旧入口，无需迁移存档。
