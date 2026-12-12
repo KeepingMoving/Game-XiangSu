@@ -40,4 +40,4 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 主场景按 F5。另从项目根运行 `& $env:GODOT_BIN --headless --path ./像素 --export-release "Windows Desktop" "$out/WuVillage.exe"`。将输出目录设在仓库外，配套同版本导出模板。保留同名 PCK。在无工程源文件的目录运行 EXE，按[操作说明](06_UI_UX_SPEC.md)完成一次，再从奖状直接结束、重开、退出重进。切换焦点确认松键和面板恢复。当前无存档。
 
-外部自动走读仅用于隔离的测试副本。在其 project.godot 或 EXE 同级放临时 override.cfg，写入 `[autoload]` 段和 `PlayRoute="绝对路径/tools/test_morning_route.gd"`。设环境变量 MORNING_QA_DIR 为已建证据目录，MORNING_QA_MODE 取 safe、caught 或 bench。启动普通主场景。[驱动](../tools/test_morning_route.gd)从输入事件按键、移动视角和点击，不设置玩家坐标、巡逻进度或奖励。只在副本用这个覆盖文件，不随包发放。确认 route.log 末尾的 PASS 与包内六张表散列，另查引擎输出、界面、重开和退出。bench 不用固定帧率，详见[性能](09_PERFORMANCE_SPEC.md)。场景边界测试可摆放对象，证据须与全程步行分列。
+外部自动走读仅用于隔离的测试副本。在其 project.godot 或 EXE 同级放临时 override.cfg，写入 `[autoload]` 段和 `PlayRoute="绝对路径/tools/test_morning_route.gd"`。设环境变量 MORNING_QA_DIR 为已建证据目录，MORNING_QA_MODE 取 skip（问价直接结束）、safe、caught 或 bench。启动普通主场景。[驱动](../tools/test_morning_route.gd)从输入事件按键、移动视角和点击，不设置玩家坐标、巡逻进度或奖励。只在副本用这个覆盖文件，不随包发放。确认 route.log 末尾的 PASS 与包内六张表散列，另查引擎输出、界面、重开和退出。bench 不用固定帧率，详见[性能](09_PERFORMANCE_SPEC.md)。场景边界测试可摆放对象，证据须与全程步行分列。

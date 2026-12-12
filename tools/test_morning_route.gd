@@ -9,6 +9,7 @@ var mode := OS.get_environment("MORNING_QA_MODE")
 var video := DisplayServer.get_name() != "headless"
 var bench := mode == "bench"
 var safe := mode == "safe"
+var skip_bin := mode == "skip"
 var start_us := 0
 var last_us := 0
 var sample := -1
@@ -196,10 +197,13 @@ func route() -> void:
 		return
 	await shot("03-talk")
 	await wait_until(69)
-	await click_answer()
+	if skip_bin:
+		await tap(KEY_3)
+	else:
+		await click_answer()
 	await frames(16)
 	await tap(KEY_SPACE)
-	if not require(game.state.affinity == 15,"reply"):
+	if not require(game.state.affinity == (11 if skip_bin else 15),"reply"):
 		return
 	await walk(2.2,4.5)
 	await face(0,5)
@@ -225,9 +229,13 @@ func route() -> void:
 	await shot("07-return")
 	await wait_until(103)
 	await tap(KEY_E)
-	if not require(game.hud.page == "award" and game.state.affinity == 35,"hand in"):
+	if not require(game.hud.page == "award" and game.state.affinity == (31 if skip_bin else 35),"hand in"):
 		return
 	await shot("08-award")
+	if skip_bin:
+		await tap(KEY_2)
+		await finish()
+		return
 	await wait_until(115)
 	await tap(KEY_1)
 	await frames(20)
@@ -277,8 +285,11 @@ func route() -> void:
 		return
 	await tap(KEY_TAB)
 	await tap(KEY_2)
+	await finish()
+
+func finish() -> void:
 	await frames(16)
-	if not require(game.hud.page == "summary", "summary"):
+	if not require(game.hud.page == "summary" and (not skip_bin or game.state.bin == "untouched"), "summary"):
 		return
 	await shot("11-summary")
 	await wait_until(174)

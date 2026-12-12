@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-12 · 吴大爷的晨练 0.1.0
+
+- 新增用户确认的 Windows 第三人称体素试玩。牌坊进村、三种接话、首抽装袋、送回钢卷、交差、冰棍赠礼、观察转身、可选翻桶、结算和重玩均可从默认入口操作。
+- 新增可调目录资源、六份 JSON、体素环境、玩家和吴大爷、程序音效、界面与 Windows x64 导出预设。交差后可结束，不保存进度。
+- 修正垫边碰撞、连按误选、交互遮挡、摄像机倾斜和翻桶中止。严格主入口检查及八组回归接入 CI，保留空工程夹具与造化。本机 [验收和限制](doc/audits/WU_VILLAGE_MORNING.md) · [add-wu-village-morning](openspec/changes/add-wu-village-morning/proposal.md)。
+
 ## 2026-12-12 · 吴家村 v4.1 资料与首次试玩提案
 
 - 从通用工程基线归档[三份原件](doc/design/wu-village-v4.1/README.md)，整理[五个里程碑与八区要求](doc/design/wu-village-v4.1/coverage.md)及正文和样例的差异。
