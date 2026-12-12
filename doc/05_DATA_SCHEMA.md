@@ -20,3 +20,5 @@
 - [会话](../像素/wu_village/morning/session.gd)只在存储成功后替换状态、发出信号。背包、口碑、好感、首签种子、旗标、对话节点、选中措辞、待显示答复与收据在同一提交中写入。仅切换措辞不记账。读取回复时不重新执行动作。
 - [进度存储](../像素/wu_village/morning/progress_store.gd)使用 `user://wu_village_v24/morning/slot0.sav` 与 `slot1.sav`。首行 `WU_MORNING/1`，次行 SHA-256，随后是 Godot 内置值编码的快照，禁用对象反序列化。先写同目录 `.pending`，回读校验，再保留上一份可读快照 `.bak`，最后重命名。中断后不直接采用临时文件。主档损坏时回退至有效备份并告知玩家；无法恢复或版本未知时保留文件并拒绝覆盖。试作版本无旧档迁移，后续破坏性变更须先评估 D 类兼容及回退。
 - 从仓库根用 `& $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/morning/tests/test_store.gd` 测试两进度位、退出恢复、写入及替换故障。相同入口的 [test_content](../像素/wu_village/morning/tests/test_content.gd) 覆盖数据拒绝路径，[test_quest](../像素/wu_village/morning/tests/test_quest.gd) 覆盖六种顺序、全部原句与改写、奖励、回访和错误事件。
+
+老槐庄沿用上述格式，地面位置上限按 [P1 边界](../像素/wu_village/world/landscape/p1_bounds.gd)取 112 米。若旧落点在新增建筑内或超出范围，安全落地到广场。导出显式包含 `wu_village/world/old_hamlet.json`。

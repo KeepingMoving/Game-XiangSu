@@ -25,3 +25,9 @@
 本分支新作的模型、颜色和动作保留为 [街段生成脚本](../像素/wu_village/world/street.gd)、[庭院](../像素/wu_village/world/landscape/courtyard.gd)、[地表着色器](../像素/wu_village/world/landscape/paving.gdshader)、[旅客](../像素/wu_village/actors/traveler.gd)、[吴大爷](../像素/wu_village/actors/grandpa.gd)、[猫](../像素/wu_village/actors/cat.gd)及[机械](../像素/wu_village/morning/workshop.gd)。场景加载时由几何、固定种子和分件关节构建。Inspector 调整日照、雾和种子，真实镜头复核纱门、猫爪、把手、白圈和收据。没有从旧游戏导入场景或角色。
 
 [字体子集脚本](../tools/bake_morning_font.py)以 [Noto Sans SC](https://github.com/google/fonts/tree/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc) 的可变字体为输入，校验上游 SHA-256，使用 fontTools 4.59.2 实例化 550 字重。新增中文后在根目录运行 `python tools/bake_morning_font.py <原始ttf路径>` 再导入。随包附带 [SIL OFL](../像素/wu_village/ui/OFL.txt)。
+
+## 老槐庄建筑与首页
+
+1. 安装 openpyxl 和 Pillow 后执行 `python tools/extract_old_hamlet.py --check`，去掉 `--check` 可[重建](../tools/extract_old_hamlet.py)台账和道路遮罩。图册第二页主路按米格转录，台账门点贴角时向内收至能放门框的位置，保留原始列。
+2. Blender 5.1.2 执行 `blender -b -t 4 --factory-startup --python-exit-code 1 -P tools/bake_old_hamlet.py -- <外部工作目录>`。[原创建模代码](../tools/bake_old_hamlet.py)保留按地址和顶点组编辑的 BLEND，核验后生成[运行模型](../像素/wu_village/world/houses/old_hamlet.glb)。Godot 使用线性顶点色，门牌另用 Label3D，主体占地使用简单碰撞。Blender 坐标为 Godot 的 (X,−Z,Y)。重烘后重新导入并跑村道测试。
+3. [首页原图](../像素/wu_village/arrival/morning.png)由 ImageGen 为本轮生成。构图提示为 16:9 无字体素乡村晨光，左侧深绿树荫留标题，右侧橘白虎斑在砖墙上看蝴蝶，红缎槐树、灰瓦红砖、蓝棚自行车。标题、花粉、行走猫和[像素图标](../像素/wu_village/ui/village_marks.gd)独立绘制。此图仅用于首页。

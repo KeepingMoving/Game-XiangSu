@@ -1,5 +1,9 @@
 # 11 · 开发交接
 
+## 2026-12-13 · 老槐庄到访
+
+在 `feat/wu-village-v24` 检出 `61e37516cd2f00edbdc2d01459731ae7ff83b563` 或后续交接提交。`enhance-wu-village-v24-arrival` 的[提案](../openspec/changes/enhance-wu-village-v24-arrival/proposal.md)、[任务](../openspec/changes/enhance-wu-village-v24-arrival/tasks.md)和[验收](audits/WU_VILLAGE_V24_ARRIVAL.md)互引。Godot 4.7.2 打开 `像素/project.godot` 按 F5，或运行 Windows 的吴家村.exe。先走进村子，有档先选位置。已测 11 场景、74 资源、12 组回归、两档重启及交差。先约玩家观察下车、手摇、找路，视觉和手感确认后再归档。下一步优先让第一栋室内有可验证的进出与发现。回退功能提交可恢复旧入口，无需迁移存档。
+
 ## 2026-12-12 · 吴家村 v2.4 「第七只猫」Windows 首切
 
 - 分支 `feat/wu-village-v24` 从通用 `main@5b8e2b301d9e5d6cdf51d3033d0ae62e707776c3` 建立。保留其他分支和原工作区。在此分支干净检出后打开 [Godot 工程](../像素/project.godot)，不要把源码复制到其他游戏分支。

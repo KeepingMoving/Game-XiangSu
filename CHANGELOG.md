@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-13 · 老槐庄到访
+
+- [enhance-wu-village-v24-arrival](openspec/changes/enhance-wu-village-v24-arrival/proposal.md) 新增标题、操作指南和异步进村动画，重排对白、任务、两档进度与收据。接入 B001–056 外观、道路和植被，修复贴墙镜头、货车压路和灯笼遮牌。[验收与余项](doc/audits/WU_VILLAGE_V24_ARRIVAL.md)。
+
 ## 2026-12-12 · 第七只猫，首个 Windows 试玩切片
 
 - [add-wu-village-v24-morning](openspec/changes/add-wu-village-v24-morning/proposal.md) 采用 A。接通体素街口、第三人称互动、五轮应答、摸签、手摇归位、记忆和收据。两份独立进度保留未读回复和已完成劳动。

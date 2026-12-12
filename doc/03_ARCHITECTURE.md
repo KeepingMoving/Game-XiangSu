@@ -1,6 +1,6 @@
 # 03 · 架构与依赖
 
-[工程配置](../像素/project.godot)指定[场景入口](../像素/wu_village/world/world_root.tscn)。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。
+[工程配置](../像素/project.godot)指定[到访页](../像素/wu_village/arrival/arrival.tscn)。到访页按需异步读取[村庄](../像素/wu_village/world/world_root.tscn)，交接同一个 Session，替换当前场景并释放自身。加载中屏蔽二次进入，失败返回菜单。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。
 
 ```mermaid
 flowchart LR

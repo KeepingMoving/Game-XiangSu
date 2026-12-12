@@ -14,9 +14,14 @@
 
 | 状态 | 模块与入口 | 责任与边界 |
 |---|---|---|
-| Implemented | [WorldRoot](../像素/wu_village/world/world_root.gd) · [街段](../像素/wu_village/world/street.tscn) | 默认场景、输入路由与生命周期，场景几何、街边碰撞和班车。 |
+| Implemented | [WorldRoot](../像素/wu_village/world/world_root.gd) · [街段](../像素/wu_village/world/street.tscn) | 进村后的场景、输入路由与生命周期，场景几何、街边碰撞和班车。 |
 | Implemented | [Player](../像素/wu_village/player/player.tscn) · [Movement](../像素/wu_village/player/movement.tres) | 肩后镜头和速度参数、碰撞、按键清理及安全点。 |
 | Implemented | [Session](../像素/wu_village/morning/session.gd) · [数据说明](05_DATA_SCHEMA.md) | 纯规则、存档提交与只读视图。 |
 | Implemented | [Coil](../像素/wu_village/morning/coil.tscn) · [参数](../像素/wu_village/morning/coil_settings.tres) | 三档运动、圈内停稳与复位。门和槐树在同目录。 |
 | Implemented | [HUD](../像素/wu_village/ui/hud.tscn) · [角色](../像素/wu_village/actors/grandpa.gd) · [声音](../像素/wu_village/audio/soundscape.gd) | 意图与表现，读取已提交结果。 |
-| Implemented | [游戏回归](../tools/test_morning.ps1) · [Windows 预设](../像素/export_presets.cfg) | 十组场景、数据与规则测试，正式导出不包含测试脚本。 |
+| Implemented | [游戏回归](../tools/test_morning.ps1) · [Windows 预设](../像素/export_presets.cfg) | 十二组场景、数据与规则测试，正式导出不包含测试脚本。 |
+
+## 老槐庄到访
+
+- [首页与加载](../像素/wu_village/arrival/arrival.gd)持有标题页输入，`transition_seconds` 决定过场最短时间。
+- [街道组装](../像素/wu_village/world/landscape/hamlet.gd)按[台账摘录](../像素/wu_village/world/old_hamlet.json)放置门牌和碰撞。[村郊](../像素/wu_village/world/landscape/countryside.gd)负责田地、码头与树丛。
