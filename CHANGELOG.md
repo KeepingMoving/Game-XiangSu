@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-12 · 第七只猫，首个 Windows 试玩切片
+
+- [add-wu-village-v24-morning](openspec/changes/add-wu-village-v24-morning/proposal.md) 采用 A。接通体素街口、第三人称互动、五轮应答、摸签、手摇归位、记忆和收据。两份独立进度保留未读回复和已完成劳动。
+- CI 使用严格启动，加入十组玩法测试和普通 Windows 预设。修复挡轨反馈、菜单暂停、重玩班车、计数与门柱遮挡。[入口证据及未测项](doc/audits/WU_VILLAGE_V24_MORNING.md) · [接手步骤](doc/11_CODEX_HANDOFF.md)。
+
 ## 2026-12-12 · 吴家村 v2.4 首切审阅
 
 - 从通用工程独立建立主题分支，归档[设计全稿、图册和台账](doc/design/wu-village-v2.4/README.md)，记录[全作需求与验收去向](doc/design/wu-village-v2.4/coverage.md)。

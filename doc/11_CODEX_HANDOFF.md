@@ -1,14 +1,13 @@
 # 11 · 开发交接
 
-## 2026-12-12 · 吴家村 v2.4，等待首次实施确认
+## 2026-12-12 · 吴家村 v2.4 「第七只猫」Windows 首切
 
-[首切审阅稿](superpowers/specs/2026-12-12-add-wu-village-v24-morning-design.md) · [需求与里程碑](design/wu-village-v2.4/coverage.md) · [验收场景](../openspec/changes/add-wu-village-v24-morning/specs/village-morning/spec.md) · [实施计划草案](superpowers/plans/2026-12-12-add-wu-village-v24-morning.md)
-
-- 分支 `feat/wu-village-v24` 从 `main@5b8e2b301d9e5d6cdf51d3033d0ae62e707776c3` 独立建立。[三份原件](design/wu-village-v2.4/README.md)的归档提交为 `607835a45b0dea6000c1c330a726be50df77586d`。用 `git log -1 --format=%H -- openspec/changes/add-wu-village-v24-morning/proposal.md` 定位审阅稿。先查当前分支和暂存区，保留其他工作区改动。
-- C 类活动变更 [add-wu-village-v24-morning](../openspec/changes/add-wu-village-v24-morning/proposal.md)。[技术设计](../openspec/changes/add-wu-village-v24-morning/design.md)和[任务](../openspec/changes/add-wu-village-v24-morning/tasks.md)暂拟手摇路线，用户尚未选定。独立走读补充了 A11 双记忆路线。计划与范围按本次要求合并送审。收到明确实施确认后再进入同编号实施流程，第一步核对是否补交 v2.4 模块源，准备五节点内容回归。
-- 未收到文中提到的同版开发包，禁止将旧版排演、旧存档或任务捷径引入。若没有补包，按全稿和台账提取最小集，暂拟字段见技术设计。P2/P3 精确折线仍待源表或重新勘测。
-- PowerShell 7 在仓库根用固定 GODOT_BIN 跑 `./tools/check_project.ps1 -AllowEmptyProject`，已实测导入 0 场景、4 资源，`SMOKE BLOCKED: MISSING_MAIN_SCENE`。OpenSpec 2.2.0 单项与全量严格检查通过，仓库检查通过并核对 177 条本地文档链接。没有游戏启动文件、运行截图、存档实测、帧时间或新人数据。主入口接通后移除 CI 空工程参数，按[测试分册](08_TESTING_SPEC.md)与计划实际走完。
-- 预计用 Godot F5 和 Windows 普通导出包验证左肩后街口，核心操作 WASD、鼠标、E、G、Tab、空格、Esc。实现状态以证据为准。推送后用 `git ls-remote origin refs/heads/feat/wu-village-v24` 与本地分支核对。现有工作流仅自动响应 main 推送与 PR，也可按分支手动调度。
+- 分支 `feat/wu-village-v24` 从通用 `main@5b8e2b301d9e5d6cdf51d3033d0ae62e707776c3` 建立。保留其他分支和原工作区。在此分支干净检出后打开 [Godot 工程](../像素/project.godot)，不要把源码复制到其他游戏分支。
+- 用户已选 A，活动变更 [add-wu-village-v24-morning](../openspec/changes/add-wu-village-v24-morning/proposal.md)。[设计](../openspec/changes/add-wu-village-v24-morning/design.md) · [任务](../openspec/changes/add-wu-village-v24-morning/tasks.md) · [全作去向](design/wu-village-v2.4/coverage.md) · [实测与限制](audits/WU_VILLAGE_V24_MORNING.md)。只完成村口晨练。三份原件齐全，未含排演与 JSON 源包，五节点按全稿重建，态度映射暂定。收到源表先做键和兼容性比对。
+- 提交 `607835a` 原件，`191f8b5` 提案，`73ef176` 规则和存档，`c85defdbbdb3152727f759c75aea7f06e0d3040e` 默认入口及闭环，[Ubuntu CI 通过](https://github.com/KeepingMoving/Game-XiangSu/actions/runs/48971822183)。交付代码 `075c4c21393d305bcfd929e0edc1b9c5d3ed4af9` 追加相机净距修复与回归。最新文档提交用 `git log -1 --format=%H -- doc/11_CODEX_HANDOFF.md` 定位。远端通过 `git ls-remote origin refs/heads/feat/wu-village-v24` 核对。手动触发 validate.yml 后按 head SHA 查运行结果。
+- Godot 4.7.2.stable.official.ed1daf0bf。根目录 PowerShell 7 运行 `& $env:GODOT_BIN --path ./像素`，或编辑器 F5。Windows 包解压后双击「吴家村.exe」。WASD 走，鼠标转头，E 开口，V 看目标，数字选句，空格继续，滚轮换目标，G 搭手，Esc 选进度。两位置自动保存，返工回退不用删除 `user://wu_village_v24/morning/`。
+- [本地验证](08_TESTING_SPEC.md)通过严格启动 9 场景 60 资源、十组游戏回归、工程夹具 16 项、仓库夹具 8 项及单项和全量严格规范检查。EXE 经窗口消息实走，含中断重启和第二档。声音演示与[性能](09_PERFORMANCE_SPEC.md)使用开发快照。交付物在本任务 outputs，工作盘绝对路径只随交付给出。
+- 下一步优先观察五名新玩家下车后的第一步、卡点和对旧话的反应，目前 0/5。再测低配与最长帧。手摇以外的搬法、三签施放和后续档位进 M2。真人验收后再同步归档。若回退，用独立反向提交按交付记录、相机、入口与 CI、规则顺序撤销，保留原件、旧工作区和玩家进度。破坏存档、公共接口或升级引擎先走 D 类。
 
 ## 2026-12-02 · 通用工程基线记录
 
