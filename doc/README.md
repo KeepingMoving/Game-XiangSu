@@ -1,5 +1,7 @@
 # 《像素》文档导航
 
+《欢迎来到吴家村》[v4.1 原件与校验值](design/wu-village-v4.1/README.md) · [GDD 正文](design/wu-village-v4.1/wu_village_ai_spec%20%282%29.md) · [世界总图](design/wu-village-v4.1/wu_village_world_map_2048m.png) · [核心老村详图](design/wu-village-v4.1/wu_village_district1_detail_map.png)
+
 新加入项目先看[项目简报](00_PROJECT_BRIEF.md)和[当前交接](11_CODEX_HANDOFF.md)。编辑器导入、运行与 CI 的命令在[测试分册](08_TESTING_SPEC.md)。按任务选择下面的入口。
 
 | 文件 | 查阅内容 |

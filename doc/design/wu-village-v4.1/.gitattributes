@@ -1,0 +1,2 @@
+# v4.1 原始附件保留表格尾空格和换行。只匹配本版原件，按 README 的 SHA-256 核验。
+"wu_village_ai_spec (2).md" -text whitespace=-blank-at-eol
