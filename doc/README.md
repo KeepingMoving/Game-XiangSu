@@ -4,6 +4,8 @@
 
 新加入项目先看[项目简报](00_PROJECT_BRIEF.md)和[当前交接](11_CODEX_HANDOFF.md)。编辑器导入、运行与 CI 的命令在[测试分册](08_TESTING_SPEC.md)。按任务选择下面的入口。
 
+**首个试玩提案**　[晨练审阅稿](superpowers/specs/2026-12-12-add-wu-village-morning-design.md) · [全部需求去向](design/wu-village-v4.1/coverage.md) · [验收场景](../openspec/changes/add-wu-village-morning/specs/wu-village-morning/spec.md) · [实施计划草案](superpowers/plans/2026-12-12-add-wu-village-morning.md)
+
 | 文件 | 查阅内容 |
 |---|---|
 | [00 项目简报](00_PROJECT_BRIEF.md) | 项目定位、引擎与开发框架的发现方式 |

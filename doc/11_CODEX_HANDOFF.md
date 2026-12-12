@@ -1,5 +1,15 @@
 # 11 · 开发交接
 
+## 2026-12-12 · 《欢迎来到吴家村》v4.1 提案
+
+- 分支 `feat/wu-village-voxel-world`，从已核实的 `main@5b8e2b301d9e5d6cdf51d3033d0ae62e707776c3` 建立。原件和地图提交 `7d98dc55ba06923b89053f8099b0a030b4e2e2e8`。用 `git log -1 --format=%H -- openspec/changes/add-wu-village-morning/proposal.md` 查提案提交。已有检出的未提交修改须独立保留。
+- [原件](design/wu-village-v4.1/README.md) · [审阅稿](superpowers/specs/2026-12-12-add-wu-village-morning-design.md) · [全量去向](design/wu-village-v4.1/coverage.md) · [实施草案](superpowers/plans/2026-12-12-add-wu-village-morning.md) · [任务与阶段测试](../openspec/changes/add-wu-village-morning/tasks.md)。以本次资料为设计依据，保留造化和通用检查工具。
+- 设计 In Progress，游戏 Planned。活动变更 `add-wu-village-morning`，在干净检出的分支根运行 `openspec status --change add-wu-village-morning`。独立走读后已将送冰棍安排在吴大爷动身之前。需用户确认 B 范围、首抽保底和开始实施。尚无生产代码、玩法回归结果、运行截图或试玩包。
+- 固定 Godot 4.7.2，PowerShell 7 在本分支根用 `./tools/check_project.ps1 -AllowEmptyProject` 验证了 0 场景、4 资源，导入通过，启动因缺入口受阻。三份附件 SHA-256 和 Git 字节一致，已运行 `openspec validate add-wu-village-morning --strict`。有入口后改跑严格检查，用 F5 和 Windows 成品测试，保留手感、可读性、时长与性能的真人记录。
+- 下一步按用户审阅意见更新同编号计划，获准后进入实施。原工程入口仍是 [像素/project.godot](../像素/project.godot)。临时检出和输出沿用指定工作盘任务 `2026-12-12/wu-village-v41` 下的 `work` 和 `outputs`，项目以原仓库主题分支为准。
+
+## 工程基线历史
+
 截至 2026-12-02，维护目标为《像素》3D／2.5D 项目的工程基线。工作从[协作规则](../AGENTS.md)进入；只修改当前任务关联的目录。生产入口、控制方式及首个玩法仍待确认。
 
 | 接手问题 | 当前答案 |

@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-12 · 吴家村 v4.1 资料与首次试玩提案
+
+- 从通用工程基线归档[三份原件](doc/design/wu-village-v4.1/README.md)，整理[五个里程碑与八区要求](doc/design/wu-village-v4.1/coverage.md)及正文和样例的差异。
+- 建立 [add-wu-village-morning](openspec/changes/add-wu-village-morning/proposal.md) 审阅提案，覆盖晨练、交差、可选翻桶和重试。尚未进入玩法实施。
+
 ## 2026-12-02 · 安装造化 Godot SDK
 
 - 从造化插件 1.1.155 安装 Zaohua Platform 0.1.0、运行时桥和官方 Web 构建脚本，保留随包的 [MIT 许可证](doc/licenses/zaohua-game-builder-MIT.txt)。
