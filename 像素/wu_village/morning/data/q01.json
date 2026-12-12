@@ -1,0 +1,209 @@
+{
+  "source": "v2.4 全稿 · 对白 01–05、委托 q01、游戏 06/08/11。ID 取原文事实。首轮态度按 M1 审阅稿暂定。",
+  "quest_id": "q01_grandpa_coil",
+  "starters": [
+    {
+      "name": "五秒缩地术",
+      "weight": 1
+    },
+    {
+      "name": "借个顺风",
+      "weight": 1
+    },
+    {
+      "name": "村霸大鹅",
+      "weight": 1
+    }
+  ],
+  "reward": {
+    "reputation": 30,
+    "affinity": 20,
+    "negative_bonus": 10
+  },
+  "tones": {
+    "plain": {
+      "reputation": 0,
+      "affinity": 0,
+      "ice_pop": 0
+    },
+    "surprised": {
+      "reputation": 1,
+      "affinity": 2,
+      "ice_pop": 0
+    },
+    "supportive": {
+      "reputation": 2,
+      "affinity": 5,
+      "ice_pop": 1
+    }
+  },
+  "nodes": {
+    "q01": {
+      "prompt": "帮我扶一下！慢点，底下还有个活的。",
+      "recall": [],
+      "choices": [
+        {
+          "id": "reach_coil",
+          "say": "您先松手，我来接！",
+          "alt": "我数到三，您往我这边递。",
+          "reply": "你瞅瞅你脚底下。猫还没出去呢，你倒先给自己挑好位置了。",
+          "next": "door",
+          "tone": "plain"
+        },
+        {
+          "id": "count_cats",
+          "say": "我扶门。里头还几只？",
+          "alt": "大爷，您数着，我给它们把门。",
+          "reply": "早上进去六只，出来七只。你先别关，我等里头那个会算数的。",
+          "next": "door",
+          "tone": "supportive"
+        },
+        {
+          "id": "asked_weight",
+          "say": "您拿的这卷多重？",
+          "alt": "您胳膊底下这卷，过磅了吗？",
+          "reply": "三吨，热身的。三十二吨那卷贴着送货单，你可别给我拿串了。",
+          "next": "weight",
+          "tone": "surprised"
+        },
+        {
+          "id": "wait_door",
+          "say": "我先看看，怕给您添乱。",
+          "alt": "您先忙，我转一圈就回来。",
+          "reply": "行，你只管逛。我站这儿刚好练练小腿。",
+          "next": "@end",
+          "tone": ""
+        }
+      ]
+    },
+    "door": {
+      "prompt": "这只总把尾巴留在门外。你说说，想让我怎么办？",
+      "recall": [],
+      "choices": [
+        {
+          "id": "door_wedged",
+          "say": "用我箱子顶住门吧。",
+          "alt": "我把行李立门边，给它留条缝。",
+          "reply": "我给你垫张报纸，别把箱底磨花了。",
+          "next": "job1",
+          "tone": ""
+        },
+        {
+          "id": "cat_called",
+          "say": "我把它往外引，您别动。",
+          "alt": "借我碗沿敲两下。",
+          "reply": "轻点敲。敲三下隔壁那群也要来。",
+          "next": "job1",
+          "tone": ""
+        },
+        {
+          "id": "cat_waited",
+          "say": "等它自己出来。",
+          "alt": "我不催它，咱们歇一会儿。",
+          "reply": "行。你看它，等的就是你蹲下来。",
+          "next": "job1",
+          "tone": ""
+        }
+      ]
+    },
+    "job1": {
+      "prompt": "说了半天，晨练那卷滚沟里了。帮我弄回白圈？记三十分。",
+      "recall": [],
+      "choices": [
+        {
+          "id": "coil_skill",
+          "say": "我去树下摸个本事试试。",
+          "alt": "等我去树下领个签。",
+          "reply": "拿了签别忘了锹，俩拴在一起。",
+          "next": "@accept:q01",
+          "tone": ""
+        },
+        {
+          "id": "coil_wheel",
+          "say": "我想试那只手摇轮。",
+          "alt": "您帮我扶正，我来摇。",
+          "reply": "左转是拽，右转是给鸡舍打水。树下领了锹我就带你去。",
+          "next": "@accept:q01",
+          "tone": ""
+        },
+        {
+          "id": "coil_later",
+          "say": "我一会儿再来。",
+          "alt": "我得先把行李放下。",
+          "reply": "那我先垫块砖。你看到它不动，就知道我还等着呢。",
+          "next": "@end",
+          "tone": ""
+        }
+      ]
+    },
+    "weight": {
+      "prompt": "你看出差别没有？",
+      "recall": [],
+      "choices": [
+        {
+          "id": "saw_drawing",
+          "say": "重的那卷贴了个「易碎」。",
+          "alt": "我看见一张易碎贴。",
+          "reply": "对，里面夹着孙女给我画的画。",
+          "next": "job1",
+          "tone": ""
+        },
+        {
+          "id": "bead_story",
+          "say": "您这是在练哪块肌肉？",
+          "alt": "这么练，能练出啥来？",
+          "reply": "练手稳。孙女喊我帮她穿珠子，我都捏裂两盒了。",
+          "next": "job1",
+          "tone": ""
+        },
+        {
+          "id": "wants_skill",
+          "say": "教我一招？",
+          "alt": "我也想试试，手搁哪儿？",
+          "reply": "先去树下签个名。练坏了胳膊，谁给我扶门？",
+          "next": "job1",
+          "tone": ""
+        }
+      ]
+    },
+    "q01_end": {
+      "prompt": "一只手我就抬得起来。今天怎么还得叫你？",
+      "recall": [
+        {
+          "flag": "asked_weight",
+          "prompt": "三吨那卷归位了。三十二吨那卷别管，画还没干。猜猜我干吗找你？"
+        },
+        {
+          "flag": "count_cats",
+          "prompt": "数齐了，七只。你猜我自己能搬，干吗还找你？"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cat_knows",
+          "say": "因为您信得过我。",
+          "alt": "您敢把这事交到我手里。",
+          "reply": "嗯，往后我不在，门边那几只也认得你了。",
+          "next": "@settle:q01",
+          "tone": ""
+        },
+        {
+          "id": "training",
+          "say": "因为您想有人陪您晨练？",
+          "alt": "其实想找个晨练搭子吧？",
+          "reply": "也不能白陪。给你记上，明早你可别起这么早。",
+          "next": "@settle:q01",
+          "tone": ""
+        },
+        {
+          "id": "tofu",
+          "say": "您两只手都得护着那碗汤。",
+          "alt": "汤要洒了可就没得喝了。",
+          "reply": "这是豆腐脑。给你带的，差点凉了。",
+          "next": "@settle:q01",
+          "tone": ""
+        }
+      ]
+    }
+  }
+}

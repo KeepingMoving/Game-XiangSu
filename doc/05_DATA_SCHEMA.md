@@ -11,4 +11,12 @@
 | rendering | `renderer/rendering_method` 及其 mobile 覆盖 | 均为 `gl_compatibility`。Windows 的 `rendering_device/driver.windows` 单独配置为 `d3d12`。Windows 图形编辑器实测使用 OpenGL Compatibility，设备和日志见[审计记录](audits/INITIAL_ARCHITECTURE_AUDIT.md)。 |
 | 导入器 | [icon.svg.import](../像素/icon.svg.import) | 保存纹理 UID、源文件和转换参数。生成的 .ctex 放入忽略的 .godot/。 |
 
-当前没有存档格式、网络协议或玩法参数表。新增可调参数时随功能定义类型、单位、取值边界和 Inspector 默认值。引入持久化数据的变更要同时说明版本、旧数据读取、写入中断与恢复用例。
+## 吴家村 M1 · 晨练数据
+
+变更 `add-wu-village-v24-morning` 使用[五节点内容表](../像素/wu_village/morning/data/q01.json)。来源为[v2.4 设计全稿](design/wu-village-v2.4/吴家村_AI协作设计全稿_v2.4.md)的对白 01–05、游戏第 06、08、11 节和委托 q01。未收到配套源表。选项使用原解释中的事实名作 ID。暂定首次非暂缓回答中的数猫为捧哏，问重量为震惊，伸手接为普通，明确接活时才记人情。重新收到同版源表后先核对 ID、语气、奖励和存档兼容。
+
+- [校验器](../像素/wu_village/morning/morning_content.gd)核对五个节点、16 项应答、候选引用和数值，拒绝越权指令、缺少应邀去向或不等权的首签。JSON 以 UTF-8 读取，导出必须包含 `wu_village/morning/data/q01.json`。
+- [规则](../像素/wu_village/morning/quest.gd)按档生成唯一的晨练实例，`run_id` 同时区分存档和委托实例。`transactions` 以实例、`q01_grandpa_coil` 和动作去重。`serial` 持久化自增序号，外部事件另按 `processed` 去重。`position` 是最后确认的三维落脚坐标数组，单位米。`notch` 仅保存已停稳档位 0–3。世界在插楔前重新测量在圈内的连续停稳时长。
+- [会话](../像素/wu_village/morning/session.gd)只在存储成功后替换状态、发出信号。背包、口碑、好感、首签种子、旗标、对话节点、选中措辞、待显示答复与收据在同一提交中写入。仅切换措辞不记账。读取回复时不重新执行动作。
+- [进度存储](../像素/wu_village/morning/progress_store.gd)使用 `user://wu_village_v24/morning/slot0.sav` 与 `slot1.sav`。首行 `WU_MORNING/1`，次行 SHA-256，随后是 Godot 内置值编码的快照，禁用对象反序列化。先写同目录 `.pending`，回读校验，再保留上一份可读快照 `.bak`，最后重命名。中断后不直接采用临时文件。主档损坏时回退至有效备份并告知玩家；无法恢复或版本未知时保留文件并拒绝覆盖。试作版本无旧档迁移，后续破坏性变更须先评估 D 类兼容及回退。
+- 从仓库根用 `& $env:GODOT_BIN --headless --path ./像素 --script res://wu_village/morning/tests/test_store.gd` 测试两进度位、退出恢复、写入及替换故障。相同入口的 [test_content](../像素/wu_village/morning/tests/test_content.gd) 覆盖数据拒绝路径，[test_quest](../像素/wu_village/morning/tests/test_quest.gd) 覆盖六种顺序、全部原句与改写、奖励、回访和错误事件。
