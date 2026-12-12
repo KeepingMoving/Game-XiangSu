@@ -2,6 +2,8 @@
 
 新加入项目先看[项目简报](00_PROJECT_BRIEF.md)和[当前交接](11_CODEX_HANDOFF.md)。编辑器导入、运行与 CI 的命令在[测试分册](08_TESTING_SPEC.md)。按任务选择下面的入口。
 
+本分支的设计依据见[《欢迎来到吴家村》v2.4 原件与校验值](design/wu-village-v2.4/README.md) · [设计全稿](design/wu-village-v2.4/吴家村_AI协作设计全稿_v2.4.md) · [全境图册](design/wu-village-v2.4/吴家村_全境图册与GDD_v2.4%20%281%29.pdf) · [建筑与游线台账](design/wu-village-v2.4/吴家村_建筑与游线台账_v2.4.xlsx)。
+
 | 文件 | 查阅内容 |
 |---|---|
 | [00 项目简报](00_PROJECT_BRIEF.md) | 项目定位、引擎与开发框架的发现方式 |
