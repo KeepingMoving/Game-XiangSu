@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://wu_village/player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://wu_village/player/movement.tres" id="2"]
@@ -6,6 +6,9 @@
 [sub_resource type="CapsuleShape3D" id="Body"]
 height = 1.8
 radius = 0.35
+
+[sub_resource type="SphereShape3D" id="ShoulderClearance"]
+radius = 0.55
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 4
@@ -22,6 +25,7 @@ position = Vector3(0,1.42,0)
 
 [node name="Arm" type="SpringArm3D" parent="View"]
 collision_mask = 1
+shape = SubResource("ShoulderClearance")
 margin = 0.15
 
 [node name="Camera" type="Camera3D" parent="View/Arm"]

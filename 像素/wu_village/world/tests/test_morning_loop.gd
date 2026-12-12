@@ -226,6 +226,14 @@ func _labor(first: bool) -> void:
 	_tap(KEY_G)
 	_check(world.session.state.aligned, "A08 alignment")
 	if first:
+		# 右门柱在相机中心射线旁，也不能占满摇轮所在的半幅画面。
+		world.player.reset_at(Vector3(11.05, 0, 6.6))
+		_tap(KEY_V)
+		await _ticks(6)
+		var cam: Vector3 = world.player.camera.global_position
+		var post: Vector3 = world.door.to_global(Vector3(1.09, 0, 0))
+		var clearance := Vector2(cam.x-post.x,cam.z-post.z).length()
+		_check(clearance > 0.67, "A02 winch camera behind post %s, clearance %f" % [cam,clearance])
 		# 从沟侧伸手时自己站在轨道上，防夹提示必须一直留到玩家让开。
 		await _aim("left", Vector3(14.06,0,6.91))
 		_tap(KEY_E)
