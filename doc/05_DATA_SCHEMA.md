@@ -3,7 +3,7 @@
 | 所有者 | 字段 | 初始值及用途 |
 |---|---|---|
 | [project.godot](../像素/project.godot) | `config_version` | 5，Godot 项目文件格式版本。引擎的精确构建另由工具版本文件固定。 |
-| application | `config/name`、`config/icon` | “像素”和 `res://icon.svg`。图标须能载入为有效纹理。 |
+| application | `config/name`、`config/icon` | “欢迎来到吴家村”和 `res://icon.svg`。图标须能载入为有效纹理。 |
 | application | `config/features` | 原文件声明 4.7 与 GL Compatibility。默认入口由晨练场景变更写入 `run/main_scene`。 |
 | autoload、editor_plugins | `Zaohua`、`enabled` | 分别注册造化运行时节点和编辑器插件。插件提供的六项 `zaohua/capabilities/*` 开关默认关闭。[模块索引](04_MODULE_INDEX.md) |
 | display | `window/stretch/mode`、`window/stretch/aspect` | `canvas_items` 与 `expand`。 |

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://village/morning.gd" id="1"]
+[ext_resource type="PackedScene" path="res://village/world/axis.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://village/player/walker.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://village/morning/errand.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://village/ui/morning_hud.tscn" id="5"]
+[ext_resource type="Resource" path="res://village/rules/morning_data.tres" id="6"]
+
+[node name="Morning" type="Node3D"]
+script = ExtResource("1")
+catalog = ExtResource("6")
+
+[node name="Axis" parent="." instance=ExtResource("2")]
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0.02, 210)
+
+[node name="Errand" parent="." instance=ExtResource("4")]
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="Interface" instance=ExtResource("5")]

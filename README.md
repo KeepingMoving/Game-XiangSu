@@ -1,15 +1,16 @@
 # Game-XiangSu · 像素
 
-《像素》是处于工程初始化阶段的 3D／2.5D 游戏项目。工程已安装用于 Web 导出的造化 Godot 插件，首个主场景和玩法仍待设计。[插件与模块索引](doc/04_MODULE_INDEX.md)
+本分支可试玩《欢迎来到吴家村》v4.1 的第一段《吴大爷的晨练》。按 F5 从牌坊进村。WASD 走、鼠标转向、E 互动、Q 收放钢卷，交差后 Tab 可结束并重玩。[操作与提示](doc/06_UI_UX_SPEC.md) · [插件与模块索引](doc/04_MODULE_INDEX.md)
 
 用 Godot 4.7.2 标准版导入 [项目文件](像素/project.godot)。在 PowerShell 7 中，将 `GODOT_BIN` 指向本机 Godot 可执行文件，从仓库根运行以下命令。
 
 ```powershell
 & $env:GODOT_BIN --editor --path ./像素
-./tools/check_project.ps1 -AllowEmptyProject
+./tools/check_project.ps1
+./tools/test_morning.ps1
 ```
 
-第二条命令会报告导入结果及实际入口状态。已有主场景的版本使用 `./tools/check_project.ps1` 验证默认启动。
+后两条命令严格验证默认启动和八组晨练回归。Windows 预设生成 WuVillage.exe 和同名 PCK，两者须放在一起。[测试与导出](doc/08_TESTING_SPEC.md)
 
 - [接手当前工作](doc/11_CODEX_HANDOFF.md)
 - [项目设计与工程文档](doc/README.md)

@@ -1,12 +1,12 @@
 # 00 · 项目简报
 
-《像素》暂定为 3D／2.5D 游戏，维护对象是本仓库中的 Godot 工程。首期交付范围是可复现的工程、公开给仓库协作者的开发规则与可执行检查。正式玩法、发布设备和上线范围均为 TBD。
+《像素》仓库的本主题分支开发[《欢迎来到吴家村》](01_GAME_DESIGN.md)，从通用工程基线新增 Windows 第三人称体素试玩。首切为吴大爷的晨练，保留造化平台接口。全村与正式上线另行验收。
 
 | 项目 | 实测或约定 |
 |---|---|
 | 工程环境 | 开发机为 Windows。被检出的标准版 Godot 为 `4.7.2.stable.official.ed1daf0bf`，控制台版和窗口版均在同一安装目录。工程入口文件见[原始配置](../像素/project.godot)。 |
-| 运行配置 | 编辑器项目名为“像素”。桌面与移动渲染方法字段均为 gl_compatibility，3D 物理设置为 Jolt Physics。 |
-| 语言 | 造化 Godot 插件使用 GDScript 和 JavaScript。工程检查使用 PowerShell 7 与一份外置 GDScript，玩法代码的语言在首个实现变更中确定。 |
+| 运行配置 | 编辑器项目名为“欢迎来到吴家村”。桌面与移动渲染方法字段均为 gl_compatibility，3D 物理设置为 Jolt Physics。 |
+| 语言 | 造化 Godot 插件使用 GDScript 和 JavaScript。工程检查使用 PowerShell 7 与一份外置 GDScript，晨练使用 GDScript。 |
 | 仓库 | 默认分支 main。仓库根容纳文档和工具，子目录 像素/ 是资源根。 |
 
 ## 两套开发工具

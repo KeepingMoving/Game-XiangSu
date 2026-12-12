@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://village/world/axis.gd" id="1_axis"]
+
+[sub_resource type="ProceduralSkyMaterial" id="MorningGradient"]
+sky_top_color = Color(0.16, 0.53, 0.8, 1)
+sky_horizon_color = Color(0.97, 0.906, 0.735, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.75, 0.64, 0.46, 1)
+ground_horizon_color = Color(0.97, 0.906, 0.735, 1)
+sun_angle_max = 7.0
+sun_curve = 0.14
+
+[sub_resource type="Sky" id="MorningSky"]
+sky_material = SubResource("MorningGradient")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Daylight"]
+background_mode = 2
+sky = SubResource("MorningSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.89, 1, 1)
+ambient_light_energy = 0.50
+reflected_light_source = 1
+fog_enabled = true
+fog_light_color = Color(0.8, 0.882, 0.95, 1)
+fog_light_energy = 0.85
+fog_sun_scatter = 0.08
+fog_density = 0.0021
+fog_sky_affect = 0.03
+
+[node name="Axis" type="Node3D"]
+script = ExtResource("1_axis")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Land" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="MorningSun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-39, 53, 0)
+light_color = Color(1, 0.916, 0.8, 1)
+light_energy = 0.56
+shadow_enabled = true
+shadow_bias = 0.21
+shadow_normal_bias = 1.95
+directional_shadow_mode = 2
+directional_shadow_max_distance = 85.0
+
+[node name="MorningSky" type="WorldEnvironment" parent="."]
+environment = SubResource("Daylight")

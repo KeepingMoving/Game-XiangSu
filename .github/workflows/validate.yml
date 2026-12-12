@@ -52,7 +52,10 @@ jobs:
           echo "GODOT_BIN=$RUNNER_TEMP/godot/$asset" >> "$GITHUB_ENV"
       - name: Import and check the project
         shell: pwsh
-        run: ./tools/check_project.ps1 -AllowEmptyProject
+        run: ./tools/check_project.ps1
+      - name: Test village rules, scenes and replay
+        shell: pwsh
+        run: ./tools/test_morning.ps1
       - name: Verify launch and failure handling on fixtures
         shell: pwsh
         run: ./tools/test_project_check.ps1
