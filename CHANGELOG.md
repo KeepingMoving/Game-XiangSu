@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-12 · 吴家村 v2.4 首切审阅
+
+- 从通用工程独立建立主题分支，归档[设计全稿、图册和台账](doc/design/wu-village-v2.4/README.md)，记录[全作需求与验收去向](doc/design/wu-village-v2.4/coverage.md)。
+- 提出[吴大爷的晨练](doc/superpowers/specs/2026-12-12-add-wu-village-v24-morning-design.md)和[首切计划草案](doc/superpowers/plans/2026-12-12-add-wu-village-v24-morning.md)，关联 [add-wu-village-v24-morning](openspec/changes/add-wu-village-v24-morning/proposal.md)。尚未接入游戏场景。
+
 ## 2026-12-02 · 安装造化 Godot SDK
 
 - 从造化插件 1.1.155 安装 Zaohua Platform 0.1.0、运行时桥和官方 Web 构建脚本，保留随包的 [MIT 许可证](doc/licenses/zaohua-game-builder-MIT.txt)。

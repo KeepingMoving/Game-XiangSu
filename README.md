@@ -1,6 +1,6 @@
 # Game-XiangSu · 像素
 
-《像素》是处于工程初始化阶段的 3D／2.5D 游戏项目。工程已安装用于 Web 导出的造化 Godot 插件，首个主场景和玩法仍待设计。[插件与模块索引](doc/04_MODULE_INDEX.md)
+本分支从《像素》通用工程起步，准备制作《欢迎来到吴家村》v2.4。[首切范围与玩法](doc/superpowers/specs/2026-12-12-add-wu-village-v24-morning-design.md)和[实施计划](doc/superpowers/plans/2026-12-12-add-wu-village-v24-morning.md)待审。当前保留已安装造化插件的空工程，暂无可启动的游戏场景。[插件与模块索引](doc/04_MODULE_INDEX.md)
 
 用 Godot 4.7.2 标准版导入 [项目文件](像素/project.godot)。在 PowerShell 7 中，将 `GODOT_BIN` 指向本机 Godot 可执行文件，从仓库根运行以下命令。
 
