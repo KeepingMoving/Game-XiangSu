@@ -128,6 +128,23 @@ func _opening() -> void:
 	_check(world.session.slot == 0 and world.get_node("Street/Coach").visible, "A01 first ride")
 	var coach: Node3D = world.get_node("Street/Coach")
 	var leaving: Vector3 = coach.position
+	if not world.hud.has_method("show_ledger"):
+		_check(false, "Missing Tab ledger")
+	else:
+		_key(KEY_W,true)
+		_tap(KEY_TAB)
+		_tap(KEY_E)
+		_tap(KEY_DOWN)
+		await _ticks(6)
+		_check(world.hud.ledger.visible and not world.hud.cloth.visible, "Street UI leaks through ledger")
+		_check(not world._world_mode() and player.position.length() < 0.05, "Moved during ledger")
+		_check(world.session.state.serial == 0 and coach.position == leaving, "Ledger changed session")
+		_tap(KEY_ESCAPE)
+		await _ticks(3)
+		_check(not world.hud.ledger.visible and world._world_mode(), "Close ledger did not return to world")
+		_check(player.position.length() < 0.05, "Stale movement after closing ledger")
+		_key(KEY_W,false)
+		leaving = coach.position
 	_tap(KEY_ESCAPE)
 	await _ticks(32)
 	_check(coach.position == leaving, "A05 opening moved behind menu")
@@ -152,7 +169,12 @@ func _opening() -> void:
 	var toward: Vector3 = (world.guard.position - player.position).normalized()
 	_check(look.dot(toward) > 0.9, "A02 V did not face the objective")
 	await _aim("talk", GRANDPA)
+	await _ticks(2)
+	var prompt_rect: Rect2 = world.hud._prompt.get_global_rect()
+	var face: Vector2 = player.camera.unproject_position(world.guard.global_position + Vector3.UP * 1.55)
+	_check(prompt_rect.get_center().distance_to(face) < 224 and not prompt_rect.has_point(face), "Talk prompt misplaced")
 	_tap(KEY_E)
+	_check(not world.hud._prompt.is_visible_in_tree(), "Talk overlay stale during dialogue")
 	var before: Dictionary = world.session.state
 	for i in 3:
 		_tap(KEY_TAB)
@@ -203,6 +225,13 @@ func _claim(first: bool) -> void:
 	_check(starter != "" and world.session.state.shovel == 1, "A06 draw")
 	if first:
 		await _reload()
+		_tap(KEY_TAB)
+		var held := {}
+		for item in world.hud.ledger.items(world.session.view()):
+			held[item.name] = item.count
+		_check(world.hud.ledger.visible and held == {starter:1,"破铁锹":1,"冰棍":1}, "Ledger lost rewards on reload")
+		_tap(KEY_TAB)
+		_check(world._world_mode(), "Tab did not close ledger")
 	_tap(KEY_E)
 	_tap(KEY_Q)
 	var s: Dictionary = world.session.state

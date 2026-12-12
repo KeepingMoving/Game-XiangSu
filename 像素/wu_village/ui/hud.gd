@@ -1,8 +1,11 @@
 extends CanvasLayer
-
+## HUD 只持有纸面与键鼠提示，物品和任务来自会话的当帧投影。
 signal action(cmd: Dictionary)
 const Paper = preload("paper.gd")
+const Ledger = preload("ledger.gd")
+const Icon = preload("item_icon.gd")
 var cloth := Paper.new()
+var ledger := Ledger.new()
 @onready var dialogue = $Dialogue
 @onready var menu = $Progress
 @onready var dim: ColorRect = $Dim
@@ -23,6 +26,11 @@ var _prompt: Panel
 var _key: Label
 var _cue := ""
 var _pips: Array[Panel] = []
+var _icons: Array[Control] = []
+var _displayed: Array[Dictionary] = []
+var _tip_on_screen := false
+var _action_pixel := Vector2.ZERO
+const CELL := 54
 
 
 func _ready() -> void:
@@ -30,8 +38,8 @@ func _ready() -> void:
 	move_child(cloth,0)
 	_day_and_note()
 	_actions()
-	toast = cloth.words(cloth,"",Vector2.ZERO,Vector2(376,50),20,Paper.PAPER,true)
-	toast.add_theme_stylebox_override("normal",cloth.paint(Paper.RED,Paper.GOLD,2,6,6))
+	toast = cloth.words(cloth,"",Vector2.ZERO,Vector2(271,40),18,Paper.LIGHT,true)
+	toast.add_theme_stylebox_override("normal",cloth.paint(Paper.RED,Paper.INK,1))
 	toast.hide()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -40,70 +48,94 @@ func _ready() -> void:
 	dim.hide()
 	dialogue.request.connect(action.emit)
 	menu.request.connect(action.emit)
-	message = cloth.words(self,"",Vector2.ZERO,Vector2(555,48),18,Paper.PAPER,true)
-	message.add_theme_stylebox_override("normal",cloth.paint(Paper.DARK,Paper.GOLD,1,10,5))
+	add_child(ledger)
+	ledger.closed.connect(func(): action.emit({"type":"resume"}))
+	message = cloth.words(self,"",Vector2.ZERO,Vector2(555,42),18,Paper.LIGHT,true)
+	message.add_theme_stylebox_override("normal",cloth.paint(Paper.DARK,Paper.INK,1))
 	message.hide()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
 
 func _day_and_note() -> void:
-	var day := cloth.card(cloth,Vector2(26,23),Vector2(219,61),Paper.DARK,Color("e9c986"),1,13)
-	cloth.mark(day,"sun",Vector2(10,5),Vector2(54,50))
-	cloth.words(day,"老槐庄",Vector2(72,0),Vector2(78,61),22)
-	cloth.rule(day,Vector2(152,17),Vector2(1,28),Color("d1b78392"))
-	cloth.words(day,"清晨",Vector2(166,0),Vector2(48,61),17,Paper.GOLD)
-	banner = cloth.card(cloth,Vector2.ZERO,Vector2(308,96),Paper.PAPER,Paper.BROWN,2,10)
-	var tab := cloth.card(banner,Vector2(16,-4),Vector2(39,47),Paper.RED,Paper.GOLD,1,3)
-	cloth.words(tab,"吴",Vector2.ZERO,tab.size,22,Paper.PAPER,true)
-	cloth.words(banner,"吴大爷的晨练",Vector2(68,4),Vector2(148,40),18,Paper.RED)
-	for i: int in 3:
-		_pips.append(cloth.card(banner,Vector2(222+i*23,20),Vector2(17,9),Paper.DARK,Paper.MUTED,0,2))
-	cloth.rule(banner,Vector2(68,44),Vector2(219,1))
-	note = cloth.words(banner,"",Vector2(18,45),Vector2(273,43),20,Paper.INK)
-	_inventory = cloth.card(cloth,Vector2.ZERO,Vector2(243,74),Paper.DARK,Color("e9c986"),1,11)
-	cloth.mark(_inventory,"pouch",Vector2(7,8),Vector2(56,57))
-	hand = cloth.words(_inventory,"",Vector2(69,4),Vector2(147,36),20)
-	cloth.words(_inventory,"破铁锹   ·   仅手摇",Vector2(69,36),Vector2(161,31),16,Paper.GOLD)
+	var day := cloth.ticket(cloth,Vector2(30,24),Vector2(216,56),80,false)
+	cloth.mark(day,"fields",Vector2(9,10),Vector2(64,34))
+	cloth.words(day,"老槐庄",Vector2(90,0),Vector2(66,56),20,Paper.INK)
+	cloth.words(day,"清晨",Vector2(162,1),Vector2(44,56),17,Paper.RED)
+	banner = cloth.ticket(cloth,Vector2.ZERO,Vector2(285,78),0,false)
+	cloth.words(banner,"吴大爷的晨练",Vector2(16,4),Vector2(156,29),16,Paper.RED)
+	for i in 3:
+		_pips.append(cloth.card(banner,Vector2(199+i*24,16),Vector2(19,7),Paper.MUTED,Paper.MUTED,0))
+	cloth.rule(banner,Vector2(16,34),Vector2(253,1))
+	note = cloth.words(banner,"",Vector2(16,34),Vector2(255,38),18,Paper.INK)
+	_inventory = cloth.ticket(cloth,Vector2.ZERO,Vector2(168,60),58,false)
+	hand = cloth.words(_inventory,"Tab",Vector2(10,16),Vector2(39,28),16,Paper.LIGHT,true)
+	hand.add_theme_stylebox_override("normal",cloth.paint(Paper.INK,Paper.INK,1))
+
+
+func _belt(view: Dictionary) -> void:
+	var items := Ledger.items(view)
+	_inventory.visible = not items.is_empty()
+	hand.visible = _inventory.visible
+	if _displayed == items: return
+	_displayed = items
+	for icon in _icons: icon.queue_free()
+	_icons.clear()
+	_inventory.size.x = 62 + CELL * items.size()
+	for i in items.size():
+		var slot := Control.new()
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.position = Vector2(61+i*CELL,4)
+		_inventory.add_child(slot)
+		_icons.append(slot)
+		if i > 0: cloth.rule(slot,Vector2(-2,1),Vector2(1,50))
+		var icon := Icon.new()
+		icon.kind = items[i].kind
+		icon.size = Vector2(51,51)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(icon)
+		var amount := cloth.words(slot,str(items[i].count),Vector2(36,30),Vector2(14,21),14,Paper.INK,true)
+		amount.add_theme_color_override("font_outline_color",Paper.PAPER)
+		amount.add_theme_constant_override("outline_size",3)
 
 
 func _actions() -> void:
-	_prompt = cloth.card(cloth,Vector2.ZERO,Vector2(253,58),Paper.DARK,Paper.GOLD,2,12)
-	_key = cloth.words(_prompt,"",Vector2(12,9),Vector2(43,39),22,Paper.INK,true)
-	_key.add_theme_stylebox_override("normal",cloth.paint(Paper.GOLD,Paper.BROWN,1,8,3))
-	target = cloth.words(_prompt,"",Vector2.ZERO,Vector2(187,58),21,Paper.PAPER,true)
-	hint = cloth.words(cloth,"",Vector2.ZERO,Vector2(450,39),17,Paper.PAPER,true)
-	hint.add_theme_stylebox_override("normal",cloth.paint(Color("0b211ef0"),Color("efdaa365"),1,9,4))
+	_prompt = cloth.card(cloth,Vector2.ZERO,Vector2(160,42),Paper.DARK,Paper.INK,1)
+	_key = cloth.words(_prompt,"",Vector2(7,7),Vector2(30,28),18,Paper.INK,true)
+	_key.add_theme_stylebox_override("normal",cloth.paint(Paper.LIGHT,Paper.INK))
+	target = cloth.words(_prompt,"",Vector2.ZERO,Vector2(124,42),18,Paper.LIGHT,true)
+	hint = cloth.words(cloth,"",Vector2.ZERO,Vector2(450,32),16,Paper.LIGHT,true)
+	hint.add_theme_stylebox_override("normal",cloth.paint(Paper.DARK,Paper.INK,1))
 	hint.hide()
 	_prompt.hide()
-	marker = cloth.words(cloth,"",Vector2.ZERO,Vector2(165,35),17,Paper.GOLD,true)
-	marker.add_theme_stylebox_override("normal",cloth.paint(Color("122f2ce8"),Color("bb995a"),1,13,3))
+	marker = cloth.words(cloth,"",Vector2.ZERO,Vector2(146,32),16,Paper.LIGHT,true)
+	marker.add_theme_stylebox_override("normal",cloth.paint(Paper.DARK,Paper.INK,1))
 	marker.hide()
-	var cursor := cloth.words(cloth,"·",Vector2.ZERO,Vector2(18,34),34,Color.WHITE,true)
+	var cursor := cloth.words(cloth,"·",Vector2.ZERO,Vector2(18,34),32,Color.WHITE,true)
 	cursor.name = "Aim"
 	cursor.add_theme_color_override("font_outline_color",Paper.INK)
 	cursor.add_theme_constant_override("outline_size",3)
-	tip.polygon = PackedVector2Array([Vector2(-12,-17),Vector2(12,-17),Vector2(0,2)])
-	tip.color = Paper.INK
+	tip.polygon = PackedVector2Array([Vector2(-11,-14),Vector2(11,-14),Vector2(0,1)])
+	tip.color = Paper.LIGHT
 	cloth.add_child(tip)
 	var arrow := Polygon2D.new()
-	arrow.polygon = PackedVector2Array([Vector2(-8,-15),Vector2(8,-15),Vector2(0,-2)])
-	arrow.color = Paper.GOLD
+	arrow.polygon = PackedVector2Array([Vector2(-8,-13),Vector2(8,-13),Vector2(0,-2)])
+	arrow.color = Paper.RED
 	tip.add_child(arrow)
 	tip.hide()
 
 
 func _layout() -> void:
 	var extent := get_viewport().get_visible_rect().size
-	banner.position = Vector2(extent.x-334,23)
-	_inventory.position = Vector2(26,extent.y-97)
-	_prompt.position = Vector2((extent.x-_prompt.size.x)/2,extent.y-128)
-	hint.position = Vector2((extent.x-hint.size.x)/2,extent.y-60)
-	message.position = Vector2((extent.x-message.size.x)/2,82 if toast.visible and cloth.visible else 24)
-	toast.position = Vector2(extent.x/2-188,29)
+	banner.position = Vector2(extent.x-315,24)
+	_inventory.position = Vector2((extent.x-_inventory.size.x)/2,extent.y-82).round()
+	hint.position = Vector2((extent.x-hint.size.x)/2,extent.y-(124 if _inventory.visible else 54)).round()
+	message.position = Vector2((extent.x-message.size.x)/2,76 if toast.visible and cloth.visible else 24).round()
+	toast.position = Vector2(roundf((extent.x-toast.size.x)/2),24)
 	cloth.get_node("Aim").position = extent*0.5-Vector2(9,22)
 	dialogue.position = Vector2(extent.x/2,extent.y)
 	menu.position = extent*0.5
+	ledger.position = menu.position
 
 
 func present(view: Dictionary) -> void:
@@ -111,29 +143,36 @@ func present(view: Dictionary) -> void:
 	mode = view.mode
 	dialogue.present(view)
 	dim.visible = mode != "world"
-	dim.color = Color("14261f35")
+	dim.color = Color("14261f27")
 	cloth.visible = mode == "world"
 	note.text = view.get("note","")
 	banner.visible = note.text != ""
-	for i: int in _pips.size():
+	for i in _pips.size():
 		_pips[i].visible = view.get("aligned",false) and not view.get("parked",false) and view.get("starter","") != ""
 		if _pips[i].visible:
-			var tint := Paper.RED if i < view.notch else Color("dfcfac")
-			_pips[i].add_theme_stylebox_override("panel",cloth.paint(tint,Paper.BROWN,1,3))
-	_inventory.visible = view.get("starter","") != ""
-	hand.visible = _inventory.visible
-	if hand.visible:
-		hand.text = view.starter
+			var tint := Paper.RED if i < view.notch else Color(Paper.MUTED,0.4)
+			_pips[i].add_theme_stylebox_override("panel",cloth.paint(tint,Paper.MUTED))
+	_belt(view)
 	_layout()
 
 
-func slots(rows: Array, index: int) -> void:
+func _shade() -> void:
 	cloth.hide()
 	dialogue.hide()
 	dim.show()
-	dim.color = Color("12241fc9")
-	menu.show_slots(rows,index)
+	dim.color = Color("0b211b99")
 	_layout()
+
+
+func show_ledger(view: Dictionary) -> void:
+	_shade()
+	message.hide()
+	ledger.open(view)
+
+
+func slots(rows: Array, index: int) -> void:
+	_shade()
+	menu.show_slots(rows,index)
 
 
 func _text_width(text: String, pixels: int) -> float:
@@ -145,7 +184,7 @@ func inform(text: String, duration := 2.8) -> void:
 	message.visible = text != ""
 	timer = duration
 	if message.visible:
-		message.size.x = _text_width(text,18) + 47
+		message.size.x = _text_width(text,18) + 36
 		_layout()
 
 
@@ -168,13 +207,32 @@ func point(camera: Camera3D, place: Vector3, title: String) -> void:
 	elif pt.x > extent.x-119: title += "  →"
 	else: title = "◇  "+title
 	marker.text = title
-	marker.position = pt.clamp(Vector2(109,157),extent-Vector2(109,163))-marker.size/2
+	marker.position = (pt.clamp(Vector2(101,157),extent-Vector2(101,174))-marker.size/2).round()
 
 
 func indicate(camera: Camera3D, place: Vector3, enabled: bool) -> void:
-	tip.visible = enabled and not camera.is_position_behind(place)
+	_tip_on_screen = enabled and not camera.is_position_behind(place)
+	if _tip_on_screen:
+		_action_pixel = camera.unproject_position(place)
+		_tip_on_screen = get_viewport().get_visible_rect().grow(-8).has_point(_action_pixel)
+
+
+func _anchor(keyed: bool) -> void:
+	var extent := get_viewport().get_visible_rect().size
+	tip.visible = keyed and _tip_on_screen
+	var xy := Vector2((extent.x-_prompt.size.x)/2,extent.y-182)
 	if tip.visible:
-		tip.position = camera.unproject_position(place)
+		tip.position = _action_pixel.round()
+		xy = tip.position - Vector2(_prompt.size.x/2,56)
+		xy.x = clampf(xy.x,16,extent.x-_prompt.size.x-16)
+		if xy.y < 18 or (xy.y < 118 and (message.visible or banner.visible or toast.visible)):
+			# Keep the arrow on the object while moving its label clear of the top strip.
+			xy.x = clampf(tip.position.x-_prompt.size.x-24,16,extent.x-_prompt.size.x-16)
+			xy.y = maxf(124,tip.position.y)
+		if xy.y > extent.y-180: xy.y = extent.y-180
+	_prompt.position = xy.round()
+	if marker.visible and marker.get_global_rect().intersects(_prompt.get_global_rect().grow(14)):
+		marker.hide()
 
 
 func prompt(text: String, helper: String) -> void:
@@ -182,22 +240,27 @@ func prompt(text: String, helper: String) -> void:
 		_cue = text
 		_prompt.visible = text != ""
 		target.visible = _prompt.visible
-		var keyed := text.begins_with("E ") or text.begins_with("G ")
-		_key.visible = keyed
-		_key.text = text.left(1) if keyed else ""
-		target.text = text.substr(1).strip_edges() if keyed else text
-		target.position.x = 58 if keyed else 0
-		target.size.x = _prompt.size.x - target.position.x
+		_key.visible = text.begins_with("E ") or text.begins_with("G ")
+		_key.text = text.left(1) if _key.visible else ""
+		target.text = text.substr(1).strip_edges() if _key.visible else text
+		target.position.x = 42 if _key.visible else 0
+		target.size.x = _text_width(target.text,18) + 24
+		_prompt.size.x = target.size.x + target.position.x
+	cloth.get_node("Aim").visible = not _prompt.visible
+	if _prompt.visible: _anchor(_key.visible)
+	else: tip.hide()
 	if hint.text != helper:
 		hint.text = helper
 		hint.visible = helper != ""
 		if hint.visible:
-			hint.size.x = _text_width(helper,17) + 39
-			hint.position.x = (get_viewport().get_visible_rect().size.x - hint.size.x)/2
+			hint.size.x = _text_width(helper,16) + 32
+			_layout()
 
 
 func key(code: int) -> void:
-	if menu.visible:
+	if ledger.visible:
+		ledger.key(code)
+	elif menu.visible:
 		menu.key(code)
 	elif mode != "world":
 		dialogue.key(code)

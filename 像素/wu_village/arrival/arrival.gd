@@ -3,6 +3,11 @@ extends Control
 signal entered(world: Node)
 const Paper := preload("../ui/paper.gd")
 const WORLD := "res://wu_village/world/world_root.tscn"
+const TICKET := Vector2(320, 68)
+const FIRST := Vector2(6, 247)
+const PITCH := 76
+const TYPE_INSET := 54
+@export var title_font: Font
 @export_range(0.0, 3.0) var transition_seconds := 1.2
 @onready var menu: Control = $Menu
 @onready var curtain: ColorRect = $Curtain
@@ -17,72 +22,169 @@ var elapsed := 0.0
 var status: Label
 var runner: Control
 var error: Label
+var _slip: Panel
+var _ink: Control
+var _slide: Tween
+var _rules: Array[Control] = []
+
 
 func _ready() -> void:
 	get_window().title = "欢迎来到吴家村 · 第七只猫"
 	add_child(paper)
 	var rows: Array = session.list_slots()
 	var saved: bool = rows.any(func(row): return row.exists)
-	var welcome := paper.words(menu,"欢  迎  来  到",Vector2(7,0),Vector2(300,40),23,Paper.GOLD)
-	welcome.add_theme_constant_override("outline_size",1)
-	var title := paper.words(menu,"吴家村",Vector2(-4,22),Vector2(370,142),100)
-	title.add_theme_constant_override("outline_size",5)
-	title.add_theme_color_override("font_outline_color",Paper.PAPER)
-	title.add_theme_color_override("font_shadow_color",Color("14251d"))
-	title.add_theme_constant_override("shadow_offset_y",7)
-	var stamp := paper.card(menu,Vector2(5,164),Vector2(62,32),Paper.RED,Paper.GOLD,1,3)
-	paper.words(stamp,"壹",Vector2.ZERO,stamp.size,20,Paper.PAPER,true)
-	paper.words(menu,"第 七 只 猫",Vector2(82,155),Vector2(240,48),26)
+	_build_title()
+	_build_menu(saved)
+	_build_guide()
+	_build_loading()
+	menu.modulate.a = 0.0
+	create_tween().tween_property(menu, "modulate:a", 1.0, 0.28)
+
+
+func _tracked(spacing: int) -> FontVariation:
+	var face := FontVariation.new()
+	face.base_font = Paper.FONT
+	face.spacing_glyph = spacing
+	return face
+
+
+func _build_title() -> void:
+	var welcome := paper.words(menu, "欢迎来到", Vector2(9, 0), Vector2(172, 42), 22, Paper.LIGHT)
+	welcome.add_theme_font_override("font", _tracked(10))
+	paper.rule(menu, Vector2(154, 21), Vector2(136, 1), Color(Paper.PAPER, 0.82))
+	paper.rule(menu, Vector2(286, 19), Vector2(5, 5), Paper.PAPER)
+	var title := paper.words(menu, "吴家村", Vector2(0, 25), Vector2(350, 136), 96, Paper.LIGHT)
+	title.name = "Village"
+	if title_font:
+		title.add_theme_font_override("font", title_font)
+	else:
+		title.add_theme_constant_override("outline_size", 3)
+		title.add_theme_color_override("font_outline_color", Paper.LIGHT)
+	title.add_theme_color_override("font_shadow_color", Paper.INK)
+	title.add_theme_constant_override("shadow_offset_x", 2)
+	title.add_theme_constant_override("shadow_offset_y", 3)
+	var stamp := paper.card(menu, Vector2(9, 166), Vector2(36, 36), Paper.RED, Paper.RED, 0)
+	paper.card(stamp, Vector2(3, 3), Vector2(30, 30), Paper.RED, Paper.PAPER, 1)
+	paper.words(stamp, "壹", Vector2.ZERO, stamp.size, 20, Paper.LIGHT, true)
+	var chapter := paper.words(menu, "第七只猫", Vector2(60, 160), Vector2(240, 48), 24, Paper.LIGHT)
+	chapter.add_theme_font_override("font", _tracked(7))
+
+
+func _build_menu(saved: bool) -> void:
+	# Native buttons own all hit areas. A single moving paper clips the matching
+	# ink text so even a half-covered letter stays legible during fast travel.
 	_add_option("选择进度" if saved else "走进村子", _begin)
 	_add_option("操作指南", _guide)
 	_add_option("退出游戏", get_tree().quit)
+	for i in buttons.size() - 1:
+		var line := ColorRect.new()
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.position = FIRST + Vector2(TYPE_INSET, PITCH * (i + 1) - 4)
+		line.size = Vector2(132, 1)
+		line.color = Color(Paper.PAPER, 0.38)
+		menu.add_child(line)
+		_rules.append(line)
+	_slip = paper.ticket(menu, FIRST, TICKET, 217.0)
+	_slip.name = "TravelTicket"
+	paper.mark(_slip, "caret", Vector2(22, 24), Vector2(16, 20))
+	paper.mark(_slip, "fields", Vector2(228, 12), Vector2(80, 44))
+	_slip.clip_contents = true
+	_ink = Control.new()
+	_ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slip.add_child(_ink)
+	for b: Button in buttons:
+		var label := paper.words(_ink, b.text, b.position + Vector2(TYPE_INSET, 0), Vector2(156, TICKET.y), 25, Paper.INK)
+		label.add_theme_font_override("font", b.get_theme_font("font"))
 	_select(0)
-	error = paper.words(menu,"",Vector2(0,480),Vector2(500,42),17,Paper.GOLD)
-	_build_guide()
-	var center := Control.new()
-	curtain.add_child(center)
-	center.size = Vector2(400,168)
-	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER,Control.PRESET_MODE_KEEP_SIZE)
-	runner = preload("runner.gd").new()
-	center.add_child(runner)
-	status = paper.words(center,"正在前往老槐庄",Vector2(0,112),Vector2(400,45),25,Paper.PAPER,true)
-	var intro := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	menu.modulate.a = 0.0
-	intro.tween_property(menu,"modulate:a",1.0,0.44)
-	intro.tween_property(menu,"position:x",menu.position.x,0.46).from(menu.position.x-20)
+	error = paper.words(menu, "", Vector2(0, 480), Vector2(500, 42), 17, Paper.LIGHT)
+
 
 func _add_option(copy: String, action: Callable) -> void:
 	var index := buttons.size()
-	var button := paper.button(menu,copy,Vector2(4,246+index*74),Vector2(284,58),action,false,22)
-	button.focus_mode = Control.FOCUS_NONE
-	button.mouse_entered.connect(_select.bind(index))
-	buttons.append(button)
+	var b := Button.new()
+	b.text = copy
+	b.position = FIRST + Vector2(0, PITCH * index)
+	b.size = TICKET
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_override("font", _tracked(4))
+	b.add_theme_font_size_override("font_size", 25)
+	var area := StyleBoxEmpty.new()
+	area.content_margin_left = TYPE_INSET
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		b.add_theme_stylebox_override(state, area)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(key, Paper.LIGHT)
+	menu.add_child(b)
+	b.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseMotion and event.relative != Vector2.ZERO and index != selection:
+			_select(index))
+	b.button_down.connect(_select.bind(index))
+	b.pressed.connect(action)
+	buttons.append(b)
+
+
+func _move_slip(y: float) -> void:
+	_slip.position.y = roundf(y)
+	_ink.position = -_slip.position
+
 
 func _select(index: int) -> void:
-	selection = wrapi(index,0,buttons.size())
-	for i in buttons.size():
-		var active := selection == i
-		var b := buttons[i]
-		var box := paper.paint(Paper.GOLD if active else Color("10332ee8"),Color("ffecb6") if active else Color("f7e4b579"),2 if active else 1,9,4)
-		for key in ["normal","hover"]:
-			b.add_theme_stylebox_override(key,box)
-			b.add_theme_color_override("font_" + ("" if key == "normal" else "hover_") + "color",Paper.INK if active else Paper.PAPER)
+	selection = wrapi(index, 0, buttons.size())
+	for i in _rules.size():
+		_rules[i].visible = selection != i and selection != i + 1
+	var y := buttons[selection].position.y
+	if _slide:
+		_slide.kill()
+	if y == _slip.position.y or not menu.visible:
+		_move_slip(y)
+	else:
+		_slide = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_slide.tween_method(_move_slip, _slip.position.y, y, 0.12)
+
 
 func _build_guide() -> void:
-	help = paper.card(curtain,Vector2.ZERO,Vector2(590,496),Paper.PAPER,Paper.GOLD,2,14)
-	help.set_anchors_and_offsets_preset(Control.PRESET_CENTER,Control.PRESET_MODE_KEEP_SIZE)
-	paper.words(help,"操作指南",Vector2(42,28),Vector2(470,50),32,Paper.INK)
-	var lines := [["W A S D   /   鼠标","行走   /   转动视角"],["V   /   滚轮","看向目标   /   切换附近物件"],["E   /   G","交谈或动手   /   请大爷搭手"],["1 2 3 4   /   空格","选择回答   /   继续对白"],["Tab","查看挎包或换个说法"],["Esc","返回或管理进度"]]
+	help = paper.ticket(curtain, Vector2.ZERO, Vector2(626, 506))
+	help.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	paper.words(help, "操作指南", Vector2(40, 22), Vector2(360, 54), 30, Paper.INK)
+	paper.mark(help, "fields", Vector2(485, 22), Vector2(96, 48))
+	paper.rule(help, Vector2(40, 80), Vector2(546, 2), Paper.INK)
+	var lines := [
+		["W A S D   /   鼠标", "行走   /   转动视角"],
+		["V   /   滚轮", "看向目标   /   切换附近物件"],
+		["E   /   G", "交谈或动手   /   请大爷搭手"],
+		["1 2 3 4   /   空格", "选择回答   /   继续对白"],
+		["Tab", "查看挎包或换个说法"],
+		["Esc", "返回或管理进度"]
+	]
 	for i in lines.size():
-		paper.words(help,lines[i][0],Vector2(44,94+i*49),Vector2(183,43),20,Paper.RED)
-		paper.words(help,lines[i][1],Vector2(239,94+i*49),Vector2(334,43),20,Paper.INK)
-	paper.button(help,"返回首页",Vector2(175,409),Vector2(240,54),_back,true,21)
+		var y := 88 + i * 49
+		paper.words(help, lines[i][0], Vector2(48, y), Vector2(183, 46), 19, Paper.RED)
+		paper.words(help, lines[i][1], Vector2(243, y), Vector2(334, 46), 19, Paper.INK)
+		if i < lines.size() - 1:
+			paper.rule(help, Vector2(40, y + 47), Vector2(546, 1), Color(Paper.MUTED, 0.45))
+	paper.rule(help, Vector2(40, 391), Vector2(546, 1), Paper.INK)
+	paper.button(help, "返回首页", Vector2(211, 415), Vector2(204, 49), _back, true, 20).name = "Back"
 	help.hide()
+
+
+func _build_loading() -> void:
+	var center := Control.new()
+	curtain.add_child(center)
+	center.size = Vector2(400, 168)
+	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	runner = preload("runner.gd").new()
+	center.add_child(runner)
+	status = paper.words(center, "正在前往老槐庄", Vector2(0, 112), Vector2(400, 45), 22, Paper.LIGHT, true)
+	status.add_theme_font_override("font", _tracked(5))
+
 
 func _guide() -> void:
 	menu.hide()
 	curtain.show()
 	help.show()
+	help.get_node("Back").grab_focus()
 	runner.hide()
 	status.hide()
 

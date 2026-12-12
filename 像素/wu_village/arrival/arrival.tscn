@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="FontFile" path="res://wu_village/arrival/woodcut.ttf" id="4"]
+
 [ext_resource type="Script" path="res://wu_village/arrival/arrival.gd" id="1"]
 [ext_resource type="Texture2D" path="res://wu_village/arrival/morning.png" id="2"]
 [ext_resource type="Script" path="res://wu_village/arrival/fireflies.gd" id="3"]
@@ -11,6 +13,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+title_font = ExtResource("4")
 
 [node name="Morning" type="TextureRect" parent="."]
 layout_mode = 1

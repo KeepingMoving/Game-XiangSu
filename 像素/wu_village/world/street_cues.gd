@@ -1,6 +1,6 @@
 extends RefCounted
 ## A single guide label, anchored to the real target. It can point off-screen.
-const ACTIONS := {"talk":"和吴大爷说话","door":"扶住","reach":"伸手接","claim":"摸签，领锹",
+const ACTIONS := {"talk":"交谈","door":"扶住","reach":"伸手接","claim":"摸签，领锹",
 	"align":"请大爷扶正","left":"摇左边","right":"摇右边","wedge":"插下木楔","reset":"拉复位绳","freight":"看磅单"}
 const TITLES := {"talk":"吴大爷","claim":"槐树下的红袋","align":"浅沟","left":"手摇轮","wedge":"白圈"}
 const HINTS := {"talk":"走近大爷，按 E 开口","claim":"找老槐树上垂下的红布袋","align":"靠近沟里的钢卷，按 G 请大爷扶正",
@@ -29,7 +29,7 @@ func show(world, points: Dictionary, s: Dictionary, active: float, idle: float) 
 		if world.focus.nearby.size() > 1:
 			footer = "滚轮切换目标"
 	elif active < 9 and not s.fallen:
-		footer = "WASD  走动     鼠标  看四周     E  互动     V  看目标     Esc  菜单"
+		footer = "WASD  走动     鼠标  看四周     E  互动     V  看目标     Tab  物资账     Esc  菜单"
 	elif s.phase == "completed":
 		footer = "晨练结束    ·    Esc  另开一局或退出"
 	if id == "" and s.phase in ["active","ready"]: footer = "V  看向目标"
@@ -46,7 +46,7 @@ func show(world, points: Dictionary, s: Dictionary, active: float, idle: float) 
 				label = "帮我扶一下！"
 		target.y += 1.03
 	world.hud.point(world.player.camera,target,label)
-	var lift := 1.02 if id == "talk" else (0.81 if id == "reach" or id == "align" else 0.24)
+	var lift := 0.75 if id == "talk" else (0.81 if id == "reach" or id == "align" else 0.24)
 	world.hud.indicate(world.player.camera, points.get(id,Vector3.ZERO) + Vector3.UP*lift, id != "")
 	if world.coil.is_obstructed():
 		if id != "reset": cue = "请让开轨道"

@@ -62,7 +62,7 @@ func _notification(what: int) -> void:
 func _mouse(capture: bool) -> void:
 	# Dialogue keeps the selected door gesture, but pauses ambient traffic.
 	$Street.departure_paused = not (_focused and _world_mode())
-	door.set_physics_process(_focused and not hud.menu.visible)
+	door.set_physics_process(_focused and not hud.menu.visible and not hud.ledger.visible)
 	if _mouse_grab and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture and _focused else Input.MOUSE_MODE_VISIBLE
 
@@ -108,7 +108,7 @@ func _cat_destination(s: Dictionary) -> Vector3:
 	return Vector3(5.16,0,3.85) if s.flags.has("cat_called") else Vector3(6.3,0,2.9)
 
 func _world_mode() -> bool:
-	return not hud.menu.visible and not session.state.is_empty() and session.state.mode == "world"
+	return not hud.menu.visible and not hud.ledger.visible and not session.state.is_empty() and session.state.mode == "world"
 
 func _present() -> void:
 	hud.present(session.view())
@@ -127,7 +127,7 @@ func _menu() -> void:
 	_mouse(false)
 
 func _checkpoint() -> void:
-	if session.slot >= 0 and _world_mode():
+	if session.slot >= 0 and (_world_mode() or hud.ledger.visible):
 		var p: Vector3 = player.last_safe
 		if session.submit({"type":"checkpoint","position":[p.x,p.y,p.z]}) != OK:
 			hud.inform(session.message,6)
@@ -286,7 +286,10 @@ func _input(event: InputEvent) -> void:
 		elif code in [KEY_Q,KEY_R,KEY_F,KEY_1,KEY_2,KEY_3]:
 			hud.inform("这次先用手摇轮，签上的本事还没开放。")
 		elif code == KEY_TAB:
-			hud.inform(("破铁锹  ·  "+session.state.starter if session.state.shovel else "挎包还是空的")+"      口碑 %d    吴大爷好感 %d" % [session.state.reputation,session.state.affinity])
+			player.clear_input()
+			hud.show_ledger(session.view())
+			_mouse(false)
+			get_viewport().set_input_as_handled()
 		else:
 			player.press(code,true)
 	elif _world_mode() and event is InputEventMouseMotion:
@@ -299,7 +302,7 @@ func _input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_delay = maxf(0,_delay-delta)
-	if session.state.is_empty() or hud.menu.visible or not _focused: return
+	if session.state.is_empty() or hud.menu.visible or hud.ledger.visible or not _focused: return
 	var s: Dictionary = session.state
 	if _drop_sound > 0:
 		_drop_sound = maxf(0,_drop_sound-delta)

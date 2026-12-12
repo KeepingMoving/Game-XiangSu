@@ -1,13 +1,16 @@
 extends Control
 ## Shared paper, ink and cloth controls. Mouse hits stay on buttons.
 const FONT = preload("village.ttf")
-const INK := Color("203F38")
-const PAPER := Color("FFF2D1")
-const DARK := Color("173E38fa")
-const RED := Color("AD3C28")
-const GOLD := Color("FFCF73")
-const BROWN := Color("805337")
-const MUTED := Color("72583E")
+const Inks = preload("press_inks.gd")
+const Stock = preload("ticket_stock.gd")
+const INK := Inks.INK
+const PAPER := Inks.PAPER
+const LIGHT := Inks.LIGHT
+const RED := Inks.RED
+const DARK := Inks.DARK
+const GOLD := Inks.GOLD
+const BROWN := Inks.BROWN
+const MUTED := Inks.MUTED
 const Marks = preload("village_marks.gd")
 
 
@@ -15,19 +18,25 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func paint(fill: Color, edge: Color, border := 0, radius := 6, shadow := 0) -> StyleBoxFlat:
+func paint(fill: Color, edge: Color, border := 0, _radius := 0, _shadow := 0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = edge
 	box.set_border_width_all(border)
-	box.set_corner_radius_all(radius)
-	box.shadow_size = shadow
-	box.shadow_color = Color("22181455")
-	box.shadow_offset = Vector2(0,shadow*0.5)
 	return box
 
 
-func card(parent: Node, xy: Vector2, wh: Vector2, fill := DARK, edge := Color("f4ce896b"), border := 1, radius := 6) -> Panel:
+func ticket(parent: Node, xy: Vector2, wh: Vector2, stub_x := 0.0, inset := true) -> Panel:
+	var sheet := Stock.new()
+	sheet.stub_x = stub_x
+	sheet.inset = inset
+	sheet.position = xy
+	sheet.size = wh
+	parent.add_child(sheet)
+	return sheet
+
+
+func card(parent: Node, xy: Vector2, wh: Vector2, fill := DARK, edge := INK, border := 1, radius := 6) -> Panel:
 	var p := Panel.new()
 	p.add_theme_stylebox_override("panel",paint(fill,edge,border,radius,5))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -47,7 +56,7 @@ func mark(parent: Node, kind: String, xy: Vector2, wh: Vector2) -> Control:
 	return art
 
 
-func rule(parent: Node, xy: Vector2, wh: Vector2, tint := Color("cda76e")) -> void:
+func rule(parent: Node, xy: Vector2, wh: Vector2, tint := MUTED) -> void:
 	var line := ColorRect.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.color = tint
@@ -81,16 +90,25 @@ func button(parent: Node, copy: String, xy: Vector2, wh: Vector2, callback: Call
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font",FONT)
 	b.add_theme_font_size_override("font_size", pixels)
-	b.add_theme_stylebox_override("normal",paint(RED if primary else Color("fff9e7"),Color("932e1b") if primary else Color("d1b584"),1,7,2))
-	b.add_theme_stylebox_override("hover",paint(Color("ffe09b"),RED,2,7,3))
-	b.add_theme_stylebox_override("pressed",paint(Color("1c5046"),GOLD,2,7))
-	var focus_box := paint(Color.TRANSPARENT, Color("e78829"),3,10)
-	focus_box.set_expand_margin_all(3)
-	b.add_theme_stylebox_override("focus",focus_box)
-	b.add_theme_color_override("font_color",PAPER if primary else INK)
-	b.add_theme_color_override("font_hover_color",RED)
-	b.add_theme_color_override("font_pressed_color",PAPER)
-	b.add_theme_color_override("font_focus_color",PAPER if primary else INK)
+	var idle := paint(Color(INK,0.07) if primary else Color.TRANSPARENT, Color(MUTED,0.6),1)
+	var active := paint(GOLD,Color.TRANSPARENT)
+	for state in ["normal","hover","disabled"]:
+		b.add_theme_stylebox_override(state,idle)
+	b.add_theme_stylebox_override("focus",active)
+	b.add_theme_stylebox_override("pressed",paint(Color("f2c678"),RED,1))
+	for state in ["font_color","font_hover_color"]:
+		b.add_theme_color_override(state, INK)
+	for state in ["font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+		b.add_theme_color_override(state, RED)
+	var pointer := mark(b,"caret",Vector2(6,roundf((wh.y-16)/2)),Vector2(10,16))
+	pointer.hide()
+	b.focus_entered.connect(pointer.show)
+	b.focus_exited.connect(pointer.hide)
+	# Stationary pointers must not steal focus on open, reflow or keyboard navigation.
+	b.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseMotion and event.relative != Vector2.ZERO:
+			if b.focus_mode == Control.FOCUS_ALL and not b.disabled and not b.has_focus():
+				b.grab_focus())
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	return b

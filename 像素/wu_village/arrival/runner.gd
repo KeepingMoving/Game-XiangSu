@@ -14,7 +14,7 @@ func _draw() -> void:
 	var x := 30 + fmod(elapsed * 210, 350)
 	for i in 16:
 		var p := Vector2(i * 24 + 22, 86 + 4 * (i % 2))
-		draw_circle(p, 3, Color(cream, 0.8 if p.x < x else 0.24))
+		draw_rect(Rect2(p, Vector2(8, 4)), Color(cream, 0.8 if p.x < x else 0.24))
 	draw_set_transform(Vector2(x, 69 - absf(step) * 6), 0, Vector2(3,3))
 	for leg in [-1, 1]:
 		for pair in [-1, 1]:

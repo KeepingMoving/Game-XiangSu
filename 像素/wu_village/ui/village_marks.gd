@@ -1,5 +1,6 @@
 extends Control
 ## Hand-pixeled village emblems. Draw once in a local grid; labels stay native controls.
+const Ink = preload("press_inks.gd")
 const COLORS := {
 	"k":"173737", "a":"284c67", "b":"416585", "c":"7797a5", "w":"fff2cf",
 	"m":"e4c999", "p":"f3ae70", "h":"d98754", "t":"92452c", "o":"e68b39",
@@ -92,6 +93,16 @@ var kind: String
 
 
 func _draw() -> void:
+	if kind == "fields":
+		_fields()
+		return
+	if kind == "caret":
+		var unit := floorf(minf(size.x / 5, size.y / 8))
+		draw_set_transform(((size - Vector2(5,8)*unit)/2).round(),0,Vector2.ONE*unit)
+		for col in 4:
+			draw_rect(Rect2(col,col,1,8-col*2), Ink.RED)
+		draw_rect(Rect2(4,3,1,2),Ink.RED)
+		return
 	if kind == "roofs":
 		_roofs()
 		return
@@ -135,3 +146,27 @@ func _house(pos: Vector2, brick: Color, tile: Color) -> void:
 	draw_rect(Rect2(pos+Vector2(-2,16),Vector2(81,3)), Color("173338"))
 	draw_rect(Rect2(pos+Vector2(14,-2),Vector2(48,4)), Color("80ad87"))
 	draw_rect(Rect2(pos+Vector2(2,20),Vector2(7,12)), Color("de4834"))
+
+
+# 42 x 22 双版小画。山脊留白，梯田分行刻出。
+func _fields() -> void:
+	var scale_px := minf(size.x / 42, size.y / 22)
+	draw_set_transform(((size - Vector2(42,22)*scale_px)/2).round(),0,Vector2.ONE*scale_px)
+	var widths := [5,9,11,13,13,13,13,13,11,9,5]
+	for y in widths.size():
+		draw_rect(Rect2(25.5-widths[y]*0.5,y,widths[y],1), Ink.RED)
+	for ray in [Rect2(2,7,12,1),Rect2(7,5,4,1),Rect2(14,3,3,1),Rect2(34,5,6,1),
+			Rect2(35,7,4,1),Rect2(5,9,11,1)]:
+		draw_rect(ray,Ink.RED)
+	var skyline := [14,13,12,11,10,9,9,10,11,12,13,12,11,10,10,9,8,9,10,11,12]
+	for col in skyline.size():
+		var y: int = skyline[col]
+		draw_rect(Rect2(col*2,y-1,2,23-y),Ink.PAPER)
+		draw_rect(Rect2(col*2,y,2,22-y),Ink.INK)
+	# 刻线沿田埂错落，边缘收窄。
+	for band in 3:
+		for col in 21:
+			var y := 14 + 3*band + floori(absf(col-6.0)*0.48)
+			if col >= 10: y = 13 + band*3 + floori(absf(col-16.0)*0.52)
+			if y < 22:
+				draw_rect(Rect2(col*2,y,2,1),Ink.PAPER)
