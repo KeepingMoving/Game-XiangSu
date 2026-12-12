@@ -1,6 +1,6 @@
 # 03 · 架构与依赖
 
-[工程配置](../像素/project.godot)是当前唯一的游戏侧组装信息。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。
+[工程配置](../像素/project.godot)指定[场景入口](../像素/wu_village/world/world_root.tscn)。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。
 
 ```mermaid
 flowchart LR
@@ -9,6 +9,12 @@ flowchart LR
     PS --> Probe[工程资源探针]
     Probe --> E
     E --> Config[project.godot]
+    Config --> Root[WorldRoot]
+    Root --> World[街段、角色、相机与实物]
+    Root --> HUD[HUD 和声场]
+    Root --> Session[会话]
+    Session --> Quest[纯任务与对白]
+    Session --> Store[独立档位]
     Config --> Icon[icon.svg]
     Config --> Addon[Zaohua Platform 编辑器插件]
     Config --> Bridge[Zaohua 自动加载节点]
@@ -23,3 +29,11 @@ flowchart LR
 造化编辑器插件在启用时注册 Web 导出钩子，钩子负责向导出的 HTML 注入平台 SDK。Godot 将 `Zaohua` 自动加载为跨场景的平台入口，Web 运行时由这个节点连接 JavaScript 桥。六项可选平台能力默认关闭，玩法按需接入。[编辑器插件](../像素/addons/zaohua_platform/plugin.gd) · [运行时入口](../像素/addons/zaohua_platform/runtime/zaohua.gd)
 
 **渐进目标。** 第一个获批玩法以独立 Scene 和就近的脚本、配置实现。入口负责创建和释放对象，输入将意图传给规则，表现层消费结果。可以单独验证的规则只依赖数据。Inspector 只暴露所属组件可调整的参数。后续有真实跨模块需求才引入服务接口、共享 Resource 或全局生命周期。任何打破依赖方向的决定写明使用方、替代方案和回滚边界。
+
+## 村口晨练的依赖边界
+
+[空间和碰撞约定](../openspec/changes/add-wu-village-v24-morning/design.md)采用米、脚底原点、X 东 Y 上 Z 南。Jolt 固定步，左肩透视相机使用 SpringArm3D。输入沿水平朝向移动，镜头跟随玩家。场景位置在 WorldRoot 和 CoilSettings 里编辑。体素小件合批，角色按关节组合，二者仅在表现层使用。
+
+世界交互采用具名三维挂点，按 2.5 米、视线和物理查询裁剪。1 保护地面与实物、3 玩家、4 村民，6 保留给后续独立操作区。挂点直接引用实物，无需额外 Area3D。移动碰 1/4，镜头碰 1，射线查询 1/4/6。进入对白时暂停行走、班车和摇轮，已请求的落沟与照顾猫可播完。菜单及失焦暂停现场，恢复前清掉持续输入。
+
+入口持有会话、角色和局部信号，场景退出后释放。HUD 发意图，Session 先向纯规则取候选，再写档并发布。场景只按成功状态更新道具、便签和声音。钢卷真实运动由 Coil 所有，到档提交失败退回旧档。短音源由声场复用，退出停止。无新增单例。

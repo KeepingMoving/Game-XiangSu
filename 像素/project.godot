@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="像素"
+run/main_scene="res://wu_village/world/world_root.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,12 +21,27 @@ Zaohua="*res://addons/zaohua_platform/runtime/zaohua.gd"
 
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/zaohua_platform/plugin.cfg")
+
+[layer_names]
+
+3d_physics/layer_1="Terrain_Protected"
+3d_physics/layer_2="Terrain_Diggable"
+3d_physics/layer_3="Player"
+3d_physics/layer_4="NPC_Villager"
+3d_physics/layer_5="Visitor_Alien"
+3d_physics/layer_6="Interactable"
+3d_physics/layer_7="SoftBoundary"
+3d_physics/layer_8="Ability_Effect"
 
 [physics]
 

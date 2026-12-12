@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://wu_village/world/street.gd" id="1_street"]
+[ext_resource type="Shader" path="res://wu_village/world/landscape/paving.gdshader" id="2_paving"]
+
+[node name="Street" type="Node3D"]
+script = ExtResource("1_street")
+paving = ExtResource("2_paving")
+
+[node name="RedPouch" type="Marker3D" parent="."]
+position = Vector3(0, 1.35, -3.85)
+
+[node name="Coach" type="Node3D" parent="."]
+position = Vector3(-3.4, 0, -7)
+
+[node name="NorthGate" type="Node3D" parent="."]
+position = Vector3(9.5, 0, -28.5)

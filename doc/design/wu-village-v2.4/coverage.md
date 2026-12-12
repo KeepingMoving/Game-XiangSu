@@ -2,7 +2,7 @@
 
 [原件和读法](README.md) · [M1 审阅稿](../../superpowers/specs/2026-12-12-add-wu-village-v24-morning-design.md) · [首切验收场景](../../../openspec/changes/add-wu-village-v24-morning/specs/village-morning/spec.md)
 
-**状态**　首切 `add-wu-village-v24-morning` 待审。下表为 Planned，缺包的 M0 为 TBD，均无游戏实测结果。M1–M5 是老村玩法顺序，P1–P3 是地图覆盖范围。首切只覆盖 P1 的一条街。验收方法是将来的取证方式。未指定条目的数值、对白与发现逐条回读原件，不把地图里程折算成真人体验。
+**状态**　首切 `add-wu-village-v24-morning` 已选 A，手摇切片进入试玩。实测覆盖见[当前交接](../../11_CODEX_HANDOFF.md)。下表其余范围为 Planned，缺包的 M0 为 TBD。M1–M5 是老村玩法顺序，P1–P3 是地图覆盖范围。首切只覆盖 P1 的一条街。验收方法是将来的取证方式。未指定条目的数值、对白与发现逐条回读原件，不把地图里程折算成真人体验。
 
 ## 主线、系统和工具
 

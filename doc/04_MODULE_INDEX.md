@@ -9,3 +9,14 @@
 | Implemented | [仓库检查](../tools/check_repository.ps1)、[链接回归](../tools/test_repository_check.ps1)与[CI](../.github/workflows/validate.yml) | 读取 Git 索引、文档和固定工具版本，传播问题及退出状态。[测试分册](08_TESTING_SPEC.md) |
 
 增加条目时写清入口、状态所有者、公开接口及验收证据。游戏模块在设计获批或代码落地后单独建档。
+
+## 吴家村 M1
+
+| 状态 | 模块与入口 | 责任与边界 |
+|---|---|---|
+| Implemented | [WorldRoot](../像素/wu_village/world/world_root.gd) · [街段](../像素/wu_village/world/street.tscn) | 默认场景、输入路由与生命周期，场景几何、街边碰撞和班车。 |
+| Implemented | [Player](../像素/wu_village/player/player.tscn) · [Movement](../像素/wu_village/player/movement.tres) | 肩后镜头和速度参数、碰撞、按键清理及安全点。 |
+| Implemented | [Session](../像素/wu_village/morning/session.gd) · [数据说明](05_DATA_SCHEMA.md) | 纯规则、存档提交与只读视图。 |
+| Implemented | [Coil](../像素/wu_village/morning/coil.tscn) · [参数](../像素/wu_village/morning/coil_settings.tres) | 三档运动、圈内停稳与复位。门和槐树在同目录。 |
+| Implemented | [HUD](../像素/wu_village/ui/hud.tscn) · [角色](../像素/wu_village/actors/grandpa.gd) · [声音](../像素/wu_village/audio/soundscape.gd) | 意图与表现，读取已提交结果。 |
+| Implemented | [游戏回归](../tools/test_morning.ps1) · [Windows 预设](../像素/export_presets.cfg) | 十组场景、数据与规则测试，正式导出不包含测试脚本。 |

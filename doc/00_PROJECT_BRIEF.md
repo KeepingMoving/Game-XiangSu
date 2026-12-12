@@ -1,12 +1,12 @@
 # 00 · 项目简报
 
-《像素》暂定为 3D／2.5D 游戏，维护对象是本仓库中的 Godot 工程。工程基线包括协作规则、固定引擎和可执行检查。本分支的新游戏以[吴家村 v2.4](design/wu-village-v2.4/README.md)为准，先做 PC 离线单机。[晨练提案](../openspec/changes/add-wu-village-v24-morning/proposal.md)待审，未启动实施。
+《像素》为 3D 体素游戏工程，维护对象是本仓库中的 Godot 工程。工程基线包括协作规则、固定引擎和可执行检查。本分支的新游戏以[吴家村 v2.4](design/wu-village-v2.4/README.md)为准，先做 PC 离线单机。[晨练提案](../openspec/changes/add-wu-village-v24-morning/proposal.md)已选 A，Windows 首个可玩版本见[操作说明](06_UI_UX_SPEC.md)。
 
 | 项目 | 实测或约定 |
 |---|---|
 | 工程环境 | 开发机为 Windows。被检出的标准版 Godot 为 `4.7.2.stable.official.ed1daf0bf`，控制台版和窗口版均在同一安装目录。工程入口文件见[原始配置](../像素/project.godot)。 |
 | 运行配置 | 编辑器项目名为“像素”。桌面与移动渲染方法字段均为 gl_compatibility，3D 物理设置为 Jolt Physics。 |
-| 语言 | 造化 Godot 插件使用 GDScript 和 JavaScript。工程检查使用 PowerShell 7 与一份外置 GDScript，玩法代码的语言在首个实现变更中确定。 |
+| 语言 | 造化 Godot 插件使用 GDScript 和 JavaScript。工程检查使用 PowerShell 7 与一份外置 GDScript，玩法使用 GDScript 与原生 SceneTree 回归。 |
 | 仓库 | 默认分支 main。仓库根容纳文档和工具，子目录 像素/ 是资源根。 |
 
 ## 两套开发工具

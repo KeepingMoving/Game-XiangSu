@@ -3,8 +3,8 @@
 在仓库根使用 PowerShell 7。参数 `-Godot`、环境变量 `GODOT_BIN` 或 PATH 中的 `godot`／`godot4` 可定位编辑器。完整版本须与[固定版本](../tools/godot-version.txt)一致。在 Windows 上优先选发行包的控制台可执行文件。
 
 ```powershell
-./tools/check_project.ps1 -AllowEmptyProject
 ./tools/check_project.ps1
+./tools/test_morning.ps1
 ./tools/test_project_check.ps1
 ./tools/check_repository.ps1
 ./tools/test_repository_check.ps1
@@ -23,4 +23,4 @@ npm exec --yes --package=@fission-ai/openspec@2.2.0 -- openspec validate --all -
 
 本阶段采用 Godot 自身解析器与 ResourceLoader、PowerShell 回归夹具和 [GitHub Actions](../.github/workflows/validate.yml)。同一引擎步骤的时限涵盖进程和管道读取，非零退出或 stderr 中的引擎错误会使检查失败。关闭 stderr 的工程在临时目录生成诊断副本并重新导入，源工程的配置和用户覆盖保留原样。大型工程使用此模式时应预留一份源文件和导入缓存的空间。CI 在 Ubuntu 上校验官方引擎压缩包的 SHA-256，执行相同脚本，并要求导入后工作树可复现。工程缺入口的限制单独在日志和[审计](audits/INITIAL_ARCHITECTURE_AUDIT.md)中披露。
 
-项目当前没有独立的生产规则单元。第一条规则出现时先写期望失败的单元测试；多模块、资源生命周期与 Bug 进入集成、场景和回归测试。届时按现有语言和规模评估一个框架（如 GUT 或 GdUnit4），再确定 lint 工具和范围。图像、声音及帧时间需另行实测。
+[晨练回归](../tools/test_morning.ps1)在严格导入后逐个启动十组无窗口 SceneTree 测试，用固定 60 Hz、退出码、脚本错误及泄漏日志判定。覆盖内容、规则、存读、角色、声音、景物、移动、界面、停稳及[主场景闭环](../像素/wu_village/world/tests/test_morning_loop.gd)。场景用例输入按键并跳过部分路程，用临时进度和重建场景测恢复。实机须另从导出包移动、退出进程及重进。

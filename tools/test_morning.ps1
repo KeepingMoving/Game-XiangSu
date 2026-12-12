@@ -1,0 +1,21 @@
+[CmdletBinding()]
+param([string] $Godot = $env:GODOT_BIN)
+$ErrorActionPreference = 'Stop'
+if (-not $Godot) { throw 'Set GODOT_BIN to the pinned Godot console executable.' }
+$project = Join-Path $PSScriptRoot '../像素'
+$cases = @(
+    'morning/tests/test_content', 'morning/tests/test_quest', 'morning/tests/test_store',
+    'actors/tests/test_actors', 'audio/tests/test_soundscape', 'world/tests/test_landscape',
+    'world/tests/test_street', 'morning/tests/test_encounter', 'morning/tests/test_coil',
+    'world/tests/test_morning_loop'
+)
+foreach ($case in $cases) {
+    Write-Host "Running $case"
+    $result = & $Godot --headless --fixed-fps 60 --path $project --script "res://wu_village/$case.gd" 2>&1
+    $code = $LASTEXITCODE
+    $result | ForEach-Object { Write-Host $_ }
+    if ($code -ne 0 -or $result -match 'SCRIPT ERROR:|^ERROR:|ObjectDB instances leaked') {
+        throw "Failed $case (exit $code)"
+    }
+}
+Write-Host "PASSED $($cases.Count) morning suites"
