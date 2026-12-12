@@ -1,5 +1,6 @@
 extends RefCounted
 ## The winch, weighing station and the two rolls share a metre scale.
+const TRUCK := Vector3(20.2, 0, 13.1)
 const Kit = preload("props.gd")
 
 static func ring(kit, center: Vector3, radius: float, width: float, thickness: float, colors: Array) -> void:
@@ -42,7 +43,7 @@ static func rail(parent: Node3D, track: Curve3D, finish: Vector3) -> void:
 static func scale_and_cart(parent: Node3D) -> void:
 	var cart := Node3D.new()
 	parent.add_child(cart)
-	cart.position = Vector3(15.4,0,13.1)
+	cart.position = TRUCK
 	cart.rotation.y = -1.06
 	var frame := Kit.new()
 	frame.block(Vector3(0,0.69,0),Vector3(4.65,0.38,2.39),"417c85")

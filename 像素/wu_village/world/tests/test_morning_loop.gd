@@ -62,10 +62,27 @@ func _button(copy: String, index := 0) -> void:
 
 func _launch() -> void:
 	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
-	world = scene.instantiate()
-	world.session = Session.new(path)
-	world._mouse_grab = false
-	root.add_child(world)
+	var arrival = scene.instantiate()
+	arrival.session = Session.new(path)
+	arrival.capture_mouse = false
+	root.add_child(arrival)
+	await _ticks(2)
+	_tap(KEY_DOWN)
+	_tap(KEY_ENTER)
+	_check(arrival.help.visible, "Controls unavailable")
+	_tap(KEY_ESCAPE)
+	_check(not arrival.help.visible, "Cannot close controls")
+	_tap(KEY_UP)
+	_tap(KEY_ENTER)
+	_tap(KEY_ENTER)
+	_check(arrival.curtain.get_global_rect().encloses(arrival.status.get_global_rect()), "Animation outside viewport")
+	_check(arrival.loading, "Missing arrival animation")
+	# Fixed FPS advances simulated time faster than background disk IO.
+	while is_instance_valid(arrival) and arrival.loading and not root.has_node("WorldRoot"):
+		OS.delay_msec(2)
+		await process_frame
+	world = root.get_node("WorldRoot")
+	_check(root.get_children().filter(func(child): return child.scene_file_path == world.scene_file_path).size() == 1, "Duplicate arrival")
 	await _ticks(3)
 
 
@@ -206,7 +223,7 @@ func _roll(notch: int, first: bool) -> void:
 
 func _labor(first: bool) -> void:
 	if first:
-		await _aim("freight", Vector3(13, 0, 16.1))
+		await _aim("freight", Vector3(17.8, 0, 16.1))
 		_tap(KEY_E)
 		_check("32" in world.hud.message.text and not world.session.state.aligned, "A08 freight")
 		await _ticks(888)

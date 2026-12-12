@@ -41,9 +41,14 @@ func _run() -> void:
 		errors.append("Missing departure gate")
 	else:
 		var gate := street.get_node("NorthGate") as Node3D
-		if gate.position.x < 3.0 or gate.position.z != -28.5:
+		if gate.position.x < 3.0 or gate.position.z != -112.0:
 			errors.append("Coach leaves through a closed gate")
-		street.call("_physics_process", 3.25)
+		for i in 450:
+			if not street.is_physics_processing():
+				break
+			street.call("_physics_process", 1.0 / 60.0)
+		if street.get_node("Coach").visible or street.is_physics_processing():
+			errors.append("Bus never cleared northern boundary")
 		if gate.position.x != 0.0:
 			errors.append("Gate stays open after coach has cleared it")
 		if not street.has_method("restart_departure"):

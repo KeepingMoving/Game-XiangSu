@@ -1,6 +1,6 @@
 extends RefCounted
 
-var limits = preload("coil_settings.tres")
+var limits = load("res://wu_village/morning/coil_settings.tres")
 var steady := 0.0
 var inside := false
 

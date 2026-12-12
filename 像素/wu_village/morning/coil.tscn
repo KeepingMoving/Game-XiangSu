@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://wu_village/morning/coil.gd" id="1"]
 
+[ext_resource type="Resource" path="res://wu_village/morning/coil_settings.tres" id="2"]
+
 [node name="Coil" type="Node3D"]
 script = ExtResource("1")
+settings = ExtResource("2")

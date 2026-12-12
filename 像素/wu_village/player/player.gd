@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const Bounds = preload("res://wu_village/world/landscape/p1_bounds.gd")
 const Movement = preload("movement.gd")
 @export var settings: Movement
 @onready var pivot: Node3D = $View
@@ -11,8 +12,14 @@ var last_safe := Vector3.ZERO
 var yaw := -2.18
 var pitch := -0.125
 var jump_pending := false
+var _probe := PhysicsShapeQueryParameters3D.new()
+var _close_clearance := SphereShape3D.new()
+var _normal_clearance: Shape3D
 
 func _ready() -> void:
+	_probe.collision_mask = arm.collision_mask
+	_close_clearance.radius = 0.23
+	_normal_clearance = arm.shape
 	arm.spring_length = settings.boom
 	arm.position.x = settings.shoulder
 	arm.add_excluded_object(get_rid())
@@ -38,6 +45,20 @@ func look(relative: Vector2) -> void:
 	# Keep yaw on a separate axis from pitch, even looking behind the player.
 	pivot.rotation_order = EULER_ORDER_YXZ
 
+func _fit_shoulder() -> void:
+	# SpringArm checks the backwards sweep. It cannot sweep out of a wall
+	# that already surrounds its origin, so clear the lateral offset first.
+	var space := get_world_3d().direct_space_state
+	_probe.shape = _close_clearance
+	_probe.transform = pivot.global_transform
+	_probe.motion = pivot.global_basis.x * settings.shoulder
+	var fraction := space.cast_motion(_probe)[0]
+	arm.position.x = settings.shoulder * fraction
+	_probe.motion = Vector3.ZERO
+	_probe.transform = arm.global_transform
+	_probe.shape = _normal_clearance
+	arm.shape = _normal_clearance if space.intersect_shape(_probe, 1).is_empty() else _close_clearance
+
 func press(key: int, down: bool) -> void:
 	keys[key] = down
 	if key == KEY_SPACE and down:
@@ -55,7 +76,9 @@ func _held(key: int) -> int:
 	return int(keys.get(key,false))
 
 func step(delta: float) -> void:
-	if position.y < -3.0 or maxf(absf(position.x),absf(position.z)) > 50.0:
+	if not Bounds.contains(position):
+		reset_at(Vector3.ZERO)
+	elif position.y < -3.0:
 		reset_at(last_safe)
 	var move := Vector3(_held(KEY_D)-_held(KEY_A),0,_held(KEY_S)-_held(KEY_W))
 	move = move.normalized().rotated(Vector3.UP, yaw)
@@ -70,6 +93,7 @@ func step(delta: float) -> void:
 		velocity.y -= settings.gravity * delta
 	jump_pending = false
 	move_and_slide()
+	_fit_shoulder()
 	if model:
 		if move != Vector3.ZERO:
 			model.rotation.y = lerp_angle(model.rotation.y,atan2(-move.x,-move.z),minf(1,delta * 17))

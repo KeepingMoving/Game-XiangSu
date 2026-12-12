@@ -5,7 +5,7 @@ signal obstructed
 const Shop = preload("workshop.gd")
 const Kit = preload("props.gd")
 const Settings = preload("coil_settings.gd")
-@export var settings: Settings = preload("coil_settings.tres")
+@export var settings: Settings
 var gate = preload("coil_rules.gd").new()
 var track := Curve3D.new()
 var weight := Node3D.new()
@@ -135,7 +135,7 @@ func update_motion(delta: float, player: Vector3) -> void:
 	_last = weight.position
 
 func points(aligned: bool) -> Dictionary:
-	var out := {"freight":Vector3(13.8,1.23,14.4)}
+	var out := {"freight":Shop.TRUCK + Vector3(-1.6, 1.23, 1.3)}
 	if not fallen:
 		out.reach = weight.position
 	elif not parked and _drop == 0:

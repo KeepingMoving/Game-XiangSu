@@ -7,7 +7,7 @@ $cases = @(
     'morning/tests/test_content', 'morning/tests/test_quest', 'morning/tests/test_store',
     'actors/tests/test_actors', 'audio/tests/test_soundscape', 'world/tests/test_landscape',
     'world/tests/test_street', 'morning/tests/test_encounter', 'morning/tests/test_coil',
-    'world/tests/test_morning_loop'
+    'ui/tests/test_paper', 'world/tests/test_hamlet', 'world/tests/test_morning_loop'
 )
 foreach ($case in $cases) {
     Write-Host "Running $case"

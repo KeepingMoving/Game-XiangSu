@@ -76,8 +76,7 @@ func new_slot(index: int, fresh: bool) -> void:
 		return
 	var s: Dictionary = session.state
 	var spot := Vector3(s.position[0],s.position[1],s.position[2])
-	if absf(spot.x)>45 or absf(spot.z)>45 or not spot.is_finite():
-		spot = Vector3.ZERO
+	spot = $Street.safe_spawn(spot)
 	player.reset_at(spot)
 	$Street.restart_departure(fresh)
 	_time = 0
@@ -263,6 +262,7 @@ func _input(event: InputEvent) -> void:
 			player.press(code,false)
 		elif not _world_mode():
 			hud.key(code)
+			get_viewport().set_input_as_handled()
 		elif code == KEY_ESCAPE:
 			_checkpoint()
 			_menu()
