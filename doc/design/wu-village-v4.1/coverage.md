@@ -1,6 +1,6 @@
 # v4.1 需求、玩家行为与验收去向
 
-[原文与规划图](README.md) · [晨练审阅稿](../../superpowers/specs/2026-12-12-add-wu-village-morning-design.md) · [首切可观察场景](../../../openspec/changes/add-wu-village-morning/specs/wu-village-morning/spec.md)
+[原文与规划图](README.md) · [晨练审阅稿](../../superpowers/specs/2026-12-12-add-wu-village-morning-design.md) · [首切可观察场景](../../../openspec/specs/wu-village-morning/spec.md)
 
 下表按原稿章节定位，涵盖完整目标。S 指已确认的首次试玩，字母数字对应本次验收场景。M1–M5 沿用 §8，完成 S 不能据此关闭任一 M。扩区版本沿用 §2.2，与核心区里程碑分开计。后续分期根据试玩结果各走独立变更。
 

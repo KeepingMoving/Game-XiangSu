@@ -8,7 +8,7 @@
 
 **技术栈**　Godot 4.7.2.stable.official.ed1daf0bf、静态类型 GDScript、Jolt、GL Compatibility、PowerShell 7、OpenSpec 2.2.0。
 
-**依据**　[审阅稿](../specs/2026-12-12-add-wu-village-morning-design.md) · [技术设计](../../../openspec/changes/add-wu-village-morning/design.md) · [验收增量](../../../openspec/changes/add-wu-village-morning/specs/wu-village-morning/spec.md) · [任务状态](../../../openspec/changes/add-wu-village-morning/tasks.md)
+**依据**　[审阅稿](../specs/2026-12-12-add-wu-village-morning-design.md) · [技术设计](../../../openspec/changes/archive/2026-12-12-add-wu-village-morning/design.md) · [正式验收规范](../../../openspec/specs/wu-village-morning/spec.md) · [任务状态](../../../openspec/changes/archive/2026-12-12-add-wu-village-morning/tasks.md)
 
 ## Global Constraints
 

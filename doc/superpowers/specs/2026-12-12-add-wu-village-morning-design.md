@@ -4,7 +4,7 @@
 
 2026-12-12 · `add-wu-village-morning` · 用户确认 Codex 推荐的 B 方案与首抽保底。时长是试玩假设，熟练后允许更快。下文保留审阅时的预期体验。
 
-[原件和地图](../../design/wu-village-v4.1/README.md) · [全部需求去向](../../design/wu-village-v4.1/coverage.md) · [提案](../../../openspec/changes/add-wu-village-morning/proposal.md) · [验收场景](../../../openspec/changes/add-wu-village-morning/specs/wu-village-morning/spec.md) · [技术设计](../../../openspec/changes/add-wu-village-morning/design.md) · [计划草案](../plans/2026-12-12-add-wu-village-morning.md)
+[原件和地图](../../design/wu-village-v4.1/README.md) · [全部需求去向](../../design/wu-village-v4.1/coverage.md) · [提案](../../../openspec/changes/archive/2026-12-12-add-wu-village-morning/proposal.md) · [验收场景](../../../openspec/specs/wu-village-morning/spec.md) · [技术设计](../../../openspec/changes/archive/2026-12-12-add-wu-village-morning/design.md) · [计划草案](../plans/2026-12-12-add-wu-village-morning.md)
 
 ## 你走进村，会发生什么
 

@@ -1,6 +1,6 @@
 # 02 · 核心玩法
 
-**晨练规则**　[add-wu-village-morning](../openspec/changes/add-wu-village-morning/proposal.md) 的方案 B 和新手保底已于 2026-12-12 获用户批准。[数据分册](05_DATA_SCHEMA.md)维护数值出处。[纯规则](../像素/village/rules/morning_run.gd)拥有单局状态，接收操作与现场事实，拒绝超前或重复操作，返回独立快照与已发生事件。
+**晨练规则**　[add-wu-village-morning](../openspec/changes/archive/2026-12-12-add-wu-village-morning/proposal.md) 的方案 B 和新手保底已于 2026-12-12 获用户批准。[数据分册](05_DATA_SCHEMA.md)维护数值出处。[纯规则](../像素/village/rules/morning_run.gd)拥有单局状态，接收操作与现场事实，拒绝超前或重复操作，返回独立快照与已发生事件。
 
 | 操作 | 结果 |
 |---|---|
@@ -11,4 +11,4 @@
 | 翻完送钢块 | 无人看见 47/30 保持，抓包 47/30 → 32/25，仍然拿到钢块。送出后 32/25 → 47/25，只恢复私人好感。 |
 | 奖状或手册结束 | 比较物品、称呼、好感与口碑。再来一次重建整局，无磁盘存档。本段不开放后续任务。 |
 
-[验收增量](../openspec/changes/add-wu-village-morning/specs/wu-village-morning/spec.md) · [范围与后续里程碑](design/wu-village-v4.1/coverage.md)
+[正式验收规范](../openspec/specs/wu-village-morning/spec.md) · [范围与后续里程碑](design/wu-village-v4.1/coverage.md)

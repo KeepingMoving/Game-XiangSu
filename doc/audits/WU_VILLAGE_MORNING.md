@@ -1,6 +1,6 @@
 # 吴大爷的晨练 · 首次可玩验收
 
-2026-12-12，Windows x64 0.1.0，[add-wu-village-morning](../../openspec/changes/add-wu-village-morning/specs/wu-village-morning/spec.md)。方案 B 已按用户确认的蛇皮袋保底落地。玩法 `cdaa73c`、预设 `639a4f8`，测试脚本置于资源根外。只对这一段给出验证结果。完整 M1、其他能力和全村留在[范围表](../design/wu-village-v4.1/coverage.md)。
+2026-12-12，Windows x64 0.1.0，[add-wu-village-morning](../../openspec/specs/wu-village-morning/spec.md)。方案 B 已按用户确认的蛇皮袋保底落地。玩法 `cdaa73c`、预设 `639a4f8`，测试脚本置于资源根外。只对这一段给出验证结果。完整 M1、其他能力和全村留在[范围表](../design/wu-village-v4.1/coverage.md)。
 
 ## 从打开游戏到重开
 
