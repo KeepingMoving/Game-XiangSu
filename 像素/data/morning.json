@@ -1,0 +1,18 @@
+{
+	"interact_range": 3.2,
+	"pack_range": 4,
+	"mat_radius": 1.5,
+	"hold_seconds": 1.2,
+	"witness_range": 12,
+	"witness_near": 3.5,
+	"witness_dot": 0.35,
+	"walk_speed": 5.5,
+	"sprint_speed": 8.5,
+	"sprint_seconds": 5,
+	"stamina_rest": 1.5,
+	"acceleration": 35,
+	"jump_speed": 7.2,
+	"gravity": 20,
+	"patrol_pause": 4,
+	"patrol_turn": 0.6
+}

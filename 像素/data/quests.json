@@ -1,0 +1,42 @@
+[
+	{
+		"id": "q01_grandpa_coil",
+		"title": "吴大爷的晨练",
+		"giver_npc_id": "npc_wu_daye",
+		"npc_prompt": "小伙子刚进吴家村吧？吴大爷刚才系鞋带手一滑，把三吨健身钢卷滚沟里了，帮忙搭把手呗？",
+		"options": [
+			{
+				"style": "shock",
+				"text": "吴大爷！您单手举着三吨实心钢卷系鞋带？！",
+				"reply": "嗨，空心的飘没手感！你先去老槐树下抽个新手异能，顺手就弄上来了！",
+				"affinity_delta": 2,
+				"bonus_item": ""
+			},
+			{
+				"style": "play_along",
+				"text": "吴大爷这核心力量全村头一份！我这就去！",
+				"reply": "哈哈嘴真甜！拿着这根老冰棍路上吃，先去老槐树领个技能和铁锹！",
+				"affinity_delta": 5,
+				"bonus_item": "old_popsicle"
+			},
+			{
+				"style": "practical",
+				"text": "帮忙可以，咱吴家村干活有啥报酬不？",
+				"reply": "痛快！干完给你记 30 点口碑值。来，先去老槐树下领个搬钢卷的异能！",
+				"affinity_delta": 1,
+				"bonus_item": ""
+			}
+		],
+		"turn_in_line": "好样的！这 30 口碑收好。来，看大爷拿它压压腿！",
+		"starter_ability": "snake_skin_bag",
+		"starter_item": "rusty_shovel",
+		"rewards": {
+			"affinity": 20,
+			"reputation": 30,
+			"unlock_flags": [
+				"trash_rummaging",
+				"side_quests"
+			]
+		}
+	}
+]

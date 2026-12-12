@@ -1,0 +1,20 @@
+[
+	{
+		"id": "old_popsicle",
+		"name": "村口老冰棍",
+		"gift_affinity": 12,
+		"refill_stamina": true
+	},
+	{
+		"id": "rusty_shovel",
+		"name": "破铁锹",
+		"gift_affinity": 0,
+		"refill_stamina": false
+	},
+	{
+		"id": "steel_chunk",
+		"name": "吴家村特产钢块",
+		"gift_affinity": 15,
+		"refill_stamina": false
+	}
+]

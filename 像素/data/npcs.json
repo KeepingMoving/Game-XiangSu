@@ -1,0 +1,14 @@
+[
+	{
+		"id": "npc_wu_daye",
+		"name": "吴大爷",
+		"initial_affinity": 10,
+		"liked_at": 40,
+		"polite_title": "外乡小伙",
+		"liked_title": "小吴",
+		"caught_rummaging_lines": [
+			"小伙子在外头是不是没吃饱啊？饿了来吴大爷家下饺子，别翻垃圾桶嘛！",
+			"嘿，这桶里都是大爷昨天嚼剩下的铁皮，你牙口不行咬不动的！"
+		]
+	}
+]

@@ -1,0 +1,9 @@
+[
+	{
+		"id": "square_green",
+		"name": "广场绿桶",
+		"loot": "steel_chunk",
+		"affinity_delta": -15,
+		"reputation_delta": -5
+	}
+]
