@@ -80,6 +80,12 @@ func _reply(id: String,index: int) -> void:
 
 func stroll(dt: float) -> void:
 	for id in MEETING:
+		var rack=host.sites.market.boot
+		if rack.aboard(id):
+			walkers.step(id,dt,true)
+			rack.seat_pose(id,guest[id],dt)
+			continue
+		rack.reset_size(id,guest[id])
 		var dining: bool=visit.data.dinner and id in visit.data.invited and site.close(site.TABLE,19)
 		walkers.step(id,dt,dining)
 		var w: Dictionary=walkers.all[id]
@@ -100,7 +106,7 @@ func gather_spots() -> void:
 		if id=="G04": p=host.sites.pond.Dock.VALVE+Vector3.UP*0.58
 		site.spot("chat_"+id,"问问"+title(id),p,0.36,"说说话，也可以陪它站一会儿。",-0.37)
 	for id in MEETING:
-		if not assigned.has(id) and not curled.has(id):
+		if not assigned.has(id) and not curled.has(id) and not host.sites.market.boot.aboard(id):
 			site.spot("passing_"+id,"问问"+title(id),guest[id].global_position+Vector3.UP*0.8,0.61,"它就住在庄上。")
 
 func restore_pose() -> void:
@@ -110,6 +116,7 @@ func restore_pose() -> void:
 	remembered.clear()
 
 func _reserved(id: String) -> bool:
+	if host.sites.market.boot.aboard(id): return true
 	var s: Dictionary = host.sites
 	match id:
 		"G01": return s.square.data.cat_home in ["off","busy","quiet"] or s.delivery.state not in ["free"] or s.pond.state in ["pour","pass"]
@@ -179,7 +186,7 @@ func animate() -> void:
 		if not actor.has_meta("visitor_id"): continue
 		if not curled.has(id) and actor.global_position.distance_squared_to(host.feet)>1225: continue
 		var action := "idle"
-		if assigned.has(id): action = "sit"
+		if assigned.has(id) or host.sites.market.boot.aboard(id): action = "sit"
 		elif curled.has(id): action = "walk"
 		elif id in MEETING:
 			if walkers.all[id].walking: action="walk"

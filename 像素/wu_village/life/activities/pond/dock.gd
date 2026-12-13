@@ -161,6 +161,8 @@ func animate(s,dt: float) -> void:
 	cane.position = animal.mouth.global_position if dog.owner=="dog" else Vector3(-30.2,0.19,43.35)
 	cane.rotation = Vector3(0,animal.rotation.y if dog.owner=="dog" else 0,0.3 if dog.owner=="dog" else 0)
 	if dog.owner=="hand": cane.position = s.host.sites.people.visitor.socket("serve").global_position
+	if s.host.sites.has("market"):
+		cane.position=s.host.sites.market.wake.sample("cane",cane.position,dt,dog.owner=="dock")
 	scent.visible = dog.scent.is_finite()
 	if scent.visible: scent.position = dog.scent
 	if not s.close(Dog.PIER,40) and not s.holds("water"):

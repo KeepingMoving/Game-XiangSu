@@ -21,6 +21,9 @@ var _grips: Node3D
 var _time := 0.0
 var _breeze := []
 var parcel: Node3D
+var boot
+var wake
+var _edge_warning := 0.0
 
 func initial() -> Dictionary:
 	return {"vehicle":GARAGE,"gust":0.0,"wait":0.0,"geese":0.0,"ice":0.0,"sample":0,
@@ -48,6 +51,19 @@ func build() -> void:
 			[-27,4,0,5,7,49,"efeee0"],[27,4,0,5,7,49,"efeee0"],[0,4,22,53,7,5,"eee2d2"],[0,4,-22,53,7,5,"eee2d2"]])
 	parcel = Model.blocks(self,Vector3.ZERO,"Carry",[[0,0,0,36,28,38,"ce7843"],[0,13,0,36,6,41,"f5bc5a"],[0,25,0,17,23,16,"50868c"]])
 	_mount()
+	boot=preload("carrier.gd").new(self)
+	wake=preload("wake.gd").new(self)
+	if data.get("riding",false):
+		var pos:Vector3=boot.exit_at(1)
+		if pos.is_finite():
+			host.player.position=pos
+			host.player.last_safe=pos
+			diary.state.position=pos
+		else:
+			host.controls.driving=true
+			host.locked=code
+		data.riding=host.controls.driving
+		data.gust=0.0
 	Model.signpost(self,Vector3(STATION.x,0,STATION.z),"折路班车",1.47)
 	Model.signpost(self,Vector3(GARAGE.x-1.12,0,GARAGE.z),"免费借车",1.46)
 	fan = Model.root(self,Vector3.ZERO,"CoolingFan")
@@ -94,7 +110,9 @@ func tick(dt: float) -> void:
 		bike.rotation.y = guest.rotation.y
 		data.heading=bike.rotation.y
 		guest.position = host.feet+Vector3(0,0.41,-0.34).rotated(Vector3.UP,bike.rotation.y)
-		host.hud.hint = "三轮车    E 下车"+("     Shift 加速" if diary.state.owned.has("T08") else "")
+		host.hud.hint = "三轮车    E 下车"
+		if diary.state.owned.has("T08"):
+			host.hud.hint+="     "+("尾风 %.1f 秒"%data.gust if data.gust>0 else "再等 %.1f 秒"%data.wait if data.wait>0 else "Shift 加速送风")
 	bike.position = data.vehicle
 	_steer=move_toward(_steer,turn,dt*5.0)
 	bike.move(data.travel,_steer,drive and data.gust>0)
@@ -114,15 +132,15 @@ func tick(dt: float) -> void:
 		lid.rotation.x = lerpf(lid.rotation.x,-1.12 if boxes.data.searched.has(n) else 0.0,minf(1,dt*4))
 	parcel.visible = holds("parcel")
 	if parcel.visible:
-		parcel.position = bike.to_global(Vector3(0,0.74,0.53)) if drive else host.feet+Vector3(0,1.05,-0.55).rotated(Vector3.UP,guest.rotation.y)
+		parcel.position = bike.to_global(Vector3(0.32 if boot.contents.seats else 0.0,0.74,0.83 if boot.contents.cargo else 0.53)) if drive else host.feet+Vector3(0,1.05,-0.55).rotated(Vector3.UP,guest.rotation.y)
 	helpers.tick(dt)
 	for key in _scattered:
-		_scattered[key].visible = data.supplies.get(key,0)!=diary.state.day and host.item().get("task","")!=key and not (helpers.page.back and helpers.page.bring==key)
+		_scattered[key].visible = available(key) and not (helpers.page.back and helpers.page.bring==key)
 	for key in ["geese","ice","wait","gust"]: data[key] = maxf(0.0,data[key]-dt)
 	for i in _breeze.size():
 		_breeze[i].visible = data.gust>0 or (data.ice>0 and host.controls.keys.has(KEY_SHIFT))
 		if _breeze[i].visible:
-			var offset := Vector3(sin(i*22.5)*0.56,0.78+cos(i*6.7)*0.51,fmod(_time*4.7+i*0.5,2.6))
+			var offset := Vector3(sin(i*22.5)*0.56,0.78+cos(i*6.7)*0.51,1.01+fmod(_time*4.7+i*0.5,2.6))
 			_breeze[i].position = host.feet+offset.rotated(Vector3.UP,guest.rotation.y)
 			_breeze[i].rotation.y = guest.rotation.y
 	if host.sites.pond.dog.guarding(host.feet) and host.hud.hint=="":
@@ -140,11 +158,23 @@ func wind_blocked(a: Vector3,b: Vector3) -> bool:
 	var box:=AABB(data.box+Vector3.UP*0.59-extents,2*extents)
 	return box.intersects_segment(a,b)!=null
 
-func motion(v: Vector3,_delta: float) -> Vector3:
+func motion(v: Vector3,dt: float) -> Vector3:
+	_edge_warning=maxf(0.0,_edge_warning-dt)
 	if host.controls.driving:
 		var speed := 16.0 if data.gust>0 and diary.state.owned.has("T08") else 10.0
-		return host.controls.direction()*speed+Vector3.UP*minf(0.0,v.y)
+		var floor_motion:=Vector3.UP*minf(0.0,v.y)
+		var dir:Vector3=host.controls.direction()
+		if dir==Vector3.ZERO: return floor_motion
+		if not boot.clear_ahead(dir,speed*dt):
+			if _edge_warning<=0.0:
+				say("留一点刹车的地方。转弯，或按 E 下车。","knock")
+				_edge_warning=3.0
+			return floor_motion
+		return dir*speed+floor_motion
 	return v
+
+func available(tag:String)->bool:
+	return data.supplies.get(tag,0)!=diary.state.day and host.item().get("task","")!=tag and not boot.carries(tag)
 
 func spots() -> void:
 	if host.controls.driving: return
@@ -154,12 +184,13 @@ func spots() -> void:
 	if host.detail.anchors.has("ice"):
 		spot("freezer","尝一口冰棍",host.detail.anchors.ice,0.53,"村口每天一份。正店在 B002。")
 	spot("station","搭折路车",STATION,0.62,"已走过的站点可以直达。")
-	spot("trike","免费借三轮",bike.position+Vector3.UP,0.8,"车停在路边，E 下车。")
+	spot("trike","免费借三轮",bike.to_global(Vector3(0,1.08,-0.28)),0.83,"车尾能装货或请人搭车。E 下车。",0.42)
+	spot("boot","查看车斗",bike.to_global(boot.STAND),0.45,"两个人或三件货物，一个人还能捎一件。",-0.56)
 	for n in boxes.BOXES:
 		var details: Array = boxes.BOXES[n]
 		spot("old"+str(n),"查看旧物" if boxes.data.searched.has(n) else "看标签 · 长按翻找",details[0]+Vector3.UP*0.82,0.55,details[1]+"，保持不动一会儿。")
 	for k in FAVORS:
-		if data.supplies.get(k,0)!=diary.state.day and not holds("parcel") and not (helpers.page.back and helpers.page.bring==k):
+		if available(k) and not holds("parcel") and not (helpers.page.back and helpers.page.bring==k):
 			spot("favor_"+k,FAVORS[k][0],FAVORS[k][1],0.38,"把东西递到旁边的托盘。")
 	if holds("parcel"): spot("handoff","把东西放稳",FAVORS[host.item().task][1]+Vector3.LEFT*1.45,0.54,"贴着筐边放。",0.22)
 
@@ -175,17 +206,24 @@ func use(id: String,hold: bool) -> void:
 		return
 	if id.begins_with("favor_"):
 		var tag := id.trim_prefix("favor_")
+		if not available(tag) or (helpers.page.bring==tag and helpers.page.back): return
 		if take("parcel",FAVORS[tag][0],"parcel:"+tag,{"task":tag}):
 			say("往左手边走一点，把它放上托盘。")
 		return
 	match id:
 		"handoff": _give()
+		"boot": boot.inspect()
 		"trike":
+			if boot.waiting():
+				say("等客人坐稳再走。"); return
+			if not host.item().is_empty() and not boot.can_transport(1):
+				say("车斗满了，先腾出一个位置吧。"); return
 			if host.locked!="" or host.item().get("heavy",false):
 				say("先把手里这件交给主人。"); return
 			host.move_to(data.vehicle)
 			host.sites.people.visitor.rotation.y=bike.rotation.y
 			host.controls.driving = true
+			data.riding=true
 			host.locked = code
 			say("车钥匙在座垫下，坐稳咯。","ratchet")
 		"station":
@@ -217,13 +255,22 @@ func _give() -> void:
 		host.drop()
 		diary.news(task,FAVORS[task][0],"多谢搭把手，给你留个位置。",1)
 	var gain: int = diary.confirm("favor",FAVORS[task][0],[],remember)
-	if gain>=0: say("已经放好。"+("    +3 工分" if gain>0 else ""),"accept")
+	if gain>=0:
+		clear_tray()
+		say("已经放好。"+("    +3 工分" if gain>0 else ""),"accept")
+
+func clear_tray()->void:
+	if host.hud.guide=="交回托盘": host.guide.track("",Vector3.INF)
 
 func release_item(_throwing: bool) -> void:
-	if holds("parcel"): _give()
+	if holds("parcel") and not host.controls.driving: _give()
 
 func recall() -> void:
+	if host.controls.driving:
+		say("停车按 E，卡住了就按住 R 两秒。")
+		return
 	if holds("parcel"):
+		clear_tray()
 		host.drop()
 		say("东西送回了原处。")
 
@@ -258,22 +305,44 @@ func handback(n: int,thing: String) -> void:
 	host.ui.dismiss()
 	if gain>=0: say("东西认领了，熟悉度回升。"+("   +3 工分" if gain>0 else ""),"accept")
 
+func _park(p:Vector3)->void:
+	host.locked=""
+	host.controls.driving=false
+	data.riding=false
+	data.gust=0.0
+	host.player.position=p
+	host.player.velocity=Vector3.ZERO
+	host.player.last_safe=p
+	host.controls.velocity_y=0.0
+	diary.state.position=p
+	diary.save()
+
+func recover()->void:
+	if not host.controls.driving: return
+	var p:Vector3=boot.exit_at(1)
+	if not p.is_finite():
+		var near:Vector3=host.paths.near(host.player.last_safe,[data.vehicle],1.8)
+		if near.is_finite() and boot.standing(near): p=near
+	if not p.is_finite():
+		say("这里太挤。挪到宽一点的地方再停。")
+		return
+	_park(p)
+	say("回到路边了，人和货都在车上。","step")
+
 func keypress(k: int) -> bool:
 	if host.controls.driving:
 		if k==KEY_E:
-			host.locked = ""
-			host.controls.driving = false
-			var pos: Vector3 = host.paths.near(host.feet+Vector3.RIGHT.rotated(Vector3.UP,bike.rotation.y)*1.55,[data.vehicle],1.15)
-			if pos.is_finite() and pos.distance_to(data.vehicle)<4.5 and absf(host.feet.y)<0.28:
-				host.player.position=pos
-				diary.state.position=pos
-			diary.save()
+			var pos: Vector3=boot.exit_at(1)
+			if not pos.is_finite() or absf(host.feet.y)>=0.28:
+				say("路边挤着呢。换处空地再停。")
+				return true
+			_park(pos)
 			say("三轮停在这儿了。","step")
 		if k==KEY_SHIFT and data.wait<=0 and diary.state.owned.has("T08"):
 			data.gust = 2.0
 			data.wait = 8.0
 			host.audio.play_cue("spring")
-		return k in [KEY_E,KEY_SHIFT,KEY_SPACE,KEY_Q,KEY_F,KEY_R]
+		return k in [KEY_E,KEY_SHIFT,KEY_SPACE,KEY_Q,KEY_F,KEY_G]
 	if k==KEY_G:
 		quick()
 		return true

@@ -147,11 +147,16 @@ func tick(dt: float) -> void:
 		c.rotation.z=sin(_age*(12 if towards.length_squared()>0.01 else 3)+i)*0.085
 	var held: bool=site.holds("beat_egg")
 	egg.visible=held or d.egg_at.is_finite()
+	if not held and d.egg_at.is_finite(): _roll(dt)
+	if site.host.sites.has("market"):
+		var wake=site.host.sites.market.wake
+		var ground:=Vector3(d.egg_at.x,0.19,d.egg_at.z) if d.egg_at.is_finite() else Vector3.INF
+		var blown:Vector3=wake.sample("egg",ground,dt,not held and not d.nest_spot and d.egg_t<=0)
+		if not held and not d.nest_spot and d.egg_t<=0: d.egg_at=blown
 	if held:
 		egg.position=site.host.sites.people.visitor.socket("serve").global_position+Vector3.UP*0.18
 		egg.rotation=Vector3.ZERO
 	elif egg.visible:
-		_roll(dt)
 		egg.position=d.egg_at
 		if d.nest_spot: egg.position.y+=0.16*pow(maxf(0,sin(_age*4)),5)
 	if d.crowd and site.close(site.DOT,4) and not d.done: site.host.hud.hint="行李铃    按住 E  0.6 秒  ·  收队"

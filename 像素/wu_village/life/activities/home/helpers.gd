@@ -84,7 +84,7 @@ func feed() -> void:
 func _seek() -> void:
 	var best:=7.25
 	for key in site.FAVORS:
-		if site.data.supplies.get(key,0)==host.diary.state.day: continue
+		if not site.available(key): continue
 		var p: Vector3=site.FAVORS[key][1]
 		if host.feet.distance_to(p)<best and host.focus.clear_line(host.feet+Vector3.UP,p):
 			page.bring=key
@@ -108,7 +108,7 @@ func tick(dt: float) -> void:
 	if page.fetch and page.bring=="" and host.item().is_empty() and host.locked=="": _seek()
 	var p: Vector3=host.feet+Vector3(1,0,0.55).rotated(Vector3.UP,host.eye.yaw)
 	if page.bring!="":
-		if not host.item().is_empty() or site.data.supplies.get(page.bring,0)==host.diary.state.day:
+		if not host.item().is_empty() or not site.available(page.bring):
 			page.bring=""
 			page.back=false
 		elif not page.back:

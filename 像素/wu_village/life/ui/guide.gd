@@ -155,6 +155,7 @@ func strollers() -> void:
 	for id in chairs.MEETING:
 		var who: String=chairs.title(id)
 		var where: String="小院里吃饭" if id in chairs.curled else chairs.walkers.description(id)
+		if host.sites.market.boot.aboard(id): where="坐三轮兜风"
 		opts.append([who+"    "+where,follow_guest.bind(id)])
 		points.append([who,chairs.guest[id].global_position])
 	var p=host.sites.porch

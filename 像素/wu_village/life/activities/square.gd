@@ -81,6 +81,8 @@ func tick(dt: float) -> void:
 	_paw.position.z = 0.45+0.5*sin(PI*pull)
 	seeds.visible = not data.discovered
 	seeds.position.x = 4.12+0.58*exp(-time*0.25)*cos(time*1.88)
+	if host.sites.has("market"):
+		seeds.position=host.sites.market.wake.sample("seed",Vector3(seeds.position.x,0.10,seeds.position.z),dt,seeds.visible)
 	seeds.rotation.z = -seeds.position.x*9
 	for i in _tags.size():
 		_tags[i].rotation.z = 0.085*sin(time*2.3+i)
