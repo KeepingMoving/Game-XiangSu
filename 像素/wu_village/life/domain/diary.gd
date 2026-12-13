@@ -29,7 +29,7 @@ func _init(directory: String = "user://wu_village_v7") -> void:
 func _fresh() -> void:
 	state = _base.duplicate(true)
 	var first := draw(3)+1
-	var second := draw(7)+1
+	var second := draw(2)+1
 	state.signs = [first,second if second<first else second+1]
 
 func draw(modulus: int) -> int:

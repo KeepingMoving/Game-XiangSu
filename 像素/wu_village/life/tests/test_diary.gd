@@ -31,6 +31,9 @@ func exercise() -> void:
 	var logbook = Diary.new(path)
 	check(logbook.load_slot(0)==OK and logbook.state.day==1 and logbook.time_text()=="06:00","Morning begins")
 	var d: Dictionary = logbook.state
+	for i in 45:
+		var sample = Diary.new("")
+		check(sample.state.signs[1]<=3,"Free trial excludes shop signs")
 	var starter: int = d.signs[0]
 	check(starter in [1,2,3] and d.signs[1]!=starter,"Two trial signs")
 	logbook.advance(719.999)
