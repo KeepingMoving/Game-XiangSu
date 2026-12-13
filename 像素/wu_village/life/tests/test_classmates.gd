@@ -82,6 +82,10 @@ func _test_guest(company: Script, stage: Node3D, id: String) -> void:
 		actor.pose(0.73, action)
 		_check(state == _snapshot(actor), id + " frame-independent " + action)
 		_check(placement == actor.transform, id + " parent retains transform")
+	actor.pose(0.73,"idle")
+	for action in ["work","sit","idle"]:
+		actor.pose(0.73,action)
+		_check(_snapshot(actor)==states[ACTIONS.find(action)],id + " reset after change to " + action)
 	_check(original == _snapshot(other), id + " independent instances")
 	actor.free()
 	second_stage.free()

@@ -50,6 +50,12 @@ def main():
     parser.add_argument("--models", type=Path, default=TOOLS.parent / "像素/wu_village/life/classmates/models")
     parser.add_argument("--reopen", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    sources = [args.sources / (code.lower() + ".blend") for code in CAST]
+    for path in sources:
+        if args.reopen and not path.is_file():
+            parser.error("Missing editable BLEND " + str(path))
+        if not args.reopen and path.exists():
+            parser.error("Editable BLEND already exists. Use --reopen or a fresh directory: " + str(path))
     args.sources.mkdir(parents=True, exist_ok=True)
     args.models.mkdir(parents=True, exist_ok=True)
     for code, draw in CAST.items():
