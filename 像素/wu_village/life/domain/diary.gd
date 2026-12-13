@@ -106,9 +106,12 @@ func level() -> int:
 	return result
 
 func count_today(kind: String) -> int:
+	return count_on(kind,state.day)
+
+func count_on(kind: String,day: int) -> int:
 	var n := 0
 	for r in state.receipts.values():
-		if r.day==state.day and r.kind==kind: n += 1
+		if r.day==day and r.kind==kind: n += 1
 	return n
 
 # 保持模块握着的字典引用有效。仅在磁盘失败时走此路径。
@@ -135,7 +138,21 @@ func settle(kind: String,key: String,stamps: Array=[],contributed:=true) -> int:
 	if not contributed: return 0
 	return maxi(0,confirm(kind,key,stamps,func(): pass))
 
-func _record(kind: String,key: String,stamps: Array) -> int:
+## 补记只从前夜已完成且未登记的记录读取凭据，不让昨日占用今天的席位。
+func file_dinner(day: int,key: String,change: Callable) -> int:
+	var pending: Dictionary=state.world.get("visits",{}).get("deferred",{})
+	if day<1 or day>=state.day or not pending.get(day,{}).has(key): return 0
+	var before:=state.duplicate(true)
+	var gain:=_record("party",key,pending[day][key],day)
+	if gain<=0: return 0
+	pending.erase(day)
+	change.call()
+	if save()==OK: return gain
+	_restore(state,before)
+	return -1
+
+func _record(kind: String,key: String,stamps: Array,day:=0) -> int:
+	if day==0: day=state.day
 	if key.is_empty(): return 0
 	var ref := kind+"/"+key
 	var gain := 0
@@ -151,14 +168,14 @@ func _record(kind: String,key: String,stamps: Array) -> int:
 		"event":
 			if Catalog.EVENTS.has(key): gain = 6+mini(4,extra)
 		"party":
-			if Catalog.PARTIES.has(key) and count_today(kind)==0: gain = 5+mini(3,extra)
+			if Catalog.PARTIES.has(key) and count_on(kind,day)==0: gain = 5+mini(3,extra)
 		"fish":
 			if Catalog.FISH.has(key): gain = 2
 		"favor":
 			ref += "/"+str(state.day)
 			if count_today(kind)<3: gain = 3
 	if not gain or state.receipts.has(ref): return 0
-	state.receipts[ref] = {"day":state.day,"kind":kind,"key":key,"gain":gain,"stamps":unique}
+	state.receipts[ref] = {"day":day,"kind":kind,"key":key,"gain":gain,"stamps":unique}
 	state.balance += gain
 	state.total += gain
 	return gain

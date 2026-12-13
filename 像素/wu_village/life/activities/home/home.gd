@@ -63,9 +63,6 @@ func tea() -> void:
 	say("新客茶    +1 工分" if gain>0 else "茶还温着，吴婶把你那份盖好了。","water")
 
 func sleep() -> void:
-	if not data.wait.is_empty():
-		choose()
-		return
 	host.ui.dismiss()
 	host.controls.clear()
 	var day: int = diary.state.day
@@ -77,6 +74,7 @@ func on_shift(next_day: bool) -> void:
 	prep.clear()
 	if not next_day or visit.data.since==diary.state.day: return
 	seats.close()
+	visit.defer(data.wait)
 	visit.dawn()
 	data.eave = diary.state.receipts.has("event/E13")
 	data.played.clear()
@@ -354,6 +352,7 @@ func tick(dt: float) -> void:
 func _finish(id: String) -> void:
 	data.played[id]=true
 	data.wait[id]=prep.stamps(id)
+	if data.together: visit.remember(id)
 	if not data.together:
 		register(id)
 	elif id=="H01":

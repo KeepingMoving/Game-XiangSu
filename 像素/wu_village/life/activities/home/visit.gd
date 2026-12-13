@@ -14,6 +14,40 @@ func _init(book) -> void:
 	diary = book
 	data = diary.state.world.get_or_add("visits",{"invited":[],"placed":[],"dinner":false,"earned":{},"keeps":{},
 		"history":{},"guests":{},"since":book.state.day,"styles":{},"quiet":{},"memory":{},"turn":0})
+	data.get_or_add("deferred",{})
+
+func remember(key: String) -> void:
+	if data.history.get(key,0)==diary.state.day: return
+	data.history[key]=diary.state.day
+	for who in EXPECT[key]: diary.meet(who,Catalog.PARTIES[key],2)
+
+func defer(pending: Dictionary) -> void:
+	if not data.has("deferred"): data.deferred={}
+	if diary.count_on("party",data.since)>0: return
+	var available := {}
+	for id in pending:
+		if "party/"+id in diary.state.receipts or not data.history.has(id): continue
+		if data.history[id]==data.since: available[id]=pending[id].duplicate()
+	if available.is_empty(): return
+	# 同一组多晚待选只保留最后一张，避免旧票据把新一轮放大成多次结算。
+	for day in data.deferred.keys():
+		for key in available: data.deferred[day].erase(key)
+		if data.deferred[day].is_empty(): data.deferred.erase(day)
+	data.deferred[data.since]=available
+
+func file_late(day: int,id: String) -> int:
+	var write:=func():
+		data.earned[id]=day
+		data.keeps[id]=true
+		prune()
+		diary.news("back"+id,Catalog.PARTIES[id]+"的回礼",RESULTS[int(id.right(1))-1]+"。",3)
+	return diary.file_dinner(day,id,write)
+
+func prune() -> void:
+	for day in data.deferred.keys():
+		for id in data.deferred[day].keys():
+			if diary.state.receipts.has("party/"+id): data.deferred[day].erase(id)
+		if data.deferred[day].is_empty(): data.deferred.erase(day)
 
 func canonical(id: String) -> String:
 	if id=="N02": return "G02"
@@ -62,9 +96,11 @@ func record(key: String,present: Array,stamps: Array,pending: Dictionary={}) -> 
 		if first: data.earned[key] = diary.state.day
 		for story in pending.keys()+[key]:
 			if story!=key and not eligible(story,present,true): continue
-			if data.history.get(story,0)==diary.state.day: continue
-			data.history[story] = diary.state.day
-			for who in EXPECT[story]: diary.meet(who,Catalog.PARTIES[story],2)
+			remember(story)
+		if first:
+			for day in data.deferred.keys():
+				data.deferred[day].erase(key)
+				if data.deferred[day].is_empty(): data.deferred.erase(day)
 		pending.clear()
 		diary.news(key,Catalog.PARTIES[key],"明天到门前看看。" if first else "客人记住了今天换过的摆法。",7 if first else 2)
 	return diary.confirm("party",key,stamps,memory)

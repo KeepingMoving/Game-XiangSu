@@ -34,8 +34,24 @@ func table() -> void:
 	var open: bool = visit.data.dinner
 	var options := [["给熟人留座",invite],["借一套器具",borrow],["收桌送客" if open else "喊一声开饭",site.ring],
 		["翻看六张食笺",recipes],["院里摆件",decor],["翻鱼篓",catches],["换个座位",rotate],["喝口热茶",site.tea]]
+	if not visit.data.deferred.is_empty(): options.insert(0,["补记上回的饭局",late])
 	if not site.data.wait.is_empty(): options.insert(0,["记下今天的饭局",site.choose])
 	host.menu("supper","借住小院    /    Lv."+str(diary.level()),text,options,"累计 7 分能留 1 位，18 分留 2 位，36 分留 3 位。")
+
+func late() -> void:
+	var choices: Array=[]
+	for day in visit.data.deferred:
+		for id in visit.data.deferred[day]:
+			choices.append(["第 %d 天 · %s"%[day,Catalog.PARTIES[id]],_file.bind(day,id)])
+	host.menu("late_meal","补记饭局","上回没来得及选，客人们都还记得。\n选一件上报，按当时的村日结算。",choices,"不会用掉今天开饭的名额",table)
+
+func _file(day: int,id: String) -> void:
+	host.ui.dismiss()
+	var gain: int=visit.file_late(day,id)
+	if gain>0:
+		site.view.tick(site,0.0)
+		host.tell("补记第 %d 天的饭局    +%d 工分    回礼到门口了。"%[day,gain],"receipt")
+	else: host.tell("进度没写好，再试一次。" if gain<0 else "这一桌已经记过了。")
 
 func names(ids: Array) -> String:
 	var r := PackedStringArray()
