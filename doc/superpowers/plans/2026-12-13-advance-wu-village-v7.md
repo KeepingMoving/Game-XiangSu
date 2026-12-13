@@ -21,63 +21,63 @@
 
 ### Task 1: 村民与旅客造型
 
-- [ ] 先在 tests/test_people.gd 中验证旅客和 21 人可实例化、姿态和道具变化、角色互不重叠且骨架节点可用。
-- [ ] 建立 people/person.gd 和专用资源，tools/bake_life_people.py 位于仓库根的 tools，使用 Blender 批量创建可动的分部模型并导出 GLB，保留 BLEND。旅客、吴大爷、吴婶、吴二叔、吴奶奶、村长和其他乡亲按职业和动作区分。参考 PDF 第 8–14、70–76 页。
-- [ ] 公开 Node3D，加载后 new()、add_child 后调用 setup(index: int)，0 为玩家，1–21 是第 70–76 页顺序，每页三人。pose(action: String, velocity: float, delta: float) 每帧刷新。动作 walk、idle、read、wave、fish、cook、sweep、trade、repair、wash、carry、sit、talk、tea、serve、write、play、water、rest、hold、throw。read 坐凳上左手举卷，另手报纸，卷、报纸和身体分开，卷心可放阿柚，卷沿点位交给场景。完全站立后能放下卷和报纸。行走有脚和手臂动作，动作和附属道具随状态切换，不控制世界位置。报告挂点。可新增其他动作。
-- [ ] 单独重开 BLEND 和回读 GLB，核对引擎实际镜头、模型数量、轴向、关节与可读性。通过后单独交付。
+- [x] 先在 tests/test_people.gd 中验证旅客和 21 人可实例化、姿态和道具变化、角色互不重叠且骨架节点可用。
+- [x] 建立 people/person.gd 和专用资源，tools/bake_life_people.py 位于仓库根的 tools，使用 Blender 批量创建可动的分部模型并导出 GLB，保留 BLEND。旅客、吴大爷、吴婶、吴二叔、吴奶奶、村长和其他乡亲按职业和动作区分。参考 PDF 第 8–14、70–76 页。
+- [x] 公开 Node3D，加载后 new()、add_child 后调用 setup(index: int)，0 为玩家，1–21 是第 70–76 页顺序，每页三人。pose(action: String, velocity: float, delta: float) 每帧刷新。动作 walk、idle、read、wave、fish、cook、sweep、trade、repair、wash、carry、sit、talk、tea、serve、write、play、water、rest、hold、throw。read 坐凳上左手举卷，另手报纸，卷、报纸和身体分开，卷心可放阿柚，卷沿点位交给场景。完全站立后能放下卷和报纸。行走有脚和手臂动作，动作和附属道具随状态切换，不控制世界位置。报告挂点。可新增其他动作。
+- [x] 单独重开 BLEND 和回读 GLB，核对引擎实际镜头、模型数量、轴向、关节与可读性。通过后单独交付。
 
 ### Task 2: 村日、账本与档案
 
-- [ ] tests/test_diary.gd 先断言三段、等级边界、事件首次奖励、重复、存读备份、先存后显与异常恢复。
-- [ ] domain/diary.gd 实现 new、advance、jump、settle、buy、meet、save 与 load_slot，domain/storage.gd 维护版本、校验和恢复。保留五日记录、不让试吃分污染正式账。以第 6、25–30、89 页为准。
-- [ ] 执行单测并记录中断、异版和重复发奖处理。
+- [x] tests/test_diary.gd 先断言三段、等级边界、事件首次奖励、重复、存读备份、先存后显与异常恢复。
+- [x] domain/diary.gd 实现 new、advance、jump、settle、buy、meet、save 与 load_slot，domain/storage.gd 维护版本、校验和恢复。保留五日记录、不让试吃分污染正式账。以第 6、25–30、89 页为准。
+- [x] 执行单测并记录中断、异版和重复发奖处理。
 
 ### Task 3: 村路与自主生活
 
-- [ ] tests/test_population.gd 测 21 人全名、分散起步、有效路线、工作与会面、玩家打断后恢复、五日无奖励及保存一致性。
-- [ ] residents/roster.gd 维护职业、原籍、在村落脚点、话题、晨午暮安排和替代行为。residents/paths.gd 从原图、水面和实际障碍提取通路。residents/population.gd 实例化角色、错峰处理决策和服务点预约，按稳定 ID 保存。
-- [ ] 同日与五日实走复测。姓名不能当存档 ID，G02/N02 及云鲸各一只。
+- [x] tests/test_population.gd 测 21 人全名、分散起步、有效路线、工作与会面、玩家打断后恢复、五日无奖励及保存一致性。
+- [x] residents/roster.gd 维护职业、原籍、在村落脚点、话题、晨午暮安排和替代行为。residents/paths.gd 从原图、水面和实际障碍提取通路。residents/population.gd 实例化角色、错峰处理决策和服务点预约，按稳定 ID 保存。
+- [x] 同日与五日实走复测。姓名不能当存档 ID，G02/N02 及云鲸各一只。
 
 ### Task 4: 原村美术、光照与声画
 
-- [ ] tests/test_set.gd 加载 Blender 场景、角色道具与原图，查可见度、挂点、光影与门前通路。
-- [ ] tools/bake_life_set.py 制作原村关键店面、木石、炉灶、田园、院子与细节，景物在 scenery 下。日照、灯光、蒸汽、落叶、水纹、互动反应仅跟随时间和真实状态。
+- [x] tests/test_set.gd 加载 Blender 场景、角色道具与原图，查可见度、挂点、光影与门前通路。
+- [x] tools/bake_life_set.py 制作原村关键店面、木石、炉灶、田园、院子与细节，景物在 scenery 下。日照、灯光、蒸汽、落叶、水纹、互动反应仅跟随时间和真实状态。
 - [ ] 反复检查 Blender、导入资源、游戏画面和 1080p 帧时间，保持旧地图可通行。
 
 ### Task 5: 镜头、按键、场景与交互
 
-- [ ] tests/test_controls.gd 验证短长按边界、失焦、遮挡、视角切换、移动和优先级。
-- [ ] life.tscn 与 life.gd 组装，controls 处理长短按和摄像机，UI 位于 ui 下。接通村口分部交互、树下签、地图、手账、背包和晚报。首张票开新日或继续，旧票调整选择回归。乡亲对话读本地表。
-- [ ] 复测报纸、钢卷与帘子互不误触，日程暂停恢复、旧入口走通。
+- [x] tests/test_controls.gd 验证短长按边界、失焦、遮挡、视角切换、移动和优先级。
+- [x] life.tscn 与 life.gd 组装，controls 处理长短按和摄像机，UI 位于 ui 下。接通村口分部交互、树下签、地图、手账、背包和晚报。首张票开新日或继续，旧票调整选择回归。乡亲对话读本地表。
+- [x] 复测报纸、钢卷与帘子互不误触，日程暂停恢复、旧入口走通。
 
 ### Task 6: 送餐、鱼塘和大黄
 
-- [ ] tests/test_delivery.gd、tests/test_fishing.gd 覆盖 手放、碰撞、一次猫接、轨迹、命中顺序、鱼影、稳定钓与拒接。
-- [ ] activities/delivery、activities/pond 处理 E13 与 E01，按 9–10、18–21、34、46、88 页。场景按输入和检测器提交事实，接住可改向，塘下甜饵与鱼影联动。
-- [ ] 复测先高后低、无猫可交、水流与重复收据。
+- [x] tests/test_delivery.gd、tests/test_fishing.gd 覆盖 手放、碰撞、一次猫接、轨迹、命中顺序、鱼影、稳定钓与拒接。
+- [x] activities/delivery、activities/pond 处理 E13 与 E01，按 9–10、18–21、34、46、88 页。场景按输入和检测器提交事实，接住可改向，塘下甜饵与鱼影联动。
+- [x] 复测先高后低、无猫可交、水流与重复收据。
 
 ### Task 7: 村中事件
 
-- [ ] tests/test_stories.gd 检查 E02、E03、E04、E08、E14 事实、连续时间、中断和旁观。
-- [ ] activities 下分场实现停车、投影、影子走路、晒龙、端汤和行李。角色行为与物件改变实际场景，条件按第 24、35–37、41、47、88 页，不能通过点菜单结算。
-- [ ] 验证 1199/1200 毫米、错包、途中受阻、180 秒转寄、已送行李保留、时间中断重算。
+- [x] tests/test_stories.gd 检查 E02、E03、E04、E08、E14 事实、连续时间、中断和旁观。
+- [x] activities 下分场实现停车、投影、影子走路、晒龙、端汤和行李。角色行为与物件改变实际场景，条件按第 24、35–37、41、47、88 页，不能通过点菜单结算。
+- [x] 验证 1199/1200 毫米、错包、途中受阻、180 秒转寄、已送行李保留、时间中断重算。
 
 ### Task 8: 红薯坑与地形
 
-- [ ] tests/test_crater.gd 验证白名单、掉落限制、E15 唯一件、热件及中间层拒绝、三路线混用。
-- [ ] activities/crater 制作真实三维坑、梯、索篮、筐与土层。第 11–12、22、48 页。下坑后可退出并回到最近安全台。
-- [ ] 复验实体通路、冷件和原件判定，持续检查误填埋和重复生成。
+- [x] tests/test_crater.gd 验证白名单、掉落限制、E15 唯一件、热件及中间层拒绝、三路线混用。
+- [x] activities/crater 制作真实三维坑、梯、索篮、筐与土层。第 11–12、22、48 页。下坑后可退出并回到最近安全台。
+- [x] 复验实体通路、冷件和原件判定，持续检查误填埋和重复生成。
 
 ### Task 9: 小院和五日回访
 
-- [ ] tests/test_visit.gd 验证主动邀请、借物、帮忙、摆件、跨日、每日一次新组合和留座后果。
-- [ ] activities/home 等接入 B008 留座开席、首茶、剪报、次日回访，以及签、旧物、助行、购物。优先第 6、23、25–31 页的 P1 玩法。
-- [ ] 让没参与、提前交、反悔、已完成后重演的人看到不同结果，演出回调不写奖励。
+- [x] tests/test_visit.gd 验证主动邀请、借物、帮忙、摆件、跨日、每日一次新组合和留座后果。
+- [x] activities/home 等接入 B008 留座开席、首茶、剪报、次日回访，以及签、旧物、助行、购物。优先第 6、23、25–31 页的 P1 玩法。
+- [x] 让没参与、提前交、反悔、已完成后重演的人看到不同结果，演出回调不写奖励。
 
 ### Task 10: 成品与交接
 
-- [ ] 随验收补全原村 56 户。tests/test_thresholds.gd 对每户用前进和右拖完成进出，核实闭合侧墙、读档和院顶。Blender 脚本沿用原生成器，单独提供生活入口的开门模型与配套碰撞表，保留旧玩法。
-- [ ] 按第 86 页在设置接入 InputMap 改键。测试提示、冲突、失焦、还原与再进。
+- [x] 随验收补全原村 56 户。tests/test_thresholds.gd 对每户用前进和右拖完成进出，核实闭合侧墙、读档和院顶。Blender 脚本沿用原生成器，单独提供生活入口的开门模型与配套碰撞表，保留旧玩法。
+- [x] 按第 86 页在设置接入 InputMap 改键。测试提示、冲突、失焦、还原与再进。
 
 - [ ] tests/test_life_loop.gd 走正常入口的 P1 五日和八场结果，补自动检查，运行 tools/check_project.ps1、tools/test_morning.ps1、tools/check_repository.ps1、openspec validate --all --strict。
 - [ ] 从 Windows 导出包用真实输入走起始、完成、离开、重新进入与再次游玩。交付可玩 EXE、压缩包、实机截图、可编辑资产与记录。复查性能、六维差距、工作区和分支。
@@ -98,7 +98,7 @@
 - companions/whale.gd G04 吨吨。大体和原有 res://wu_village/banquet/cast/cloud_guest.gd 同尺度，朝左侧 -X，看到 +Z 这面要有可爱表情。根点是现有游戏的鲸碗中心。嘴为局部 (1.04,-0.34,-1.30) 处，必须有公开 var mouth: Node3D。碗独立于本模型，不做新碗，可以保留从围兜伸往碗的倾斜短导槽（根到嘴）和系绳，不应有其他主体挤占碗里的空间。保留暗青背、奶色腹、金色装饰、斑点、喉部纹理、鳍、扇形尾、喷泉花和小星点。func move(now: float, resting: bool) -> void 摆尾鳍、眨眼、喷气与放慢。嘴高度不动。
 - companions/dog.gd 大黄，体素田园黄狗，头朝 -Z，脚底根，宽 0.5–0.64、高 1.15–1.33，嘴位置 (0,0.68,-0.85) 附近。深浅金黄背毛、白口鼻、眉毛、肉爪、红项圈和铜响片、卷尾、自然动耳和眼神。var head: Node3D 与 var mouth: Node3D，var ears: Array[Node3D]，可绑定甘蔗和小鱼。func move(now: float, speed: float, turn: float, waiting: bool) -> void 负责步态、兴奋耳朵预告下一转向（turn 为 -1..1）、摇尾，等待时歪头。跑动可保持自然悬空但脚底最低不低于-0.02，不要给甘蔗与鱼添加额外副本。
 - companions/trike.gd 蓝绿机修铺电三轮，前进方向 -Z，长约 2.65，宽约 1.55，外观 70 年代乡镇运货三轮，座位中心 y=0.81 z=-0.34，车斗可用净宽至少 1.08 米、净深至少 1.04 米、斗底面 y=0.59 z=0.53，车头灯和把手、后视镜、两侧后栏板、后尾灯、轮辋/胎纹/辐条/车轴、工具包、车斗拼木，三只轮胎切地。var wheels: Array[Node3D]，func move(travel_m: float, steer: float, boosted: bool) -> void 接收累计路程与转向（-1..1），驱动车轮和车把。预留车斗空间不要做乘客货物，座位游戏脚本填入。
-- 先写失败用例，再在 E:/zRubbish/codex/2026-12-13/wu-village-v7/work/friends 下的独立 Godot 小工程导入、测姿态与标记，GPU 拍至少 3 组真实画面，要看得清五件近景、动作前后和接触情况。不能对主线仓库启动编辑器或游戏。可编辑源、重开后复导并核对 SHA-256，输出在同任务 outputs/美术源/friends 和 outputs/实机截图/friends。主线按路径暂存、提交与运行整合验收，子任务不操作 git add、commit 或推送。交付 task-12-report.md 到当前 SDD 目录，给出方法、证据、模型原点、接触点和实际绑定接口。
+- 先写失败用例，再在 任务目录/work/friends 下的独立 Godot 小工程导入、测姿态与标记，GPU 拍至少 3 组真实画面，要看得清五件近景、动作前后和接触情况。不能对主线仓库启动编辑器或游戏。可编辑源、重开后复导并核对 SHA-256，输出在同任务 outputs/美术源/friends 和 outputs/实机截图/friends。主线按路径暂存、提交与运行整合验收，子任务不操作 git add、commit 或推送。交付 task-12-report.md 到当前 SDD 目录，给出方法、证据、模型原点、接触点和实际绑定接口。
 
 ### Task 13: 让安静的一天和热闹的一天都有隔日故事
 
@@ -109,9 +109,16 @@
 
 ### Task 14: 校门、老水塔和旅行团的十位来客
 
-用户已选 P1 的八场与 21 位乡亲。对照第 36、37、47、50–56、60、68 页，补做现场亲友，保留本作新造型。交付独立的 Blender 角色、可驱动姿势脚本、测试、实际镜头近景报告。另一项主线工作接入门牌、现场对话、行为、同客赴约，不在本任务改这些脚本。工作区仅在 E:/zRubbish/codex/2026-12-12/wu-village-v24/work/Game-XiangSu 主题分支 feat/wu-village-v24，D 盘工作树有用户改动，禁止改动 D。先读此工作区 AGENTS.md。公共环境保存在 E:/zRubbish/codex/2026-12-13/wu-village-v7/work/env7.ps1，使用现有 Blender 5.1.2 与 Godot 4.7.2。临时文件用同任务 work/classmates 目录，验证使用该目录下最小工程或项目独立副本，不在主题分支直接启动游戏，主线也在测试。把运行文件、脚本、UID 与导入记录置于主题工作区，仅限 tools/bake_life_classmates.py、可选 tools/life_classmates/、像素/wu_village/life/classmates/ 和 life/tests/test_classmates.gd 及其 uid。不能修改公用工具与已有文件，可读取并复用 tools/life_visitors/blocks.py、life/visitors/import_paint.gd 等。主线会按路径暂存并提交，不要操作任何仓库的 git 写操作。
+用户已选 P1 的八场与 21 位乡亲。对照第 36、37、47、50–56、60、68 页，补做现场亲友，保留本作新造型。交付独立的 Blender 角色、可驱动姿势脚本、测试、实际镜头近景报告。另一项主线工作接入门牌、现场对话、行为、同客赴约，不在本任务改这些脚本。沿用独立的 feat/wu-village-v24 检出，保留其他工作树。使用 Blender 5.1.2 与 Godot 4.7.2。临时文件用同任务 work/classmates 目录，验证使用该目录下最小工程或项目独立副本，不在主题分支直接启动游戏，主线也在测试。把运行文件、脚本、UID 与导入记录置于主题工作区，仅限 tools/bake_life_classmates.py、可选 tools/life_classmates/、像素/wu_village/life/classmates/ 和 life/tests/test_classmates.gd 及其 uid。不能修改公用工具与已有文件，可读取并复用 tools/life_visitors/blocks.py、life/visitors/import_paint.gd 等。主线会按路径暂存并提交，不要操作任何仓库的 git 写操作。
 
 - 新建 life/classmates/company.gd，extends Node3D。static func make(parent: Node3D, id: String, at: Vector3) -> Node3D 建一个外层节点，名为稳定 id，metadata "visitor_id"=id，位置由主线管理。未知 id 返回 null。func pose(seconds:float, action:String) -> void 只根据时间与姿态控制内部分件，基于默认值做绝对变换，传入相同时间应得到相同结果。无 _process、碰撞、UI、声音或游戏状态。可识别 idle、work、walk、react、sit 五种，至少待机、专属动作、坐下三者清晰分辨，眨眼或表情和呼吸、走动及个人特征分件。与已有来客相同，模型局部正面 +Z，Y 上，脚底 y=0，模型居中，1 米单位，自带接触影。坐姿仍保持脚底原点，主线外置椅高偏移。手上小件与活物分开关节，支持小缩略图辨识。每人可编辑 BLEND 和细分多色 GLB。所有角色原创体素设计，不照搬现存受保护人物或资产。不接入别的生成工具。
 - G07 卷卷，困得想睡觉的成年女大学生，遮阳帽、发卷和手上半开的水瓶，1.44–1.63 米；G08 连轴，背着装着早餐券的旅行包、运动护目镜、印章票的成年男游客，1.44–1.65 米；G09 周末，有生动眼睛的小黄铜铃、绒套、铃舌与小领带，0.65–0.90 米；G33 团子，来自月球的白兔，有一对能调台的兔耳、小耳机和旧青瓦，0.96–1.30 米。
 - N01 蒸蒸，原创建模的灶火团长，家用小饭甑生出圆脸小手、屉盖和蒸汽阀，0.83–1.05 米；N03 兜风，黑白卷耳小狗，围巾、布拖鞋，0.58–0.78 米，区别于旧大黄；N04 摊摊，住在半开瓦楞纸箱里的晒太阳奶牛猫，尾巴和耳朵明显，含箱体高 0.62–0.85、宽 0.8–1.0 米；N08 溜圆，0.46–0.58 米的小蛋，带花纹彩帽、表情和小脚，原点在底下方便主线做滚动，和节拍蛋分开。N09 桃雾，扎染印花小旅客，花布头巾、桃花脸颊和会沾粉的脚，0.77–1.03 米；N10 两勺，会举牌的小豆浆壶，盖子上两把勺子，0.84–1.08 米。每款模型在日光、侧面和暖灯下都容易认出。色彩以村中灰瓦、木、靛蓝、搪瓷红和草绿为底，明快局部点缀。
-- 先写失败测试。检查 10 位各自身份、朝向、尺寸、载入材质、至少五种姿态、近地接触、互不依赖与相同时刻帧率无关。开 BLEND 复导，核对哈希，保留源文件及来源、模型外廓与脚本用法清单到 E:/zRubbish/codex/2026-12-13/wu-village-v7/outputs/美术源/classmates。用同任务 work 下的隔离验证工程跑测试、拍真实 Godot 对照图，近景图放 outputs/实机截图/classmates。至少两组三视角或相邻动作，检查正脸、眼睛和关键动作没有遮挡，无异物或残留悬空，逐项自查。报告附红绿记录、复导和图像路径、剩余风险。按本目录已有 task-12-report 的风格，输出工作区 .superpowers/sdd/2026-12-13-advance-wu-village-v7/task-14-report.md。
+- 先写失败测试。检查 10 位各自身份、朝向、尺寸、载入材质、至少五种姿态、近地接触、互不依赖与相同时刻帧率无关。开 BLEND 复导，核对哈希，保留源文件及来源、模型外廓与脚本用法清单到 任务目录/outputs/美术源/classmates。用同任务 work 下的隔离验证工程跑测试、拍真实 Godot 对照图，近景图放 outputs/实机截图/classmates。至少两组三视角或相邻动作，检查正脸、眼睛和关键动作没有遮挡，无异物或残留悬空，逐项自查。报告附红绿记录、复导和图像路径、剩余风险。按本目录已有 task-12-report 的风格，输出工作区 .superpowers/sdd/2026-12-13-advance-wu-village-v7/task-14-report.md。
+
+### Task 15: 跟着乡亲去做事
+
+- [ ] 用正式街景验证天晴和落雨时的反应，补工作中的短动作与结果，走近、让开、在路上打招呼和饭桌留座沿用同一人。长时五日模拟检查原来的住处与走路边界。熟客可认出人，重复姓名只显示一次。
+- [ ] 第 31 页班车从已到站发车，核对通票、三秒过渡、可跳过、失焦、存读、未交接物件、到站无重叠。日常及观察用同一张图，试玩快行保持可选。
+- [ ] 第 36、37、47、50–57、60、68 页，班上和庄上的十位来客接入现场。补十人回复、个人动作和正式邀请，用实际输入验证原件身份和同伴交流，现场与饭桌不重复。N11 用已有坑内松土球，N12 用已有四种活字。
+- [ ] 第 33、77、90 页，走通中心生活圈七个首访点，给村巷、晒谷和祠堂留直接动手的生活发现。附两种独立的 6 人观察记录和离线试玩入口，明确保留真人首测，不能用脚本替代。
