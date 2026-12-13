@@ -26,8 +26,6 @@ var sprout: Node3D
 var cucumber: Node3D
 var cloth: Node3D
 var scent: Node3D
-var dog_ears := []
-var legs := []
 var ripples := []
 var shadows := []
 var shimmer := []
@@ -35,11 +33,9 @@ var clocks := []
 var tube_tip := Vector3.ZERO
 var trophy: Node3D
 var bucket: Node3D
-var tail: Node3D
 var marker: Node3D
 var spray := []
 var _time := 0.0
-var _stride := 0.0
 var _water_mark := Vector3.ZERO
 var _prints := []
 var _footpt := Vector3.INF
@@ -47,7 +43,7 @@ var _foot := 0
 
 func _ready() -> void:
 	_dog()
-	wet_fish=Model.blocks(head,Vector3(0,0.35,-0.16),"BalancedFish",[
+	wet_fish=Model.blocks(head,Vector3(0,0.377,-0.125),"BalancedFish",[
 		[0,0,0,36,17,15,"ef7819"],[17,-1,0,13,10,11,"ed6020"],[-9,5,-8,5,5,4,"402d26"],
 		[-9,5,8,5,5,4,"402d26"],[22,2,0,9,16,8,"ffc348"],[0,10,0,14,6,5,"ffb83b"]])
 	for i in 12:
@@ -59,26 +55,12 @@ func _ready() -> void:
 	for piece in [wire,bobber,neck,flow,marker,trophy,cup]+spray+shimmer+clocks: piece.hide()
 
 func _dog() -> void:
-	animal = Model.root(self,Dog.START,"DaHuang")
+	animal = preload("../../companions/dog.gd").new()
+	add_child(animal)
+	animal.name="DaHuang"
+	animal.position=Dog.START
 	Model.shadow(animal,0.37,0.6)
-	var body := Model.blocks(animal,Vector3.ZERO,"Body",[
-		[0,48,4,49,42,86,"d4832a"],[0,55,2,51,29,79,"ed9b30"],
-		[0,53,-34,50,48,19,"ffdf96"],[0,66,-22,55,9,34,"c1381a"],
-		[0,51,-44,9,16,4,"f2c249"]])
-	tail = Model.blocks(body,Vector3(0,0.47,0.43),"Tail",[
-		[0,10,12,14,13,30,"c57624"],[0,25,20,12,24,15,"e1943b"],[0,36,13,13,11,17,"ffe0ae"]])
-	head = Model.blocks(animal,Vector3(0,0.73,-0.39),"Head",[
-		[0,6,-4,52,47,48,"f1a43f"],[0,19,-9,44,22,37,"ffbc45"],
-		[0,-4,-31,35,24,24,"ffe2a4"],[0,4,-46,17,11,10,"38231c"],
-		[0,-13,-39,23,4,10,"763d21"],[0,-19,-32,13,9,17,"f27b6d"]])
-	for s in [-1,1]:
-		dog_ears.append(Model.blocks(head,Vector3(s*0.22,0.23,-0.04),"Ear",[
-			[0,5,0,17,22,13,"b8621d"],[0,17,0,11,8,10,"9d4619"],[0,9,-7,10,13,4,"f28756"]]))
-		Model.blocks(head,Vector3(s*0.148,0.1,-0.29),"Eye",[
-			[0,0,0,7,10,4,"30201a"],[-1,3,-2,3,3,2,"fffef1"],[0,10,0,11,4,4,"ffe396"]])
-		for dz in [-1,1]:
-			legs.append(Model.blocks(animal,Vector3(s*0.154,0.38,dz*0.275),"Paw",[
-				[0,-15,0,16,32,19,"c67826"],[0,-33,-4,18,11,24,"ffe0a1"]]))
+	head=animal.head
 	cane = Model.root(self,Vector3.ZERO,"Cane")
 	for i in 6:
 		Model.cube(cane,Vector3((i-2.5)*0.29,0,0),Vector3(0.285,0.096,0.105),"b5b949" if i%2 else "90ae39")
@@ -153,16 +135,11 @@ func animate(s,dt: float) -> void:
 	animal.position = dog.at
 	var direction: Vector3 = dog.dir
 	animal.rotation.y = lerp_angle(animal.rotation.y,atan2(-direction.x,-direction.z),minf(1,dt*16))
-	_stride += dt*minf(dog.speed*2,18)
-	for i in 4:
-		legs[i].rotation.x = sin(_stride+PI*(i%2+i/2))*minf(0.68,dog.speed*0.09)
-	head.rotation.x = sin(_time*5.3)*0.093 if dog.wait<=0 else 0.18
-	tail.rotation.y = 0.47*sin(_time*11)
-	for i in 2:
-		dog_ears[i].rotation.z = (0.41 if i==1 else -0.41)+sin(_time*9)*0.1
-		if dog.node+2<dog.path.size():
-			var forward: Vector3 = dog.path[dog.node+2]-dog.at
-			dog_ears[i].rotation.z -= direction.cross(forward.normalized()).y*0.45
+	var turn:=0.0
+	if dog.node+2<dog.path.size():
+		var forward: Vector3 = dog.path[dog.node+2]-dog.at
+		turn=direction.cross(forward.normalized()).y
+	animal.move(_time,dog.speed,turn,dog.wait>0 or dog.look>0)
 	wet_fish.visible=dog.fish>0
 	if wet_fish.visible: wet_fish.rotation.z=sin(_time*12.0)*0.19
 	for i in 12:
@@ -181,7 +158,7 @@ func animate(s,dt: float) -> void:
 		_prints[_foot].position = dog.at+Vector3.UP*0.025+Vector3.RIGHT*(0.13 if _foot%2 else -0.13)
 		_prints[_foot].rotation.y = animal.rotation.y
 	cane.visible = dog.owner in ["dog","dock","hand"]
-	cane.position = head.to_global(Vector3(0,-0.1,-0.44)) if dog.owner=="dog" else Vector3(-30.2,0.19,43.35)
+	cane.position = animal.mouth.global_position if dog.owner=="dog" else Vector3(-30.2,0.19,43.35)
 	cane.rotation = Vector3(0,animal.rotation.y if dog.owner=="dog" else 0,0.3 if dog.owner=="dog" else 0)
 	if dog.owner=="hand": cane.position = s.host.sites.people.visitor.socket("serve").global_position
 	scent.visible = dog.scent.is_finite()

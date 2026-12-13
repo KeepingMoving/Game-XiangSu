@@ -1,8 +1,8 @@
 extends Node3D
 ## 原村 B022 的三套接器与两条替代上菜路线。高度以接收面为原点。
 const Bowl = preload("../../../banquet/cast/bowl.gd")
-const Cloud = preload("../../../banquet/cast/cloud_guest.gd")
-const Leaf = preload("../../../banquet/cast/leaf.gd")
+const Cloud = preload("../../companions/whale.gd")
+const Leaf = preload("../../companions/lotus.gd")
 const Model = preload("../../scenery/shapes.gd")
 const TRAY := Vector3(21.47,1.04,-7.27)
 const LADDER := Vector3(17.5,0,-10.86)

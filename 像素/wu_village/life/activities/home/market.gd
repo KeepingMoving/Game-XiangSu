@@ -16,7 +16,8 @@ var fan: Node3D
 var goose: Node3D
 var _old := {}
 var _scattered := {}
-var _wheels := []
+var _steer := 0.0
+var _grips: Node3D
 var _time := 0.0
 var _breeze := []
 var parcel: Node3D
@@ -64,18 +65,13 @@ func build() -> void:
 	tick(0.0)
 
 func _mount() -> void:
-	bike = Model.blocks(self,data.vehicle,"Trike",[
-		[0,46,13,118,18,162,"26595c"],[0,56,47,108,6,109,"d99044"],
-		[0,72,103,122,39,8,"428c84"],[-57,68,47,8,37,112,"4e968a"],[57,68,47,8,37,112,"4e968a"],
-		[0,75,-34,45,12,35,"52382b"],[0,64,-34,16,17,17,"624633"],[0,78,-90,11,92,11,"b6ad97"],
-		[0,106,-91,43,33,11,"306b68"],[0,104,-99,34,24,11,"ffe396"],[0,126,-78,84,6,10,"665647"],
-		[-46,78,109,13,9,8,"b83116"],[46,78,109,13,9,8,"b83116"]])
-	for wheel in [Vector3(0,0.33,-1.01),Vector3(0.61,0.33,0.58),Vector3(-0.61,0.33,0.58)]:
-		var node := Model.hoop(bike,wheel,0.26,0.147,"29272b")
-		node.rotation.z = PI/2
-		Model.dish(node,Vector3.ZERO,0.2,0.2,0.09,"b5aa94")
-		Model.cube(node,Vector3.ZERO,Vector3(0.45,0.12,0.04),"5b6058")
-		_wheels.append(node)
+	bike = preload("../../companions/trike.gd").new()
+	add_child(bike)
+	bike.name="Trike"
+	bike.position=data.vehicle
+	bike.rotation.y=data.get("heading",0.0)
+	data.merge({"heading":0.0,"travel":0.0})
+	_grips=bike.find_child("Handlebars",true,false)
 	Model.shadow(bike,0.87,1.11)
 
 func on_shift(new_day: bool) -> void:
@@ -90,13 +86,21 @@ func tick(dt: float) -> void:
 	_time += dt
 	var drive: bool = host.controls.driving
 	var guest: Node3D = host.sites.people.visitor
+	var turn := 0.0
 	if drive:
+		data.travel+=data.vehicle.distance_to(host.feet)
 		data.vehicle = host.feet
+		turn=clampf(angle_difference(bike.rotation.y,guest.rotation.y)*4.0,-1.0,1.0)
 		bike.rotation.y = guest.rotation.y
-		guest.position = host.feet+Vector3(0,0.37,-0.34).rotated(Vector3.UP,bike.rotation.y)
-		for w in _wheels: w.rotate_y(dt*host.player.velocity.length()*2)
-		host.hud.hint = "三轮车    E 下车     Shift 加速"
+		data.heading=bike.rotation.y
+		guest.position = host.feet+Vector3(0,0.41,-0.34).rotated(Vector3.UP,bike.rotation.y)
+		host.hud.hint = "三轮车    E 下车"+("     Shift 加速" if diary.state.owned.has("T08") else "")
 	bike.position = data.vehicle
+	_steer=move_toward(_steer,turn,dt*5.0)
+	bike.move(data.travel,_steer,drive and data.gust>0)
+	if drive:
+		guest.show_stool(false)
+		guest.hold_bars(_grips.to_global(Vector3(-0.286,0.09,0.024)),_grips.to_global(Vector3(0.286,0.09,0.024)))
 	goose.visible = data.geese>0
 	basket.visible = data.box.is_finite()
 	if basket.visible: basket.position = data.box
@@ -109,7 +113,8 @@ func tick(dt: float) -> void:
 		var lid: Node3D = _old[n]
 		lid.rotation.x = lerpf(lid.rotation.x,-1.12 if boxes.data.searched.has(n) else 0.0,minf(1,dt*4))
 	parcel.visible = holds("parcel")
-	if parcel.visible: parcel.position = host.feet+Vector3(0,1.05,-0.55).rotated(Vector3.UP,guest.rotation.y)
+	if parcel.visible:
+		parcel.position = bike.to_global(Vector3(0,0.74,0.53)) if drive else host.feet+Vector3(0,1.05,-0.55).rotated(Vector3.UP,guest.rotation.y)
 	helpers.tick(dt)
 	for key in _scattered:
 		_scattered[key].visible = data.supplies.get(key,0)!=diary.state.day and host.item().get("task","")!=key and not (helpers.page.back and helpers.page.bring==key)
@@ -178,6 +183,8 @@ func use(id: String,hold: bool) -> void:
 		"trike":
 			if host.locked!="" or host.item().get("heavy",false):
 				say("先把手里这件交给主人。"); return
+			host.move_to(data.vehicle)
+			host.sites.people.visitor.rotation.y=bike.rotation.y
 			host.controls.driving = true
 			host.locked = code
 			say("车钥匙在座垫下，坐稳咯。","ratchet")

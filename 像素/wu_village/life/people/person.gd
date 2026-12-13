@@ -160,6 +160,12 @@ func show_stool(needed: bool) -> void:
 	if _bench: _bench.visible=needed and _action in SEATED and _action!="read"
 
 
+func hold_bars(left: Vector3,right: Vector3) -> void:
+	_chest.rotation.x=-0.19
+	_reach(0,to_local(left)/_stature)
+	_reach(1,to_local(right)/_stature)
+
+
 func pose(action: String, velocity: float, delta: float) -> void:
 	if not _rig:
 		return

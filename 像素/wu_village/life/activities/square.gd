@@ -1,6 +1,6 @@
 extends "site.gd"
 const Person = preload("../people/person.gd")
-const Pomelo = preload("../../banquet/cast/you.gd")
+const Pomelo = preload("../companions/pomelo.gd")
 const SEAT := Vector3(6,0,4)
 const TREE := Vector3(3.1,0,2.5)
 var corner
@@ -72,7 +72,11 @@ func tick(dt: float) -> void:
 	cat.position = reader.socket("nest").global_position if nesting else data.cat_at
 	cat.position.y += 0.017+sin(time*3.4)*0.011
 	cat.scale = Vector3.ONE*(0.51 if nesting else 0.79)
-	cat.rotation.y = cos(time*1.4)*0.13
+	var serving := _serving_at()
+	cat.rotation.y = host.eye.yaw if serving.is_finite() else cos(time*1.4)*0.13
+	var asleep: bool = (nesting and pull<0.06) or data.cat_home in ["quiet","box"]
+	cat.move(time,serving.is_finite(),asleep)
+	if serving.is_finite(): cat.position += serving-cat.mouth.global_position
 	_paw.visible = pull>0.06
 	_paw.position.z = 0.45+0.5*sin(PI*pull)
 	seeds.visible = not data.discovered
@@ -81,6 +85,15 @@ func tick(dt: float) -> void:
 	for i in _tags.size():
 		_tags[i].rotation.z = 0.085*sin(time*2.3+i)
 		_tags[i].position.y = 0.47+clampf(1.0-time*0.72+i*0.28,0,1)*2.5
+
+## 同一只阿柚在三个场地间帮忙，只有承接状态才按嘴定位，不修改规则持有的落点。
+func _serving_at() -> Vector3:
+	if data.cat_home=="kitchen":
+		if host.sites.has("delivery") and host.sites.delivery.state=="cat": return host.sites.delivery.relay_point()
+		if host.sites.has("pond") and host.sites.pond.state=="pass": return host.sites.pond.ball
+	if data.cat_home=="crater" and host.sites.has("crater") and host.sites.crater.rig.mode=="cat":
+		return host.sites.crater.rig.cargo
+	return Vector3.INF
 
 func spots() -> void:
 	spot("paper","翻报纸",reader.socket("paper").global_position,0.39,"看另一面的连载",0.12)

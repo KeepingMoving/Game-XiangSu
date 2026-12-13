@@ -205,6 +205,9 @@ func keypress(k: int) -> bool:
 		return true
 	return state in ["rope","climb"] and k==KEY_SPACE
 
+func relay_point() -> Vector3:
+	return _relay
+
 func _catch() -> void:
 	var sq = host.sites.square
 	var cat: Vector3 = sq.cat.position
