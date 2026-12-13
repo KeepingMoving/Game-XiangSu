@@ -120,5 +120,8 @@ func catches() -> void:
 	var opts := []
 	for label in host.sites.pond.line.data.kept:
 		opts.append([label,site.use_catch.bind(label)])
+	var loan: String=host.sites.pond.uncle.lent()
+	if loan!="" and not host.sites.pond.line.data.kept.has(loan):
+		opts.append([loan+"   · 二叔借的",site.use_catch.bind(loan)])
 	if opts.is_empty(): opts.append(["去鱼塘",host.guide.track.bind("钓台",Vector3(-30,0,42))])
 	host.menu("caught","鱼篓里的客人","留下的小件和大客都能在院里派上用场。",opts,"用完可再次拿出，不重复发首钓。",table)

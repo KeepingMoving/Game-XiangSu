@@ -73,6 +73,8 @@ func on_shift(next_day: bool) -> void:
 	relay.stop()
 	prep.clear()
 	if not next_day or visit.data.since==diary.state.day: return
+	if extras.data.catch_id==host.sites.pond.uncle.LABEL and host.sites.pond.line.data.kept.get(extras.data.catch_id,0)<=0:
+		extras.data.catch_id=""
 	seats.close()
 	visit.defer(data.wait)
 	visit.dawn()

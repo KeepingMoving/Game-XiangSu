@@ -4,6 +4,7 @@ const Water = preload("water.gd")
 const Fishing = preload("fishing.gd")
 const Dock = preload("dock.gd")
 const Flight = preload("../delivery/flight.gd")
+var uncle := preload("uncle.gd").new()
 var dog: Dog
 var water := Water.new()
 var line: Fishing
@@ -40,6 +41,8 @@ func build() -> void:
 	dog = Dog.new(diary,host.paths)
 	water.sipped = data.done
 	add_child(dock)
+	add_child(uncle)
+	uncle.setup(self)
 	tick(0.0)
 
 func nearby_whale() -> bool:
@@ -52,6 +55,7 @@ func spots() -> void:
 	elif r.owner=="dock":
 		spot("cane","捡空心蔗",dock.cane.position,0.66,"插进水桶试试。")
 	if state!="free": return
+	uncle.spots()
 	if data.grown and data.get("picked",0)!=diary.state.day:
 		spot("cucumber","跳起来摘瓜",CUCUMBER,0.45,"风把瓜带高了。")
 	if data.cool_cup:
@@ -67,6 +71,7 @@ func spots() -> void:
 
 func use(id: String,_hold: bool) -> void:
 	match id:
+		"uncle_catch": uncle.look(); return
 		"dog","cane":
 			if not host.item().is_empty(): say("先腾出一只手。"); return
 			if id=="dog" and not dog.grab(host.feet):
@@ -306,6 +311,7 @@ func on_shift(new_day: bool) -> void:
 	if state!="free": _finish()
 	_water_step = 0.0
 	if not data.done: water = Water.new()
+	if new_day: uncle.dawn()
 	if new_day and data.done:
 		data.shade = true
 		data.yesterday = true
@@ -407,6 +413,7 @@ func tick(dt: float) -> void:
 	if state=="pour": _pour(dt)
 	data.rain = maxf(0,data.rain-dt)
 	dock.animate(self,dt)
+	uncle.tick(dt)
 
 func overlay(h) -> void:
 	if state=="rain":

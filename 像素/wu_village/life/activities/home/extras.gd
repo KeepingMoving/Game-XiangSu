@@ -140,7 +140,8 @@ func place(id: String) -> void:
 
 func use_catch(label: String) -> void:
 	var fish: Dictionary=host.sites.pond.line.data.kept
-	if not fish.get(label,0)>0 or not Catalog.FISH.has(label): return
+	if not Catalog.FISH.has(label): return
+	if fish.get(label,0)<=0 and host.sites.pond.uncle.lent()!=label: return
 	data.catch_id=label
 	host.ui.dismiss()
 	var uses: Array=host.sites.pond.line.USES
