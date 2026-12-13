@@ -1,6 +1,7 @@
 extends RefCounted
 ## 单一在场名单。保留每人的目的、路段进度与短暂停步，场景卸载不生成替身。
 const Roster = preload("roster.gd")
+const Chatter = preload("small_talk.gd")
 const Paths = preload("paths.gd")
 var all := {}
 var passing := {}
@@ -87,6 +88,8 @@ func react(n: int,word: String,seconds:=2.8,action:="wave",face:=Vector3.INF) ->
 	var r: Dictionary = all[n]
 	r.pause = seconds
 	r.say = word
+	r.reply_in = 0.0
+	r.quiet_after = -1.0
 	r.social = 29.0
 	r.again = 48.0
 	if face.is_finite(): _turn_to(r,face)
@@ -283,7 +286,8 @@ func _walk(r: Dictionary,dt: float) -> void:
 			r.index += 1
 		else: break
 	r.speed = initial.distance_to(r.p)/dt
-	r.act = ("walk" if r.owner=="" or r.duty not in ["serve","carry"] else r.duty) if r.speed>0.01 else "idle"
+	r.act = "walk" if r.speed>0.01 else "idle"
+	if r.duty in ["serve","carry"] or (r.owner=="" and r.duty=="water"): r.act = r.duty
 	if r.index>=r.path.size():
 		r.path = PackedVector3Array()
 		r.index = 0
@@ -291,17 +295,37 @@ func _walk(r: Dictionary,dt: float) -> void:
 		r.act = r.duty
 		if r.owner=="": _face(r)
 
+func shower(at: Vector3,seconds: float) -> void:
+	if seconds<0.35: return
+	for r in all.values():
+		if r.owner!="" or r.wait or r.pause>0 or r.get("homeward",false): continue
+		if r.act in ["read","rest","sit"]: continue
+		var point := Vector3(at.x,0,at.z)
+		if r.p.distance_squared_to(point)>5.0625 or not _across(r.p,point): continue
+		react(r.id,Chatter.CHAT[r.id][4],seconds,"shelter")
+
+func _across(a: Vector3,b: Vector3) -> bool:
+	if absf(a.y-b.y)>1.45: return false
+	# 距离已限在两步内，在通行格中取每一步的中点，检查墙面。
+	for i in range(1,6):
+		if not paths.walkable(a.lerp(b,i/6.0)): return false
+	return true
+
 func _greet(r: Dictionary) -> void:
 	if r.get("homeward",false) or r.owner!="" or r.pause>0 or r.duty=="read" or (r.id==1 and r.turn==0): return
-	if r.again<=0 and _traveller.distance_squared_to(r.p)<5.75:
-		react(r.id,["早啊，吃过没？","晌午好！","天黑慢点走。"][diary.phase()],1.8,"wave",_traveller)
+	if r.again<=0 and _traveller.distance_squared_to(r.p)<5.75 and _across(r.p,_traveller):
+		react(r.id,Chatter.wave(r,diary),1.8,"wave",_traveller)
 		return
 	if r.social>0: return
 	for id in _near[r.id]:
 		var b: Dictionary = all[id]
 		if b.get("homeward",false) or b.pause>0 or b.owner!="" or b.social>0 or b.duty=="read" or b.p.distance_squared_to(r.p)>6.25: continue
-		react(id,"我去"+b.task+"。",3.8,"talk",r.p)
-		react(r.id,"回头见，给你留碗茶！",4.2,"talk",b.p)
+		if b.wait or (b.id==1 and b.turn==0) or not _across(r.p,b.p): continue
+		var words := Chatter.pair(r,b)
+		react(r.id,words[0],4.2,"talk",b.p)
+		react(id,words[1],3.8,"talk",r.p)
+		r.quiet_after=2.1
+		b.reply_in=2.1
 		break
 
 func step(delta: float,traveller: Vector3) -> void:
@@ -323,6 +347,7 @@ func step(delta: float,traveller: Vector3) -> void:
 			if r.wait: r.speed = 0.0; continue
 			if r.pause>0:
 				r.pause -= dt
+				if r.get("reply_in",0.0)>0.0: r.reply_in -= dt
 				if r.pause<=0:
 					r.say = ""
 					r.act = r.duty

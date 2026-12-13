@@ -155,6 +155,10 @@ func _physics_process(delta: float) -> void:
 	var day: int = diary.state.day
 	_snapshot()
 	if diary.advance(dt): _shift(day)
+	var shower: Dictionary = sites.pond.data
+	if shower.rain>0: people.shower(shower.rain_at,shower.rain)
+	var rain: float=sites.home.extras.data.rain
+	if rain>0: people.shower(Vector3(-12.7,0,5.81),rain)
 	people.step(dt,feet)
 	eye.serving = sites.delivery.close(sites.delivery.SERVE,3.4)
 	eye.steady=press.code!=0 or locked!=""

@@ -70,7 +70,7 @@ func tick(dt: float) -> void:
 		actor.rotation.y = r.yaw if dt==0 else lerp_angle(actor.rotation.y,r.yaw,minf(1.0,13*dt))
 		var bubble: Label3D = _talk[n]
 		var viewpoint: Vector3 = host.eye.position
-		bubble.visible = r.say!="" and d<90 and host.locked=="" and not host.press.aiming() and viewpoint.distance_squared_to(bubble.global_position)>17
+		bubble.visible = r.say!="" and r.get("reply_in",0.0)<=0.0 and r.pause>r.get("quiet_after",-1.0) and d<90 and host.locked=="" and not host.press.aiming() and viewpoint.distance_squared_to(bubble.global_position)>17
 		bubble.pixel_size = minf(0.0042,0.00045*viewpoint.distance_to(bubble.global_position))
 		if bubble.visible and bubble.text!=r.say: bubble.text = r.say
 		poses[n] += dt
@@ -85,7 +85,7 @@ func spots() -> void:
 	for n in actors:
 		var r: Dictionary = host.people.all[n]
 		if r.p.distance_squared_to(host.feet)>190: continue
-		spot("r%02d"%n,"找"+Roster.TALK[n][1]+"说话",r.p+Vector3.UP*1.29,0.49,host.people.location(n),-0.12)
+		spot("r%02d"%n,"找"+Roster.call_name(n)+"说话",r.p+Vector3.UP*1.29,0.49,host.people.location(n),-0.12)
 
 func use(id: String,_hold: bool) -> void:
 	if id.begins_with("memory_"):
@@ -108,7 +108,7 @@ func use(id: String,_hold: bool) -> void:
 		if n==3: choices.append(["想问问旧物箱的事",host.sites.market.helpers.talk])
 		if thing!="": choices.insert(0,["还给您"+thing,host.sites.market.handback.bind(n,thing)])
 	choices.append(["您忙，我先走了",host.ui.dismiss])
-	host.menu("talk",row[0]+"   /   "+row[1],header,choices,host.people.location(n))
+	host.menu("talk",Roster.caption(n),header,choices,host.people.location(n))
 
 func _hail() -> void:
 	host.ui.dismiss()

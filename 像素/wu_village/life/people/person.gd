@@ -266,6 +266,11 @@ func _gesture(action: String, beat: float) -> void:
 		"point":
 			_head.rotation.x=0.28
 			_reach(1,Vector3(0.23,y+0.84,-0.51),Vector3(0.2,-0.42,0))
+		"shelter":
+			_chest.rotation.x = -0.21
+			_head.rotation = Vector3(-0.22,-0.15,0.06*beat)
+			_reach(1,Vector3(0.05,y+0.91,-0.24),Vector3.RIGHT)
+			_reach(0,Vector3(-0.06,y+0.38,-0.29))
 		"wave":
 			_head.rotation.z = -0.09
 			_reach(1, Vector3(0.45 + 0.10*sin(_clock*8), y + 0.82, -0.16), Vector3.RIGHT)

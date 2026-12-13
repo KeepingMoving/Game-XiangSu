@@ -128,7 +128,7 @@ func friend_card(n: int) -> void:
 		text+="\n回礼   "+scene.ITEMS[n][5]
 		choices.append(["找一找"+scene.ITEMS[n][0],track.bind(scene.ITEMS[n][0],scene.at(n))])
 	elif mem.get("first_day",0)>0: text+="\n明早再来，会有点变化。"
-	host.menu("friend",row[0]+"   /   "+row[1],text,choices,"人在走，路标也会跟着走",friends)
+	host.menu("friend",Roster.caption(n),text,choices,"人在走，路标也会跟着走",friends)
 
 func routine(n: int) -> void:
 	var lines := []

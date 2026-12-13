@@ -67,3 +67,10 @@ const JOBS := {
 	20:[[120,"sweep","扫校门"],[39,"serve","发早饭"],[37,"repair","修铃铛"],[10,"wave","等孩子下课"],[128,"carry","送板凳"],[37,"rest","收好铃声"]],
 	21:[[121,"write","抄门牌"],[1,"sweep","扫祠堂石阶"],[7,"trade","核饭票"],[18,"write","写广播稿"],[124,"tea","挨家尝菜"],[7,"rest","关村委大门"]]
 }
+
+static func caption(n: int) -> String:
+	var r: Array=TALK[n]
+	return r[0] if r[0]==r[1] else r[0]+"   /   "+r[1]
+
+static func call_name(n: int) -> String:
+	return TALK[n][0] if n in [6,18] else TALK[n][1]
