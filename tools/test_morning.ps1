@@ -14,7 +14,8 @@ $cases = @(
     'banquet/cast/tests/test_cast', 'banquet/tests/test_banquet',
     'life/tests/test_diary',
     'life/tests/test_population',
-    'life/tests/test_people'
+    'life/tests/test_people',
+    'life/tests/test_controls', 'life/tests/test_talents', 'life/tests/test_life_loop'
 )
 foreach ($case in $cases) {
     Write-Host "Running $case"

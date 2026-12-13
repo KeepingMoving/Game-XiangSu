@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://wu_village/life/life.gd" id="life"]
+[ext_resource type="PackedScene" path="res://wu_village/world/street.tscn" id="street"]
+[ext_resource type="PackedScene" path="res://wu_village/player/player.tscn" id="body"]
+[ext_resource type="Script" path="res://wu_village/life/controls/eye.gd" id="eye"]
+[ext_resource type="Script" path="res://wu_village/audio/soundscape.gd" id="sound"]
+[ext_resource type="Script" path="res://wu_village/life/ui/notebook.gd" id="book"]
+[ext_resource type="Script" path="res://wu_village/life/ui/hud.gd" id="hud"]
+
+[node name="Life" type="Node3D"]
+script = ExtResource("life")
+
+[node name="Street" parent="." instance=ExtResource("street")]
+
+[node name="Player" parent="." instance=ExtResource("body")]
+
+[node name="Eye" type="Camera3D" parent="."]
+script = ExtResource("eye")
+current = true
+
+[node name="Soundscape" type="Node" parent="."]
+script = ExtResource("sound")
+
+[node name="Paper" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="Paper"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")
+
+[node name="Notebook" type="Control" parent="Paper"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("book")

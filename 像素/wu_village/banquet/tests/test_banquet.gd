@@ -41,10 +41,11 @@ func run() -> void:
 	var home = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	root.add_child(home)
 	await ticks(2)
-	check(home.buttons[0].text == "天上那桌","Missing v5 first ticket")
+	check(home.buttons[3].text == "天上那桌","Missing v5 practice ticket")
 	if failures:
 		quit(1)
 		return
+	for n in 3: tap(KEY_DOWN)
 	tap(KEY_ENTER)
 	for i in 1500:
 		if root.has_node("Banquet"): break

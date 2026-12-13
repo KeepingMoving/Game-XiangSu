@@ -4,7 +4,7 @@ const Storage = preload("storage.gd")
 const Catalog = preload("catalog.gd")
 const SEGMENT := 720.0
 const DAY := 3.0*SEGMENT
-const START := Vector3(5.65,0,6.12)
+const START := Vector3(5.22,0,6.07)
 var state: Dictionary
 var from_backup := false
 var last_error := OK

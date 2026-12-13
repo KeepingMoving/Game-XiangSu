@@ -4,9 +4,11 @@ signal entered(world: Node)
 const Paper := preload("../ui/paper.gd")
 const WORLD := "res://wu_village/world/world_root.tscn"
 const BANQUET := "res://wu_village/banquet/banquet.tscn"
-var destination := BANQUET
+const LIFE := "res://wu_village/life/life.tscn"
+var destination := LIFE
+var life_dir := "user://wu_village_v7"
 const TICKET := Vector2(320, 68)
-const FIRST := Vector2(6, 222)
+const FIRST := Vector2(6, 211)
 const PITCH := 72
 const TYPE_INSET := 54
 @export var title_font: Font
@@ -17,6 +19,7 @@ var session = preload("../morning/session.gd").new()
 var capture_mouse := true
 var help: Panel
 var loading := false
+var _local: PackedScene
 var paper := Paper.new()
 var buttons: Array[Button] = []
 var selection := 0
@@ -31,7 +34,7 @@ var _rules: Array[Control] = []
 
 
 func _ready() -> void:
-	get_window().title = "欢迎来到吴家村 · 天上那桌"
+	get_window().title = "欢迎来到吴家村 · 老槐庄的五天"
 	add_child(paper)
 	_build_title()
 	_build_menu()
@@ -65,7 +68,7 @@ func _build_title() -> void:
 	title.add_theme_constant_override("shadow_offset_y", 3)
 	var stamp := paper.card(menu, Vector2(9, 166), Vector2(36, 36), Paper.RED, Paper.RED, 0)
 	paper.card(stamp, Vector2(3, 3), Vector2(30, 30), Paper.RED, Paper.PAPER, 1)
-	paper.words(stamp, "伍", Vector2.ZERO, stamp.size, 20, Paper.LIGHT, true)
+	paper.words(stamp, "柒", Vector2.ZERO, stamp.size, 20, Paper.LIGHT, true)
 	var chapter := paper.words(menu, "星际农家乐", Vector2(60, 160), Vector2(240, 48), 24, Paper.LIGHT)
 	chapter.add_theme_font_override("font", _tracked(7))
 
@@ -73,9 +76,10 @@ func _build_title() -> void:
 func _build_menu() -> void:
 	# Native buttons own all hit areas. A single moving paper clips the matching
 	# ink text so even a half-covered letter stays legible during fast travel.
-	_add_option("天上那桌", _begin.bind(BANQUET))
+	_add_option("老槐庄", _begin.bind(LIFE))
 	_add_option("操作指南", _guide)
 	_add_option("第七只猫", _begin.bind(WORLD))
+	_add_option("天上那桌", _begin.bind(BANQUET))
 	_add_option("退出游戏", get_tree().quit)
 	for i in buttons.size() - 1:
 		var line := ColorRect.new()
@@ -97,7 +101,7 @@ func _build_menu() -> void:
 		var label := paper.words(_ink, b.text, b.position + Vector2(TYPE_INSET, 0), Vector2(156, TICKET.y), 25, Paper.INK)
 		label.add_theme_font_override("font", b.get_theme_font("font"))
 	_select(0)
-	error = paper.words(menu, "", Vector2(0, 511), Vector2(500, 42), 17, Paper.LIGHT)
+	error = paper.words(menu, "", Vector2(0, 572), Vector2(500, 42), 17, Paper.LIGHT)
 
 
 func _add_option(copy: String, action: Callable) -> void:
@@ -152,12 +156,12 @@ func _build_guide() -> void:
 	paper.mark(help, "fields", Vector2(485, 22), Vector2(96, 48))
 	paper.rule(help, Vector2(40, 80), Vector2(546, 2), Paper.INK)
 	var lines := [
-		["左键按住 / 松开", "看弧线，绿点落碗时松手"],
-		["W A S D  /  右键", "走动  /  拖动转身或点地走"],
-		["空格  /  飞行中点左键", "阿柚接住，再瞄准抛一次"],
-		["Q  /  R", "点地挪荷叶  /  收回汤圆"],
-		["E  /  B  /  H", "搭话  /  工分账  /  玩法与慢动作"],
-		["C  /  M  /  T  /  滚轮", "全院  /  路单  /  赶路  /  调远近"]
+		["WASD   /   右键拖动", "走动，转身看四周"],
+		["V   /   C   /   Z", "看近处、看全院、换目标"],
+		["E  短按   /   长按", "搭话、拿取   /   长按 1.2 秒拿大件"],
+		["左键   /   空格", "轻放或蓄力抛出   /   跳跃或接力"],
+		["F   /   X   /   R", "用签、换签、收回未交的东西"],
+		["M   /   Tab   /   B", "找路、旅行本、翻晚报与工分"]
 	]
 	for i in lines.size():
 		var y := 88 + i * 49
@@ -206,7 +210,7 @@ func _input(event: InputEvent) -> void:
 		KEY_DOWN, KEY_S, KEY_TAB: _select(selection+1)
 		KEY_ENTER, KEY_SPACE: buttons[selection].pressed.emit()
 
-func _begin(scene_path := BANQUET) -> void:
+func _begin(scene_path := LIFE) -> void:
 	if loading: return
 	destination = scene_path
 	loading = true
@@ -216,26 +220,34 @@ func _begin(scene_path := BANQUET) -> void:
 	curtain.show()
 	runner.show()
 	status.show()
-	if ResourceLoader.load_threaded_request(destination) != OK: _fail()
+	# 4.7.2 的后台 GLB 预加载会在进程退出遗留引用。让帷幕先画出，
+	# 再在主线程一次载入生活场景，其余入口维持旧的按需加载。
+	if destination!=LIFE and ResourceLoader.load_threaded_request(destination) != OK: _fail()
 
 func _fail() -> void:
 	loading = false
+	_local = null
 	_back()
 	error.text = "村庄加载失败，请重试或检查游戏文件。"
 
 func _process(delta: float) -> void:
 	if not loading: return
 	elapsed += delta
-	var state := ResourceLoader.load_threaded_get_status(destination)
+	if destination==LIFE and not _local:
+		if elapsed<minf(0.14,transition_seconds): return
+		_local = load(destination)
+		if not _local: _fail(); return
+	var state := ResourceLoader.THREAD_LOAD_LOADED if _local else ResourceLoader.load_threaded_get_status(destination)
 	if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS or elapsed < transition_seconds: return
 	if state != ResourceLoader.THREAD_LOAD_LOADED:
 		_fail()
 		return
-	var packed := ResourceLoader.load_threaded_get(destination) as PackedScene
+	var packed := _local if _local else ResourceLoader.load_threaded_get(destination) as PackedScene
 	if not packed:
 		_fail()
 		return
 	var world = packed.instantiate()
+	if destination == LIFE: world.life_dir = life_dir
 	if destination == WORLD:
 		world.session = session
 		world._mouse_grab = capture_mouse
