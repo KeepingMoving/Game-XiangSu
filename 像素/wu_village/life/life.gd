@@ -13,7 +13,12 @@ const MODULES := {
 	"square":preload("activities/square.gd"),
 	"skills":preload("activities/skills.gd"),
 	"delivery":preload("activities/delivery/delivery.gd"),
-	"pond":preload("activities/pond/pond.gd")
+	"pond":preload("activities/pond/pond.gd"),
+	"parking":preload("activities/stories/parking.gd"),
+	"movie":preload("activities/stories/movie.gd"),
+	"school":preload("activities/stories/school.gd"),
+	"dragon":preload("activities/stories/dragon.gd"),
+	"soup":preload("activities/stories/soup.gd")
 }
 @export_range(0.1,0.6) var aim_scale := 0.24
 @export_range(5,60) var save_seconds := 22

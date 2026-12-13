@@ -133,7 +133,7 @@ func _sip(method: String) -> void:
 		data.done = true
 		data.open = false
 		data.method = method
-		diary.meet("G03","给云鲸喝了水",2)
+		diary.meet("G04","给云鲸喝了水",2)
 		if holds("water"): host.drop()
 	var marks := ["花样翻新"] if method!="杯子" else []
 	if data.mimic and method=="甘蔗": marks.append("心里有数")
