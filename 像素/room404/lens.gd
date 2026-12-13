@@ -10,12 +10,18 @@ var touch := false
 var fade := 0.0
 var flash := 0.0
 var _clock := 0.0
+var _active_time := 0.0
+var _last := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 func _process(delta: float) -> void:
+	if panel!=_last:
+		_active_time = 0.
+		_last = panel
+	_active_time += delta
 	_clock += delta
 	if panel in ["peek", "hiding"] or fade > 0 or flash > 0 or visible:
 		fade = maxf(0.0, fade - delta * 2.5)
@@ -39,6 +45,9 @@ func _draw() -> void:
 		var fit := maxf(k,size.x/1920.0) if size.aspect() < 1.91 else k*1.07
 		var extent := Vector2(1920,1080) * fit
 		draw_texture_rect(photo,Rect2((size-extent)*0.5,extent),false)
+		var opening := smoothstep(0.,.22,_active_time)
+		if opening<1.:
+			draw_arc(size*.5,size.length()*.5*(1.+opening),0.,TAU,84,Color("100D0B"),size.length(),true)
 		draw_set_transform(Vector2((size.x-1920*k)*0.5,0),0,Vector2.ONE*k)
 		if visitor:
 			var alert := Color("ff7970").lightened(0.21*sin(_clock*8))
@@ -52,11 +61,13 @@ func _draw() -> void:
 			("轻触屏幕" if touch else "[ E ]") + ("  离开猫眼，快关灯躲衣柜！" if visitor else "  离开猫眼"),34)
 		draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 	elif panel == "hiding":
-		draw_rect(Rect2(Vector2.ZERO,size),Color("00181063"))
+		var shutter := smoothstep(.17,.39,_active_time)
+		draw_rect(Rect2(Vector2.ZERO,size),Color(0.,.07,.04,shutter*.48))
 		for i in 9:
-			var y := (i-0.3)*size.y/8
-			draw_rect(Rect2(0,y,size.x,size.y/10.6),Color("090f11"))
-			draw_rect(Rect2(0,y+3,size.x,4),Color("3c4949"))
+			var y := (i-.3)*size.y/8 + 5.*sin(_active_time*2.64)
+			var half := size.y/21.2*shutter
+			draw_rect(Rect2(0,y-half,size.x,2.*half),Color("090f11"))
+			draw_rect(Rect2(0,y-half,size.x,4.*shutter),Color("3c4949"))
 	if fade > 0:
 		draw_rect(Rect2(Vector2.ZERO,size), Color(0.055,0.038,0.02,fade))
 	if flash > 0:

@@ -15,10 +15,12 @@ func _shoot() -> void:
 	var game: Variant = scene.game
 	await _photo("01_menu")
 	scene._action("start")
+	if scene.tour:
+		scene.tour.finish()
 	await _photo("02_checkin")
 	game._enter(2,[3],{})
 	scene._sync()
-	await _photo("03_vip")
+	await _photo("03_vip",56)
 	scene.hud.toggle_rules()
 	await _photo("04_rules")
 	scene.hud.toggle_rules()

@@ -74,6 +74,8 @@ func _capture(title: String, event_id: int, origin: Vector3, look: Vector3,
 	await physics_frame
 	if shots.is_empty():
 		return
+	# Sample settled art, including props that enter after the night starts.
+	room._motion.advance(1.31)
 	for i in (36 if boss == 1 else 3):
 		await process_frame
 	await RenderingServer.frame_post_draw

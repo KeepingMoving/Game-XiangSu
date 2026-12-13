@@ -14,6 +14,7 @@ param(
     [Parameter(Mandatory)][string]$Destination,
     [Parameter(Mandatory)][string]$AndroidSdk,
     [Parameter(Mandatory)][string]$Template,
+    [string]$PreviousPreview,
     [string]$Jdk = $env:JAVA_HOME
 )
 $ErrorActionPreference = 'Stop'
@@ -38,6 +39,12 @@ $apk = Join-Path $stage '.godot/Room404.apk'
 $out = Join-Path $Destination 'outputs/android'
 $profileDir = Join-Path $work 'appdata/Godot'
 $identity = Join-Path $profileDir 'keystores/debug.keystore'
+$previousApk = Join-Path $out 'Room404.apk'
+if ($PreviousPreview) {
+    # Reuse only the isolated Godot debug identity from the earlier Room 404 build.
+    $identity = (Resolve-Path -LiteralPath "$PreviousPreview/work/android/appdata/Godot/keystores/debug.keystore").Path
+    $previousApk = (Resolve-Path -LiteralPath "$PreviousPreview/outputs/android/Room404.apk").Path
+}
 New-Item -ItemType Directory -Force -Path $stage,$out,"$work/local","$work/temp","$work/home","$profileDir/keystores" | Out-Null
 
 # Each child gets only the isolated paths. Keep the caller's environment intact.
@@ -120,7 +127,7 @@ architectures/armeabi-v7a=false
 architectures/arm64-v8a=true
 architectures/x86=false
 architectures/x86_64=false
-version/code=1
+version/code=2
 version/name="$versionName"
 package/unique_name="$package"
 package/name="月租300元凶宅合租守则"
@@ -143,8 +150,8 @@ if ($signature -notmatch 'Verified using v2 scheme .*: true' -or
     $signature -notmatch 'Verified using v3 scheme .*: true') {
     throw '未通过 APK v2、v3 签名检查。'
 }
-if (Test-Path -LiteralPath "$out/Room404.apk") {
-    $prior = Invoke-RoomAndroidTool 'prior-signature' "$Jdk/bin/java.exe" ($verify + @("$out/Room404.apk"))
+if (Test-Path -LiteralPath $previousApk) {
+    $prior = Invoke-RoomAndroidTool 'prior-signature' "$Jdk/bin/java.exe" ($verify + @($previousApk))
     $cert = 'certificate SHA-256 digest: ([0-9a-fA-F]{64})'
     $previous = [regex]::Match($prior, $cert).Groups[1].Value
     if (-not $previous -or $previous -ne [regex]::Match($signature, $cert).Groups[1].Value) {
@@ -152,7 +159,7 @@ if (Test-Path -LiteralPath "$out/Room404.apk") {
     }
 }
 $badging = Invoke-RoomAndroidTool 'badging' $aapt @('dump','badging',$apk)
-foreach ($token in "package: name='$package'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'月租300元凶宅合租守则'") {
+foreach ($token in "package: name='$package'","versionCode='2'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'月租300元凶宅合租守则'") {
     if (-not $badging.Contains($token)) { throw "APK 缺少 $token" }
 }
 $readback = Join-Path $stage '.godot/readback.zip'
@@ -185,5 +192,8 @@ $test = Join-Path $stage 'room404/tests/test_route.gd'
 $run = Invoke-RoomAndroidTool 'readback' $Godot @(
     '--headless','--fixed-fps','60','--main-pack',$readback,'--script',$test,'--quit-after','9000')
 if (-not $run.Contains('ROOM404 ROUTE PASS')) { throw 'APK 资源包未通过集成回归。' }
+$tour = Invoke-RoomAndroidTool 'readback-tour' $Godot @(
+    '--headless','--fixed-fps','60','--main-pack',$readback,'--script',"$stage/room404/tests/test_tour.gd",'--quit-after','900')
+if (-not $tour.Contains('ROOM404 TOUR PASS')) { throw 'APK 资源包未通过交房演出回归。' }
 Copy-Item -LiteralPath $apk -Destination "$out/Room404.apk" -Force
 Get-FileHash -Algorithm SHA256 -LiteralPath "$out/Room404.apk" | Format-List Path,Hash

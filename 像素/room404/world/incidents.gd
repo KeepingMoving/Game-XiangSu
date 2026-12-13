@@ -3,6 +3,9 @@ const M = preload("res://room404/world/model.gd")
 
 
 static func ads(m: M, pink: bool) -> void:
+	m.collider("flyer",0,.151,0,1.251,.302,1.031)
+	var pile := m
+	m = m.joint("Sheet",Vector3.ZERO) as M
 	if pink:
 		m.b(0,.041,.07,.812,.041,.611,"FC458E",M.NEON)
 		m.b(0,.071,.067,.722,.023,.547,"B91259")
@@ -10,16 +13,19 @@ static func ads(m: M, pink: bool) -> void:
 		m.label("996 包投胎",0,.097,.146,.118,"FFD085",true).rotation.x=-PI*.5
 		m.pool(Vector3(0,.111,.145),Vector2(1.734,.802),"FF1978",.43,true)
 	else:
-		for i in 27:
-			var x := .591*sin(i*17.21)
-			var z := .559*cos(i*3.78)
-			m.b(x,.012+.006*i,z,.299,.014,.173,"2A85C2" if i%2==0 else "FBC348",0,0,i*21.)
-			m.b(x,.022+.006*i,z,.239,.011,.054,"EBDBAF" if i%2==0 else "3A597F",0,0,i*21.)
+		for j in 6:
+			var bundle := pile.joint("Bundle"+str(j),Vector3.ZERO) as M
+			for k in 4:
+				var i := j*4+k
+				var x := .591*sin(i*17.21)
+				var z := .559*cos(i*3.78)
+				bundle.b(x,.012+.006*i,z,.299,.014,.173,"2A85C2" if i%2==0 else "FBC348",0,0,i*21.)
+				bundle.b(x,.022+.006*i,z,.239,.011,.054,"EBDBAF" if i%2==0 else "3A597F",0,0,i*21.)
+			bundle.flush()
 		m.b(0,.204,.064,.696,.026,.395,"236997")
 		m.b(0,.225,.064,.65,.019,.338,"FFCE49",M.LED)
 		m.label("通下水道",0,.241,.032,.137,"862917",true).rotation.x=-PI*.5
 		m.label("包通  ·  包修",0,.242,.17,.064,"362535",true).rotation.x=-PI*.5
-	m.collider("flyer",0,.151,0,1.251,.302,1.031)
 	m.flush()
 
 
@@ -49,6 +55,8 @@ static func platform(m: M, tag: String, radius: float) -> void:
 
 
 static func contract(m: M) -> void:
+	m.collider("contract",0,0,.024,3.072,1.996,.206)
+	m = m.joint("Page",Vector3.ZERO) as M
 	m.b(0,0,0,3.052,1.991,.126,"773421",M.WOOD)
 	m.b(0,0,.054,2.975,1.927,.111,"DDC296",M.PAINT)
 	m.b(0,.869,.127,2.723,.026,.011,"9F261C")
@@ -57,20 +65,24 @@ static func contract(m: M) -> void:
 	m.label("水电另算    押金不退",0,.196,.124,.175,"442620",true)
 	m.label("查房费    1300 元",-.312,-.127,.124,.198,"442620",true)
 	m.label("最终解释权归王大妈所有",-.328,-.574,.124,.111,"78352D",true)
+	m.flush(false)
+	m = m.joint("Stamp",Vector3(.946,-.391,.166)) as M
 	m.b(.946,-.391,.166,.708,.652,.056,"AF241B",0,14.)
 	m.b(.946,-.391,.203,.631,.574,.046,"DFB68A",0,14.)
 	m.label("已批",.946,-.387,.234,.246,"9E2015",true).rotation.z=.244
-	m.collider("contract",0,0,.024,3.072,1.996,.206)
 	m.flush(false)
 
 
 static func cracks(m: M, index: int) -> void:
 	var start := Vector3(-1.231+.48*(index%6),.374-.838*floorf(index/6.),.248)
-	for i in 6:
-		var end := start+Vector3(.138*sin(index*6.1+i*3.576),-.086*cos(i*3.29+index),.001)
-		m.post(start,end,.032,"422323")
-		start=end
-	m.b(start.x,start.y,.246,.104,.107,.057,"381614",0,index*47.)
+	for i in 5:
+		var ray := Vector3(cos(index*.728+i*TAU/5.),sin(index*.728+i*TAU/5.),0.)
+		var kink := start+ray*.109+Vector3(ray.y,-ray.x,0)*.061
+		var end := start+ray*(.211+.073*sin(i+index))
+		m.post(start,kink,.031,"422323")
+		m.post(kink,end,.017,"602A1F")
+	m.b(start.x,start.y,.246,.151,.136,.057,"381614",0,index*47.)
+	m.b(start.x,start.y,.282,.078,.061,.018,"170D0F",0,index*31.)
 	m.flush(false)
 
 
@@ -114,7 +126,7 @@ static func ejected_grille(m: M) -> void:
 
 
 static func divine_burst(m: M) -> void:
-	m.pool(Vector3(0,0,.42),Vector2(2.35,2.43),"FFAE23",.62,true)
+	m.pool(Vector3(0,0,.42),Vector2(2.35,2.43),"FFAE23",.318,true)
 	for i in 21:
 		var phase := TAU*i/21.
 		m.b(.503*cos(phase),.503*sin(phase),.013,.322,.023,.012,"FFB020",M.NEON,rad_to_deg(phase))

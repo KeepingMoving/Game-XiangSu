@@ -29,6 +29,11 @@ CUES = {
     "pulse": (.29, -19, .13), "coin": (.76, -21, .12), "flutter": (1.05, -21, .09),
     "hum": (LOOPS["hum"], -25, .00), "clock": (.14, -23, .14), "breath": (2.1, -22, .04),
     "alarm": (.48, -21, .05), "sparkle": (.94, -22, .16),
+    "keys": (.84, -19, .12), "unlock": (.72, -18, .18), "sign": (1.07, -22, .05),
+    "startup": (1.30, -19, .17), "zap": (.47, -21, .10), "slurp": (1.08, -21, .12),
+    "slide": (.71, -21, .16), "tear": (.81, -19, .13), "rumble": (1.67, -17, .32),
+    "whisper": (.78, -22, .18), "whoosh": (.53, -21, .05), "latch": (.60, -18, .25),
+    "spark": (.68, -23, .19), "shatter": (1.25, -18, .28),
 }
 # Inharmonic decay modes of each object, relative to its strongest mode.
 WOOD = (1, 1.53, 2.83, 5.43, 7.72)
@@ -357,6 +362,191 @@ def living(s):
         s.air(.953, .246, 300, 1160, .13, .17)
 
 
+def tenancy(s):
+    if s.name == "keys":
+        # Several loose brass keys, their steel ring and the board underneath.
+        s.air(.005, .197, 330, 1700, .13, .55)
+        for at, mass in ((.012, .31), (.078, .36), (.160, .94), (.235, .55), (.316, .26)):
+            for _ in range(5):
+                start = at + s.rng.uniform(0, .044)
+                shape = s.rng.uniform(1200, 4430)
+                s.body(start, shape, s.rng.uniform(.024, .077), mass * .22, TIN, bend=.002)
+                s.air(start, .018, 1930, 10600, mass * .11, peak=.025)
+        s.body(.16, 133, .063, .92, WOOD, bend=.1)
+        s.body(.164, 359, .025, .41, WOOD)
+        s.air(.161, .108, 270, 2230, .35, peak=.019)
+        s.air(.216, .19, 910, 3950, .084, .12)
+        s.body(.39, 2441, .067, .11, TIN, bend=.001)
+    elif s.name == "unlock":
+        s.rattle(.004, .129, 8, 650, 2670, .35, TIN)
+        s.air(.006, .198, 1120, 4500, .21, .33)
+        for at, freq in ((.092, 391), (.17, 784), (.209, 425), (.276, 501)):
+            s.body(at, freq, .023, .36, TIN)
+        s.air(.218, .174, 140, 1940, .18, .61)
+        s.body(.36, 270, .067, 1.04, TIN)
+        s.body(.363, 1347, .042, .55, TIN)
+        s.air(.36, .098, 560, 6860, .41, peak=.018)
+        s.rattle(.395, .156, 10, 865, 2420, .29, TIN)
+    else:  # A heavier metal gate followed by a much smaller bolt.
+        s.body(.004, 128, .067, 1.32, TIN, bend=.14)
+        s.air(.003, .134, 177, 2250, .41, peak=.035)
+        s.rattle(.019, .093, 6, 365, 753, .28, TIN)
+        s.air(.139, .167, 650, 3340, .22, .45, 1.2)
+        s.body(.279, 407, .057, .87, TIN)
+        s.body(.284, 179, .032, .55, WOOD)
+        s.air(.277, .074, 930, 5350, .39, peak=.028)
+        s.rattle(.299, .077, 6, 770, 2510, .11, TIN)
+
+
+def contract(s):
+    if s.name == "sign":
+        # Individual turns of the pen nib. Fast strokes hiss, slow ones scratch.
+        s.body(.005, 438, .023, .75)
+        s.air(.004, .041, 1300, 6830, .35, .03)
+        for at, duration, weight in ((.025, .109, .79), (.159, .046, .64), (.219, .074, .84),
+                                     (.288, .116, 1), (.452, .056, .86), (.496, .114, .94),
+                                     (.605, .059, .75), (.682, .171, .89)):
+            t = time(duration)
+            speed = np.sin(np.pi * t / duration) ** .53
+            scratch = band(s.rng.standard_normal(len(t)), 75, 420)
+            drag = band(s.rng.standard_normal(len(t)), 760, 2400)
+            hiss = band(s.rng.standard_normal(len(t)), 2300, 6800)
+            s.add(at, weight * speed * (.48 * drag + .33 * speed * hiss) * (1 + .29 * scratch))
+            s.body(at, s.rng.uniform(320, 590), .015, .32 * weight)
+        s.air(.84, .083, 1950, 6100, .19, .13)
+        s.body(.886, 744, .024, .41)
+    elif s.name == "slide":
+        # Folded flyer forced through the draught strip, then skidding to a stop.
+        s.air(.002, .125, 750, 3940, .22, .26)
+        s.body(.062, 273, .029, .56)
+        s.air(.097, .325, 240, 861, .39, .40, 1.1)
+        s.air(.116, .375, 1050, 5460, .34, .46, 1.2)
+        s.rattle(.197, .20, 14, 550, 1450, .23)
+        s.body(.35, 185, .035, .61)
+        s.air(.351, .216, 710, 2750, .44, .11)
+        s.air(.426, .166, 2100, 8400, .16, .07)
+        s.body(.485, 383, .014, .29)
+    else:
+        # Fracture noise follows an accelerating rip across a thick sheet.
+        s.air(.0, .16, 280, 3100, .28, .44)
+        s.body(.071, 274, .041, .61)
+        s.air(.105, .441, 680, 6400, .38, .22, .92)
+        s.air(.122, .368, 241, 870, .34, .54, .68)
+        for u in np.sort(s.rng.random(57)):
+            pos = .087 + .445 * (1 - (1 - u) ** 1.38)
+            mass = s.rng.uniform(.29, 1.30)
+            s.body(pos, s.rng.uniform(330, 1350), .006, mass * .42)
+            s.air(pos, s.rng.uniform(.009, .029), 1400, 8000, .57 * mass, .032)
+        s.body(.528, 203, .039, .84)
+        s.air(.531, .171, 900, 7570, .35, .11)
+
+
+def television(s):
+    if s.name == "startup":
+        # Mechanical switch, degaussing coil, scan bloom and decaying snow.
+        s.body(.002, 454, .031, .68)
+        s.air(.002, .045, 1300, 6140, .46, .05)
+        s.body(.06, 161, .037, .89, TIN)
+        t = time(1.08)
+        coil = np.tanh(1.6 * np.sin(2 * np.pi * 100 * t) + .5 * np.sin(2 * np.pi * 50 * t))
+        power = (1 - np.exp(-t * 18)) * np.exp(-t * 4.1)
+        s.add(.072, power * (coil + .54 * band(s.rng.standard_normal(len(t)), 95, 450)))
+        s.air(.14, .364, 2120, 7750, .16, .55)
+        s.air(.311, .932, 920, 6050, .51, .039)
+        s.air(.318, .37, 155, 840, .34, .079)
+        for _ in range(19):
+            s.air(s.rng.uniform(.27, .79), .006, 1360, 9600, s.rng.uniform(.06, .33))
+    else:
+        # A failing signal gets frozen progressively longer, then drops out.
+        for i, (at, length) in enumerate(((.005, .063), (.096, .054), (.166, .118), (.295, .108))):
+            t = time(length)
+            block = s.rng.standard_normal(24 + i * 11)
+            held = np.resize(np.repeat(block, 2 + i * 2), len(t))
+            buzz = band(held, 180, 2400)
+            fuzz = band(s.rng.standard_normal(len(t)), 1100, 7900)
+            gate = np.minimum(t / .002, 1) * (1 - .41 * t / length)
+            s.add(at, (.35 * fuzz + .53 * buzz) * gate)
+            s.body(at, 115 + i * 17, .024, .51, TIN)
+
+
+def roommates(s):
+    if s.name == "slurp":
+        # Thin ceramic bowl, moist suction, small air pockets and a lip closure.
+        s.body(.004, 973, .039, .26, GLASS)
+        s.body(.045, 1870, .053, .18, GLASS)
+        t = time(.657)
+        u = t / t[-1]
+        opening = np.minimum(u * 9, 1) * (1 - np.minimum((u - .83).clip(0) * 6, 1))
+        flutter = band(s.rng.standard_normal(len(t)), 15, 43)
+        source = s.rng.standard_normal(len(t))
+        rasp = band(source, 680, 1680) * (1 - .63 * u) + band(source, 1600, 3220) * u
+        s.add(.089, .31 * opening * rasp * (1 + .38 * flutter))
+        for _ in range(49):
+            at = s.rng.uniform(.103, .712)
+            t = time(s.rng.uniform(.008, .039))
+            bubble = sweep(s.rng.uniform(365, 1310) * (1 + .41 * t / t[-1]))
+            s.add(at, s.rng.uniform(.17, .69) * bubble * np.sin(np.pi * t / t[-1]) ** 2)
+        s.body(.684, 341, .019, .58, bend=.79)
+        s.air(.685, .052, 1060, 4040, .28)
+        s.air(.771, .202, 320, 960, .13, .17)
+    else:  # A swallowed gasp. No words.
+        s.air(.009, .061, 680, 2570, .25, .13)
+        t = time(.522)
+        u = t / t[-1]
+        source = s.rng.standard_normal(len(t))
+        airflow = (band(source, 460, 820) + .74 * band(source, 1300, 1640)) * (1 - u)
+        airflow += (band(source, 870, 1145) + .67 * band(source, 1770, 2490)) * u
+        tension = .84 + .16 * band(s.rng.standard_normal(len(t)), 7, 32)
+        shape = np.minimum(u * 6, 1) * np.exp(-u * 2.8) * tension
+        s.add(.029, shape * airflow, .041)
+        s.air(.078, .359, 2360, 5920, .12, .23)
+        s.air(.441, .229, 370, 1160, .11, .12)
+
+
+def spectacle(s):
+    if s.name == "rumble":
+        t = time(1.47)
+        earth = band(s.rng.standard_normal(len(t)), 51, 93)
+        pipes = band(s.rng.standard_normal(len(t)), 125, 261)
+        shake = .68 + .22 * band(s.rng.standard_normal(len(t)), 3, 10)
+        s.add(.004, shake * (.70 * earth + .39 * pipes) * np.sin(np.pi * t / 1.47) ** 1.15)
+        for at, gain in ((.024, .67), (.177, .79), (.391, .32), (.67, 1), (.986, .52)):
+            s.body(at, 84, .111, gain, bend=.43)
+            s.air(at, .247, 117, 670, gain * .53, .053)
+            s.rattle(at, .283, 9, 358, 1280, .153 * gain, TIN)
+        s.air(.715, .802, 590, 2260, .13, .075)
+    elif s.name == "whoosh":
+        s.air(.0, .41, 1090, 6100, .19, .42, 2.8)
+        s.air(.021, .42, 360, 1430, .36, .43, 3.8)
+        s.air(.080, .428, 83, 360, .75, .35, 3.3)
+        s.air(.195, .205, 170, 630, .27, .18, 3.7)
+    elif s.name == "spark":
+        s.air(.005, .286, 1540, 6610, .15, .17)
+        s.rattle(.005, .343, 28, 2600, 6260, .28, GLASS)
+        for _ in range(20):
+            at = s.rng.uniform(.047, .52)
+            s.body(at, s.rng.uniform(2250, 7590), .026, .16 * (1 - at), GLASS, bend=.007)
+        s.air(.05, .559, 620, 2930, .067, .34)
+    else:
+        # Mirror impact, stress front across the pane and scattered shards.
+        s.body(.003, 178, .077, 1.63, TIN, bend=.25)
+        s.body(.004, 791, .068, .97, GLASS)
+        s.air(.002, .135, 405, 6680, .92, .027)
+        s.air(.016, .37, 2240, 11300, .45, .079)
+        s.rattle(.021, .188, 39, 890, 3160, .69, GLASS)
+        for _ in range(54):
+            at = s.rng.uniform(.092, .73)
+            hz = s.rng.uniform(925, 4880)
+            mass = s.rng.uniform(.21, .84) * (1 - at * .71)
+            bounce = s.rng.uniform(.064, .185)
+            for i in range(3):
+                weight = mass * .56 ** i
+                s.body(at, hz, .031, weight, GLASS, bend=.003)
+                s.air(at, .031, 1750, 9300, .19 * weight)
+                at += bounce
+                bounce *= .64
+
+
 BANK = {
     movement: ["step1", "step2", "step3", "jump", "land"],
     paper: ["paper", "flutter", "stamp", "clock", "click", "tap"],
@@ -364,6 +554,11 @@ BANK = {
     impacts: ["crack", "thud", "kick", "fragments", "coin"],
     powered: ["pulse", "alarm", "sparkle", "crt"],
     living: ["hum", "breath", "cough"],
+    tenancy: ["keys", "unlock", "latch"],
+    contract: ["sign", "slide", "tear"],
+    television: ["startup", "zap"],
+    roommates: ["slurp", "whisper"],
+    spectacle: ["rumble", "whoosh", "spark", "shatter"],
 }
 
 

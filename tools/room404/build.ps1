@@ -36,6 +36,8 @@ foreach ($pack in @("$out/windows/Room404.exe","$out/web/index.pck")) {
     $label = "readback-" + [IO.Path]::GetExtension($pack).TrimStart('.')
     Invoke-Room404Build $label @("--fixed-fps","60","--main-pack",$pack,"--script","$stage/room404/tests/test_route.gd","--quit-after","9000")
     if (-not (Select-String -Path "$work/$label.log" -SimpleMatch 'ROOM404 ROUTE PASS')) { throw "集成回读未完成 $pack" }
+    Invoke-Room404Build "$label-tour" @("--fixed-fps","60","--main-pack",$pack,"--script","$stage/room404/tests/test_tour.gd","--quit-after","900")
+    if (-not (Select-String -Path "$work/$label-tour.log" -SimpleMatch 'ROOM404 TOUR PASS')) { throw "交房演出回读未完成 $pack" }
 }
 foreach ($platform in "web","windows") {
     Copy-Item "$stage/room404/assets/OFL.txt" "$out/$platform/OFL.txt"

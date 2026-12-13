@@ -11,7 +11,7 @@ func _init(printer: Print) -> void:
 	p = printer
 
 
-func open(owner: Control, game: Variant, compact: bool, grid: bool, selected: int) -> void:
+func open(owner: Control, game: Variant, compact: bool, grid: bool, selected: int, impact := Callable()) -> void:
 	p.stock(owner,Rect2(Vector2.ZERO,owner.size),Color.WHITE,false,true)
 	var stage := p.layer(owner,Rect2((owner.size-Vector2(1920,1080))*.5,Vector2(1920,1080)))
 	var failed: bool = game.panel in ["fail","betrayal"]
@@ -27,11 +27,14 @@ func open(owner: Control, game: Variant, compact: bool, grid: bool, selected: in
 		p.shadow(torn,Rect2(0,0,691,134))
 		p.stock(torn,Rect2(0,0,691,134))
 		var stamp := p.imprint(torn,Rect2(16,13,659,108),headline,p.OXIDE,0,76)
-		var t := stamp.create_tween()
-		stamp.scale = Vector2(1.42,1.42)
-		t.tween_property(stamp,"scale",Vector2.ONE,.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		if impact.is_valid():
+			stamp.modulate.a = 0
+			stamp.create_tween().tween_property(stamp,"modulate:a",1.0,.11).set_delay(.19)
+			var drop := torn.create_tween().set_parallel()
+			drop.tween_property(torn,"position:y",32.0,.21).from(-134.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			drop.tween_property(torn,"rotation_degrees",-3.4,.24).from(4.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if not compact or not grid:
-		_sheet(stage,game,selected,compact)
+		_sheet(stage,game,selected,compact,impact)
 	if not compact or grid:
 		_photos(stage,game,selected,compact)
 	var back := p.button(stage,Rect2(1051,942,539,110),"menu" if failed else "back","返回主菜单",Color("61412d"),39,"",true)
@@ -53,7 +56,7 @@ func _props(owner: Control) -> void:
 	p.place(Desk.new(),owner,Rect2(0,0,1920,1080))
 
 
-func _sheet(owner: Control, game: Variant, index: int, compact: bool) -> void:
+func _sheet(owner: Control, game: Variant, index: int, compact: bool, impact: Callable) -> void:
 	var box := Rect2(137,247,690,620)
 	if compact:
 		box = Rect2(383,209,1154,655)
@@ -78,12 +81,35 @@ func _sheet(owner: Control, game: Variant, index: int, compact: bool) -> void:
 	p.text(page,Rect2(49,163,w-98,56),sub,34 if compact else 28)
 	p.text(page,Rect2(49,222,w-98,64),"#%02d    %s" % [index,title],43 if compact else 37,p.INK,2)
 	p.text(page,Rect2(49,295,w-98,50),"扣押金 ¥300，奖金作废" if index==16 else "扣款金额    ¥300",35 if compact else 30)
-	p.imprint(page,Rect2(w-277,281,219,65),"押金充公",p.OXIDE,-14,41)
+	var seal := p.imprint(page,Rect2(w-277,281,219,65),"押金充公",p.OXIDE,-14,41)
+	if now and impact.is_valid():
+		_land(page,seal,impact)
 	p.text(page,Rect2(49,346,w-98,125),reason,38 if compact else 29,p.INK,1,HORIZONTAL_ALIGNMENT_LEFT,true)
 	var section := 494 if compact else 470
 	for j in int((w-98)/17):
 		p.flat(page,Rect2(49+j*17,section,10,2),p.OXIDE)
 	p.text(page,Rect2(49,section+9,w-98,119),"[复盘]  "+str(entry.hint),36 if compact else 28,p.OXIDE,1,HORIZONTAL_ALIGNMENT_LEFT,true)
+
+
+# Only the first visit to the receipt gets the physical stamp. The board owns
+# the timeline, so navigating away also cancels any unplayed Foley cues.
+func _land(page: Control, seal: Control, impact: Callable) -> void:
+	var at := page.position
+	var tilt := page.rotation_degrees
+	var drops := page.create_tween()
+	drops.tween_property(page,"position",at,.13).from(at+Vector2(-135,-115)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	drops.parallel().tween_property(page,"rotation_degrees",tilt,.13).from(tilt-6)
+	drops.tween_callback(impact.bind("paper"))
+	seal.modulate.a = 0
+	drops.tween_interval(.06)
+	drops.tween_property(seal,"scale",Vector2(.92,.88),.12).from(Vector2(2.8,2.8)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	drops.parallel().tween_property(seal,"modulate:a",1.0,.12).from(0.0)
+	drops.parallel().tween_property(seal,"rotation_degrees",-14.0,.12).from(-24.0)
+	drops.tween_callback(impact.bind("stamp"))
+	drops.tween_property(page,"position",at+Vector2(-3,8),.03)
+	drops.parallel().tween_property(seal,"scale",Vector2(1.09,1.05),.04)
+	drops.tween_property(page,"position",at,.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	drops.parallel().tween_property(seal,"scale",Vector2.ONE,.08)
 
 
 func _photos(owner: Control, game: Variant, selected: int, compact: bool) -> void:

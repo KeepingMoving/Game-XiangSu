@@ -15,6 +15,7 @@ var material: ShaderMaterial
 var font: Font
 var transforms: Array[Transform3D]
 var finishes: Array[Color]
+var _origin := Vector3.ZERO
 
 
 func _init(parent: Node3D, model_name: String, mat: ShaderMaterial, typeface: Font,
@@ -28,10 +29,19 @@ func _init(parent: Node3D, model_name: String, mat: ShaderMaterial, typeface: Fo
 	font = typeface
 
 
+## A moving visual batch with a real hinge. Its geometry still uses the parent's
+## authoring coordinates. Static bodies stay on the stationary assembly.
+func joint(id: String, pivot: Vector3) -> RefCounted:
+	var part: Variant = get_script().new(root,id,material,font,pivot-_origin)
+	part._origin = pivot
+	part.root.set_meta("fade",root.get_meta("fade"))
+	return part
+
+
 func b(x: float, y: float, z: float, w: float, h: float, d: float,
 		tint: String, surface := 0, roll := 0.0, yaw := 0.0, pitch := 0.0) -> void:
 	var axes := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), deg_to_rad(roll)))
-	transforms.append(Transform3D(axes * Basis.from_scale(Vector3(w,h,d)), Vector3(x,y,z)))
+	transforms.append(Transform3D(axes * Basis.from_scale(Vector3(w,h,d)), Vector3(x,y,z)-_origin))
 	var color := Color(tint)
 	color.a = float(surface)
 	finishes.append(color)
@@ -41,7 +51,7 @@ func post(a: Vector3, end: Vector3, thickness: float, tint: String, surface := 0
 	var direction := end - a
 	var align := Quaternion(Vector3.UP, direction.normalized())
 	transforms.append(Transform3D(Basis(align) * Basis.from_scale(
-		Vector3(thickness, direction.length(), thickness)), (a+end)*.5))
+		Vector3(thickness, direction.length(), thickness)), (a+end)*.5-_origin))
 	var color := Color(tint)
 	color.a = float(surface)
 	finishes.append(color)
@@ -63,7 +73,7 @@ func label(content: String, x: float, y: float, z: float, height: float, tint: S
 	caption.outline_size = 0
 	caption.modulate = Color(tint)
 	caption.shaded = not lit
-	caption.position = Vector3(x,y,z)
+	caption.position = Vector3(x,y,z)-_origin
 	caption.rotation_degrees.y = angle
 	caption.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(caption)
@@ -127,6 +137,6 @@ func pool(at: Vector3, size: Vector2, tint: String, strength: float,
 	paint.albedo_texture = root.get_meta("fade")
 	patch.material_override = paint
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	patch.position = at
+	patch.position = at-_origin
 	root.add_child(patch)
 	return patch

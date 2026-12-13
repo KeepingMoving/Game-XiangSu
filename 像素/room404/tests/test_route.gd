@@ -63,6 +63,17 @@ func _emergency_regression() -> void:
 	game.shoot("bed")
 	game.shoot("bed")
 	_check(game.panel=="fail" and game.failure==0, "收款码清掉后铁床仍应受到保护")
+	game._enter(3,[14],{})
+	stage._sync()
+	game.act("breaker")
+	stage._sync()
+	stage.player.position = Vector3(-3.12,.01,1.5)
+	game.act("wardrobe")
+	stage._sync()
+	await _frames(8)
+	_check(game.panel=="hiding" and is_equal_approx(stage.player.position.z,1.5),"衣柜门尚未展开就切换视角")
+	await _frames(16)
+	_check(is_equal_approx(stage.player.position.z,2.68),"侧面进柜未进入百叶窗视角")
 	stage.queue_free()
 	await _frames(3)
 
@@ -85,7 +96,9 @@ func _verify_audio() -> void:
 		for file: String in ResourceLoader.list_directory("res://room404/audio/fx"):
 			if file.ends_with(".wav"):
 				effects[file.get_basename()] = load("res://room404/audio/fx/" + file)
-	_check(effects.size() == 28, "短音缺失，共 %s" % effects.size())
+	_check(effects.size() == 42, "短音缺失，共 %s" % effects.size())
+	for key in ["keys","unlock","sign","startup","zap","slurp","slide","tear","rumble","whisper","whoosh","latch","spark","shatter"]:
+		_check(effects.has(key), "缺少场景声 " + key)
 	for music: String in ["night","audit","dawn"]:
 		var bed: AudioStream = load("res://room404/audio/" + music + ".ogg")
 		_check(bed != null and bed.get_length() >= 16, "循环配乐缺失 %s" % music)
@@ -117,6 +130,8 @@ func _stay(value: int, mobile: bool) -> void:
 	if stage.options.low != mobile:
 		stage._action("toggle_low")
 	stage._action("start")
+	if stage.tour:
+		_key(KEY_ESCAPE)
 	await _frames(5)
 	_check(game.mobile == mobile, "设备设置")
 	if value == 12:
@@ -134,7 +149,17 @@ func _stay(value: int, mobile: bool) -> void:
 			await _resolve(id)
 			_check(id in game.resolved, "第 %d 晚未完成事件 %d" % [night, id])
 		await _use(game.expected_door())
-		await _frames(4)
+		_check(stage.crossing(), "过门演出没有开始")
+		if night==1 and value==12:
+			stage._focus_lost()
+			await _frames(3)
+			_check(stage.hud.paused(), "过门失焦没有暂停")
+			_key(KEY_ESCAPE)
+			await _frames(1)
+			_check(not stage.hud.paused(), "过门失焦后无法恢复")
+		_key(KEY_E)
+		await _frames(28)
+		_check(not stage.crossing() and game.night==night+1, "重复推门或未交还控制")
 	if game.night == 7 and game.panel == "play":
 		await _use("green")
 		_check(game.boss == 1, "查房启动")

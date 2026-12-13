@@ -13,13 +13,15 @@ var prompt_cache := ""
 var timer_title := ""
 var objective: Label
 var is_boss := false
+var _last_second := -1
+var _message: Tween
 
 
 func _init(printer: Print) -> void:
 	p = printer
 
 
-func compose(owner: Control, game: Variant, mobile: bool, rule_open: bool) -> void:
+func compose(owner: Control, game: Variant, mobile: bool, rule_open: bool, acquired := false) -> void:
 	touch = mobile
 	is_boss = game.night==7
 	var w := owner.size.x
@@ -47,7 +49,7 @@ func compose(owner: Control, game: Variant, mobile: bool, rule_open: bool) -> vo
 		else:
 			_legend(owner,game,rule_open)
 		if game.has_item:
-			_item(owner)
+			_item(owner,acquired)
 	var center := maxf(1330,w*.5) if rule_open and not mobile else w*.5
 	var sub_top := h-300 if rule_open and game.has_item else h-212
 	subtitle_plate = p.plate(owner,Rect2(center-539,sub_top,1078,96),Color("14201cf4"),Color("9ea681"))
@@ -101,7 +103,7 @@ func _clock(owner: Control, digits: String) -> void:
 		x += 34
 
 
-func _item(owner: Control) -> void:
+func _item(owner: Control, acquired: bool) -> void:
 	var x := owner.size.x-272
 	var y := 151.0 if touch else owner.size.y-177
 	var box := p.layer(owner,Rect2(x+71,y,81,93),15)
@@ -114,6 +116,12 @@ func _item(owner: Control) -> void:
 	p.centered(box,Rect2(0,35,76,47),"华子",24,p.GOLD,2)
 	var item := p.centered(owner,Rect2(x-13,y+100,252,51),"老哥的华子  x1",28,p.MILK)
 	_outline(item)
+	if acquired:
+		var take := box.create_tween().set_parallel()
+		take.tween_property(box,"position",box.position,.37).from(owner.size*Vector2(.59,.61)).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+		take.tween_property(box,"rotation_degrees",15.0,.42).from(-23.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		take.tween_property(box,"scale",Vector2.ONE,.34).from(Vector2(1.8,1.8)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		take.tween_property(item,"modulate:a",1.0,.14).from(0.0).set_delay(.18)
 
 
 func _outline(label: Label) -> void:
@@ -184,6 +192,12 @@ func update(timer: float, prompt: String, toast: String) -> void:
 	timer_plate.visible = timer>0
 	if timer>0:
 		timer_label.text = "%s    %04.1f s" % [timer_title,ceilf(timer*10)*.1]
+		var second := ceili(timer)
+		if second<=3 and second!=_last_second:
+			var beat := timer_label.create_tween()
+			timer_label.pivot_offset = timer_label.size*.5
+			beat.tween_property(timer_label,"scale",Vector2.ONE,.19).from(Vector2(1.11,1.11)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_last_second = second
 	if prompt!=prompt_cache and prompt_label!=null:
 		prompt_cache = prompt
 		prompt_label.text = (("" if touch else "[E]  ")+prompt) if prompt else ""
@@ -196,6 +210,12 @@ func update(timer: float, prompt: String, toast: String) -> void:
 	if subtitle.text!=toast:
 		subtitle.text = toast
 		subtitle_plate.visible = not toast.is_empty()
+		if subtitle_plate.visible:
+			if _message and _message.is_valid():
+				_message.kill()
+			_message = subtitle_plate.create_tween().set_parallel()
+			_message.tween_property(subtitle_plate,"modulate:a",1.0,.10).from(.15)
+			_message.tween_property(subtitle_plate,"scale",Vector2.ONE,.12).from(Vector2(.98,.86)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _rules(owner: Control, game: Variant) -> void:
@@ -250,6 +270,10 @@ func _rules(owner: Control, game: Variant) -> void:
 
 func _notice(owner: Control, rect: Rect2, notice: Dictionary) -> void:
 	var page := p.layer(owner,rect,-2)
+	var stick := page.create_tween().set_parallel()
+	stick.tween_property(page,"rotation_degrees",-2.0,.21).from(-9.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	stick.tween_property(page,"scale",Vector2.ONE,.16).from(Vector2(1.10,1.10)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	stick.tween_property(page,"modulate:a",1.0,.10).from(.36)
 	var face := Rect2(Vector2.ZERO,rect.size)
 	p.shadow(page,face,Vector2(2,4))
 	p.stock(page,face,Color("b32217"))

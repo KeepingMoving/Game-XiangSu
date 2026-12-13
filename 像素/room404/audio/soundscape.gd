@@ -1,102 +1,195 @@
 extends Node
-## Crossfades full loops independently of local Foley. Voices stay owned by this scene.
+## All streams are owned by the scene. The intro and game share the same short
+## sounds but only the voices started by the intro are cut on a skip.
 const FOLDER := "res://room404/audio/"
+const VOICES := 10
+const INTRO_MUSIC := 0.26
+const INTRO_ROOM := 0.23
+const ACCENTS := ["keys", "unlock", "sign", "stamp", "kick", "shatter", "tear", "whisper"]
+
 var _effects := {}
 var _beds := {}
 var _voices: Array[AudioStreamPlayer] = []
 var _sources: Array[AudioStreamPlayer3D] = []
+var _active := {}
 var _track := ""
 var _cursor := 0
 var _positional := 0
 var _gain := 1.0
-var _ambience := 1.0
+var _ambience := 0.0
+var _screen_gain := 0.0
+var _room_gain := 1.0
+var _duck := 1.0
+var _intro := false
+var _paused := false
 var _tv := AudioStreamPlayer3D.new()
 var _rain := AudioStreamPlayer.new()
+
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	for key in "step1 step2 step3 jump land paper click door knock glass tap switch cabinet cough crt crack thud kick stamp fragments pulse coin flutter hum clock breath alarm sparkle".split(" "):
-		var path := FOLDER+"fx/"+key+".wav"
-		if ResourceLoader.exists(path):
-			_effects[key] = load(path)
-	for name_: String in ["night","audit","dawn"]:
-		var path := FOLDER+name_+".ogg"
+	for file: String in ResourceLoader.list_directory(FOLDER + "fx"):
+		if file.ends_with(".wav"):
+			_effects[file.get_basename()] = load(FOLDER + "fx/" + file)
+	for key: String in ["night", "audit", "dawn"]:
+		var path := FOLDER + key + ".ogg"
 		if ResourceLoader.exists(path):
 			var player := AudioStreamPlayer.new()
-			var file: AudioStreamOggVorbis = load(path)
-			file.loop = true
-			player.stream = file
+			var music: AudioStreamOggVorbis = load(path)
+			music.loop = true
+			player.stream = music
 			player.volume_db = -70
 			add_child(player)
-			_beds[name_] = player
-	for i in 10:
+			_beds[key] = player
+	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		_voices.append(voice)
 		add_child(voice)
+		voice.finished.connect(_retire.bind(voice))
 		var emitter := AudioStreamPlayer3D.new()
 		_sources.append(emitter)
 		add_child(emitter)
-		emitter.unit_size = 2.3
-		emitter.max_distance = 16.0
-		emitter.max_db = -2.0
+		emitter.finished.connect(_retire.bind(emitter))
+		emitter.max_distance = 28.0
+		emitter.attenuation_filter_cutoff_hz = 7800
+		emitter.attenuation_filter_db = -8.0
+		emitter.panning_strength = 0.88
 	add_child(_rain)
 	add_child(_tv)
-	_tv.position = Vector3(0.2,1.2,-3.0)
-	for key in ["hum","crt"]:
+	_tv.position = Vector3(0.2, 1.2, -3.0)
+	_tv.unit_size = 2.25
+	_tv.max_distance = 12.0
+	_tv.panning_strength = 0.80
+	for key in ["hum", "crt"]:
 		if not _effects.has(key):
 			continue
 		var loop: AudioStreamWAV = _effects[key]
 		loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
-		var player: Variant = _rain if key=="hum" else _tv
+		var player: Variant = _rain if key == "hum" else _tv
 		player.stream = loop
-		player.volume_db = -24
+		player.volume_db = -70
 		player.play()
+		player.stream_paused = _paused
+
 
 func _exit_tree() -> void:
+	_active.clear()
 	for child in get_children():
 		child.stop()
 	if not _rain.get_parent():
 		_rain.free()
 		_tv.free()
 
+
+func _retire(voice: Node) -> void:
+	_active.erase(voice)
+
+
+func _stop(voice: Variant) -> void:
+	voice.stop()
+	voice.stream_paused = false
+	_active.erase(voice)
+
+
+func set_intro(active: bool) -> void:
+	if _intro == active:
+		return
+	_intro = active
+	_duck = 1.0
+	if not active:
+		for voice: Variant in _active.keys():
+			if _active[voice].intro:
+				_stop(voice)
+
+
+func pause_effects(paused: bool) -> void:
+	if _paused == paused:
+		return
+	_paused = paused
+	_rain.stream_paused = paused
+	_tv.stream_paused = paused
+	for voice: Variant in _active:
+		voice.stream_paused = paused
+
+
+func _level(voice: Variant, linear: float) -> void:
+	voice.volume_linear = linear
+	# Keep the effects slider effective even with a source next to the listener.
+	if voice is AudioStreamPlayer3D:
+		voice.max_db = minf(-2.0, linear_to_db(maxf(linear, 0.00001)))
+
+
+func _room_level() -> void:
+	_rain.volume_linear = 0.46 * _gain * _room_gain
+	_level(_tv, _screen_gain * _gain * _room_gain)
+
+
 func update_mix(game: Variant, settings: Dictionary) -> void:
 	if _voices.is_empty():
 		return
-	_gain = settings.sound
-	_track = "dawn" if game.panel == "win" else ("audit" if game.boss or game.panel=="betrayal" else "night")
-	_ambience = settings.music * (0.095 if game.panel in ["peek","hiding","fail"] or not game.power and not game.boss else 0.48)
-	_rain.volume_linear = 0.48 * _gain
-	_tv.volume_linear = (0.53 if 3 in game.events else 0.22) * _gain if game.power else 0.0
-	if _gain <= 0:
-		for voice in _voices:
-			voice.stop()
-		for emitter in _sources:
-			emitter.stop()
+	_gain = clampf(settings.sound, 0.0, 1.0)
+	_track = "dawn" if game.panel == "win" else ("audit" if game.boss or game.panel == "betrayal" else "night")
+	var quiet: bool = game.panel in ["peek", "hiding", "fail"] or not game.power and not game.boss
+	_ambience = clampf(settings.music, 0.0, 1.0) * (0.095 if quiet else 0.48)
+	_screen_gain = (0.48 if 3 in game.events else 0.21) if game.power else 0.0
+	_room_level()
+	for voice: Variant in _active.keys():
+		var entry: Dictionary = _active[voice]
+		var left_cabinet: bool = entry.key == "breath" and game.panel != "hiding"
+		var all_clear: bool = entry.key == "alarm" and (game.timer <= 0 or game.panel == "hiding")
+		if _gain <= 0.0 or (not entry.intro and (left_cabinet or all_clear)):
+			_stop(voice)
+		else:
+			_level(voice, entry.level * _gain)
 	if _beds.has(_track) and not _beds[_track].playing:
 		_beds[_track].play()
 
+
 func _process(delta: float) -> void:
+	if _voices.is_empty():
+		return
+	var room_target := INTRO_ROOM if _intro else 1.0
+	if not is_equal_approx(_room_gain, room_target):
+		_room_gain = move_toward(_room_gain, room_target, delta * (6.0 if _intro else 2.4))
+		_room_level()
+	var music_target := _ambience * (INTRO_MUSIC if _intro else _duck)
+	_duck = move_toward(_duck, 1.0, delta * 1.25)
 	for key in _beds:
 		var player: AudioStreamPlayer = _beds[key]
 		if player.playing:
-			player.volume_linear = move_toward(player.volume_linear,_ambience if key == _track else 0.0, delta*0.49)
+			var to := music_target if key == _track else 0.0
+			var speed := 3.8 if to < player.volume_linear and (_intro or _duck < 1.0) else 0.58
+			player.volume_linear = move_toward(player.volume_linear, to, delta * speed)
 			if key != _track and player.volume_linear < 0.0001:
 				player.stop()
 
+
 func cue(key: String, db := -2.0, where := Vector3.INF) -> void:
-	if not _effects.has(key) or _gain == 0:
+	if _paused or _gain <= 0.0 or not _effects.has(key):
 		return
+	# The five-second hiding timer ticks more often than a full breath.
+	if key == "breath":
+		for entry: Dictionary in _active.values():
+			if entry.key == key:
+				return
 	var voice: Variant
 	if where.is_finite():
-		_positional = (_positional+1) % _sources.size()
+		_positional = (_positional + 1) % _sources.size()
 		voice = _sources[_positional]
 		voice.global_position = where
+		voice.unit_size = 6.2 if _intro else 2.9
 	else:
-		_cursor = (_cursor+1) % _voices.size()
+		_cursor = (_cursor + 1) % _voices.size()
 		voice = _voices[_cursor]
+	if _active.has(voice):
+		_stop(voice)
+	if key in ACCENTS:
+		_duck = 0.52
+	var level := db_to_linear(db)
+	_active[voice] = {"intro":_intro, "key":key, "level":level}
 	voice.stream = _effects[key]
-	voice.volume_linear = db_to_linear(db) * _gain
-	voice.pitch_scale = randf_range(.94,1.06)
+	_level(voice, level * _gain)
+	voice.pitch_scale = 1.0 if _intro else randf_range(0.95, 1.05)
 	voice.play()

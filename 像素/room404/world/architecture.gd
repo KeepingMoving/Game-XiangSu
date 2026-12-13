@@ -4,13 +4,14 @@ const M = preload("res://room404/world/model.gd")
 
 
 static func wall(m: M, side: String) -> void:
-	var background := "506554"
-	m.b(0,1.8,-.15,8.02,3.6,.28,background)
-	m.b(0,2.41,-.045,8,2.38,.09,"E6DEC8",M.PAINT)
-	m.b(0,.61,-.043,8,1.22,.09,"6E8C7A",M.PAINT)
-	m.b(0,1.215,.006,8,.052,.016,"354B3A")
-	m.b(0,.065,.01,8,.13,.04,"4A433E",M.WOOD)
-	m.b(0,.13,.03,8,.019,.015,"76543E",M.WOOD)
+	if side in ["north","south"]:
+		var center := -2.5 if side=="north" else 0.
+		_plaster(m,(-4.+center-.558)*.5,4.+center-.558)
+		_plaster(m,(4.+center+.558)*.5,4.-center-.558)
+		m.b(center,2.897,-.147,1.116,1.406,.292,"506554")
+		m.b(center,2.897,-.045,1.116,1.406,.09,"E6DEC8",M.PAINT)
+	else:
+		_plaster(m,0,8.)
 	m.b(0,3.57,-.1,8.25,.096,.44,"5c4034",M.WOOD)
 	m.b(0,3.49,.027,8.0,.064,.08,"B99F7F",M.WOOD)
 	for x in [-3.97,3.97]:
@@ -63,6 +64,54 @@ static func wall(m: M, side: String) -> void:
 	m.flush()
 
 
+static func _plaster(m: M, x: float, w: float) -> void:
+	m.b(x,1.8,-.15,w,3.6,.28,"506554")
+	m.b(x,2.41,-.045,w,2.38,.09,"E6DEC8",M.PAINT)
+	m.b(x,.61,-.043,w,1.22,.09,"6E8C7A",M.PAINT)
+	m.b(x,1.215,.006,w,.052,.016,"354B3A")
+	m.b(x,.065,.01,w,.13,.04,"4A433E",M.WOOD)
+	m.b(x,.13,.03,w,.019,.015,"76543E",M.WOOD)
+
+
+static func landing(m: M, stairs: bool) -> void:
+	# Visible only when a leaf is rotating. The room perimeter keeps its collision.
+	m.b(0,-.076,-1.08,2.58,.132,2.62,"726C61",M.FLOOR_TILE)
+	m.b(0,2.536,-1.08,2.58,.142,2.62,"ACA283",M.PAINT)
+	m.b(0,.64,-2.373,2.58,1.28,.132,"376052",M.PAINT)
+	m.b(0,1.897,-2.373,2.58,1.234,.132,"B4B6A0",M.PAINT)
+	m.b(0,1.303,-2.269,2.58,.061,.1,"2A4135",M.STEEL)
+	for side in [-1.,1.]:
+		m.b(1.223*side,1.86,-1.173,.125,1.275,2.353,"BAC0AD",M.PAINT)
+		m.b(1.223*side,.611,-1.173,.125,1.223,2.353,"567866",M.PAINT)
+		m.b(1.14*side,1.224,-1.173,.09,.057,2.353,"21362E")
+		m.b(.935*side,1.226,-2.173,.091,2.463,.09,"6B7064",M.STEEL)
+		m.b(.944*side,2.247,-1.27,.056,.051,2.02,"463C34",M.STEEL)
+	m.b(0,2.241,-2.088,.99,.159,.188,"536459",M.STEEL)
+	m.b(0,2.21,-1.98,.844,.055,.053,"CCFFE5",M.NEON)
+	m.pool(Vector3(0,2.19,-1.91),Vector2(1.55,.65),"A4FEC2",.32,true)
+	if stairs:
+		for i in 7:
+			var y := .078+.139*i
+			var z := -.734-.234*i
+			m.b(.085,y,z,1.702,.18,.26,"666960",M.PAINT)
+			m.b(.085,y+.094,z+.029,1.732,.043,.242,"A4A696",M.FLOOR_TILE)
+			m.b(.825,y+.492,z,.031,.811,.026,"364636",M.STEEL)
+		m.post(Vector3(.826,.91,-.679),Vector3(.826,1.804,-2.183),.06,"95502F",M.WOOD)
+		m.b(-.325,1.716,-2.239,.564,.413,.039,"2D4B3F",M.STEEL)
+		m.label("4  F",-.325,1.726,-2.196,.233,"CEEDD4",true)
+	else:
+		m.b(0,1.672,-2.168,2.026,1.422,.05,"17273C")
+		for i in 13:
+			var x := (i-6)*.149
+			var h := .574+.33*sin(i*2.93)
+			m.b(x,.982+h*.5,-2.101,.149,h,.045,"0C1526")
+			m.b(x,.999+h*.7,-2.058,.068,.062,.017,"E0AB47",M.NEON)
+		for j in 11:
+			m.b((j-5)*.205,.609,-1.239,.036,1.242,.059,"584634",M.STEEL)
+		m.b(0,1.216,-1.233,2.27,.053,.085,"90413A",M.STEEL)
+	m.flush()
+
+
 static func window(m: M) -> void:
 	# Evening skyline through the gauze curtains, above the bed.
 	m.b(0,2,.044,2.38,1.6,.065,"584743",M.WOOD)
@@ -98,15 +147,18 @@ static func door(m: M, is_green: bool) -> void:
 	var rim := "182B35" if is_green else "4B2B22"
 	var trim := "59727B" if is_green else "AE7353"
 	var glow := "25DB6A" if is_green else "FF3724"
-	m.b(0,1.145,-.053,1.343,2.29,.105,rim,M.STEEL)
-	m.b(0,1.105,.01,1.107,2.186,.043,"17212A")
 	for x in [-.607,.607]:
+		m.b(x,1.145,-.132,.113,2.292,.349,rim,M.STEEL)
 		m.b(x,1.13,.025,.096,2.265,.16,panel,M.STEEL)
 		m.b(x,1.13,.116,.014,2.265,.027,trim,M.STEEL)
 		for y in [.25,2.08]:
 			m.b(x,y,.11,.052,.16,.052,rim,M.STEEL)
 	m.b(0,2.236,.028,1.328,.117,.165,panel,M.STEEL)
 	m.b(0,.034,.052,1.224,.068,.186,trim,M.STEEL)
+	m.b(0,2.223,-.129,1.207,.163,.352,rim,M.STEEL)
+	var casing := m
+	m = casing.joint("Leaf", Vector3(.556,1.089,.065)) as M
+	m.b(0,1.111,.046,1.112,2.151,.013,"152027")
 	for i in 9:
 		var x := float(i-4)*.122
 		m.b(x,1.109,.062,.032,2.12,.044,panel,M.STEEL)
@@ -121,11 +173,16 @@ static func door(m: M, is_green: bool) -> void:
 	m.label("404" if is_green else "阳台",.192,1.22,.126,.155,"4A251B")
 	m.b(-.431,1.083,.123,.116,.277,.066,rim,M.STEEL)
 	m.b(-.431,1.145,.173,.075,.112,.076,"AF8039",M.STEEL)
-	m.b(-.33,1.01,.189,.24,.044,.077,"BE9A63",M.STEEL)
+	var lever := m.joint("Lever",Vector3(-.432,1.01,.189)) as M
+	lever.b(-.33,1.01,.189,.24,.044,.077,"BE9A63",M.STEEL)
+	lever.b(-.244,1.01,.202,.076,.057,.084,"C09B63",M.STEEL)
+	lever.flush()
 	m.b(-.434,.946,.162,.024,.043,.02,"161A1C")
 	m.b(0,1.55,.11,.134,.127,.051,"B78C55",M.STEEL)
 	m.b(0,1.55,.14,.08,.08,.03,"161A1C")
 	m.b(.014,1.56,.16,.021,.02,.02,"7DA3B1")
+	m.flush()
+	m = casing
 	m.b(0,2.61,.013,1.08,.402,.14,"373E3A",M.STEEL)
 	m.b(0,2.61,.082,1.02,.345,.042,"E3D6AB",M.STEEL)
 	m.b(0,2.61,.115,.975,.302,.046,"0B532F" if is_green else "6C1815",M.NEON)

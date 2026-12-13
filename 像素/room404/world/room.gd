@@ -6,6 +6,7 @@ const F = preload("res://room404/world/furnishings.gd")
 const Decor = preload("res://room404/world/dressing.gd")
 const Actors = preload("res://room404/world/cast.gd")
 const Incidents = preload("res://room404/world/incidents.gd")
+const Motion = preload("res://room404/world/room_motion.gd")
 const Finish = preload("res://room404/world/surface.gdshader")
 const FONT = preload("res://room404/assets/sans.ttf")
 const TABLE := Vector3(0,0,-.2)
@@ -19,6 +20,7 @@ const GREEN := Vector3(0,0,3.945)
 const HOLE := Vector3(-.8,3.6,-1.2)
 const BOSS := Vector3(0,0,3.245)
 const SEAT := Vector3(.859,0,.311)
+const CLOCK_POSITION := Vector3(1.688,2.537,-3.872)
 const TARGETS := {
 	"green": Vector3(0,1.42,3.795), "red": Vector3(-2.5,1.38,-3.793),
 	"tv": Vector3(.142,1.218,-3.168), "altar": Vector3(3.064,1.247,-3.164),
@@ -47,13 +49,13 @@ var _surface: ShaderMaterial
 var _fade: GradientTexture2D
 var _date: Label3D
 var _elapsed := .0
-var _arrival := .0
 var _stage := .0
 var _price_alarm := false
 var _powered := true
 var _base_brightness := 1.
 var _hue := Color.WHITE
 var _ending := false
+var _motion: Motion
 
 
 func _ready() -> void:
@@ -64,8 +66,13 @@ func _ready() -> void:
 	_characters()
 	_anomalies()
 	_lighting()
+	_motion = Motion.new(_parts,_lights)
 	_cutaway = showroom
 	sync({"night":1,"events":[1],"resolved":[],"power":true,"panel":"menu" if showroom else "play"})
+
+
+func surface_material() -> ShaderMaterial:
+	return _surface
 
 
 func _prepare_material() -> void:
@@ -110,6 +117,8 @@ func _shell() -> void:
 	A.window(_model("window",Vector3(-4,0,-.4),90))
 	A.door(_model("red",RED),false)
 	A.door(_model("green",GREEN,180),true)
+	A.landing(_model("balcony",RED+Vector3(0,0,-.344)),false)
+	A.landing(_model("landing",GREEN+Vector3(0,0,.344),180),true)
 	var roof := _model("roof")
 	roof.b(0,3.708,0,8.4,.216,8.4,"DECFB6",M.PAINT)
 	roof.collider("roof",0,3.7,0,8.5,.2,8.5)
@@ -143,7 +152,7 @@ func _decorate() -> void:
 	Decor.cases(_model("cases",Vector3(-3.553,0,-3.65),17))
 	Decor.plant(_model("fern",Vector3(2.17,0,-3.571)))
 	Decor.stool_fan(_model("fan",Vector3(3.571,0,3.579),-126))
-	Decor.clock_face(_model("clock",Vector3(1.688,2.537,-3.872)))
+	Decor.clock_face(_model("clock",CLOCK_POSITION))
 	Decor.cylinder(_model("thermos",Vector3(-3.15,.0,1.047)))
 	Decor.dust(_model("dust",Vector3(0,2.639,-.2)))
 
@@ -160,6 +169,7 @@ func _characters() -> void:
 	Actors.noodle_worker(_model("demon",MIRROR,-90),true)
 	Actors.hand(_model("smoke",BED),false)
 	Actors.hand(_model("bill",BED),true)
+	Actors.forearm(_model("withdraw",BED))
 	Actors.elder_hole(_model("ceiling",HOLE))
 	var elder := _model("elder",HOLE+Vector3(0,-.302,0))
 	elder.root.rotation.x = 1.16
@@ -193,8 +203,9 @@ func _anomalies() -> void:
 	Incidents.ads(_model("flyer",Vector3(0,0,3.183),180),false)
 	Incidents.ads(_model("pink",Vector3(0,0,3.183),180),true)
 	Incidents.contract(_model("contract",Vector3(0,1.605,2.24),180))
+	_parts.contract_page = _parts.contract.get_node("Page")
 	for i in 12:
-		Incidents.cracks(_model("crack"+str(i),Vector3.ZERO,0,"contract"),i)
+		Incidents.cracks(_model("crack"+str(i),Vector3.ZERO,0,"contract_page"),i)
 	Incidents.platform(_model("platform",Vector3(0,2.82,-.2)),"table",.774)
 	Incidents.platform(_model("platform2",Vector3(-1.52,2.55,-2.09)),"stool",.613)
 	var guide := _model("guide",Vector3(-2.5,1.55,-3.565))
@@ -247,6 +258,7 @@ func _lighting() -> void:
 	_light("red",Vector3(-2.5,2.599,-3.538),"FF3B30",exit_energy,3.25)
 	_light("flash",Vector3(-.618,1.728,2.151),"FF3021",0.,5.7)
 	_light("below",Vector3(0,-.31,0),"73DCB7",0.,5.)
+	_light("landing",Vector3(0,2.,5.32),"A9F6CD",0.,2.53)
 	var main: OmniLight3D = _lights.bulb
 	main.shadow_enabled = true
 	main.shadow_bias = .075
@@ -279,14 +291,39 @@ func _intact(key: String) -> bool:
 
 
 func sync(state: Dictionary) -> void:
-	if state.get("night",1) != _state.get("night",0) or state.get("events",[]) != _state.get("events",[]) \
-			or (_state.get("panel","") in ["menu","fail","betrayal","win"] and state.get("panel","") == "play"):
+	var panel: String = state.get("panel","play")
+	var reset: bool = state.get("night",1) != _state.get("night",0) or state.get("events",[]) != _state.get("events",[]) \
+			or panel in ["menu","tour"] or _state.get("panel","") in ["menu","fail","betrayal","win","tour"]
+	if reset:
 		_destroyed.clear()
-		_arrival = .0
-	if state.get("boss",0) != _state.get("boss",0):
+		_parts.boss.position = BOSS
+		_parts.boss.rotation = Vector3(0,PI,0)
+		_parts.elder.rotation = Vector3(1.16,0,0)
+		_parts.gold.rotation = Vector3(0,-PI*.25,0)
+	if reset or state.get("boss",0) != _state.get("boss",0):
 		_stage = .0
 	_state = state.duplicate(true)
 	_refresh()
+	_motion.sync(_state,reset)
+
+
+func tour_pose(shot: String, t: float) -> void:
+	if _state.get("panel","")=="tour":
+		_motion.tour_pose(shot,t)
+
+
+func end_tour() -> void:
+	if _state.get("panel","")=="tour":
+		_motion.end_tour()
+		sync({"panel":"play","night":1,"events":[1],"power":true,"low":_state.get("low",false)})
+
+
+func open_exit(tag: String, progress: float) -> void:
+	_motion.open_exit(tag,progress)
+
+
+func acknowledge(tag: String) -> void:
+	_motion.acknowledge(tag)
 
 
 func set_diorama(enabled: bool) -> void:
@@ -314,14 +351,16 @@ func _refresh() -> void:
 	var show_west := _intact("bed")
 	var mirror_ok := _intact("mirror") and not (_on(9) and not _pending(9))
 	var bill_up := _pending(8) and _intact("bed")
-	var smoke_up := (_pending(6) or (guests and not _ending)) and show_west
+	var smoke_up := (_pending(6) or boss==2 or betrayal) and show_west
 	var fake_tv := (_on(3) or guests or menu) and _intact("tv")
 	var altar_ok := _intact("altar")
 	_date.text = str(14+int(_state.get("night",1))-1)
 	_show("floor",not inverted)
 	_show("lower",inverted)
 	_show("base_shadow",_cutaway)
-	_show("dust",not _cutaway and not inverted and _state.get("power",true) and not _state.get("low",false))
+	_show("balcony",not _cutaway)
+	_show("landing",not _cutaway)
+	_show("dust",panel!="tour" and not _cutaway and not inverted and _state.get("power",true) and not _state.get("low",false))
 	_show("mat",not _pending(10) and not _pending(14))
 	_arrange_snapshot()
 	for key in ["south","east","roof"]:
@@ -423,7 +462,6 @@ func _set_mood(boss: int, menu: bool) -> void:
 	_surface.set_shader_parameter("morning",1. if _ending else 0.)
 	_surface.set_shader_parameter("cozy",1. if _powered and not eerie else 0.)
 	_show("halo",_powered and not _cutaway and not _on(15))
-	_parts.handle.rotation.x = .0 if _powered else 2.08
 	_lights.bulb.shadow_enabled = not _state.get("low",false)
 	_base_brightness = .0 if not _powered else (.75 if eerie else bulb_energy)
 	_hue = Color("9ADBCF") if eerie else Color("FFCB7D")
@@ -452,45 +490,24 @@ func _set_mood(boss: int, menu: bool) -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	_arrival += delta
 	_stage += delta
 	var t := _elapsed
 	if _parts.dust.visible:
 		_parts.dust.rotation.y = t*.128
 		_parts.dust.position.y = 2.585+.112*sin(.91*t)
-	if _parts.visitor.visible:
-		_parts.visitor.position.y = .016*sin(3.12*t)
-		_parts.visitor.rotation.z = .026*sin(2.19*t)
-	if _parts.vip.visible:
-		_parts.vip.position.y = .023*sin(2.1*t)
-	if _parts.smoke.visible:
-		_parts.smoke.position.y = .006*sin(21.*t)
-	if _parts.bill.visible:
-		_parts.bill.position.y = .021*sin(4.*t)
+	if _state.get("panel","")=="tour":
+		return
+	_motion.advance(delta)
 	if _parts.missing.visible:
 		_parts.missing.position.x = .027*sin(t*31.37)
-	if _parts.worker.visible:
-		_parts.worker_head.rotation.x = -.235 if _ending else .069+.095*sin(t*3.82)
 	if _parts.boss.visible:
-		_parts.aunt.rotation.z = .134*sin(t*3.5)
-		_parts.boss.rotation.x = .02*sin(1.8*t)
 		_choreograph_visit()
 	if _parts.gold.visible:
 		_parts.gold.rotate_object_local(Vector3.BACK,.714*delta)
 		_parts.gold.scale = Vector3.ONE*(1.03+.074*sin(t*4.8))
-	if _parts.contract.visible:
-		_parts.contract.position.y = 1.607+.053*sin(t*2.6)
-		_parts.contract.rotation.z = .034*sin(t*2.12)
-	if _parts.elder.visible:
-		_parts.wave.rotation.z = .363*sin(t*4.028)
+	if _parts.elder.visible and not _parts.ceiling.visible:
 		_parts.elder.rotation.y = 1. if _ending else .195*sin(2.21*t)
 		_parts.elder.position.y = 1.323 if _ending else 3.299+.054*sin(2.23*t)
-	if _parts.walnut.visible:
-		var attack: bool = _parts.contract.visible
-		var u := minf(1.,(_stage if attack else _arrival)*1.86)
-		var h := .304 + (1.-u*u)*2.969
-		_parts.walnut.position = Vector3(.659,h,2.89) if attack else Vector3(-.887,h,-1.283)
-		_parts.walnut.rotation.y = 4.57*u
 	if _price_alarm:
 		_lights.bulb.light_energy = .86+.64*sin(t*8.3)
 		_lights.bulb.light_color = _hue.lerp(Color("FF7043"),.58+.31*sin(6.12*t))

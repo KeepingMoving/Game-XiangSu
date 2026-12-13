@@ -7,6 +7,7 @@ var game := Game.new()
 var hud := Hud.new()
 var options := {"mobile":false,"low":false,"music":.72,"sound":.83,"sensitivity":.50}
 var actions: Array[String] = []
+var cues: Array[String] = []
 var errors := 0
 
 
@@ -21,11 +22,14 @@ func _run() -> void:
 	game.load_profile("")
 	root.add_child(hud)
 	hud.action.connect(_choice)
+	hud.cue.connect(func(id: String): cues.append(id))
 	hud.setting.connect(func(id: String, v: float): options[id] = v)
 	await process_frame
 	hud.sync(game,options)
 	await process_frame
 	_expect(root.gui_get_focus_owner()==_control("start"),"入住按钮初始焦点")
+	_click("replay")
+	_expect(actions==["replay"],"重看交房入口独立于办理入住")
 	_click("settings")
 	await process_frame
 	var knob := _control("music")
@@ -45,7 +49,12 @@ func _run() -> void:
 	hud.open_calendar()
 	_expect(hud.blocked() and not hud.paused(),"翻黄历冻结视角、保留局部计时")
 	_click("flip")
+	_expect(cues==["flip"],"翻页开始时只响一次纸声")
 	_click("back")
+	game.has_item = true
+	hud.sync(game,options)
+	hud.sync(game,options)
+	_expect(cues==["flip","item"],"接烟动画和提示音不随同步重放")
 	hud.toggle_pause()
 	_expect(hud.paused(),"暂停")
 	_click("settings")
@@ -89,6 +98,13 @@ func _run() -> void:
 	_expect(hud.blocked(),"手机图鉴返回收据")
 	_click("retry")
 	_expect(not hud.blocked(),"快速续租")
+	await create_timer(.41).timeout
+	_expect(cues==["flip","item"],"跳过收据应取消尚未落下的章")
+	game.shoot("stool")
+	hud.sync(game,options)
+	await create_timer(.45).timeout
+	_expect(cues.slice(-2)==["paper","stamp"],"收据落桌后盖章")
+	_click("retry")
 	game.night = 7
 	game.boss = 3
 	hud.sync(game,options)

@@ -1,6 +1,7 @@
 extends Control
 
 signal action(id: String)
+signal cue(id: String)
 signal setting(id: String, value: float)
 
 const Print := preload("res://room404/ui/print_shop.gd")
@@ -30,6 +31,7 @@ var _selected := -1
 var _grid := false
 var _flip := false
 var _last_chart: Array = []
+var _carrying := false
 
 
 func _ready() -> void:
@@ -43,7 +45,10 @@ func sync(game: Variant, settings: Dictionary) -> void:
 	_game = game
 	_options = settings
 	_touch = settings.mobile
-	if _panel!=game.panel or _night!=game.night:
+	var changed: bool = _panel!=game.panel or _night!=game.night
+	var acquired: bool = not _carrying and game.has_item and game.panel=="play"
+	_carrying = game.has_item
+	if changed:
 		_release_contacts()
 		_panel = game.panel
 		_night = game.night
@@ -55,7 +60,7 @@ func sync(game: Variant, settings: Dictionary) -> void:
 			game.boss,game.has_item,game.resolved.size(),game.power,game.notice.get("text","")]
 	if chart!=_last_chart:
 		_last_chart = chart
-		_render()
+		_render(changed,acquired)
 	elif _field:
 		_field.update_progress(game)
 
@@ -140,6 +145,9 @@ func _choose(id: String) -> void:
 			_grid = true
 		"flip":
 			_flip = not _flip
+			_leasing.turn(_flip)
+			cue.emit("flip")
+			return
 		"bill":
 			_grid = false
 			_selected = _game.failure
@@ -156,7 +164,12 @@ func _choose(id: String) -> void:
 	action.emit("click")
 
 
-func _render() -> void:
+func _cue_if_visible(id: String, source: Control) -> void:
+	if is_instance_valid(source) and source==_stage and source.is_visible_in_tree():
+		cue.emit(id)
+
+
+func _render(changed := false, acquired := false) -> void:
 	if not is_node_ready() or _game==null or size.x<1 or size.y<1:
 		return
 	_field = null
@@ -184,10 +197,12 @@ func _render() -> void:
 		_p.flat(_stage,Rect2(Vector2.ZERO,_stage.size),Color("100b06a6"))
 	match view:
 		"menu":
-			_leasing.cover(_stage,_game.unlocked.size(),not OS.has_feature("web") and not _touch)
+			_leasing.cover(_stage,_game.unlocked.size(),not OS.has_feature("web") and not _touch,changed)
 		"play","hiding","rules":
 			_field = Field.new(_p)
-			_field.compose(_stage,_game,_touch,rules_open())
+			_field.compose(_stage,_game,_touch,rules_open(),acquired)
+			if acquired:
+				_cue_if_visible("item",_stage)
 			for key in _contacts.values():
 				_field.highlight(key,true)
 		"pause":
@@ -198,7 +213,8 @@ func _render() -> void:
 			_leasing.calendar(_stage,_night,_game.diary(),_flip)
 		"fail","betrayal","album":
 			_archive = Archive.new(_p)
-			_archive.open(_stage,_game,_compact(),_grid,_selected)
+			var impact := _cue_if_visible.bind(_stage) if changed else Callable()
+			_archive.open(_stage,_game,_compact(),_grid,_selected,impact)
 		"win":
 			_win()
 	if _touch and view in ["album","fail","betrayal","rules"]:

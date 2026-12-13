@@ -9,7 +9,9 @@ const Equipment := preload("res://room404/equipment.gd")
 const Pad := preload("res://room404/touch_pad.gd")
 const Debris := preload("res://room404/shards.gd")
 const Sound := preload("res://room404/audio/soundscape.gd")
-const OPTIONS := "user://room404_options.cfg"
+const Tour := preload("res://room404/intro/tour.gd")
+const SceneCues := preload("res://room404/audio/scene_cues.gd")
+const CROSSING_TIME := .40
 const TERMINAL := ["win","fail","betrayal"]
 
 @onready var room: Node3D = $Apartment
@@ -17,6 +19,7 @@ const TERMINAL := ["win","fail","betrayal"]
 @onready var canvas: CanvasLayer = $Canvas
 @export_range(9,20) var display_height := 12.45
 @export var save_path := "user://room404.json"
+@export var options_path := "user://room404_options.cfg"
 var game := Game.new()
 var player := Player.new()
 var hud := HUD.new()
@@ -26,6 +29,14 @@ var hand := Equipment.new()
 var pad := Pad.new()
 var shards := Debris.new()
 var sound := Sound.new()
+var cues := SceneCues.new()
+var tour: Tour
+var _seen := false
+var _exit_door := ""
+var _exit_time := 0.
+var _game_paused := false
+var _sounded_boss := 0
+var _closet_pending := false
 var options := {"mobile":false,"low":false,"music":0.62,"sound":0.84,"sensitivity":0.50}
 var focus := {"use":"","fire":"","point":Vector3.ZERO}
 var _last := {}
@@ -52,12 +63,13 @@ func _ready() -> void:
 	get_window().title = "月租300元凶宅合租守则"
 	options.mobile = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	options.low = options.mobile
-	if not save_path.is_empty() and _settings.load(OPTIONS) == OK:
+	if not save_path.is_empty() and _settings.load(options_path) == OK:
 		for key in options:
 			var value: Variant = _settings.get_value("options",key,options[key])
 			if typeof(value)==typeof(options[key]):
 				options[key] = clampf(value,0.0,1.0) if value is float else value
 	game.load_profile(save_path)
+	_seen = _settings.get_value("cinema","viewed",false) == true
 	add_child(player)
 	add_child(shards)
 	add_child(sound)
@@ -68,6 +80,8 @@ func _ready() -> void:
 	canvas.add_child(hud)
 	hud.action.connect(_action)
 	hud.setting.connect(_setting)
+	cues.bind(sound,room)
+	hud.cue.connect(cues.interface_cue)
 	player.stepped.connect(_foot)
 	player.reached_platform.connect(_landed)
 	player.fell.connect(game.fell)
@@ -81,10 +95,16 @@ func _exit_tree() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
-		hud.toggle_pause()
+		if tour:
+			tour.set_paused(not tour.paused)
+		else:
+			hud.toggle_pause()
 
 func _focus_lost() -> void:
 	_release()
+	if tour:
+		tour.set_paused(true)
+		return
 	if game.panel in ["play","hiding","peek"] and not hud.paused():
 		if hud.blocked() or hud.rules_open():
 			hud.close_overlay()
@@ -109,13 +129,41 @@ func _save_options(key: String) -> void:
 	if save_path.is_empty():
 		return
 	_settings.set_value("options",key,options[key])
-	if _settings.save(OPTIONS) != OK:
+	if _settings.save(options_path) != OK:
 		push_warning("404 室设置未保存")
 
+func _begin_tour(review: bool) -> void:
+	_release()
+	cues.reset()
+	hud.hide()
+	tour = Tour.new()
+	add_child(tour)
+	tour.finished.connect(_finish_tour,CONNECT_ONE_SHOT)
+	tour.begin(self,review)
+
+func _finish_tour(review: bool) -> void:
+	tour = null
+	_release()
+	if not review:
+		_seen = true
+		if not save_path.is_empty():
+			_settings.set_value("cinema","viewed",true)
+			if _settings.save(options_path)!=OK:
+				push_warning("无法保存交房录像的观看记录")
+		game.start()
+	_sync()
+
+func crossing() -> bool:
+	return not _exit_door.is_empty()
+
 func _action(id: String) -> void:
-	if _result_delay > 0:
+	if _result_delay > 0 or tour or (crossing() and id!="menu"):
 		return
 	match id:
+		"replay":
+			if game.panel=="menu":
+				_begin_tour(true)
+			return
 		"interact": _pending = "act"
 		"fire":
 			_attack = true
@@ -124,6 +172,11 @@ func _action(id: String) -> void:
 		"jump": player.jump()
 		"quit": get_tree().quit()
 		"start","menu","retry":
+			if id=="start" and not _seen and game.panel=="menu":
+				_begin_tour(false)
+				return
+			_exit_door = ""
+			cues.reset()
 			sound.cue("door")
 			match id:
 				"start": game.start()
@@ -142,6 +195,12 @@ func _action(id: String) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not is_node_ready() or _result_delay > 0:
+		return
+	if tour:
+		tour.handle(event)
+		get_viewport().set_input_as_handled()
+		return
+	if crossing() and not hud.paused():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_attack = false
@@ -173,7 +232,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if game.panel != "play" or hud.blocked() or _result_delay > 0:
+	if tour or crossing() or game.panel != "play" or hud.blocked() or _result_delay > 0:
 		return
 	if options.mobile:
 		pad.accept(event,player)
@@ -221,24 +280,24 @@ func _sync() -> void:
 	var show_box: bool = game.panel in ["menu","win"]
 	if game.panel != previous or new_night:
 		_release()
+		_closet_pending = game.panel=="hiding"
 		_elapsed = 0
 		_span = 0
 		if game.panel=="menu" or new_night:
 			shards.reset()
 		if new_night:
 			player.spawn(15 in game.events)
+			focus = {"use":"","fire":"","point":Vector3.ZERO}
 			shards.reverse = player.inverted
 			lens.fade = 1
 			_entrance()
 		if game.panel=="hiding":
 			sound.cue("cabinet")
-			player.position = Vector3(-2.31,0.01,2.68)
-			player.yaw = -1.3
-			player.pitch = 0.0
-			player.look(Vector2.ZERO,0)
 		if previous=="hiding":
 			sound.cue("cabinet")
+			player.position = Vector3(-2.31,0.01,2.68)
 		if game.panel in TERMINAL:
+			cues.reset()
 			_result_delay = 0.64 if game.panel=="fail" else 1.7
 			if game.panel=="betrayal":
 				_say("全体室友联名举报。王大妈说，你们还挺团结。")
@@ -250,15 +309,12 @@ func _sync() -> void:
 			1:
 				if player.position.z>1.74:
 					player.position.z = 1.74
-				sound.cue("kick")
 				player.bump(.064)
 				_say("王大妈   灯和电视一起开？电费五百！")
 			2: _say("床底老哥   烟味露馅了！快把华子插香炉！")
 			3:
 				_say("核桃大爷   趁她发懵，按住清障，把合同打碎！")
 				lens.flash = 1.0
-				sound.cue("sparkle")
-				sound.cue("thud")
 	_second = ceili(game.timer)
 	if game.feedback:
 		_say(game.feedback)
@@ -266,6 +322,11 @@ func _sync() -> void:
 		"resolved":game.resolved.duplicate(),"power":game.power,"incense":game.incense,"knocks":game.knocks,
 		"boss":game.boss,"hits":game.hits,"mobile":game.mobile,"low":options.low}
 	room.sync(_last)
+	if new_night:
+		cues.enter(game.events)
+	if game.boss!=_sounded_boss:
+		cues.boss_step(game.boss)
+		_sounded_boss = game.boss
 	room.set_diorama(show_box)
 	if show_box:
 		overview.make_current()
@@ -295,17 +356,6 @@ func _entrance() -> void:
 		_say("物业又贴了新通知，看看守则上的印章。")
 	if 15 in game.events:
 		_say("楼下把承重墙敲了！先跳上悬空的桌凳。",4)
-		sound.cue("crack")
-	if 12 in game.events or 2 in game.events:
-		sound.cue("knock",1,Vector3(0,1.5,3.8))
-	if 7 in game.events:
-		sound.cue("crack",0,Vector3(-.8,3.5,-1.2))
-	if 8 in game.events or 6 in game.events:
-		sound.cue("coin" if 8 in game.events else "cough",-1,Vector3(-2.4,.3,-.4))
-	if 9 in game.events or 5 in game.events:
-		sound.cue("glass",-1,Vector3(3.8,1,-.4))
-	if 10 in game.events or 14 in game.events:
-		sound.cue("flutter",0,Vector3(0,.1,3.5))
 
 func _interact() -> void:
 	var tag: String = "green" if game.panel=="peek" else focus.use
@@ -322,10 +372,19 @@ func _interact() -> void:
 	if tag in ["green","red"] and 15 in game.events and 15 not in game.resolved:
 		_say("还没踩上浮台，跳上倒悬的桌子或红凳。")
 		return
-	var cue: String = {"altar":"tap","ceiling":"knock","bed":"paper","breaker":"switch",
-		"mirror":"glass","green":"door","red":"door"}.get(tag,"click")
-	sound.cue(cue)
+	var prior_night := game.night
+	var was_peeking := game.panel=="peek"
 	game.act(tag)
+	if game.night!=prior_night:
+		_release()
+		_exit_door = tag
+		_exit_time = 0.
+		cues.reset()
+		sound.cue("door")
+		return
+	cues.use(tag,game,was_peeking)
+	if tag in ["tv","mirror"] and game.feedback:
+		room.acknowledge(tag)
 	_sync()
 
 func _fire() -> void:
@@ -349,8 +408,9 @@ func _fire() -> void:
 			if tag!="bed" or game.panel=="fail":
 				room.destroy(tag)
 			_freeze = 0.03
-			sound.cue("fragments")
+			sound.cue("shatter" if tag=="mirror" else "fragments")
 			if game.panel=="win":
+				sound.cue("tear")
 				# Stay with the flying paper for a beat before revealing the room.
 				shards.burst(focus.point,count,Color("fac875"))
 				_release()
@@ -361,7 +421,34 @@ func _fire() -> void:
 	_sync()
 
 func _physics_process(dt: float) -> void:
+	if tour:
+		return
 	_mouse()
+	if _game_paused!=hud.paused():
+		_game_paused = hud.paused()
+		sound.pause_effects(_game_paused)
+		room.set_process(not _game_paused)
+		lens.set_process(not _game_paused)
+		shards.set_physics_process(not _game_paused)
+	if _game_paused:
+		return
+	if _closet_pending and game.panel=="hiding" and game.timer<=Game.HOLD_BREATH-.27:
+		_closet_pending = false
+		player.position = Vector3(-2.79,.01,2.68)
+		player.yaw = -1.3
+		player.pitch = 0.0
+		player.look(Vector2.ZERO,0)
+		sound.cue("latch",-5)
+	cues.advance(dt)
+	if crossing():
+		_exit_time += dt
+		var portion := minf(_exit_time/CROSSING_TIME,1.)
+		room.open_exit(_exit_door,portion)
+		lens.fade = smoothstep(.39,.96,portion)
+		if portion>=1.:
+			_exit_door = ""
+			_sync()
+		return
 	if game.panel=="win" and _last.panel!="win":
 		_freeze -= dt
 		if _freeze<=0:
@@ -410,6 +497,8 @@ func _frame_camera() -> void:
 	overview.look_at(look_at_point)
 
 func _process(dt: float) -> void:
+	if tour:
+		return
 	_clock += dt
 	if not hud.paused():
 		_elapsed += dt
@@ -419,7 +508,8 @@ func _process(dt: float) -> void:
 		if _result_delay<=0:
 			hud.visible = true
 			hud.sync(game,options)
-			sound.cue("stamp" if game.panel!="win" else "coin")
+			if game.panel=="win":
+				sound.cue("coin")
 			_mouse()
 	if overview.current:
 		_frame_camera()
@@ -428,9 +518,9 @@ func _process(dt: float) -> void:
 		finder.guide(game,player.camera,room.targets,focus.use,dt)
 		if not hud.paused() and game.timer<=0 and floori(_clock)!=_tick_at:
 			_tick_at = floori(_clock)
-			sound.cue("clock",-14,Vector3(-2.1,2.7,-3.75))
+			sound.cue("clock",-14,room.CLOCK_POSITION)
 			if _tick_at%7==0 and ((12 in game.events and 12 not in game.resolved) or (2 in game.events and 2 not in game.resolved)):
 				sound.cue("knock",-1,Vector3(0,1.55,3.81))
 	lens.timer = game.timer
-	if hud.visible:
+	if hud.visible and not crossing():
 		hud.update_frame(game.timer,game.prompt(focus.use),_caption if _span>0 else "")
