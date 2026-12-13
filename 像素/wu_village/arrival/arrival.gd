@@ -19,7 +19,7 @@ var session = preload("../morning/session.gd").new()
 var capture_mouse := true
 var help: Panel
 var loading := false
-var _local: PackedScene
+var _village_reader: Thread
 var paper := Paper.new()
 var buttons: Array[Button] = []
 var selection := 0
@@ -220,29 +220,51 @@ func _begin(scene_path := LIFE) -> void:
 	curtain.show()
 	runner.show()
 	status.show()
-	# 4.7.2 的后台 GLB 预加载会在进程退出遗留引用。让帷幕先画出，
-	# 再在主线程一次载入生活场景，其余入口维持旧的按需加载。
-	if destination!=LIFE and ResourceLoader.load_threaded_request(destination) != OK: _fail()
+	if destination==LIFE:
+		# 只在此线程读资源。程序集成、进度和节点都要留给主线程。
+		_village_reader=Thread.new()
+		if _village_reader.start(_read_village)!=OK: _fail()
+	elif ResourceLoader.load_threaded_request(destination)!=OK:
+		_fail()
+
+static func _read_village()->Resource:
+	return ResourceLoader.load(LIFE)
+
+func preparing_village()->bool:
+	return _village_reader!=null and _village_reader.is_alive()
+
+func _finish_reader()->PackedScene:
+	var packed:PackedScene
+	if _village_reader and _village_reader.is_started():
+		packed=_village_reader.wait_to_finish() as PackedScene
+	_village_reader=null
+	return packed
+
+func _exit_tree()->void:
+	# 加载时关窗也要收回工作线程；离场不实例化，不产生新存档。
+	_finish_reader()
 
 func _fail() -> void:
 	loading = false
-	_local = null
+	_finish_reader()
 	_back()
 	error.text = "村庄加载失败，请重试或检查游戏文件。"
 
 func _process(delta: float) -> void:
 	if not loading: return
 	elapsed += delta
-	if destination==LIFE and not _local:
-		if elapsed<minf(0.14,transition_seconds): return
-		_local = load(destination)
-		if not _local: _fail(); return
-	var state := ResourceLoader.THREAD_LOAD_LOADED if _local else ResourceLoader.load_threaded_get_status(destination)
-	if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS or elapsed < transition_seconds: return
-	if state != ResourceLoader.THREAD_LOAD_LOADED:
-		_fail()
-		return
-	var packed := _local if _local else ResourceLoader.load_threaded_get(destination) as PackedScene
+	if elapsed<transition_seconds: return
+	var packed:PackedScene
+	if destination==LIFE:
+		if preparing_village(): return
+		packed=_finish_reader()
+	else:
+		var state:=ResourceLoader.load_threaded_get_status(destination)
+		if state==ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+		if state!=ResourceLoader.THREAD_LOAD_LOADED:
+			_fail()
+			return
+		packed=ResourceLoader.load_threaded_get(destination) as PackedScene
 	if not packed:
 		_fail()
 		return

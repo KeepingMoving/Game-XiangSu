@@ -53,14 +53,15 @@ $cases = @(
     'life/tests/test_teach', 'life/tests/test_learner',
     'life/tests/test_freight', 'life/tests/test_lift', 'life/tests/test_tailwind', 'life/tests/test_lane', 'life/tests/test_mix',
     'life/tests/test_clear_view',
-    'life/tests/test_tea_knot'
+    'life/tests/test_tea_knot',
+    'life/tests/test_curtain'
 )
 foreach ($case in $cases) {
     Write-Host "Running $case"
     $result = & $Godot --headless --fixed-fps 60 --path $project --script "res://wu_village/$case.gd" 2>&1
     $code = $LASTEXITCODE
     $result | ForEach-Object { Write-Host $_ }
-    if ($code -ne 0 -or $result -match 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:|^ERROR:|ObjectDB (?:instances leaked|instances? (?:was|were) leaked)') {
+    if ($code -ne 0 -or $result -match 'SCRIPT ERROR:|SHADER ERROR:|Parse Error:|^ERROR:|ObjectDB (?:instances? (?:was |were )?leaked)') {
         throw "Failed $case (exit $code)"
     }
 }

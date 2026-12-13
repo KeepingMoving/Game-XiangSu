@@ -56,11 +56,15 @@ func exercise() -> void:
 	arrival.life_dir = path
 	arrival.transition_seconds = 0.0
 	tap(KEY_ENTER)
-	for i in 2000:
-		if root.has_node("Life"): break
+	# 固定帧率只控制村钟。等待资源读入须使用同一台机器的实际时间。
+	var deadline:=Time.get_ticks_msec()+45000
+	while not root.has_node("Life") and is_instance_valid(arrival) and arrival.loading and Time.get_ticks_msec()<deadline:
 		OS.delay_msec(2)
 		await process_frame
-	if not root.has_node("Life"): return
+	if not root.has_node("Life"):
+		check(false,"主入口未在 45 秒内交出村庄")
+		quit(1)
+		return
 	game = root.get_node("Life")
 	await ticks(8)
 	check(game.street.get_node("Houses").get_child_count()==56 and game.people.all.size()==21,"Actual old village")
