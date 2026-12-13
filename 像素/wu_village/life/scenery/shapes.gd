@@ -98,6 +98,7 @@ static func label(parent: Node3D,p: Vector3,copy: String,ink:="fff3c6",width:=1.
 	note.outline_size = 10
 	note.outline_modulate = Color("27332a")
 	note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	note.visibility_range_begin = 1.73
 	note.visibility_range_end = 21
 	parent.add_child(note)
 	note.position = p

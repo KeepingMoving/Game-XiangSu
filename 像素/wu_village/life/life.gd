@@ -24,6 +24,8 @@ const MODULES := {
 @onready var hud = $Paper/Hud
 @onready var ui = $Paper/Notebook
 @onready var audio = $Soundscape
+var detail
+var light
 var life_dir := "user://wu_village_v7"
 var slot := 0
 var diary: Diary
@@ -72,6 +74,12 @@ func _other(number: int) -> void:
 func _start() -> void:
 	diary.state.world.get_or_add("hand",{})
 	diary.state.world.get_or_add("stories",{})
+	detail = preload("scenery/set/details.gd").new()
+	add_child(detail)
+	detail.setup(street)
+	light = preload("scenery/daylight.gd").new()
+	add_child(light)
+	light.setup(street,detail.anchors)
 	paths = Paths.new(street)
 	people = Population.new()
 	people.setup(diary,paths)
@@ -84,6 +92,7 @@ func _start() -> void:
 	eye.mode = diary.state.prefs.get("view","third")
 	street.restart_departure(diary.state.day==1 and diary.state.elapsed<8)
 	player.position = diary.state.position
+	light.tick(diary.state.elapsed,feet,0.0)
 	player.last_safe = Vector3(feet.x,0,feet.z)
 	eye.track(feet,0.0)
 	for key in MODULES:
@@ -127,6 +136,7 @@ func _physics_process(delta: float) -> void:
 	hud.hint = ""
 	for site in sites.values(): site.tick(dt)
 	guide.tick(dt)
+	light.tick(diary.state.elapsed,feet,dt)
 	find_spots(delta)
 	hud.update(delta)
 	_save += dt

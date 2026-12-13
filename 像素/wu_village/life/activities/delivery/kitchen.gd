@@ -73,7 +73,7 @@ func _table() -> void:
 			Model.cube(table,Vector3(x,0.43,z),Vector3(0.14,0.86,0.14),"633922")
 	for i in 5: _stool(table,TAU*i/5)
 	Model.shadow(table,1.37,1.34)
-	Model.signpost(self,Vector3(24.83,0,-11.91),"一桌三碗",1.59)
+	Model.signpost(self,Vector3(24.94,0,-13.15),"一桌三碗",1.59)
 	Model.body(table,Vector3(0,0.49,0),Vector3(1.62,0.98,1.62))
 
 func _stool(table: Node3D,rad: float) -> void:
@@ -130,7 +130,7 @@ func _cook() -> void:
 		[0,73,0,81,11,66,"90462b"],[0,35,0,61,70,43,"7d4426"],[0,86,0,72,9,52,"d39a57"],
 		[0,105,0,25,31,28,"e8e9cd"],[0,122,0,32,5,32,"165a78"],[0,124,0,25,4,26,"9b5b20"],
 		[17,108,0,15,19,6,"e6e6d3"],[0,104,16,11,11,3,"c43b2d"]])
-	Model.signpost(self,Vector3(25.44,0,-7.36),"喝 茶",0.84)
+	Model.signpost(self,Vector3(25.84,0,-7.88),"喝 茶",0.84)
 
 func burst(pos: Vector3) -> void:
 	_flash = 0.56
