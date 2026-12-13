@@ -68,7 +68,7 @@ func _swim(dt: float) -> void:
 			data.dir=Vector3.FORWARD
 
 func restart() -> void:
-	if data.owner=="hand" or data.owner=="tube" or data.dive!="": return
+	if data.owner in ["hand","tube","pup"] or data.dive!="": return
 	data.owner = "dog"
 	data.laps = 0
 	data.next = 2

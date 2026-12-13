@@ -2,7 +2,11 @@ extends "../site.gd"
 ## 旅客的身体由正式村庄持有，出工和回院在同一个节点上交接。
 const Roster = preload("company_list.gd")
 const Company = preload("../../classmates/company.gd")
-const STAGES:=[preload("school_pass.gd"),preload("rain_tile.gd"),preload("steam.gd"),preload("chimes.gd"),preload("cat_flap.gd"),preload("radio.gd")]
+const STAGES:=[
+	preload("school_pass.gd"),preload("rain_tile.gd"),
+	preload("steam.gd"),preload("chimes.gd"),preload("cat_flap.gd"),
+	preload("radio.gd"),preload("sniff.gd"),preload("powder.gd"),
+]
 var kit: Node3D
 var actors: Dictionary={}
 var station: Dictionary={}
@@ -92,6 +96,7 @@ func spots() -> void:
 	if host.locked!="": return
 	if not host.item().is_empty():
 		if holds("steamer"): station.N01.spots()
+		elif host.sites.pond.holds("cane"): station.N03.spots()
 		return
 	for stage in scenes: stage.spots()
 

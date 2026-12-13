@@ -106,7 +106,7 @@ func use(id: String,_hold: bool) -> void:
 			dog.data.scent = Dog.BUCKET if not dog.data.scent.is_finite() else Vector3.INF
 			say("十二米内，大黄会循着甜味过来。" if dog.data.scent.is_finite() else "蔗梢收好了，大黄又走上了原来的路。","bird")
 		"start_dog":
-			if dog.data.owner in ["hand","tube"] or dog.data.dive!="":
+			if dog.data.owner in ["hand","tube","pup"] or dog.data.dive!="":
 				say("还有事没做完。等大黄回来，蔗也放下了再跑。")
 				return
 			dog.restart()
