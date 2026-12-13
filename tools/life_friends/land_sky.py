@@ -1,5 +1,7 @@
 """Original bowl-centred cloud whale and the village dog."""
 
+from mathutils.bvhtree import BVHTree
+
 from blocks import material
 from geometry import Asset, FACET
 
@@ -22,7 +24,8 @@ def whale():
         (4.22, 0.273, -1.39, 0.132, 0.19),
     ), ("347f86", "307a84", "3f9197", "52a0a3", "dfd3ad", "f0dfa9", "e9ce95",
          "e4ce99", "ebd9a6", "d7d0ac", "4d9599", "3b8792", "337e88", "377e86"))
-    body.build("CarvedBody", asset.root)
+    shell = body.build("CarvedBody", asset.root)
+    _throat_pleats(asset, shell.data)
     body = asset.part()
     # Wide lip and incisures physically meet the feeding point; the belly is clear of the bowl.
     body.form((1.035, -0.335, -1.374), (0.242, 0.10, 0.559), "3a5552", FACET)
@@ -35,16 +38,6 @@ def whale():
             center_z = z + side * (-0.042 + i * 0.033)
             body.box((x, y, center_z), (w, 0.045, 0.061), "2a5257", 0.1 + i * 0.13)
         body.box((1.41, -0.063, z + side * 0.02), (0.20, 0.065, 0.038), "e4a68d", -0.10)
-        # Short three-part throat pleats follow the ring contour on both sides.
-        for i in range(6):
-            x = 1.28 + i * 0.124
-            depth = 0.525 + i * 0.025
-            a = (x - 0.025, -0.355 - i * 0.01, -1.39 + side * depth)
-            b = (x + 0.043, -0.488 - i * 0.009, -1.39 + side * (depth - 0.042))
-            c = (x + 0.117, -0.584 - i * 0.009, -1.39 + side * (depth - 0.164))
-            body.beam(a, b, 0.034, 0.041, "c09d73")
-            body.beam(b, c, 0.030, 0.038, "c4a37a")
-            body.beam(c, (x + 0.13, c[1] - 0.063, c[2] - side * 0.14), 0.024, 0.031, "caad7e")
         for x, y, depth, w in ((1.34, 0.43, 0.725, 0.092), (1.51, 0.56, 0.735, 0.121),
                                (1.72, 0.66, 0.719, 0.157), (1.92, 0.51, 0.815, 0.094),
                                (2.09, 0.67, 0.731, 0.108), (2.30, 0.48, 0.860, 0.137),
@@ -52,7 +45,7 @@ def whale():
                                (2.86, 0.52, 0.714, 0.081), (3.15, 0.39, 0.607, 0.130),
                                (3.42, 0.37, 0.470, 0.074)):
             body.box((x, y, -1.39 + side * depth), (w, 0.035, 0.026), "71b3ab")
-    body.build("LipPleatsAndSpeckles", asset.root)
+    body.build("LipAndSpeckles", asset.root)
 
     crown = asset.part()
     crown.form((2.77, 0.915, -1.60), (0.39, 0.22, 0.239), "236c77", FACET)
@@ -122,6 +115,45 @@ def whale():
         stars.star(point, size, "e6b66b")
     stars.build("DappledGoldStars", asset.group("Stars"))
     return asset
+
+
+def _throat_pleats(asset, shell):
+    """Drape each sculpted pleat over the triangulated body on both sides."""
+    shell.calc_loop_triangles()
+    surface = BVHTree.FromPolygons(
+        [vertex.co for vertex in shell.vertices],
+        [triangle.vertices for triangle in shell.loop_triangles],
+        all_triangles=True,
+    )
+    relief = asset.part()
+    profile = ((-0.025, -0.340, 0.018), (0.015, -0.415, 0.034),
+               (0.080, -0.530, 0.036), (0.128, -0.615, 0.029),
+               (0.148, -0.651, 0.014))
+    colours = ("a4805d", "b78d63", "bf996d", "c4a477")
+
+    def edge_at(x, y, side, depth):
+        hit, _, _, _ = surface.ray_cast((x, 1.39 - 2.0 * side, y), (0, side, 0))
+        if hit is None:
+            raise ValueError(f"Whale throat pleat has no shell at x={x:.3f}, y={y:.3f}")
+        return (x, y, -hit.y + side * depth)
+
+    for side in (-1, 1):
+        for i in range(6):
+            x = 1.30 + i * 0.122
+            for row, ((a, y_a, w_a), (b, y_b, w_b)) in enumerate(zip(profile, profile[1:])):
+                for step in range(8):
+                    quad = []
+                    for fraction, width_sign in ((step / 8, -1), (step / 8, 1),
+                                                 ((step + 1) / 8, 1), ((step + 1) / 8, -1)):
+                        y = y_a + (y_b - y_a) * fraction
+                        offset = a + (b - a) * fraction
+                        width = w_a + (w_b - w_a) * fraction
+                        quad.append(edge_at(x + offset + width_sign * width / 2, y, side, 0.009))
+                    # The narrow relief above the shell avoids coplanar flicker.
+                    if side > 0:
+                        quad.reverse()
+                    relief._add(quad, [(0, 1, 2, 3)], colours[row], [1.0])
+    relief.build("ThroatPleats", asset.root)
 
 
 def dog():

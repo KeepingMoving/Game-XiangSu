@@ -122,11 +122,13 @@ func _whale(actor) -> void:
 	_check(mouth_before.distance_to(Vector3(1.04, -0.34, -1.30)) < 0.02, "Whale feeding marker")
 	_check(_inside(measured.size.x, 3.8, 5.2) and _inside(measured.size.z, 1.55, 2.7), "Whale scale matches the bowl-centred guest")
 	_check(measured.end.x > 4.0, "Whale tapers to its tail on +X")
+	_check_whale_pleats(actor)
 	var rest := tail.transform
 	actor.move(0.62, false)
 	_check(not tail.transform.is_equal_approx(rest) and fountain.scale.y > 0.1, "Whale tail and spray animate")
 	actor.move(1.42, true)
 	_check(actor.to_local(actor.mouth.global_position).is_equal_approx(mouth_before), "Whale motion keeps the feeding marker fixed")
+	_check_whale_transitions(actor, tail, fountain)
 
 
 func _dog(actor) -> void:
@@ -144,6 +146,7 @@ func _dog(actor) -> void:
 	for sample in 24:
 		actor.move(sample / 32.0, 11.0, 0.0, false)
 		_check(_bounds(actor).position.y >= -0.0201, "Dog running paws stay above the contact tolerance")
+	_check_dog_speed_transition(actor)
 
 
 func _trike(actor) -> void:
@@ -206,3 +209,73 @@ func _clear_cargo_volume(actor: Node3D) -> bool:
 			if cargo.intersects(bounds):
 				return false
 	return true
+
+func _check_whale_pleats(actor: Node3D) -> void:
+	var shell := actor.find_child("CarvedBody", true, false) as MeshInstance3D
+	var folds := actor.find_child("ThroatPleats", true, false) as MeshInstance3D
+	if folds == null:
+		folds = actor.find_child("LipPleatsAndSpeckles", true, false) as MeshInstance3D
+	for side in [-1.0, 1.0]:
+		var visible_samples := 0
+		for i in 6:
+			var x := 1.30 + i * 0.122
+			for point in [Vector2(x + 0.015, -0.415), Vector2(x + 0.080, -0.530)]:
+				var shell_z := _nearest_surface_z(actor, shell, point, side)
+				var fold_z := _nearest_surface_z(actor, folds, point, side)
+				visible_samples += int(_inside((fold_z - shell_z) * side, 0.003, 0.023))
+		_check(visible_samples == 12, "Whale throat pleats face %+.0f Z: %d/12 samples emerge from the shell" % [side, visible_samples])
+
+
+func _nearest_surface_z(actor: Node3D, part: MeshInstance3D, point: Vector2, side: float) -> float:
+	if part == null:
+		return INF * -side
+	var from := Vector3(point.x, point.y, -1.39 + 2.0 * side)
+	var to := Vector3(point.x, point.y, -1.39)
+	var relative := actor.global_transform.affine_inverse() * part.global_transform
+	var hits := part.mesh.get_faces()
+	var closest := INF * -side
+	for i in range(0, hits.size(), 3):
+		var hit: Variant = Geometry3D.segment_intersects_triangle(from, to,
+				relative * hits[i], relative * hits[i + 1], relative * hits[i + 2])
+		if hit != null and hit.z * side > closest * side:
+			closest = hit.z
+	return closest
+
+
+func _check_whale_transitions(actor: Node3D, tail: Node3D, fountain: Node3D) -> void:
+	var fin := actor.find_child("FlipperNear", true, false) as Node3D
+	for sample in range(30, -1, -1):
+		actor.call("move", 120.0 - sample / 60.0, false)
+	var tail_before := tail.rotation
+	var fin_before := fin.rotation
+	var spray_before := fountain.scale.y
+	actor.call("move", 120.0 + 1.0 / 60.0, true)
+	var tail_step := tail.rotation.distance_to(tail_before)
+	var fin_step := fin.rotation.distance_to(fin_before)
+	var spray_step := absf(fountain.scale.y - spray_before)
+	print("Whale late-clock steps: tail %.3f rad, flipper %.3f rad, spray %.3f" % [tail_step, fin_step, spray_step])
+	_check(tail_step < 0.06, "Whale late-clock rest transition: tail step %.3f rad" % tail_step)
+	_check(fin_step < 0.06, "Whale late-clock rest transition: flipper step %.3f rad" % fin_step)
+	_check(spray_step < 0.09, "Whale late-clock rest transition: spray step %.3f" % spray_step)
+	for sample in range(2, 31):
+		actor.call("move", 120.0 + sample / 60.0, true)
+	_check(_inside(fountain.scale.y, 0.13, 0.67), "Whale spray settles into its resting range")
+
+
+func _check_dog_speed_transition(actor: Node3D) -> void:
+	var lead := actor.find_child("LegFrontLeft", true, false) as Node3D
+	var tail := actor.find_child("DogTail", true, false) as Node3D
+	for sample in range(30, -1, -1):
+		actor.call("move", 120.0 - sample / 60.0, 4.0, 0.0, false)
+	var leg_before := lead.rotation.x
+	var tail_before := tail.rotation.y
+	actor.call("move", 120.0 + 1.0 / 60.0, 4.03, 0.0, false)
+	var leg_step := absf(lead.rotation.x - leg_before)
+	var tail_step := absf(tail.rotation.y - tail_before)
+	print("Dog late-clock steps: lead %.3f rad, tail %.3f rad" % [leg_step, tail_step])
+	_check(leg_step < 0.075, "Dog late-clock speed change: lead step %.3f rad" % leg_step)
+	_check(tail_step < 0.12, "Dog late-clock speed change: tail step %.3f rad" % tail_step)
+	var first := lead.rotation.x
+	for sample in range(2, 14):
+		actor.call("move", 120.0 + sample / 60.0, 4.03, 0.0, false)
+	_check(absf(lead.rotation.x - first) > 0.03, "Dog keeps striding at the new velocity")
