@@ -90,16 +90,20 @@ func use(id: String,_hold: bool) -> void:
 	match id:
 		"screen":
 			data.up = not data.up
+			note("cloth","拉起白被" if data.up else "",{"act":"挂幕","own":true})
 			if data.up and host.sites.people.memories.active.has(9): host.audio.play_cue("clearing")
 			say("白被拉好了。松一孔，看看后排。" if data.up else "被子收起了。","paper")
 		"clip":
 			data.clip = not data.clip
+			note("clip","往后挪夹子" if data.clip else "",{"act":"挪夹","own":true})
 			say("晚灯往暗处挪了挪。" if data.clip else "茶杯又在光里发抖。","ratchet")
 		"pinhole":
 			data.clear = not data.clear
+			note("light","松开一孔" if data.clear else "",{"act":"筛光","reaction":"光路"})
 			say("一线光漏了出来。" if data.clear else "白茫茫的一片。","wedge")
 		"stars":
 			data.sky = not data.sky
+			note("sky","转向树冠" if data.sky else "",{"act":"转向"})
 			say("细孔透出满天星。" if data.sky else "又能看球了。","spring")
 	touch()
 
@@ -134,7 +138,9 @@ func tick(dt: float) -> void:
 		if host.focus.clear_line(Vector3(74.6+i*1.23,1.27,-75.4),SCREEN): visible_rows+=1
 	if timer.feed(Gate.movie(_value,visible_rows,beam_open),dt):
 		var method := "星空" if data.sky else "球赛"
-		if done("吴奶奶洗出一场球","晚灯说，后面也看得见。",method,["花样翻新","心里有数"]):
+		var proof: Array=[trace("B019/projector","放映",["cloth","light","sky"],"%d 排看清%s"%[visible_rows,method],"晚灯"),
+			trace("G11","柳一人",["clip"] if data.clip else [],"暗处看满两秒","柳一人")]
+		if done("吴奶奶洗出一场球","晚灯说，后面也看得见。",method,proof):
 			diary.meet("G06",method+"散场还在叫好",2)
 			diary.meet("G11","给后排让了视线",1)
 			diary.save()

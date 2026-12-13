@@ -242,6 +242,7 @@ func spots() -> void:
 func use(id: String,_hold: bool) -> void:
 	if id.begins_with("use_D"): extras.act(id.trim_prefix("use_")); return
 	if id=="net_catch": extras.use_catch(extras.data.catch_id); return
+	if id.begins_with("chat_"): seats.greet(id.trim_prefix("chat_")); return
 	if id.begins_with("passing_"): seats.greet(id.trim_prefix("passing_")); return
 	if id.begins_with("table_"): _talk(id.trim_prefix("table_")); return
 	if id.begins_with("gift_") or id=="shift_chair":

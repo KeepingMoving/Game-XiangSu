@@ -144,7 +144,12 @@ func use(id: String,hold: bool) -> void:
 		var who := id.trim_prefix("guest_")
 		var carrying: String = host.item().get("id","")
 		if not Luggage.CLAIM.has(carrying): say("客人看看你的空手，又看看自己的号码牌。"); return
+		if host.item().get("uid","")!="luggage:"+carrying or host.item().get("source","")!=code: return
 		if not line.hand(carrying,who): say("递回来了。包上的字对不上。","knock"); return
+		note("bag_"+carrying,"对上号牌",{"act":"交包"})
+		var owner: String="卧云" if who=="cloud" else "金梳"
+		var tag: String="叶字包" if carrying=="leaf" else "梳字包"
+		line.data[carrying+"_proof"]=trace(host.item().uid,tag,["bag_"+carrying],"交还"+owner,owner)
 		diary.meet("N07" if who=="cloud" else "N05","替它找到了行李",2)
 		host.drop()
 		say("包交还了。还有汤路要照看。","accept")
@@ -154,6 +159,7 @@ func use(id: String,hold: bool) -> void:
 		"seat1","seat2":
 			var idx := int(id.right(1))-1
 			data.shifted[idx] = not data.shifted[idx]
+			note("side"+str(idx),("让开靠近"+("铃" if idx==0 else "帘")+"的红凳") if data.shifted[idx] else "",{"act":"搬凳","own":true})
 			say("吴婶的托盘要一米二宽。" if not data.shifted.has(false) else "一边让出了一点空。","step")
 		"awning":
 			data.shade_asked=true
@@ -162,6 +168,7 @@ func use(id: String,hold: bool) -> void:
 			data.scent_asked=true
 			say("奶酪留在侧门，墙后有脚步声。","bird")
 		"apron":
+			if not data.shifted[1]: note("side1","拉开侧帘",{"act":"拉帘"})
 			data.open=true
 			data.shifted[1]=true
 			say("侧帘被牵开了，那里通风了。","ratchet")
@@ -204,6 +211,7 @@ func _arrivals(dt: float) -> void:
 	guests.cloud.position=guests.cloud.position.move_toward(target,dt*1.58)
 	if _quiet_now and not data.board and not data.done and guests.cloud.position.distance_to(PLANK)<0.01:
 		data.board=true
+		if not data.shifted[0]: note("side0","卧云压板",{"act":"挪影","partner":"N07","reaction":"重压","own":true},"卧云")
 		data.shifted[0]=true
 		_art=1.18
 		say("卧云一翻身，竹筐飞过了头顶。","spring")
@@ -214,6 +222,7 @@ func _arrivals(dt: float) -> void:
 		guests.tooth.position=guests.tooth.position.move_toward(SNACK,dt*2.25)
 		if guests.tooth.position.distance_to(SNACK)<0.01:
 			data.open=true
+			if not data.shifted[1]: note("side1","缺牙牵开帘子",{"act":"引路","partner":"N06","reaction":"气味","own":true},"缺牙")
 			data.shifted[1]=true
 			say("缺牙找到近路，把侧帘拉开了。","ratchet")
 			diary.save()
@@ -312,6 +321,7 @@ func _escort() -> void:
 	_last_pos = at
 	if folk.arrived(4,code) and at.distance_to(END)<0.08 and _tray>=7.9:
 		if line.step(data.width,true):
+			line.data.soup_proof=trace("B022/soup","托盘",["side0","side1"],"走过 %.2f 米宽的通道"%(data.width/1000.0),"吴婶")
 			folk.release(4,code)
 			data.stage = "settled"
 			diary.save()
@@ -364,7 +374,10 @@ func tick(dt: float) -> void:
 	if active or holds("leaf") or holds("comb") or close(SHOP,9) or dt==0: _update(dt if active else 0.0)
 	if active and line.done():
 		var method := "过顶" if data.board else "侧门" if data.open else "搬凳"
-		if done("一碗汤疏通了午班车","行李各归其主，吴婶一滴也没洒。",method,["花样翻新","心里有数"]):
+		var facts: Array=[]
+		for key in ["soup_proof","leaf_proof","comb_proof"]:
+			if line.data.has(key): facts.append(line.data[key])
+		if done("一碗汤疏通了午班车","行李各归其主，吴婶一滴也没洒。",method,facts):
 			if data.open: data.routes["侧门"] = true
 			if data.board: data.routes["过顶"] = true
 			_update(0)

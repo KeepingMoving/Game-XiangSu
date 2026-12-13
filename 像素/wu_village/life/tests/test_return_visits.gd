@@ -83,6 +83,10 @@ func exercise() -> void:
 	await ticks(7)
 	check(soup.catcher.visible and soup.has_node("Tracks") and soup.get_node("Tracks").visible,"Show both physical changes immediately")
 	check(soup.data.done and soup.data.routes.has("过顶") and soup.data.routes.has("侧门"),"Keep both methods")
+	var pages: Dictionary=game.diary.state.world.stories
+	check(game.diary.state.receipts["event/E02"].get("method","")=="影子" and pages.E02.method=="空卷","重演记录新办法，首张保留")
+	check("牵线搭桥" in pages.E08.stamps,"两位伙伴真的吹出布坡")
+	check(pages.E14.proof.size()==3 and "牵线搭桥" in pages.E14.stamps,"压板和引路都给同一碗汤让路")
 	game.free()
 	await ticks(3)
 	await start_life(dir)

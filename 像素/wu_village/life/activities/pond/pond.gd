@@ -16,6 +16,8 @@ var ball := Vector3.ZERO
 var _cast_time := 0.0
 var _carry := 0.0
 var _shot := {}
+var _arc: Dictionary={}
+var _would_miss:=false
 var _water_step := 0.0
 var _direction := Vector3.ZERO
 var _hold := 0.0
@@ -142,6 +144,8 @@ func use(id: String,_hold: bool) -> void:
 func _install(cane: bool) -> void:
 	kitchen.data.pond = true
 	data.tube = true
+	data.start_day=diary.state.day
+	data.stream_id=diary.identity("E01")
 	data.open = false
 	data.leak = 0.68
 	if cane:
@@ -152,6 +156,7 @@ func _install(cane: bool) -> void:
 func restart() -> void:
 	host.ui.dismiss()
 	data.done = false
+	data.mimic=false
 	data.open = false
 	data.leak = 0.68
 	data.tube = false
@@ -160,16 +165,36 @@ func restart() -> void:
 	diary.save()
 
 func _sip(method: String) -> void:
-	if data.done: return
+	var cup:=method=="杯子"
+	if data.done:
+		if cup and holds("water"):
+			host.drop()
+			say("鲸又抿了一口。上次已记过了。","water")
+			diary.save()
+		return
+	var today: int=diary.state.day
+	var uid: String="cup:pond" if cup else dog.data.uid if method=="甘蔗" else "pipe:bamboo"
+	var evidence: Dictionary
+	if cup:
+		evidence=_arc.duplicate(true)
+		if not holds("water") or host.item().uid!=uid: return
+	else:
+		var first: int=data.get("start_day",today)
+		evidence=Trail.start(data.get("stream_id","E01/"+uid),uid,"空心蔗" if method=="甘蔗" else "竹筒",first)
+		Trail.link(evidence,"接到水桶","我",first,{"act":"装管","own":true})
+		Trail.link(evidence,"对准接头","我",today,{"act":"旋正"})
+		Trail.link(evidence,"连流一秒","活水",today,{"reaction":"引水"})
+	if not Trail.seal(evidence,uid,"鲸喝了水",today): return
 	var commit := func():
 		data.done = true
 		data.open = false
 		data.method = method
 		diary.meet("G04","给云鲸喝了水",2)
 		if holds("water"): host.drop()
-	var marks := ["花样翻新"] if method!="杯子" else []
-	if data.mimic and method=="甘蔗": marks.append("心里有数")
-	if not mark("E01","大黄歇业，吸管自己上班","云鲸喝到了一口。大黄嘴里还沾着甜味。",marks,method,commit):
+	var by_dog:=method=="甘蔗"
+	var title: String="大黄歇业，吸管自己上班" if by_dog else "天上掉下一只空杯子" if cup else "二叔把天上的水接通了"
+	var line_text: String="桶边湿了一圈，大黄嘴边还沾着甜味。" if by_dog else "吨吨说，杯盖扣得严，路上连一口都没少。" if cup else "一根竹筒就够了，明天替它留片阴凉。"
+	if not mark("E01",title,line_text,[],method,commit,[evidence],"鲸影"):
 		water = Water.new()
 		return
 	dock.swivel.rotation.y = 0
@@ -227,6 +252,11 @@ func release_item(_throwing: bool) -> void:
 		_shot = kitchen.flight.launch(ball if relay else host.feet+Vector3.UP*1.66,target,2)
 		_shot.relay = relay
 		_shot.water = true
+		if relay:
+			Trail.link(_arc,"朝蓝圈送水","我",diary.state.day,{"act":"二传"})
+		else:
+			_arc=Trail.start(diary.identity("E01"),host.item().uid,"清水杯",diary.state.day)
+			Trail.link(_arc,"带盖抛出","我",diary.state.day,{"act":"抛杯"})
 		state = "pour"
 		host.locked = code
 		_carry = 0.0
@@ -268,6 +298,8 @@ func _keep(keep: bool) -> void:
 	say("鲸把嘴低了下来。" if task else Catalog.FISH[fish]+("   +2 工分" if points>0 else "   这次也记下了。"),"accept")
 
 func _finish() -> void:
+	_arc={}
+	_would_miss=false
 	if state in ["pass","pour"] and host.sites.square.data.cat_home=="kitchen":
 		host.sites.square.data.cat_at = Vector3(-29,0,45.3)
 	host.locked = ""
@@ -285,7 +317,11 @@ func keypress(k: int) -> bool:
 		return true
 	if k==KEY_SPACE and state=="pour":
 		var sq = host.sites.square
-		if sq.data.cat_home=="kitchen" and kitchen.flight.can_relay(_shot,host.item(),sq.cat.position,host.focus.clear_line(sq.cat.position+Vector3.UP*0.75,ball)):
+		if not host.item().get("relayed",false) and sq.data.cat_home=="kitchen" and kitchen.flight.can_relay(_shot,host.item(),sq.cat.position,host.focus.clear_line(sq.cat.position+Vector3.UP*0.75,ball)):
+			_would_miss=not _heads_for_mouth()
+			host.item().relayed=true
+			Trail.link(_arc,"阿柚接杯","阿柚",diary.state.day,{"reaction":"接力","partner":"G01","saved":_would_miss})
+			diary.save()
 			var tip := ball+Vector3.UP*1.38
 			var hit: float = kitchen.barrier(ball,tip)
 			ball = tip if hit<0 else ball.lerp(tip,hit)
@@ -384,11 +420,19 @@ func _drink(dt: float) -> void:
 			_sip("甘蔗" if dog.data.owner=="tube" else "竹筒")
 			break
 
+func _heads_for_mouth() -> bool:
+	var probe:=_shot.duplicate(true)
+	var trial:=Water.new()
+	for i in 420:
+		if not kitchen.flight.step(kitchen.data,probe,0.0).is_empty(): return false
+		if probe.v.y<0 and trial.pour(probe.p,Dock.TOP,true): return true
+	return false
+
 func _pour(dt: float) -> void:
 	_carry += dt
 	while _carry+0.0000001>=Flight.STEP and state=="pour":
 		_carry -= Flight.STEP
-		var a := ball
+		var bounced: bool=_shot.bounce
 		var hit: Dictionary = kitchen.flight.step(kitchen.data,_shot,0.0)
 		ball = _shot.p
 		if not hit.is_empty():
@@ -398,7 +442,12 @@ func _pour(dt: float) -> void:
 		elif _shot.v.y<0 and water.pour(ball,Dock.TOP,true):
 			_sip("杯子")
 			_finish()
-		elif _shot.bounce and a.distance_to(_shot.bump)<0.1: kitchen.view.leaf.laugh()
+		elif _shot.bounce and not bounced:
+			kitchen.view.leaf.laugh()
+			var moved: bool=kitchen.data.get("moved",false)
+			var why: Dictionary={"reaction":"弹力","partner":"G02","own":moved}
+			if moved: why.act="挪叶"
+			Trail.link(_arc,"借荷叶向上","笑禾",diary.state.day,why)
 
 func tick(dt: float) -> void:
 	var was_fishing: bool=dog.data.fish>0

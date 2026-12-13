@@ -81,6 +81,13 @@ func exercise() -> void:
 	await target("guest_feather")
 	await ticks(4)
 	check(notices.has("event/E14") and notices.size()==5,"Five real scenes")
+	for id in ["E02","E03","E04","E08","E14"]:
+		var r: Dictionary=notices["event/"+id]
+		check(not r.get("proof",[]).is_empty() and game.diary.Trail.stamps(r.proof)==r.stamps,"实走五处分别有据 "+id)
+	var soup_log: Array=notices["event/E14"].get("proof",[])
+	check(soup_log.size()==3,"两件包先后分别交接，汤有独立记录")
+	check(not "牵线搭桥" in notices["event/E14"].stamps,"两个物主各拿各的包，不算合作")
+	check(not "土法炼金" in notices["event/E08"].stamps,"只有热风，不给两条反应章")
 	await go(Vector3(76,0,-76.7))
 	await ticks(6)
 	check(game.sites.movie.has_node("BallPoster"),"Ball projection memory")

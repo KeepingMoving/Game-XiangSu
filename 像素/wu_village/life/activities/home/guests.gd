@@ -4,6 +4,7 @@ const Visit = preload("visit.gd")
 const Model = preload("../../scenery/shapes.gd")
 const Ensemble = preload("../../visitors/ensemble.gd")
 const Walkers=preload("strolls.gd")
+const Hellos=preload("hellos.gd")
 const MEETING := Walkers.ROUND
 const LINES := {
 	"G17":["您要打包？包在哪儿，我打轻点。","把菜单画出来","它叼来了同样形状的云。","学它倒着说话","这回端来的茶还冒着气。","纸箱，纸箱。它往旅馆的方向倒着飞。","隔天把昨天漏的那口茶单送来。"],
@@ -30,7 +31,7 @@ func _init(home) -> void:
 	walkers=Walkers.new(host)
 	var s: Dictionary = host.sites
 	guest = {"G01":s.square.cat,"G02":s.delivery.view.leaf.frog,"G04":s.delivery.view.whale,
-		"G05":s.parking.ship,"G06":s.movie.lantern,"G11":s.movie.guest,"G21":s.dragon.bath,
+		"G05":s.parking.ship,"G06":s.movie.lantern,"G11":s.movie.guest,"G13":s.parking.mirror,"G20":s.dragon.dragon,"G21":s.dragon.bath,
 		"G24":s.dragon.blower,"N05":s.soup.guests.feather,"N06":s.soup.guests.tooth,"N07":s.soup.guests.cloud}
 	for id in MEETING:
 		guest[id] = Ensemble.make(home,id,walkers.all[id].p)
@@ -46,19 +47,36 @@ func title(id: String) -> String:
 	if id.begins_with("r"): return host.people.title(int(id.substr(1)))
 	return Visit.NAMES.get(id,"客人")
 
+func lines_for(id: String) -> Array:
+	return LINES[id] if id in LINES else Hellos.NEAR[id]
+
 func greet(id: String) -> void:
-	var line: Array = LINES[id]
+	var line:=lines_for(id)
 	var greeting: String=line[0]
 	var previous: Dictionary=host.diary.state.people.get(id,{})
 	if previous.get("day",host.diary.state.day)<host.diary.state.day: greeting=line[6]+"\n"+greeting
 	var opts: Array=[[line[1],_reply.bind(id,0)],[line[3],_reply.bind(id,1)],["村里哪儿有热闹？",_reply.bind(id,2)],["回头再说",host.ui.dismiss]]
-	host.menu("stopover",title(id),greeting,opts,walkers.description(id)+"    ·    聊过就能邀来坐。")
+	var place: String=walkers.description(id) if id in MEETING else "老槐庄来客"
+	host.menu("stopover",title(id),greeting,opts,place+"    ·    聊过就能邀来坐。")
 
 func _reply(id: String,index: int) -> void:
-	var key: String = "村里哪儿有热闹？" if index==2 else LINES[id][1+index*2]
+	var line:=lines_for(id)
+	var key: String = "村里哪儿有热闹？" if index==2 else line[1+index*2]
 	host.diary.meet(id,key)
 	host.diary.save()
-	host.menu("reply",title(id),LINES[id][mini(5,2+index*2)],[["到我那儿坐坐",host.guide.track.bind("借住屋",site.TABLE)],["回头见",host.ui.dismiss]],"翻翻小院里的留座册。")
+	if id=="G02": host.sites.delivery.view.leaf.laugh()
+	if id=="G13": host.sites.parking.observe()
+	var answer: String=line[mini(5,2+index*2)]
+	if id=="N05" and index<2:
+		var q=host.sites.soup.lineup
+		var rang: bool=q.ring(host.feet,index==1,true)
+		if q.d.done: answer="金梳抬了抬脚。今天收工了。"
+		elif not rang: answer="它还在听上一声。等一秒，再拍一下。"
+		elif index==0 and q.d.crowd: answer="小鸡挤上了汤路。拉长音能叫它们回来。"
+		elif index==0 and q.d.heard==1: answer="金梳转了个圈，等着你接下一拍。"
+		elif index==0 and not q.d.egg_at.is_finite(): answer="它拍了拍空窝。明天还有。"
+		host.diary.save()
+	host.menu("reply",title(id),answer,[["到我那儿坐坐",host.guide.track.bind("借住屋",site.TABLE)],["回头见",host.ui.dismiss]],"翻翻小院里的留座册。")
 
 func stroll(dt: float) -> void:
 	for id in MEETING:
@@ -69,6 +87,18 @@ func stroll(dt: float) -> void:
 		guest[id].rotation.y=w.yaw
 
 func gather_spots() -> void:
+	if host.locked!="" or not host.item().is_empty(): return
+	for id in Hellos.NEAR:
+		if assigned.has(id) or curled.has(id): continue
+		var actor: Node3D=guest[id]
+		if not actor.is_visible_in_tree() or actor.global_position.distance_squared_to(host.feet)>37: continue
+		var p:=actor.global_position+Vector3.UP*0.67
+		if id=="G02": p.y-=0.26
+		if id=="G20": p.y-=0.67
+		if id=="G01": p+=Vector3(-0.23,-0.28,0.29)
+		if id=="G05": p=host.sites.parking.cart.position+Vector3(0.06,1.44,0)
+		if id=="G04": p=host.sites.pond.Dock.VALVE+Vector3.UP*0.58
+		site.spot("chat_"+id,"问问"+title(id),p,0.36,"说说话，也可以陪它站一会儿。",-0.37)
 	for id in MEETING:
 		if not assigned.has(id) and not curled.has(id):
 			site.spot("passing_"+id,"问问"+title(id),guest[id].global_position+Vector3.UP*0.8,0.61,"它就住在庄上。")
@@ -85,9 +115,9 @@ func _reserved(id: String) -> bool:
 		"G01": return s.square.data.cat_home in ["off","busy","quiet"] or s.delivery.state not in ["free"] or s.pond.state in ["pour","pass"]
 		"G02": return s.delivery.state!="free" or host.locked in ["delivery","crater"]
 		"G04": return s.delivery.state!="free" or s.delivery.data.issued!="" or s.pond.state!="free"
-		"G05": return s.parking.data.participated and not s.parking.data.done
+		"G05","G13": return s.parking.data.participated and not s.parking.data.done
 		"G06","G11": return s.movie.data.participated and not s.movie.data.done
-		"G21","G24": return s.dragon.data.participated and not s.dragon.data.done
+		"G20","G21","G24": return s.dragon.data.participated and not s.dragon.data.done
 		"N05","N06","N07": return s.soup.data.started and not s.soup.data.done
 	return false
 
@@ -137,6 +167,7 @@ func _sit(id: String,p: Vector3,i: int) -> bool:
 	actor.global_position = at+Vector3.UP*(0.02+0.033*sin(elapsed*(4 if t>=1 else 12)))
 	actor.global_rotation = Vector3(0,[PI/2,0,-PI/2][i] if not id in site.landings else 0.08,0)
 	if id=="G05": actor.scale=Vector3.ONE*0.65
+	elif id=="G20": actor.scale=Vector3.ONE*0.48
 	elif id=="G01": actor.scale=Vector3(0.82,0.61 if id in site.landings else 0.82,0.82)
 	return t>=1.0
 

@@ -16,6 +16,9 @@ var art: Node3D
 var wind := []
 var _target := Vector3.ZERO
 var _breath := 0.0
+var _towel: Node3D
+var _water_ring: Node3D
+var _thank_you:=0.0
 
 func initial() -> Dictionary:
 	return {"water":0.91,"p":HANG,"clipped":false,"place":0,"air":false,"bath":false,"rain":false}
@@ -41,6 +44,10 @@ func build() -> void:
 	bath = Ensemble.make(self,"G21",Vector3(-17.77,0,26.83))
 	Model.dish(self,Vector3(-17.77,0.18,26.83),0.72,0.61,0.36,"895934")
 	Model.dish(self,Vector3(-17.77,0.37,26.83),0.68,0.68,0.04,"569aa0")
+	_towel=Model.blocks(self,Vector3.ZERO,"FoldedTowel",[
+		[0,0,0,57,8,34,"f2ede0"],[-23,1,0,4,8,34,"bc4138"],[21,1,0,4,8,34,"bc4138"],
+		[0,6,3,52,6,26,"fff8c9"],[-19,8,3,4,5,26,"578684"]])
+	_water_ring=Model.hoop(self,Vector3(-17.77,0.41,26.83),0.48,0.035,"b3eee2",0.31)
 	strip = Model.cube(self,TO_SLOPE,Vector3(1.4,0.12,3.7),"ca9047")
 	strip.rotation.x = 0.5
 	strip.name = "Slope"
@@ -65,15 +72,19 @@ func use(id: String,_hold: bool) -> void:
 	match id:
 		"drying":
 			data.clipped = not data.clipped
+			note("clip","松开竹夹" if data.clipped else "",{"act":"松夹"})
 			say("松开了。给纸龙挑个落脚点。" if data.clipped else "夹上了，湿度还留着。","ratchet")
 		"crease":
 			data.place = (data.place+1)%3
+			note("place",["","移到窗边","摆到布坡"][data.place],{"act":"排布"})
 			say(["留在绳头。","纸龙往窗边探头。","横批往布坡滑。"][data.place],"paper")
 		"sniff":
 			data.air = not data.air
 			say("纸龙在风里甩起了尾巴。" if data.air else "火山兽憋住了。","spring")
 		"basin":
 			data.bath = not data.bath
+			note("slow","盆水拖慢喷嚏" if data.bath else "",{"act":"推盆","reaction":"水","own":true,"partner":"G21"},"麻薯")
+			if data.bath: note("place","")
 			if data.bath: data.place = 2
 			say("喷嚏变慢了，把帘子吹成布坡。" if data.bath else "水盆搬远了。","water")
 	touch()
@@ -95,7 +106,12 @@ func tick(dt: float) -> void:
 	var slack: bool = data.bath and data.place==2
 	var resting := false
 	if active:
-		if blowing: data.water = maxf(0.025,data.water-dt*(0.28 if slack else 0.43))
+		if blowing:
+			var prior: float=data.water
+			data.water=maxf(0.025,data.water-dt*(0.28 if slack else 0.43))
+			if prior>0.2 and data.water<=0.2:
+				note("wind","热风吹干",{"act":"引风","reaction":"风","partner":"G24"},"小熨斗")
+				data.slow_dry=slack
 		if data.clipped:
 			if data.place==1: _target = WINDOW
 			elif slack: _target = TO_SLOPE+Vector3.UP*0.27
@@ -104,9 +120,19 @@ func tick(dt: float) -> void:
 		data.p = data.p.move_toward(_target,1.92*dt)
 		resting = (data.place==1 or slack) and data.clipped and data.p.distance_to(_target)<0.05
 		if timer.feed(Gate.paper(data.water,resting,before.distance_to(data.p)/maxf(dt,0.00001)),dt):
-			if done("横批干了，字还在游","吴奶奶说，窗花的尾巴刚才明明朝左。","布坡" if slack else "窗花",["花样翻新","土法炼金"]):
-				diary.meet("G21","被迟到的喷嚏吓一跳")
+			var method: String="布坡" if slack else "窗花"
+			var keys: Array=["clip","place","wind"]
+			if slack and data.get("slow_dry",false): keys.append("slow")
+			var arc:=trace("B056/dragon","湿横批",keys,"落稳在"+method,"纸龙")
+			if done("横批干了，字还在游","吴奶奶说，窗花的尾巴刚才明明朝左。",method,[arc]):
+				diary.meet("G20","帮半两找到落脚处")
 				diary.meet("G24","朝湿布吹过一口气")
+				if slack: diary.meet("G21","推盆接住慢喷嚏")
+				else:
+					_thank_you=2.48
+					data.towel=true
+					diary.meet("G21","递来叠好的擦手巾")
+					_breath=0.0
 				diary.save()
 	dragon.position = data.p
 	dragon.rotation.y = -PI*0.5 if data.place==1 and data.p.distance_to(WINDOW)<0.12 else 0
@@ -116,7 +142,16 @@ func tick(dt: float) -> void:
 	art.rotation.x = 0.08*sin(now*3.31)
 	strip.visible = slack or data.routes.has("布坡")
 	for i in clips.size(): clips[i].rotation.z = 0.56 if data.clipped else 0
-	bath.position.y = 0.27 if data.bath else 0.04
+	if _thank_you>=1.28 and _thank_you-dt<1.28:
+		say("麻薯递来擦手巾。它问，晚、饭、留、座？","paper")
+	_thank_you=maxf(0,_thank_you-dt)
+	_towel.visible=data.get("towel",false) and data.done
+	_water_ring.visible=_thank_you>0
+	var arc:=sin(PI*(1-_thank_you/2.48))
+	_water_ring.scale=Vector3.ONE*(0.82+arc*0.56)
+	bath.position.y = (0.27 if data.bath else 0.04)+0.22*arc
+	_towel.position=bath.position+Vector3(0.22,0.57+0.16*arc,0.62+0.15*arc)
+	_towel.rotation.x=-0.24-0.09*arc
 	blower.scale.y = 1+0.055*sin(now*5) if blowing else 1
 	for i in wind.size():
 		var piece: Node3D = wind[i]

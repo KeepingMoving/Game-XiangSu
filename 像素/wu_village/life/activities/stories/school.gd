@@ -66,6 +66,7 @@ func use(id: String,_hold: bool) -> void:
 	var i := int(id.right(1))
 	data.angles[i] = (data.angles[i]+1)%(3 if i==2 else 2)
 	data.alt = data.angles[2]==2
+	note(id,"第%d把伞接影"%(i+1) if data.angles[i]>0 else "",{"act":"转伞","own":true})
 	touch()
 	say("最右边那把伞转向早摊了。" if data.alt else "看地上，影子只走相连的路。","ratchet")
 
@@ -108,7 +109,9 @@ func tick(dt: float) -> void:
 	if data.at.distance_to(dest)<0.02:
 		data.safe = to
 		if to==4 and max_step==4 and data.at.distance_to(points[4])<=0.17:
-			done("影子替人签到，面替人凉","九个人的名字，笔迹居然全一样。","早摊" if data.alt else "课桌",["心里有数"])
+			var seat: String="早摊" if data.alt else "课桌"
+			var proof:=trace("B010/pupil","影子",["umbrella0","umbrella1","umbrella2"],"走到"+seat,"影子")
+			done("影子替人签到，面替人凉","九个人的名字，笔迹居然全一样。",seat,[proof])
 		elif to<4 and data.participated: pupil.rotation.y = -PI/2+0.31*sin(now*5.1)
 
 func reopen() -> void:

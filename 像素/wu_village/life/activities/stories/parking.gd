@@ -65,17 +65,21 @@ func use(id: String,_hold: bool) -> void:
 				say("阿柚在接东西，等它先忙完。","cat")
 				return
 			data.quiet = not data.quiet
+			note("nest","铺好窝垫" if data.quiet else "",{"act":"安窝","own":true})
 			sq.cat_home = "quiet" if data.quiet else "nest"
 			sq.cat_at = BED
 			say("箱子铺好了，别惊动它。" if data.quiet else "窝垫收好了。","cat")
 		"roll":
 			data.tilt = not data.tilt
+			note("shadow","转钢卷借阴凉" if data.tilt else "",{"act":"借影","reaction":"阴影"})
 			say("空卷投出一圈影子。" if data.tilt else "影子又挪走了。","ratchet")
 		_:
 			if not data.chalk and not diary.state.owned.has("T05"):
 				say("借一借门前的粉笔车。")
 				return
 			data.slot = "" if id==data.slot else id
+			var label: String={"wall":"墙面","ground":"地面","coilspot":"空卷"}.get(data.slot,"")
+			note("slot",label+"画圈" if label!="" else "",{"act":"画圈","own":true})
 			say("咔嚓让你往后站站。","paper")
 	touch()
 
@@ -122,7 +126,10 @@ func tick(dt: float) -> void:
 	var parked: bool = data.slot!="" and Gate.parking(ship.position,dest,was.distance_to(ship.position)/maxf(dt,0.0001),BED,quiet)
 	if timer.feed(parked,dt):
 		var method := "墙面" if data.slot=="wall" else ("空卷" if data.slot=="coilspot" else "影子" if shade.visible else "地面")
-		if done("本村民宿按圈算房","阿柚睡得很稳。飞碟在"+method+"上倒了个库。",method,["花样翻新","心里有数"]):
+		var keys:=["slot"]
+		if method=="影子" and data.tilt: keys.append("shadow")
+		var proof: Array=[trace("G05","飞碟",keys,method+"停稳","刹不住"),trace("G01","阿柚",["nest"],"安静趴满两秒","阿柚")]
+		if done("本村民宿按圈算房","阿柚睡得很稳。飞碟在"+method+"上倒了个库。",method,proof):
 			sq.data.cat_home = "nest"
 			diary.meet("G05","教飞碟找着车位",2)
 			diary.meet("G01","一起住过会飞的民宿",2)

@@ -159,6 +159,11 @@ func use(id: String,hold: bool) -> void:
 func _carrying() -> bool:
 	return data.at=="hand" and relay.original(data,host.item())
 
+func _new_hand() -> void:
+	if data.get("hand_id","")!="": return
+	data.hand_id=diary.identity("E15")
+	data.first_day=diary.state.day
+
 func _pick(hold: bool) -> void:
 	if data.done or not host.item().is_empty() or data.at not in ["net","rack"]: return
 	if data.cloth and not data.cool:
@@ -169,12 +174,16 @@ func _pick(hold: bool) -> void:
 	if not relay.pick(data,host.item()):
 		host.drop()
 		return
+	_new_hand()
 	host.gesture("hold",0.39)
 	cat_here(data.safe)
 	say("热乎着！拿到井边，对湿巾长按 E。" if not data.cool else "已经凉了。背着走，或试试藤梯、荷叶和绞盘。","cat" if not data.cool else "accept")
 
-func _cool() -> void:
+func _cool(source:="包上湿巾") -> void:
 	if data.cool: return
+	_new_hand()
+	data.cold_reason=source
+	data.cold_day=diary.state.day
 	data.cloth=false
 	relay.cool(data)
 	if _carrying():
@@ -224,7 +233,7 @@ func arrive(i: int,method: String,p: Vector3,when: float,rescued:=false) -> void
 	var completed: bool=relay.receive(next,host.item(),i,method)
 	next.transit=""
 	next.saved=next.saved or rescued
-	next.chain.append({"uid":data.uid,"method":method,"day":diary.state.day,"from":data.safe,"to":i,"cool":data.cool})
+	next.chain.append({"uid":data.uid,"method":method,"day":diary.state.day,"from":data.safe,"to":i,"cool":data.cool,"rescued":rescued})
 	rig.release()
 	if not completed:
 		data.merge(next,true)
@@ -236,10 +245,21 @@ func arrive(i: int,method: String,p: Vector3,when: float,rescued:=false) -> void
 	for step in next.route:
 		if METHOD[step] not in choices: choices.append(METHOD[step])
 	var how := "、".join(choices)
-	var stamps := []
-	if choices.size()>=2: stamps.append("花样翻新")
-	if next.saved: stamps.append("反悔大师")
-	if "vine" in next.route and "leaf" in next.route: stamps.append("土法炼金")
+	var first_day: int=data.get("first_day",next.chain[0].day)
+	var proof:=Trail.start(data.get("hand_id","E15/"+data.uid),data.uid,"坑底原件",first_day)
+	var cool_logged:=false
+	for stage in next.chain:
+		if stage.uid!=data.uid: return
+		if stage.cool and not cool_logged:
+			Trail.link(proof,data.get("cold_reason","绿温标亮起"),"我",maxi(first_day,data.get("cold_day",stage.day)))
+			cool_logged=true
+		var moved: String=METHOD[stage.method]
+		var useful: Dictionary={"act":moved,"saved":stage.get("rescued",false)}
+		if stage.method in ["vine","leaf"]: useful.reaction=stage.method
+		var dest: String="第 %d 层"%stage.to if stage.to<3 else ("坑沿" if stage.cool else "散热架")
+		if useful.saved: Trail.link(proof,"阿柚救回","阿柚",stage.day,{"saved":true,"partner":"G01"})
+		Trail.link(proof,moved+"到"+dest,"我",stage.day,useful)
+	if not Trail.seal(proof,data.uid,"检修入筐",diary.state.day): return
 	var first: bool = not diary.state.receipts.has("event/E15")
 	var commit := func():
 		data.merge(next,true)
@@ -248,13 +268,17 @@ func arrive(i: int,method: String,p: Vector3,when: float,rescued:=false) -> void
 		data.vent=true
 		if first: diary.state.owned["猫爪铲"]=1
 		host.drop()
-	if mark("E15","吴大爷问，几成熟的电池","靠"+how+"送回原件。检修筐说，晾凉了才好收。",stamps,how,commit):
+	if mark("E15","吴大爷问，几成熟的电池","靠"+how+"送回原件。检修筐说，晾凉了才好收。",[],how,commit,[proof],"通风口"):
 		if first: say("检修收好了！猫爪铲放进了口袋。    +%d 工分"%diary.state.receipts["event/E15"].gain,"",5.0)
 		_free_cat()
 
 func _again() -> void:
 	data.merge(relay.initial(data.uid),true)
 	data.saved=false
+	data.hand_id=""
+	data.erase("first_day")
+	data.erase("cold_reason")
+	data.erase("cold_day")
 	data.chain=[]
 	data.cloth=false
 	data.attempts+=1
@@ -268,7 +292,7 @@ func _flow(i: int) -> void:
 	host.gesture("water",0.45)
 	if data.water[i] and data.open[i]:
 		data.wet[i]=true
-		if i==0: _cool()
+		if i==0: _cool("引水降温")
 		say("水到了，五个芽节正顺着竹架长上去。","water")
 	else: say("水斗还空着，先来一勺。" if not data.water[i] else "转动工字木条，接通水沟。","ratchet")
 

@@ -284,6 +284,14 @@ func exercise() -> void:
 	var d=game.diary.state
 	for key in game.sites.home.Catalog.EVENTS:
 		check("event/"+key in d.receipts,"完成八场 "+key)
+		var first: Dictionary=d.receipts.get("event/"+key,{})
+		var proof: Array=first.get("proof",[])
+		check(not proof.is_empty(),"能按原件回看首通 "+key)
+		check(game.diary.Trail.stamps(proof)==first.get("stamps",[]),"收据与过程完全一致 "+key)
+		for record in proof:
+			check(game.diary.Trail.valid(record),"完成的一手能追溯 "+key)
+			if key=="E15": check(record.uid==game.sites.crater.data.uid,"固定原件")
+		if key=="E14": check(proof.size()==3,"端汤、叶包、梳包三项证据")
 	check(d.receipts.size()==13 and d.world.visits.keeps.size()==4 and d.history.size()==5,"一杯茶，八场，四桌，五天")
 	check(d.total>=69 and d.total<=113,"全凭操作，没有保底")
 	game.free()

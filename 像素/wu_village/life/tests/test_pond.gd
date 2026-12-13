@@ -64,6 +64,8 @@ func exercise() -> void:
 	check(not p.data.done,"Resets flow clock")
 	await ticks(24)
 	check(game.diary.state.receipts.has("event/E01") and p.water.sipped,"Full second")
+	var paid: Dictionary=game.diary.state.receipts.get("event/E01",{})
+	check(paid.get("method","")=="竹筒" and paid.get("proof",[]).size()==1,"水流的证据")
 	var total: int = game.diary.state.total
 	game.free()
 	await ticks(3)
@@ -97,5 +99,8 @@ func exercise() -> void:
 	mouse(at,false)
 	await ticks(110)
 	check(p.data.method=="杯子" and p.data.done and game.diary.state.total==total,"Second way, one receipt")
+	var record: Dictionary=game.diary.state.world.stories["E01"]
+	check(record.get("proof",[]).size()==1 and record.method=="杯子" and record.proof[0].uid=="cup:pond","二传杯子的收据信息")
+	check(game.diary.state.receipts["event/E01"]==paid,"首张收据永远不被重演覆盖")
 	game.free()
 	finished = true

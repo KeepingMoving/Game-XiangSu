@@ -94,7 +94,7 @@ func recipe(id: String) -> void:
 		if not visit.seen(tag): missing.append(tag)
 	var label: String = "想请  "+names(Visit.EXPECT[id])+"  ·  借"+Prep.NAMES[n]+"\n"+Prep.CLUES[n]
 	if not missing.is_empty():
-		label+="\n"+["掀起钢卷里的帘子。","去晾晒院借风。","在老水塔放一场球赛。","让笑禾把汤圆弹上桌。","去吴大爷家、广场西边和屋边认认客人。","替午班车的客人把行李分好。"][n]
+		label+="\n"+["掀起钢卷里的帘子。","去晒衣院找麻薯和小熨斗。","在老水塔放一场球赛。","让笑禾把汤圆弹上桌。","去吴大爷家、广场西边和屋边认认客人。","替午班车的客人把行李分好。"][n]
 	host.menu("recipe",Catalog.PARTIES[id],label,[["借这套器具",site.borrow.bind(Visit.FREE[n])],["去留座",invite]],"可以用手边的东西做出别的摆法。",recipes)
 
 func rotate() -> void:
