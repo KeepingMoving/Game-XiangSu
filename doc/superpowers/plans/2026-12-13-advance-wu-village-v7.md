@@ -76,6 +76,9 @@
 
 ### Task 10: 成品与交接
 
+- [ ] 随验收补全原村 56 户。tests/test_thresholds.gd 对每户用前进和右拖完成进出，核实闭合侧墙、读档和院顶。Blender 脚本沿用原生成器，单独提供生活入口的开门模型与配套碰撞表，保留旧玩法。
+- [ ] 按第 86 页在设置接入 InputMap 改键。测试提示、冲突、失焦、还原与再进。
+
 - [ ] tests/test_life_loop.gd 走正常入口的 P1 五日和八场结果，补自动检查，运行 tools/check_project.ps1、tools/test_morning.ps1、tools/check_repository.ps1、openspec validate --all --strict。
 - [ ] 从 Windows 导出包用真实输入走起始、完成、离开、重新进入与再次游玩。交付可玩 EXE、压缩包、实机截图、可编辑资产与记录。复查性能、六维差距、工作区和分支。
 - [ ] 更新受影响分册、CHANGELOG 与交接，按路径提交到原主题分支并核对远端和 CI。保留六人盲测、美术手感与非 P1 内容的状态。
