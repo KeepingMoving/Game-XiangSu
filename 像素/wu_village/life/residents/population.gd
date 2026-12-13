@@ -88,8 +88,8 @@ func assign(n: int,owner: String,dest: Vector3,task: String,act: String) -> bool
 	var r: Dictionary = all[n]
 	if r.owner!="" and r.owner!=owner: return false
 	if r.owner==owner and r.goal.is_equal_approx(dest): return true
-	var goal := dest if paths.walkable(dest) else paths.near(dest)
-	if not goal.is_finite(): return false
+	var goal := dest
+	if not goal.is_finite() or not paths.walkable(goal): return false
 	for other in all.values():
 		if other.id==n or other.goal.distance_to(goal)>1.1: continue
 		if other.owner!="": return false
@@ -231,7 +231,7 @@ func _walk(r: Dictionary,dt: float) -> void:
 		var target: Vector3 = r.path[r.index]
 		var point: Vector3 = r.p.move_toward(target,length)
 		var blocker := _busy(point,r.id)
-		if _traveller.distance_squared_to(point)<0.82 and r.goal.distance_squared_to(_traveller)>1.4:
+		if _traveller.distance_squared_to(point)<minf(0.84,r.p.distance_squared_to(_traveller)):
 			blocker = _traveller
 		if blocker.is_finite():
 			r.blocked += dt

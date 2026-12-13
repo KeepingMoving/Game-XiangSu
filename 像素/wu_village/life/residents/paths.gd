@@ -74,7 +74,7 @@ func route(from: Vector3, to: Vector3, avoid:=Vector3.INF) -> PackedVector3Array
 	var b := cell_of(to)
 	var key := Vector4i(a.x,a.y,b.x,b.y)
 	if not available(a) or not available(b): return PackedVector3Array()
-	if avoid==Vector3.INF and _cache.has(key): return _cache[key]
+	if avoid==Vector3.INF and _cache.has(key): return _cache[key].duplicate()
 	var obstacle := cell_of(avoid) if avoid.is_finite() else a
 	var mark := obstacle!=a and obstacle!=b and available(obstacle)
 	if mark: grid.set_point_solid(obstacle)
@@ -85,5 +85,5 @@ func route(from: Vector3, to: Vector3, avoid:=Vector3.INF) -> PackedVector3Array
 		result.append(Vector3(cell.x,0,cell.y))
 	if not avoid.is_finite():
 		if _cache.size()>=700: _cache.clear()
-		_cache[key] = result
+		_cache[key] = result.duplicate()
 	return result

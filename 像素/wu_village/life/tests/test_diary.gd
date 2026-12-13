@@ -94,6 +94,16 @@ func exercise() -> void:
 	check(rescue.load_slot(0)==ERR_FILE_UNRECOGNIZED and rescue.save()!=OK,"Never clobber newer data")
 	var isolated = Diary.new(path)
 	check(isolated.load_slot(1)==OK and isolated.state.total==0,"Isolated slot")
+	var blocked := path+"/day1.sav.new"
+	check(DirAccess.make_dir_absolute(ProjectSettings.globalize_path(blocked))==OK,"Block temporary write")
+	check(not isolated.advance(2160.0) and isolated.state.day==1 and isolated.state.history.is_empty(),"No half archive")
+	check(isolated.settle("tea","welcome")==0 and isolated.state.balance==0 and isolated.last_error!=OK,"Disk error after startup")
+	isolated.state.world["dish"] = {"owner":"hand"}
+	var holder: Dictionary = isolated.state.world.dish
+	var mutate := func():
+		holder.owner = "bowl"
+		isolated.news("dish","想进碗","未存盘",10)
+	check(isolated.confirm("event","E13",[],mutate)==-1 and holder.owner=="hand" and isolated.state.news.is_empty(),"Rollback owner and news on failure")
 	var denied = Diary.new(path+"/day0.sav/impossible")
 	check(denied.settle("tea","welcome")==0 and denied.state.total==0 and not denied.state.receipts.has("tea/welcome"),"Unwritable cannot award")
 	finished = true

@@ -79,6 +79,7 @@ func time_text() -> String:
 func advance(seconds: float) -> bool:
 	if not is_finite(seconds) or seconds<=0 or seconds>DAY*30: return false
 	var crossed: bool = state.elapsed+seconds>=(phase()+1)*SEGMENT
+	var before := state.duplicate(true) if crossed else {}
 	state.elapsed += seconds
 	while state.elapsed>=DAY:
 		state.elapsed -= DAY
@@ -87,11 +88,13 @@ func advance(seconds: float) -> bool:
 		if state.history.size()>7: state.history.pop_back()
 		state.news = []
 		state.day += 1
-	if crossed: save()
+	if crossed and save()!=OK:
+		_restore(state,before)
+		return false
 	return crossed
 
-func jump() -> void:
-	advance((phase()+1)*SEGMENT-state.elapsed)
+func jump() -> bool:
+	return advance((phase()+1)*SEGMENT-state.elapsed)
 
 func level() -> int:
 	var result := 0
@@ -105,8 +108,32 @@ func count_today(kind: String) -> int:
 		if r.day==state.day and r.kind==kind: n += 1
 	return n
 
+# 保持模块握着的字典引用有效。仅在磁盘失败时走此路径。
+func _restore(live: Dictionary,before: Dictionary) -> void:
+	for k in live.keys():
+		if not before.has(k): live.erase(k)
+	for k in before:
+		if live.get(k) is Dictionary and before[k] is Dictionary:
+			_restore(live[k],before[k])
+		elif live.get(k) is Array and before[k] is Array:
+			live[k].assign(before[k])
+		else: live[k] = before[k]
+
+## 返回 -1 时本次变化与收据均未提交，0 为重演或已到上限。
+func confirm(kind: String,key: String,stamps: Array,change: Callable) -> int:
+	var before := state.duplicate(true)
+	change.call()
+	var gain := _record(kind,key,stamps)
+	if save()==OK: return gain
+	_restore(state,before)
+	return -1
+
 func settle(kind: String,key: String,stamps: Array=[],contributed:=true) -> int:
-	if not contributed or key.is_empty(): return 0
+	if not contributed: return 0
+	return maxi(0,confirm(kind,key,stamps,func(): pass))
+
+func _record(kind: String,key: String,stamps: Array) -> int:
+	if key.is_empty(): return 0
 	var ref := kind+"/"+key
 	var gain := 0
 	var extra := 0
@@ -131,11 +158,7 @@ func settle(kind: String,key: String,stamps: Array=[],contributed:=true) -> int:
 	state.receipts[ref] = {"day":state.day,"kind":kind,"key":key,"gain":gain,"stamps":unique}
 	state.balance += gain
 	state.total += gain
-	if save()==OK: return gain
-	state.balance -= gain
-	state.total -= gain
-	state.receipts.erase(ref)
-	return 0
+	return gain
 
 func buy(code: String) -> bool:
 	if not Catalog.GOODS.has(code) or state.owned.has(code): return false
