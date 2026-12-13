@@ -11,6 +11,8 @@ var _dirty := true
 var _near := {}
 var _traveller := Vector3.INF
 var _ordered: Array = []
+const Lodgings = preload("lodgings.gd")
+var lodgings: Lodgings
 
 func setup(book,network: Paths) -> void:
 	diary = book
@@ -33,6 +35,10 @@ func setup(book,network: Paths) -> void:
 		_face(r)
 	_dirty = true
 
+func connect_houses(rooms: Dictionary) -> void:
+	lodgings = Lodgings.new(paths,rooms)
+	for r in all.values(): r.get_or_add("homeward",false)
+
 func _stay(n: int,turn: int) -> float:
 	if n==1 and turn==0 and diary.phase()==0: return 110.0
 	if n==8 and turn==0: return 9.0
@@ -47,6 +53,7 @@ func title(n: int) -> String:
 func location(n: int) -> String:
 	var r: Dictionary = all[n]
 	if r.owner!="": return r.task
+	if r.get("homeward",false): return ("收工回" if not r.path.is_empty() else "在")+paths.place(r.site)+" · "+r.task
 	return ("去" if r.index<r.path.size() else "")+paths.place(r.site)+" · "+r.task
 
 func _reserved(n: int) -> Array:
@@ -61,6 +68,8 @@ func _face(r: Dictionary) -> void:
 		r.yaw = PI
 	elif r.site==102:
 		r.yaw = -2.2
+	elif r.site in Roster.WORK_FACE:
+		_turn_to(r,Roster.WORK_FACE[r.site])
 	elif r.site<=56:
 		var d: Dictionary = paths.address[r.site]
 		var toward := Vector3(d.entry_x,0,d.entry_z)
@@ -114,14 +123,32 @@ func release(n: int,owner: String) -> void:
 	r.stay = 0.0
 
 func _send(r: Dictionary,goal: Vector3,obstruction:=Vector3.INF) -> bool:
-	var route := paths.route(r.p,goal,obstruction)
+	var lead := PackedVector3Array()
+	if lodgings: lead = lodgings.exit_path(r.id,r.p)
+	var route := paths.route(lead[-1] if not lead.is_empty() else r.p,goal,obstruction)
 	if route.is_empty(): return false
+	if not lead.is_empty():
+		lead.append_array(route.slice(1))
+		route = lead
+	r.homeward = false
 	r.goal = goal
 	if route[-1].distance_to(goal)>0.01: route.append(goal)
 	r.path = route
 	r.index = 0 if route[0].distance_to(r.p)>0.03 else 1
 	r.blocked = 0.0
 	return true
+
+func _head_home(r: Dictionary) -> void:
+	var n: int = r.id
+	if not _send(r,lodgings.outside(n)): return
+	r.path = lodgings.join_path(r.path,n)
+	r.goal = r.path[-1]
+	r.homeward = true
+	r.site = Lodgings.HOME[n]
+	r.task = Lodgings.SHUT[n]+"，歇脚"
+	r.duty = "rest"
+	r.say = ""
+	r.job = diary.state.day*3+2
 
 func _job(r: Dictionary) -> void:
 	var epoch: int = diary.state.day*3+diary.phase()
@@ -145,6 +172,8 @@ func _job(r: Dictionary) -> void:
 			"fish","play","repair": work = "repair"; extra = "收拾工具"
 			"read","sit","rest": work = "tea"; extra = "捧杯子歇口气"
 			_: work = "sweep"; extra = "扫落叶"
+	if r.id==8 and job[0]==11 and work=="repair" and extra=="替大伙修三轮":
+		center = Vector3(72,0,-34)
 	var goal := paths.near(center,_reserved(r.id))
 	if not goal.is_finite() or not _send(r,goal):
 		r.stay = 3.0
@@ -184,8 +213,9 @@ func _detour(r: Dictionary,blocker: Vector3) -> void:
 				if not paths.available(c) or person.distance_squared_to(Vector3(c.x,0,c.y))>=1.32: continue
 				paths.grid.set_point_solid(c)
 				changed.append(c)
-	var dest: Vector3 = r.goal
-	if not paths.walkable(dest):
+	var returning: bool = r.get("homeward",false) and lodgings!=null
+	var dest: Vector3 = lodgings.outside(r.id) if returning else r.goal
+	if not paths.walkable(dest) and not returning:
 		dest = paths.near(dest,_reserved(r.id)) if r.owner=="" else Vector3.INF
 	var best := INF
 	var step := Vector3.INF
@@ -218,9 +248,9 @@ func _detour(r: Dictionary,blocker: Vector3) -> void:
 	r.blocked = 0.0
 	if result.is_empty(): return
 	if result[-1].distance_to(dest)>0.01: result.append(dest)
-	r.path = result
+	r.path = lodgings.join_path(result,r.id) if returning else result
 	r.index = 0
-	r.goal = dest
+	r.goal = r.path[-1]
 
 func _walk(r: Dictionary,dt: float) -> void:
 	var speed := 1.22+float(r.id*7%9)*0.096 if r.owner.is_empty() else 2.35
@@ -236,8 +266,12 @@ func _walk(r: Dictionary,dt: float) -> void:
 		if blocker.is_finite():
 			r.blocked += dt
 			if r.blocked>=0.45+0.084*(r.id%6):
-				_detour(r,blocker)
+				if lodgings and (not paths.walkable(r.p) or (r.homeward and r.p.distance_to(lodgings.outside(r.id))<0.77)):
+					r.say = "借过，让我进个门。" if r.homeward else "借过，我要出门啦。"
+				else:
+					_detour(r,blocker)
 			break
+		if r.blocked>0.0: r.say = ""
 		r.blocked = 0.0
 		length -= r.p.distance_to(point)
 		_turn_to(r,point)
@@ -255,14 +289,14 @@ func _walk(r: Dictionary,dt: float) -> void:
 		if r.owner=="": _face(r)
 
 func _greet(r: Dictionary) -> void:
-	if r.owner!="" or r.pause>0 or r.duty=="read" or (r.id==1 and r.turn==0): return
+	if r.get("homeward",false) or r.owner!="" or r.pause>0 or r.duty=="read" or (r.id==1 and r.turn==0): return
 	if r.again<=0 and _traveller.distance_squared_to(r.p)<5.75:
 		react(r.id,["早啊，吃过没？","晌午好！","天黑慢点走。"][diary.phase()],1.8,"wave",_traveller)
 		return
 	if r.social>0: return
 	for id in _near[r.id]:
 		var b: Dictionary = all[id]
-		if b.pause>0 or b.owner!="" or b.social>0 or b.duty=="read" or b.p.distance_squared_to(r.p)>6.25: continue
+		if b.get("homeward",false) or b.pause>0 or b.owner!="" or b.social>0 or b.duty=="read" or b.p.distance_squared_to(r.p)>6.25: continue
 		react(id,"我去"+b.task+"。",3.8,"talk",r.p)
 		react(r.id,"回头见，给你留碗茶！",4.2,"talk",b.p)
 		break
@@ -291,6 +325,17 @@ func step(delta: float,traveller: Vector3) -> void:
 					r.act = r.duty
 					if r.owner=="": _face(r)
 				continue
+			if lodgings and r.owner=="":
+				var night: bool = diary.state.elapsed>=lodgings.bedtime(n,diary.state.day)
+				if night and not r.homeward: _head_home(r)
+				if r.homeward:
+					if not night:
+						_job(r)
+					elif r.index<r.path.size(): _walk(r,dt)
+					else:
+						r.act = "rest"
+						r.speed = 0.0
+					continue
 			if n==chosen or dt>=0.099: _greet(r)
 			if r.pause>0: continue
 			if r.index<r.path.size(): _walk(r,dt)

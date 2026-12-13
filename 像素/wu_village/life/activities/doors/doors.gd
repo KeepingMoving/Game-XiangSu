@@ -50,6 +50,7 @@ func build() -> void:
 			continue
 		boxes[key].free()
 		_make(n,r,Plans.INSIDE[r.id])
+	if rooms.size()==56: host.people.connect_houses(rooms)
 	tick(0.0)
 
 func _cell(p: Vector3) -> Vector2i:

@@ -99,7 +99,6 @@ func friends() -> void:
 	var points := []
 	for n in host.people.all:
 		var name: String = Roster.TALK[n][0]
-		var where: String = host.people.location(n)
 		var at: Vector3 = host.people.all[n].p
 		opts.append([name+"   "+str(roundi(host.feet.distance_to(at)))+" 米",friend_card.bind(n)])
 		points.append([name,at])
@@ -109,9 +108,22 @@ func friend_card(n: int) -> void:
 	var row: Array = Roster.TALK[n]
 	var mem: Dictionary = diary.state.people.get("r%02d"%n,{})
 	var intro: String = row[2]+"  "+row[3]
+	var home: int = host.people.Lodgings.HOME[n]
 	var text: String = intro+"\n\n眼下   "+host.people.location(n)+"\n"
+	text += "歇脚   "+host.paths.address[home].name+"\n"
 	text += "上次   "+str(mem.last) if mem else "还没正式说过话。"
-	host.menu("friend",row[0]+"   /   "+row[1],text,[["标在路上",track.bind(row[0],host.people.all[n].p,n)]],"人在走，路标也会跟着走",friends)
+	host.menu("friend",row[0]+"   /   "+row[1],text,[["跟着这位乡亲",track.bind(row[0],host.people.all[n].p,n)],["看看一天的安排",routine.bind(n)]],"人在走，路标也会跟着走",friends)
+
+func routine(n: int) -> void:
+	var lines := []
+	var jobs: Array = Roster.JOBS[n]
+	for i in 3:
+		var j: Array = jobs[2*i]
+		var k: Array = jobs[2*i+1]
+		lines.append(["晨","午","暮"][i]+"   "+host.paths.place(j[0])+"，"+j[2]+"    ·    "+k[2])
+	var house_no: int = host.people.Lodgings.HOME[n]
+	lines.append("收工后去 "+host.paths.address[house_no].name+"。")
+	host.menu("schedule",Roster.TALK[n][0]+"的一天","\n".join(lines),[["去看看",track.bind(Roster.TALK[n][0],host.people.all[n].p,n)],["回到名册",friend_card.bind(n)]],"有客人或临时差事时会改道。",friend_card.bind(n))
 
 func travel_book() -> void:
 	var d: Dictionary = diary.state
