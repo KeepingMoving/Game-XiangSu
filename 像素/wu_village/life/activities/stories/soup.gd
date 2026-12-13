@@ -32,7 +32,6 @@ var _label: Label3D
 var _shadow: Node3D
 var _cheese: Node3D
 var _wait_for_shade:=Gate.new(60)
-var _quiet_now:=false
 const TOOTH:=Vector3(36.42,0,-14.25)
 const SNACK:=Vector3(35.90,0,-10.75)
 const PLANK:=Vector3(35.13,0.46,-9.33)
@@ -205,8 +204,7 @@ func _arrivals(dt: float) -> void:
 	if skills.shade>0:
 		var v: Vector3=skills.shade_at-PLANK
 		area=maxf(area,Gate.coverage(v.x,3,1.27)*Gate.coverage(v.z,3,1.07))
-	if area<0.6: _quiet_now=false
-	if _wait_for_shade.feed(area>=0.8,dt): _quiet_now=true
+	var _quiet_now:=_wait_for_shade.shade(area,dt)
 	var target: Vector3=PLANK if data.board or _quiet_now else OWNERS.cloud
 	guests.cloud.position=guests.cloud.position.move_toward(target,dt*1.58)
 	if _quiet_now and not data.board and not data.done and guests.cloud.position.distance_to(PLANK)<0.01:
@@ -328,8 +326,7 @@ func _escort() -> void:
 			say("汤端到了。行李按花纹找主人。","accept")
 
 func reopen() -> void:
-	_wait_for_shade.reset()
-	_quiet_now=false
+	_wait_for_shade.leave()
 	data.gathered=false
 	data.crowd=false
 	data.heard=0
@@ -339,8 +336,7 @@ func reopen() -> void:
 
 func on_shift(next: bool) -> void:
 	super(next)
-	_wait_for_shade.reset()
-	_quiet_now=false
+	_wait_for_shade.leave()
 	if next: lineup.dawn()
 	if not line.data.soup and data.stage=="across":
 		_tray = 0.0
@@ -352,8 +348,7 @@ func tick(dt: float) -> void:
 	if not data.started and close(center,8): data.started = true
 	var active: bool = data.started and live(dt,20)
 	if not active:
-		_wait_for_shade.reset()
-		_quiet_now=false
+		_wait_for_shade.leave()
 	if data.started and not line.done():
 		var sent: bool = line.data.sent
 		if active: line.clock(dt)

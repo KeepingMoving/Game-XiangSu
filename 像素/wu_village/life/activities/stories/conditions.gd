@@ -3,6 +3,7 @@ extends RefCounted
 var steps := 0
 var limit := 0
 var _part := 0.0
+var settled:=false
 
 func _init(count: int) -> void:
 	limit = count
@@ -20,6 +21,15 @@ func feed(valid: bool,seconds: float) -> bool:
 func reset() -> void:
 	steps = 0
 	_part = 0
+
+func shade(area:float,seconds:float) -> bool:
+	if area<0.6: settled=false
+	if feed(area>=0.8,seconds): settled=true
+	return settled
+
+func leave() -> void:
+	reset()
+	settled=false
 
 static func parking(at: Vector3,park: Vector3,speed: float,nest: Vector3,cat_home: bool) -> bool:
 	return cat_home and at.distance_to(park)<=0.3 and speed<=0.05 and at.distance_to(nest)>1.65

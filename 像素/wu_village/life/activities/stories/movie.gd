@@ -3,6 +3,9 @@ extends "story.gd"
 const SCREEN := Vector3(76,2.07,-81.7)
 const LENS := Vector3(76.0,1.82,-76.28)
 const SEAT := Vector3(73.63,0.04,-78.75)
+const BRIGHT:=SEAT+Vector3(0.29,0.0,0.38)
+var quiet:=Gate.new(60)
+var _place:=BRIGHT
 const CLIP := Vector3(77.34,1.05,-78.07)
 const HOLE := Vector3(74.72,1.35,-77.89)
 var lantern: Node3D
@@ -26,7 +29,7 @@ func build() -> void:
 	prepare("E03",Vector3(76,0,-77))
 	lines = "吴奶奶把被子围成围脖，留一线光给人回家。"
 	cloth = Scenery.laundry(self,SCREEN)
-	guest = Ensemble.make(self,"G11",SEAT)
+	guest = Ensemble.make(self,"G11",BRIGHT)
 	guest.rotation.y = PI
 	frame = Model.blocks(self,LENS,"Projector",[
 		[0,-54,0,12,120,10,"694832"],[0,0,0,55,42,40,"6e8b87"],[0,-2,-22,32,26,17,"26404a"],
@@ -96,7 +99,7 @@ func use(id: String,_hold: bool) -> void:
 		"clip":
 			data.clip = not data.clip
 			note("clip","往后挪夹子" if data.clip else "",{"act":"挪夹","own":true})
-			say("晚灯往暗处挪了挪。" if data.clip else "茶杯又在光里发抖。","ratchet")
+			say("杯子轻轻晃了一下。" if data.clip else "茶杯又在光里发抖。","ratchet")
 		"pinhole":
 			data.clear = not data.clear
 			note("light","松开一孔" if data.clear else "",{"act":"筛光","reaction":"光路"})
@@ -111,13 +114,40 @@ func observe() -> void:
 	data.up = false
 	data.clip = true
 
+func _shade_at(p:Vector3) -> float:
+	var cover:=Gate.coverage(veil.position.x-p.x,1.5,1.04)*Gate.coverage(veil.position.z-p.z,1.6,1.04)
+	var skills:Dictionary=host.sites.skills.data
+	if skills.shade>0:
+		var v:Vector3=skills.shade_at-p
+		cover=maxf(cover,Gate.coverage(v.x,3,1.04)*Gate.coverage(v.z,3,1.04))
+	if host.sites.has("market") and host.sites.market.covers(p): return 1.0
+	return cover
+
+func on_shift(next:bool) -> void:
+	super(next)
+	quiet.leave()
+
+func reopen() -> void:
+	quiet.leave()
+	_place=BRIGHT
+
+func _approach(dt:float) -> void:
+	var drawn:=quiet.shade(_shade_at(SEAT),dt)
+	var hint:=0.13*sin(PI*quiet.steps/60.0)
+	_place=_place.move_toward(SEAT if drawn else BRIGHT.lerp(SEAT,hint),dt*2.19)
+	guest.position=_place+Vector3.UP*(0.18+0.077*sin(now*2.6))
+	guest.rotation.y=PI-0.29*hint
+	_value=_shade_at(_place)
+
 func tick(dt: float) -> void:
 	var active := live(dt)
 	var near := close(center,31)
 	bench.visible = data.routes.has("星空")
 	poster.visible = data.routes.has("球赛")
 	light.visible = near and data.up and data.clear
-	if not near and dt>0: return
+	if not near and dt>0:
+		quiet.leave()
+		return
 	veil.position = SEAT+Vector3.RIGHT*(0.0 if data.clip else -1.86)
 	cloth.scale.y = move_toward(cloth.scale.y,1.0 if data.up else 0.09,dt*1.68)
 	cloth.position.y = (1.0-cloth.scale.y)*0.83
@@ -127,11 +157,7 @@ func tick(dt: float) -> void:
 	for i in stars.size(): stars[i].visible = data.sky or i<7
 	ball.visible = not data.sky
 	ball.position = Vector3(1.6*sin(now*2.2),0.5*sin(now*3.4),0.12)
-	guest.position.y = 0.22+0.077*sin(now*2.6)
-	var offset: float = absf(veil.position.x-guest.position.x)
-	_value = Gate.coverage(offset,1.5,1.04)
-	var skills: Dictionary = host.sites.skills.data
-	if (skills.shade>0 and skills.shade_at.distance_to(SEAT)<1.02) or (host.sites.has("market") and host.sites.market.covers(SEAT)): _value = 1.0
+	_approach(dt)
 	if not active: return
 	var visible_rows := 0
 	for i in [0,1,2,3]:
