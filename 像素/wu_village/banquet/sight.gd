@@ -43,19 +43,27 @@ func _text(at: Vector2, copy: String, tint: Color, pixels := 16, light := WHITE)
 	var xy := (at - wh*0.5).round()
 	xy.x = clampf(xy.x,8,size.x-wh.x-8)
 	xy.y = clampf(xy.y,84,size.y-wh.y-83)
-	var box := Rect2(xy,wh)
-	for i in 4:
+	var box := reserve_label(Rect2(xy,wh))
+	if not box.has_area(): return
+	draw_rect(Rect2(box.position+Vector2(0,2),wh),Color("122d29a0"))
+	draw_rect(box,tint)
+	draw_string(Paper.FONT,box.position+Vector2(10,6+pixels*0.86),copy,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,light)
+
+func reserve_label(box: Rect2) -> Rect2:
+	# Probe upwards from the original anchor. Never bounce back down into
+	# an occupied row near the toolbar. The last secondary tag may wait.
+	for i in 5:
+		if box.position.y < 84.0: return Rect2()
 		var overlap := false
 		for other in _occupied:
 			if box.grow(2).intersects(other):
 				overlap = true
 				break
-		if not overlap: break
-		box.position.y += -wh.y-4 if box.position.y>125 else wh.y+4
-	_occupied.append(box)
-	draw_rect(Rect2(box.position+Vector2(0,2),wh),Color("122d29a0"))
-	draw_rect(box,tint)
-	draw_string(Paper.FONT,box.position+Vector2(10,6+pixels*0.86),copy,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,light)
+		if not overlap:
+			_occupied.append(box)
+			return box
+		box.position.y -= box.size.y+5
+	return Rect2()
 
 func _trace(path: PackedVector3Array, split: int, hit: int, memory: bool) -> void:
 	if path.size() < 2: return
@@ -112,7 +120,10 @@ func _draw() -> void:
 		var shadow := Vector3(s.ball.x,0,s.ball.z)
 		draw_circle(_point(shadow),6,Color("37240c99"))
 	if age < 1.05 and scene.camera.visible_at(place):
-		_text(_point(place)+Vector2(0,-10-46*age),reaction,Paper.INK,17,SUN)
+		var offset := Vector2(0,-10-46*age)
+		if place.distance_to(s.bowls[1])<2:
+			offset = Vector2(0,63-30*age)
+		_text(_point(place)+offset,reaction,Paper.INK,17,SUN)
 	for i in 3:
 		var bowl: Vector3 = s.bowls[i]
 		if scene.feet.distance_to(bowl)>16 or not scene.camera.visible_at(bowl): continue

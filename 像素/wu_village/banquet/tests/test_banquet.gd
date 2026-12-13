@@ -106,6 +106,11 @@ func exercise() -> void:
 	await ticks(5)
 	check(stage.feet.distance_to(s.bowls[1])<11,"reach B027")
 	# Check the same projected rectangles that are used by the HUD, including in headless mode.
+	var feedback: Rect2 = stage.sight.reserve_label(Rect2(684,155,86,31))
+	var dish: Rect2 = stage.sight.reserve_label(Rect2(717,154,108,30))
+	var guest: Rect2 = stage.sight.reserve_label(Rect2(620,152,117,29))
+	check(feedback.has_area() and dish.has_area() and guest.has_area() and not feedback.intersects(guest) and not dish.intersects(guest),"Serving result and nameplate overlap")
+	stage.sight._occupied.clear()
 	var head: Vector2 = stage.camera.screen(s.GUEST + Vector3.UP*0.86)
 	var roof_label: Vector2 = stage.sight.bowl_label(1,s.bowls[1],false)
 	check(not Rect2(roof_label-Vector2(68,26),Vector2(136,52)).has_point(head),"Roof tag covers the guest")
