@@ -214,7 +214,9 @@ func spots() -> void:
 	spot("front_door","歇脚或过夜",DOOR,0.73,"去下一段，或直接睡到早晨。")
 	for id in present():
 		var p: Vector3 = seats.guest[id].global_position if id in seats.guest else host.people.all[int(id.substr(1))].p
-		if not id.begins_with("r"): spot("table_"+id,"问问"+seats.title(id),p+Vector3.UP*0.6,0.46,"它在看什么？",-0.06)
+		if not id.begins_with("r"):
+			var height: float=1.05 if id in ["G07","G08"] else 0.6
+			spot("table_"+id,"问问"+seats.title(id),p+Vector3.UP*height,0.46,"它在看什么？",-0.06)
 	gifts.spots()
 	match data.kit:
 		"box":

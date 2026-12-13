@@ -60,16 +60,18 @@ def seats(scene):
     tea.box(-41, 98, 29, 3, 13, 4, MILK[3])
     tea.band(-22, 105, 29, 3.3, 2, GREEN[3])
     tea.group = "EnamelKettle"
-    tea.band(-19, 104, -13, 19, 30, TEAL, top=16)
-    for y, col in [(91, INK), (95, MILK[4]), (115, MILK[4]), (119, INK)]:
-        tea.band(-19, y, -13, (131-y)*.095+15.5, 2, col)
-    tea.band(-19, 121, -13, 16, 5, TEAL, top=10)
-    tea.box(-19, 126.5, -13, 10, 7, 9, INK)
-    tea.beam((-6, 101, -13), (11, 121, -13), 9, TEAL)
-    tea.box(10, 121, -13, 11, 3, 10, MILK[4])
+    # Keep the sight line between host and opposite seat clear, even from the cup.
+    x, z = -46, -22
+    tea.band(x, 101, z, 16, 24, TEAL, top=14)
+    for y, col in [(91, INK), (94, MILK[4]), (109, MILK[4]), (112, INK)]:
+        tea.band(x, y, z, (119-y)*.09+13.9, 2, col)
+    tea.band(x, 114, z, 14, 5, TEAL, top=8)
+    tea.box(x, 119, z, 9, 6, 8, INK)
+    tea.beam((x-10, 101, z), (x-23, 114, z), 8, TEAL)
+    tea.box(x-23, 114, z, 9, 3, 9, MILK[4])
     for s in [-1, 1]:
-        tea.beam((-19+s*17, 110, -13), (-19+s*11, 139, -13), 2, INK)
-    tea.box(-19, 139, -13, 24, 5, 5, HONEY[2])
+        tea.beam((x+s*14, 106, z), (x+s*10, 130, z), 2, INK)
+    tea.box(x, 130, z, 22, 4, 4, HONEY[2])
     tea.group = "EightTreasures"
     porcelain(tea, 39, 86, 4, 27, 12, BLUE[2], MILK[4])
     for i in range(8):
