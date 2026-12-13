@@ -6,6 +6,7 @@ var post := 0
 var least := 100.0
 var evenings := 0
 var visits := 0
+var letters := []
 
 func exercise() -> void:
 	await start_life()
@@ -29,12 +30,14 @@ func exercise() -> void:
 			for m in range(1,n): least = minf(least,r.p.distance_to(people.all[m].p))
 		if d.state.elapsed>2159.0:
 			var count:=0
+			letters.append(people.chores.data.sent)
 			for r in people.all.values():
 				if r.act=="rest" and r.homeward: count+=1
 			if count<21: print("Late ",d.state.day," ",count)
 			else: evenings+=1
 	print("5 full cycles ",evenings," nights, min separation ",least,", walks ",visits,", paper ",post,", outside ",bad)
 	for n in seen: check(seen[n].has(1) and seen[n].has(2) and seen[n].has(3) and seen[n].has(4) and seen[n].has(5),"每天都回屋 "+str(n)+str(seen[n]))
+	check(letters==[1,2,3,4,5],"每天都送来一封晨报 "+str(letters))
 	check(evenings==5 and bad.is_empty() and least>0.86 and visits>10000 and post>340,"完整昼夜不叠人，不穿屋，晨报一直有")
 	check(seen[8].has("vehicle"),"吴六哥下午兼修三轮")
 	check(d.state.day==6 and d.state.balance==0 and game.people.all.size()==21,"五天归档不发保底")

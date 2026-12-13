@@ -15,9 +15,12 @@ var _traveller := Vector3.INF
 var _ordered: Array = []
 const Lodgings = preload("lodgings.gd")
 var lodgings: Lodgings
+const Chores = preload("chores.gd")
+var chores: Chores
 
 func setup(book,network: Paths) -> void:
 	diary = book
+	chores=Chores.new(book)
 	paths = network
 	all = book.state.world.get("residents",{})
 	book.state.world.residents = all
@@ -161,6 +164,16 @@ func _job(r: Dictionary) -> void:
 	r.job = epoch
 	var side: bool = (r.turn + (diary.state.day-1)%2)%4 in [2,3]
 	if r.turn==0 or (r.id==1 and diary.phase()==0 and r.turn%4==0): side = false
+	if diary.phase()==0 and chores.should_post(r):
+		var post:=paths.near(paths.at(Chores.POST),_reserved(r.id),1.12)
+		if post!=paths.at(Chores.POST) or not _send(r,post):
+			r.stay=2.0
+			return
+		r.site=Chores.POST
+		r.task="给借住屋送晨报"
+		r.duty="carry"
+		r.stay=2.4
+		return
 	var index: int = diary.phase()*2+int(side)
 	var job: Array = Roster.JOBS[r.id][index]
 	var center := paths.at(job[0])
@@ -330,6 +343,7 @@ func _greet(r: Dictionary) -> void:
 
 func step(delta: float,traveller: Vector3) -> void:
 	_traveller = traveller
+	chores.start(diary.state.day)
 	var left := delta
 	while left>0.000001:
 		var dt := minf(left,0.4)
@@ -368,6 +382,7 @@ func step(delta: float,traveller: Vector3) -> void:
 			if r.pause>0: continue
 			if r.index<r.path.size(): _walk(r,dt)
 			elif r.owner=="":
+				chores.work(r,dt)
 				r.stay -= dt
 				if r.stay<=0 or r.job!=diary.state.day*3+diary.phase():
 					_job(r)

@@ -10,6 +10,7 @@ const Controls = preload("controls/input.gd")
 const HOME := "res://wu_village/arrival/arrival.tscn"
 const MODULES := {
 	"people":preload("residents/neighbors.gd"),
+	"work":preload("residents/work_view.gd"),
 	"square":preload("activities/square.gd"),
 	"skills":preload("activities/skills.gd"),
 	"delivery":preload("activities/delivery/delivery.gd"),

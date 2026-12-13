@@ -137,6 +137,8 @@ func routine(n: int) -> void:
 		var j: Array = jobs[2*i]
 		var k: Array = jobs[2*i+1]
 		lines.append(["晨","午","暮"][i]+"   "+host.paths.place(j[0])+"，"+j[2]+"    ·    "+k[2])
+	var result: String = host.people.chores.result(n)
+	if result!="": lines.append("今天   "+result)
 	var house_no: int = host.people.Lodgings.HOME[n]
 	lines.append("收工后去 "+host.paths.address[house_no].name+"。")
 	host.menu("schedule",Roster.TALK[n][0]+"的一天","\n".join(lines),[["去看看",track.bind(Roster.TALK[n][0],host.people.all[n].p,n)],["回到名册",friend_card.bind(n)]],"有客人或临时差事时会改道。",friend_card.bind(n))
