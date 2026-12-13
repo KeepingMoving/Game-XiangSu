@@ -95,7 +95,7 @@ def he_xian():
 
 
 def saucer():
-    actor = Cast("G05", (0.0, 0.31, 0.16), (0, 0.08, 0.92), glow="FFE1A1")
+    actor = Cast("G05", (0.0, 0.31, 0.16), (0, 0.158, 1.040), glow="FFE1A1")
     body, move, lamp = actor.body, actor.motion, actor.lamp
     body.stack((0, -0.018, 0), (1.95, 0.46, 1.92), "638C89",
                ((-0.5, 0.44), (-0.42, 0.55), (-0.15, 0.77), (0.09, 1),
@@ -122,10 +122,11 @@ def saucer():
             body.box((side * (0.54 + dash * 0.081), 0.152, 0.46 - dash * 0.043),
                      (0.063, 0.018, 0.043), "A6BDAB")
         body.box((side * 0.54, 0.113, -0.83), (0.154, 0.038, 0.075), "CD8E66")
-    body.box((0, 0.043, 0.962), (0.39, 0.12, 0.045), "3A6262")
-    body.box((0, 0.04, 0.988), (0.32, 0.088, 0.02), "538281")
-    eyes(actor.eyes, 0, 0.060, 1.010, 0.183, 0.040)
-    mouth(body, 0, 0.015, 1.011, 0.014, INK)
+    # The coach's enamel instrument face sits above and ahead of the opaque rim.
+    body.box((0, 0.145, 0.995), (0.39, 0.14, 0.059), "3A6262")
+    body.box((0, 0.144, 1.026), (0.32, 0.107, 0.015), "538281")
+    eyes(actor.eyes, 0, 0.163, 1.050, 0.183, 0.040)
+    mouth(body, 0, 0.117, 1.040, 0.014, INK)
     for offset in (-0.68, -0.43, 0.43, 0.68):
         lamp.box((offset, -0.032, 0.824 if abs(offset) > 0.6 else 0.901),
                  (0.113, 0.059, 0.089), "FFE1A1")

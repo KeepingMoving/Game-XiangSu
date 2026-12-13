@@ -31,6 +31,8 @@ const MOTION := {
 	"N07": Vector3(0.06, 0.03, 0.10),
 }
 
+static var _tentacle_vertices := PackedVector3Array()
+
 var _model: Node3D
 var _gesture: Node3D
 var _eyes: Node3D
@@ -38,6 +40,7 @@ var _gesture_rest: Transform3D
 var _motion: Vector3
 var _phase: float
 var _centered := false
+var _tentacles: MeshInstance3D
 
 
 static func make(parent: Node3D, id: String, at: Vector3) -> Node3D:
@@ -57,6 +60,15 @@ static func make(parent: Node3D, id: String, at: Vector3) -> Node3D:
 	actor._motion = MOTION[id]
 	actor._phase = float(id.hash() % 131) * 0.08
 	actor._centered = id == "G05"
+	if id == "G11":
+		actor._tentacles = actor._gesture.get_node("GesturePaint")
+		if _tentacle_vertices.is_empty():
+			var vertices: PackedVector3Array = actor._tentacles.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var unique: Dictionary[Vector3, bool] = {}
+			for vertex in vertices:
+				if not unique.has(vertex):
+					unique[vertex] = true
+					_tentacle_vertices.append(vertex)
 	var shadow := MeshInstance3D.new()
 	shadow.name = "ContactShadow"
 	shadow.mesh = SHADOW
@@ -99,5 +111,15 @@ func pose(seconds: float, action: String) -> void:
 	_gesture.rotate_object_local(Vector3.RIGHT, sin(beat) * _motion.x * amplitude)
 	_gesture.rotate_object_local(Vector3.UP, sin(beat * 0.71) * _motion.y * amplitude)
 	_gesture.rotate_object_local(Vector3.BACK, cos(beat * 0.83) * _motion.z * amplitude)
+	if _tentacles != null:
+		# Project the baked vertices onto local height so only the actual
+		# lowest tip lifts the body. The contact shadow remains at the base.
+		var transform_in_model := _gesture.transform * _tentacles.transform
+		var up := Vector3(transform_in_model.basis.x.y, transform_in_model.basis.y.y,
+			transform_in_model.basis.z.y)
+		var lowest := 0.0
+		for vertex in _tentacle_vertices:
+			lowest = minf(lowest, up.dot(vertex) + transform_in_model.origin.y)
+		_model.position.y = maxf(_model.position.y, -lowest * _model.scale.y)
 	if _eyes != null:
 		_eyes.visible = fposmod(seconds + _phase, 4.2) > 0.11

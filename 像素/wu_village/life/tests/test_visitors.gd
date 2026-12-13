@@ -64,6 +64,16 @@ func _run() -> void:
 			var target_height := 1.85 if id == "G06" else 0.97
 			var tolerance := 0.11 if id == "G06" else 0.30
 			_check(absf(complete.size.y - target_height) <= tolerance, id + " seating height")
+		if id in ["G05", "G06", "G13", "G24"]:
+			_check(actor.find_child("Lamp", true, false) is MeshInstance3D, id + " enamel node")
+		if id == "G11":
+			_check(actor.find_child("Glass", true, false) is MeshInstance3D, id + " glass node")
+		if id == "G05":
+			var eyes := actor.find_child("Eyes", true, false) as MeshInstance3D
+			var body := actor.find_child("Body", true, false) as MeshInstance3D
+			_check(eyes != null and body != null
+				and eyes.get_aabb().position.z > body.get_aabb().end.z,
+				id + " front eyes clear the opaque rim")
 		print("%s bounds %v %v" % [id, complete.position, complete.size])
 		var bounds := (meshes[0] as MeshInstance3D).get_aabb()
 		_check(!signatures.has(bounds), id + " has a distinct silhouette")
@@ -72,12 +82,26 @@ func _run() -> void:
 		_check(actor.find_children("*", "CollisionObject3D", true, false).is_empty(), id + " visual actor")
 		var actor_transform := actor.global_transform
 		actor.pose(0.0, "idle")
-		var idle := gesture.transform
+		var initial := gesture.transform
 		actor.pose(0.27, "idle")
-		_check(!gesture.transform.is_equal_approx(idle), id + " idle gesture")
+		var idle := gesture.transform
+		var idle_model := model.transform
+		_check(!idle.is_equal_approx(initial), id + " idle gesture")
 		for action: String in ["walk", "sit", "work", "react"]:
 			actor.pose(0.27, action)
 			_check(!gesture.transform.is_equal_approx(idle), id + " " + action + " gesture")
+			if action == "sit":
+				_check(model.scale.y < idle_model.basis.get_scale().y - 0.06, id + " lowers to sit")
+			if action == "walk" and id not in ["G05", "G11"]:
+				_check(model.position.y > idle_model.origin.y, id + " walks above rest")
+			var expected_pose := gesture.transform
+			var expected_body := model.transform
+			actor.pose(0.77, "idle")
+			actor.pose(0.27, action)
+			_check(gesture.transform.is_equal_approx(expected_pose)
+				and model.transform.is_equal_approx(expected_body), id + " repeated " + action)
+		if id == "G11":
+			_check_ground_clearance(actor, meshes)
 		_check(actor.global_transform.is_equal_approx(actor_transform), id + " preserves actor transform")
 		actor.free()
 	_check(mount.global_transform.is_equal_approx(mount_transform), "preserves parent transform")
@@ -85,6 +109,22 @@ func _run() -> void:
 	if failures == 0:
 		print("visitors: 12/12 identity, geometry, axis and pose checks passed")
 	quit(failures != 0)
+
+
+func _check_ground_clearance(actor: Node3D, meshes: Array[Node]) -> void:
+	var shadow := actor.get_node("ContactShadow") as Node3D
+	var minimum := INF
+	for action: String in ["idle", "walk", "sit", "work", "react"]:
+		for step in 101:
+			actor.pose(float(step) * 0.03, action)
+			_check(absf(shadow.position.y - 0.013) < 0.001, "G11 shadow stays at the base")
+			for part: MeshInstance3D in meshes:
+				var to_actor := actor.global_transform.affine_inverse() * part.global_transform
+				var vertices: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				for vertex in vertices:
+					minimum = minf(minimum, (to_actor * vertex).y)
+	print("G11 minimum swept y=%.4fm over 505 poses" % minimum)
+	_check(minimum >= -0.001, "G11 tips remain above the local ground plane")
 
 
 func _check(condition: bool, reason: String) -> void:
