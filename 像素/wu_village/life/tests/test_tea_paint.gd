@@ -12,5 +12,5 @@ func _initialize() -> void:
 			if colors.size()>5 and colors[0].is_equal_approx(Color.WHITE)==false: coat+=1
 	room.free()
 	print("Tea set paint ",coat,"/",count)
-	if coat!=10 or count!=10: push_error("茶桌或竹帘未使用 Blender 顶点色")
-	quit(int(coat!=10 or count!=10))
+	if coat!=11 or count!=11: push_error("茶桌或竹帘未使用 Blender 顶点色")
+	quit(int(coat!=11 or count!=11))

@@ -54,7 +54,7 @@ func spots() -> void:
 			var p: Vector3=data.placed+Vector3.UP*0.17 if data.placed.is_finite() else RACK+Vector3.UP*0.74
 			spot("blue_basin","端起檐水" if data.full else "提搪瓷盆",p,0.42,"裁缝社屋檐下有水。",0.24)
 	if not close(SHADOW,8): return
-	spot("roll_reed","卷起竹帘" if data.roll else "放下竹帘",SHADOW+Vector3(0.53,1.33 if data.roll else 2.19,-0.37),0.55,"水面要有一半落在阴影里。")
+	spot("roll_reed","卷起竹帘" if data.roll else "放下竹帘",view.pull.global_position,0.38,"水面要有一半落在阴影里。")
 	spot("quiet_seat","起身" if _seated else "挨着坐" if reflected() else "坐会儿",BENCH+Vector3.UP*0.49,0.44,"背后有风，旁边留个空位。",-0.11)
 	if second.visible: spot("warm_cup","捧起暖手杯",second.position+Vector3.UP*0.17,0.19,"有一只杯子是给你的。")
 

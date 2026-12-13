@@ -91,10 +91,22 @@ def bamboo(scene):
     for x in [-141,-117,-80,-21,21,80,117,141]:
         shade.box(x, -51, 2, 1.9, 102, 3.4, TIMBER[1])
     shade.box(0,-101,0,315,7.5,8, GREEN[1])
-    shade.box(52,-110,0,3.5,21,4,MILK[4])
-    for i in range(6):
-        shade.box(52,-119-i*4,0,7+i,4,7+i,SCARLET[2+i%2] if i!=2 else GOLD)
     shade.end()
+    # The blind rolls up at the back. A separate woven loop hangs off the
+    # front pulley so the player's grip never shrinks with the reeds.
+    knob = scene.part("Pull")
+    knob.group = "TwistedLoop"
+    for side in (-1, 1):
+        knob.beam((0, 34, 0), (8*side, 15, 0), 3.0, SCARLET[2])
+        knob.beam((8*side, 15, 0), (0, 2, 0), 3.0, SCARLET[3])
+        knob.box(side*4, -3, 0, 7, 9, 8, SCARLET[1])
+    knob.group = "LuckKnot"
+    for i, (y, width, pigment) in enumerate(((3, 9, GOLD), (0, 14, SCARLET[3]), (-4, 12, SCARLET[4]), (-8, 7, GOLD))):
+        knob.box(0, y, 0, width, 4, width, pigment)
+    knob.group = "Fringe"
+    for i in range(5):
+        knob.beam(((i-2)*1.44, -9, 0), ((i-2)*3.27, -25+2.2*abs(i-2), 0), 3.25, SCARLET[2+i%3])
+    knob.end()
 
 
 def bench(scene, label, w, d, h):

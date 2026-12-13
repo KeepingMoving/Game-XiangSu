@@ -9,6 +9,8 @@ var pan: Node3D
 var second: Node3D
 var first: Node3D
 var blind: Node3D
+var pull: Node3D
+var _cord: Node3D
 var ring: Node3D
 var still: Node3D
 var moon: Node3D
@@ -39,6 +41,10 @@ func setup(porch) -> void:
 	first=scenery.get_node("RedCup")
 	blind=scenery.get_node("Reeds")
 	blind.position=source.SHADOW+Vector3(0,2.52,-0.42)
+	pull=scenery.get_node("Pull")
+	pull.position=source.SHADOW+Vector3(0.63,1.68,0.72)
+	_cord=Model.cube(self,Vector3.ZERO,Vector3(0.032,1.0,0.032),"b63923")
+	Model.cube(self,source.SHADOW+Vector3(0.63,2.47,0.72),Vector3(0.135,0.115,0.155),"ebaf56")
 	scenery.get_node("Seat").position=source.BENCH
 	scenery.get_node("Companion").position=source.GUEST
 	scenery.get_node("TeaStand").position=source.SHADOW
@@ -150,6 +156,11 @@ func tick(dt: float) -> void:
 			var dest:Vector3=pan.position+Vector3.UP*0.16 if source.pouring>0 else source.RAIN
 			streaks[i].position=(source.RAIN+Vector3.UP*1.73).lerp(dest,f*f)+Vector3.RIGHT*0.032*sin(_t*3+i)
 	blind.scale.y=0.21+0.79*source.cover
+	pull.position.y=source.SHADOW.y+1.68-source.cover*0.30
+	var top:float=source.SHADOW.y+2.52
+	var loop:float=pull.position.y+0.32
+	_cord.position=pull.position+Vector3.UP*((top+loop)*0.5-pull.position.y)
+	_cord.scale.y=top-loop
 	shade.position.z=source.SHADOW.z+0.29-1.02*(1.0-source.cover)
 	shade.scale=Vector3(1.64,1,0.45+0.56*source.cover)
 	shade_mat.albedo_color=Color("202c3e",0.26+0.24*source.cover)
