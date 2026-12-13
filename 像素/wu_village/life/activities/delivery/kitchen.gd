@@ -142,24 +142,30 @@ func burst(pos: Vector3) -> void:
 
 func animate(s,dt: float) -> void:
 	var d: Dictionary = s.data
+	var breakfast: bool = s.guest_at_nest()
 	for i in 3:
 		var p: Vector3 = s.flight.bowl(d,i)
+		if breakfast and i==2:
+			p=s.host.sites.square.reader.socket("nest").global_position+Vector3.UP*4.17
 		bowls[i].display(p,s.flight.radius(d,i),d.wide==i,d.dishes[i]!="",dt)
 		_marks[i].position = p+Vector3.UP*0.04
 		_marks[i].scale = Vector3.ONE*s.flight.radius(d,i)
-		_marks[i].visible = s.holds("rice") and d.dishes[i]=="" and (i<2 or not d.pond)
+		_marks[i].visible = s.holds("rice") and d.dishes[i]=="" and not breakfast
 	_flower.visible=d.flavor=="flower"
 	_sugar.visible=d.flavor=="sugar"
 	whale.position = bowls[2].position
 	whale.move(s.clock,d.pause>0)
 	leaf.position = d.leaf-Vector3.UP*0.15
 	leaf.move(s.clock,dt)
+	var hint: Vector3=d.get("frog_hint",Vector3.ZERO)
+	leaf.frog.position.x=move_toward(leaf.frog.position.x,hint.x,dt*2.1)
+	leaf.frog.position.z=move_toward(leaf.frog.position.z,hint.z,dt*2.1)
 	roll.position.y = move_toward(roll.position.y,0.44 if d.raised else -2.05,dt*5.6)
 	cover.visible = d.issued=="" and s.clock>120 and not s.close(TRAY,5.0)
 	var top := Vector3(ROPE.x,6.6,ROPE.z)
 	var end: Vector3 = bowls[2].position+Vector3.UP*1.68
-	cord.visible = not d.pond
-	if not d.pond: Model.beam(cord,top,end)
+	cord.visible = not d.pond and not breakfast
+	if cord.visible: Model.beam(cord,top,end)
 	var point := top.lerp(end,clampf((s.progress-1.0)/1.32,0,1)) if s.state=="rope" else top
 	basket.position = ROPE.lerp(point-Vector3.UP*0.95,minf(1,s.progress)) if s.state=="rope" else ROPE
 	Model.beam(short_line,point,basket.position+Vector3.UP*0.75)

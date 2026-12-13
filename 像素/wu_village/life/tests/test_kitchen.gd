@@ -65,6 +65,12 @@ func exercise() -> void:
 	await start_life(slot)
 	k=game.sites.delivery
 	check(k.flight.complete(k.data) and game.item().is_empty() and game.diary.state.total==total,"Restore finished")
+	game.sites.home.sleep()
+	await go(Vector3(5.17,0,6.05))
+	var sq=game.sites.square
+	var above: Vector3=k.view.whale.global_position-sq.reader.socket("nest").global_position
+	check(sq.data.cat_home=="nest" and absf(above.x)+absf(above.z)<0.08 and above.y>3.6,"头条次日鲸碗在猫窝上方")
+	check(not k.view.cord.visible and k.view.whale.global_position.distance_to(k.view.bowls[2].global_position)<0.04,"只有一只鲸，缆绳不穿村")
 	await go(start)
 	await target("tray")
 	check(game.ui.page=="again","Replay")

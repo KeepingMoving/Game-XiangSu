@@ -222,6 +222,7 @@ func release_item(_throwing: bool) -> void:
 			target = kitchen.data.leaf
 		_shot = kitchen.flight.launch(ball if relay else host.feet+Vector3.UP*1.66,target,2)
 		_shot.relay = relay
+		_shot.water = true
 		state = "pour"
 		host.locked = code
 		_carry = 0.0

@@ -126,6 +126,7 @@ func again(flavor:="rice") -> void:
 	data.special = false
 	data.replay = true
 	data.miss = 0
+	data.frog_hint=Vector3.ZERO
 	data.pond = false
 	data.trace = PackedVector3Array()
 	diary.save()
@@ -174,6 +175,7 @@ func press_item() -> bool:
 			say("这里放不平，试试浅水或空地。","knock")
 			return true
 		data.leaf = p
+		data.frog_hint=Vector3.ZERO
 		data.moved = true
 		_arrange()
 		diary.save()
@@ -236,7 +238,6 @@ func _aim_at() -> Vector3:
 	var score := INF
 	var pick := -1
 	for i in 3:
-		if i==2 and data.pond: continue
 		var p: Vector3 = bowls[i].position
 		if not host.eye.visible_at(p): continue
 		var distance: float = pointer.distance_to(host.eye.screen(p))
@@ -330,6 +331,7 @@ func _accept(i: int,method: String,hand:=Vector3.INF) -> void:
 		data.stamps = stamps
 		data.chain.append(fact)
 		data.special = special
+		if special and flight.complete(data): data.guest_day=diary.state.day+1
 		data.miss = 0
 		data.trace = PackedVector3Array()
 		if _caught: diary.meet("G01","帮忙接住汤圆",2)
@@ -354,6 +356,10 @@ func _restore() -> void:
 func _miss(hit: Dictionary) -> void:
 	data.miss += 1
 	data.previous = hit.p
+	if data.miss==1:
+		var dir: Vector3=hit.p-data.leaf
+		dir.y=0
+		data.frog_hint=dir.normalized()*0.44
 	view.burst(hit.p)
 	if hit.hit==-4:
 		flight.wet(data)
@@ -402,8 +408,15 @@ func cancelled() -> void:
 		_placing = false
 		host.locked = ""
 
-func on_shift(_new_day: bool) -> void:
+func on_shift(new_day: bool) -> void:
 	if state in ["cat","air","guide","rope","climb"]: _restore_safe()
+	if new_day and state=="free" and host.sites.square.data.cat_home=="kitchen":
+		host.sites.square.data.cat_home="nest"
+
+func guest_at_nest() -> bool:
+	if data.get("guest_day",0)!=diary.state.day or state!="free": return false
+	if host.sites.square.data.cat_home!="nest" or not close(host.sites.square.SEAT,14): return false
+	return flight.complete(data) and (not host.sites.has("pond") or host.sites.pond.state=="free")
 
 func _restore_safe() -> void:
 	_release()

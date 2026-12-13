@@ -101,15 +101,17 @@ func _hit(d: Dictionary,a: Vector3,b: Vector3,t: float,shot: Dictionary) -> Arra
 		var wall: float = barrier.call(a,b)
 		if wall>=0: contacts.append([wall,"wall",4,-3])
 	if a.y>b.y:
-		for i in 3:
-			if d.dishes[i]!="" or (i==2 and d.pond): continue
-			var br: Vector3 = DISHES[i]
-			if a.y>br.y and b.y<=br.y:
-				var u := cross(a,b,bowl(d,i,t),bowl(d,i,t+STEP),radius(d,i))
-				if u>=0: contacts.append([u,KEYS[i],0,i])
-		if not d.pond and d.dishes[2]=="" and a.y>4.59 and b.y<=4.59:
-			var bib := cross(a,b,bowl(d,2,t)+BIB,bowl(d,2,t+STEP)+BIB,0.8)
-			if bib>=0: contacts.append([bib,"bib",2,3])
+		if not shot.get("water",false):
+			for i in 3:
+				if d.dishes[i]!="": continue
+				var height: float=(MOUTH-BIB).y if i==2 and d.pond else DISHES[i].y
+				if a.y>height and b.y<=height:
+					var u := cross(a,b,bowl(d,i,t),bowl(d,i,t+STEP),radius(d,i))
+					if u>=0: contacts.append([u,KEYS[i],0,i])
+			var lip: float=MOUTH.y if d.pond else DISHES[2].y+BIB.y
+			if d.dishes[2]=="" and a.y>lip and b.y<=lip:
+				var bib := cross(a,b,bowl(d,2,t)+BIB,bowl(d,2,t+STEP)+BIB,0.8)
+				if bib>=0: contacts.append([bib,"bib",2,3])
 		if not shot.bounce and a.y>d.leaf.y and b.y<=d.leaf.y:
 			var u := cross(a,b,d.leaf,d.leaf,LEAF_RADIUS)
 			if u>=0: contacts.append([u,"leaf",1,-2])
