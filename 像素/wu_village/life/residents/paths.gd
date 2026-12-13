@@ -36,7 +36,7 @@ func _init(street: Node3D) -> void:
 		for z in range(ceili(box.position.z-0.68),floori(box.end.z+0.68)+1):
 			for x in range(ceili(box.position.x-0.68),floori(box.end.x+0.68)+1):
 				if grid.is_in_bounds(x,z): grid.set_point_solid(Vector2i(x,z))
-	for row in Porch.FURNITURE+Roster.Chores.FURNITURE:
+	for row in Porch.FURNITURE+Roster.Chores.FURNITURE+preload("../activities/tour/grounds.gd").FURNITURE:
 		var pos: Vector3=row[0]
 		var half: Vector3=row[1]*0.5+Vector3(0.4,0,0.4)
 		grid.set_point_solid(cell_of(pos))

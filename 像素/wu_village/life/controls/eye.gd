@@ -17,6 +17,7 @@ var serving := false
 var _pull_back := 0.0
 var _shoulder := SHOULDER
 var _other_side := false
+var companion_at := Vector3.INF
 var reading_at := Vector3.INF
 var _reading_left := false
 var _work_left := false
@@ -101,7 +102,12 @@ func _offset(pivot: Vector3,back: Vector3,right: Vector3,dt: float) -> float:
 		elif left>main+0.28: _other_side=true
 	var want: float=-SHOULDER if _other_side else SHOULDER
 	# 站到报纸右边会用自己的背包挡住大爷。两侧保留重叠区，走动时平滑换肩。
-	if reading_at.distance_squared_to(pivot)<12 and main>1.0 and _margin(pivot,back-right*SHOULDER)>1.0:
+	if companion_at.distance_squared_to(pivot)<12 and not _other_side:
+		# 同行物离开摊位时让出锅边一侧。只换肩，不锁定玩家转向。
+		var companion:=companion_at-pivot
+		if companion.dot(Vector3.FORWARD.rotated(Vector3.UP,yaw))>0.36:
+			want=2.21 if companion.dot(right)>-0.16 else -2.21
+	elif reading_at.distance_squared_to(pivot)<12 and main>1.0 and _margin(pivot,back-right*SHOULDER)>1.0:
 		var d:=reading_at-pivot
 		var forward:=d.dot(Vector3.FORWARD.rotated(Vector3.UP,yaw))
 		var side:=d.dot(right)

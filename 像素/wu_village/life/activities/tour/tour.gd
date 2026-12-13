@@ -2,7 +2,8 @@ extends "../site.gd"
 ## 旅客的身体由正式村庄持有，出工和回院在同一个节点上交接。
 const Roster = preload("company_list.gd")
 const Company = preload("../../classmates/company.gd")
-const STAGES:=[preload("school_pass.gd"),preload("rain_tile.gd")]
+const STAGES:=[preload("school_pass.gd"),preload("rain_tile.gd"),preload("steam.gd")]
+var kit: Node3D
 var actors: Dictionary={}
 var station: Dictionary={}
 var spots_by_name: Dictionary={}
@@ -11,7 +12,22 @@ var reacting: Dictionary={}
 var shoulders: Dictionary={}
 var watching: Dictionary={}
 
+func part(id: String,at: Vector3,angle:=0.0) -> MeshInstance3D:
+	var mesh: MeshInstance3D=kit.get_node(id)
+	mesh.position=at
+	mesh.rotation=Vector3(0,angle,0)
+	mesh.show()
+	return mesh
+
 func build() -> void:
+	var movable:=preload("trips.glb").instantiate()
+	add_child(movable)
+	kit=movable.get_node("Excursion")
+	for part_node in kit.get_children():
+		part_node.hide()
+		part_node.visibility_range_end=34.0
+	for row in preload("grounds.gd").FURNITURE:
+		Model.body(self,row[0]+Vector3.UP*row[1].y*0.5,row[1])
 	host.eye.visitors=watching
 	for id in Roster.GROUND:
 		var place: Array=Roster.GROUND[id]
@@ -70,7 +86,10 @@ func tick(dt: float) -> void:
 
 func spots() -> void:
 	spots_by_name.clear()
-	if host.locked!="" or not host.item().is_empty(): return
+	if host.locked!="": return
+	if not host.item().is_empty():
+		if holds("steamer"): station.N01.spots()
+		return
 	for stage in scenes: stage.spots()
 
 func offer(stage,key: String,label: String,at: Vector3,radius: float,hint: String,rank:=0.0) -> void:
@@ -88,3 +107,17 @@ func contact(id: String,action_name: String) -> void:
 
 func on_shift(next_day: bool) -> void:
 	for stage in scenes: stage.shift(next_day)
+
+func motion(v: Vector3,dt: float) -> Vector3:
+	return station.N01.lift(v,dt)
+
+func recall() -> void:
+	if holds("steamer"): station.N01.return_basket()
+
+func release_item(_throwing: bool) -> void:
+	if holds("steamer"): station.N01.load_lid()
+
+func keypress(k: int) -> bool:
+	if k!=KEY_ESCAPE or not holds("steamer"): return false
+	recall()
+	return true
