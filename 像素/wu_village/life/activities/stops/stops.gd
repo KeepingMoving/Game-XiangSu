@@ -5,7 +5,7 @@ const NORTH:=13
 const SECONDS:=3.0
 # 从各站沿路侧退开。保留原来的落脚点、店门、晒绳和钓台主通道。
 const OFFSET := [
-	Vector2(-1.62,1.28),Vector2(1.81,0.91),Vector2(-1.52,1.27),Vector2(-1.33,-0.85),
+	Vector2(-1.62,1.28),Vector2(-1.13,1.68),Vector2(-1.52,1.27),Vector2(-1.33,-0.85),
 	Vector2(0.89,-1.42),Vector2(-1.62,0.42),Vector2(-1.69,-0.45),Vector2(-1.78,0.42),
 	Vector2(-1.53,1.0),Vector2(1.83,0.84),Vector2(0.44,1.66),Vector2(0.86,1.48),
 	Vector2(-1.43,0.74),Vector2(1.61,-1.10),Vector2(-1.81,-0.13)
@@ -136,6 +136,8 @@ func safe_arrival(p: Vector3) -> Vector3:
 			avoid.append(actor.global_position*Vector3(1,0,1))
 	var market=host.sites.market
 	avoid.append(host.sites.pond.dog.data.at)
+	var teacher=host.sites.lesson.guest
+	if teacher and teacher.is_visible_in_tree(): avoid.append(teacher.global_position)
 	if market.goose.visible: avoid.append(market.goose.global_position)
 	if market.basket.visible: avoid.append(market.basket.global_position)
 	# 车把与车尾都要让开。所选目的地不牵动车上的人和物。

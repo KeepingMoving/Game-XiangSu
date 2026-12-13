@@ -5,7 +5,7 @@ func exercise() -> void:
 	var bus=game.sites.stops
 	var anchors={
 		0:[game.sites.square.SEAT,Vector3(4.35,0,5.3)],
-		1:[game.sites.delivery.Kitchen.TRAY,game.sites.delivery.SERVE,game.sites.soup.START],
+		1:[game.sites.lesson.MEET,game.sites.delivery.Kitchen.TRAY,game.sites.delivery.SERVE,game.sites.soup.START],
 		2:[game.sites.home.TABLE,game.sites.home.DOOR,game.sites.home.SMALL_BENCH,game.sites.home.WARM],
 		3:[game.sites.market.SHOP,game.sites.work.package.position],
 		4:[game.sites.pond.Dock.ROD,game.sites.pond.Dock.CUP],
