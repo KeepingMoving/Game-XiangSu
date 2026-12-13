@@ -96,4 +96,17 @@ func exercise() -> void:
 	var who := [{"id":"r01","p":Vector3(0,0,5),"dir":Vector3.FORWARD},{"id":"r02","p":Vector3(0,0,-4),"dir":Vector3.FORWARD},{"id":"r03","p":Vector3(0,0,-7),"dir":Vector3.BACK}]
 	check(bins.spotted(who,Vector3.ZERO,func(_a,_b): return true)=="r01","Closest facing")
 	check(bins.spotted(who,Vector3.ZERO,func(a,_b): return a.z<0)=="r03","Actual LOS")
+	var book2=Diary.new("")
+	var v2=Visit.new(book2)
+	v2.data.history.H01=1
+	book2.advance(2160.0)
+	v2.defer({"H01":["心里有数"]})
+	v2.dawn()
+	v2.data.history={"H01":2,"H04":2}
+	book2.advance(2160.0)
+	v2.defer({"H01":["心里有数"],"H04":["牵线搭桥","反悔大师"]})
+	v2.dawn()
+	check(v2.data.deferred.size()==2 and v2.file_late(1,"H01")==7,"先保留第一天的单桌")
+	check(v2.data.deferred.has(2) and not v2.data.deferred[2].has("H01") and v2.file_late(2,"H04")==8,"领取后才剪掉重复待选")
+	check(book2.state.total==15 and v2.data.deferred.is_empty() and book2.count_today("party")==0,"三天分别计账")
 	finished = true

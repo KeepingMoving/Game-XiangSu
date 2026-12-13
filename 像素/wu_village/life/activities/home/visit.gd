@@ -29,10 +29,6 @@ func defer(pending: Dictionary) -> void:
 		if "party/"+id in diary.state.receipts or not data.history.has(id): continue
 		if data.history[id]==data.since: available[id]=pending[id].duplicate()
 	if available.is_empty(): return
-	# 同一组多晚待选只保留最后一张，避免旧票据把新一轮放大成多次结算。
-	for day in data.deferred.keys():
-		for key in available: data.deferred[day].erase(key)
-		if data.deferred[day].is_empty(): data.deferred.erase(day)
 	data.deferred[data.since]=available
 
 func file_late(day: int,id: String) -> int:
