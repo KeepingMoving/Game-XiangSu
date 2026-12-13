@@ -1,0 +1,21 @@
+《月租300元凶宅合租守则》   /   Room 404: ¥300 Lease Rules
+0.1.0   ·   七夜试玩版
+
+创意、规则与美术方向来自本项目的 GDD v1.0 和配套界面稿。
+三维房间、道具与人物以程序化体素搭建。两幅门外访客插画由用户提供的猫眼参考图经图像生成工具改绘。字幕与倒计时由游戏绘制。
+纸张、桌面、门牌及档案插画由程序绘制。短音效由项目工具合成。
+
+音乐改编与录音
+日常排查    Erik Satie, Gymnopédie No. 1 (1888)，开头选段，毡音电琴及钟音改编。
+午夜查房    Edvard Grieg, Peer Gynt Suite No. 1, Op. 46, IV. In the Hall of the Mountain King (1888)，双簧哨音与鼓点改编。
+清晨结算    Edvard Grieg, Peer Gynt Suite No. 1, Op. 46, I. Morning Mood (1888)，芯片音色改编。
+以上三段为公版乐谱的循环改编，项目内合成渲染，未采样商业录音。
+
+字体    Noto Sans SC，字重 650 子集。随附 SIL Open Font License 1.1 见 OFL.txt。
+引擎    Godot Engine 4.7.2，详见 Godot-LICENSE.txt 及 Godot-COPYRIGHT.txt。
+
+游玩提示
+电脑使用 WASD 移动，鼠标环顾，E 交互，Tab 或右键查看守则，左键清障，空格跳跃，Esc 暂停。
+触屏请横握。左侧拖动行走，右侧空白处拖动转向。设置内可切换操作方式、画质和音量。
+浏览器版需通过 HTTP(S) 服务器打开 index.html。在网页内点击以启用声音和鼠标捕获。
+本作包含敲门、突然变化的照明及上下翻转场景。

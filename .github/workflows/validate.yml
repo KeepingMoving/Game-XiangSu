@@ -53,6 +53,14 @@ jobs:
       - name: Import and check the project
         shell: pwsh
         run: ./tools/check_project.ps1
+      - name: Verify Room 404 rules, UI, scene and seven-night routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for check in rules/test_game ui/test_hud world/test_showcase tests/test_route; do
+            "$GODOT_BIN" --headless --fixed-fps 60 --path ./像素 --script "res://room404/$check.gd" |& tee "$RUNNER_TEMP/room404.log"
+            if grep -E 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/room404.log"; then exit 1; fi
+          done
       - name: Verify Wu Village rules
         shell: pwsh
         run: |
