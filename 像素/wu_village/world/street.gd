@@ -12,6 +12,7 @@ const Roadside = preload("res://wu_village/world/landscape/roadside.gd")
 @export var terrain: Texture2D
 @export var houses: PackedScene
 @export var garden_seed := 227
+@export_range(1,12,1) var yard_rows := 12
 @export_range(20.0, 70.0) var sun_height := 41.0
 @export_range(0.0, 4.0) var sunlight := 1.04
 @export_range(0.0, 0.1, 0.001) var haze := 0.006
@@ -141,7 +142,7 @@ func _road(b: Batch) -> void:
 func _plants(b: Batch, garden: Garden) -> void:
 	garden.locust($RedPouch)
 	garden.crops(Vector3(13.8,0,-14.5),6)
-	garden.crops(Vector3(-12.3,0,2.4),6)
+	garden.crops(Vector3(-12.3,0,2.4),6,yard_rows)
 	b.bake("CornPatches")
 	for at: Vector3 in [Vector3(-9,0,-3),Vector3(6,0,-12),Vector3(11.1,0,-10),Vector3(18.5,0,-6.3),Vector3(22,0,15.4),Vector3(4.5,0,13.6),Vector3(-1.8,0,15.6),Vector3(-8,0,4.4),Vector3(22,0,7.8)]:
 		garden.tree(at,6.6+cos(at.x),Color("789338"))

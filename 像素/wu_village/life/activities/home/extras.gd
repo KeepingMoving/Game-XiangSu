@@ -8,7 +8,7 @@ const SPOTS := {
 	"D04":Vector3(-10.62,0,6.62),"D05":Vector3(-17.3,0,9.42),"D06":Vector3(-17.58,0,8.6),
 	"D07":Vector3(-12.86,0,14.82),"D08":Vector3(-16.49,0,14.75)}
 const USES := ["翻转竹帘","并坐看台","换一壶茶","旋转水月","移另一端筐网","掀开风帘","转回一天","转过一席"]
-const FISH_AT := Vector3(-10.69,0,4.55)
+const FISH_AT := Vector3(-10.69,0,4.94)
 var site
 var host
 var nodes := {}

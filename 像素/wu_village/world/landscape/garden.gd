@@ -114,12 +114,17 @@ func verge(at: Vector3, span: Vector3, count: int) -> void:
 			b.box(point+Vector3.UP*0.45,Vector3(0.14,0.10,0.13),hue)
 			b.box(point+Vector3.UP*0.52,Vector3(0.066,0.07,0.06),Color("ef9622"))
 
-func crops(at: Vector3, depth: int) -> void:
-	b.box(at+Vector3(1.2,0.026,depth*0.5),Vector3(3.36,0.055,depth+0.61),Color("715031"))
+func crops(at: Vector3, depth: int, rows: int = -1) -> void:
+	var planted := depth*2 if rows<0 else mini(depth*2,rows)
+	b.box(at+Vector3(1.2,0.026,planted*0.25),Vector3(3.36,0.055,planted*0.5+0.61),Color("715031"))
 	for row in 5:
 		for j in depth*2:
 			var root := at+Vector3(row*0.6+_delta(0.13),0,j*0.5+_delta(0.09))
 			var h := 1.64+_delta(0.36)
+			# 跳过小院里腾给鱼篓的行，仍消耗原来每片叶子的颜色随机数，避免后续树木改变。
+			if j>=planted:
+				for k in 5: rand.randf()
+				continue
 			b.box(root+Vector3.UP*h*0.5,Vector3(0.066,h,0.066),LEAF)
 			for i in 5:
 				var dir := 1 if i%2 else -1

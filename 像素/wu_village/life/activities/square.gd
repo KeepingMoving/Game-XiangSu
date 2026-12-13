@@ -24,6 +24,7 @@ func build() -> void:
 	corner = Person.empty_seat()
 	add_child(corner)
 	corner.position = SEAT
+	host.eye.reading_at=SEAT+Vector3.UP*1.26
 	corner.rotation.y = PI
 	cat = Pomelo.new()
 	add_child(cat)

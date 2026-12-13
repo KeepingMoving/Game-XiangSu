@@ -16,6 +16,8 @@ var serving := false
 var _pull_back := 0.0
 var _shoulder := SHOULDER
 var _other_side := false
+var reading_at := Vector3.INF
+var _reading_left := false
 
 func _ready() -> void:
 	super()
@@ -66,6 +68,17 @@ func _offset(pivot: Vector3,back: Vector3,right: Vector3,dt: float) -> float:
 		if left<main-0.16: _other_side=false
 		elif left>main+0.28: _other_side=true
 	var want: float=-SHOULDER if _other_side else SHOULDER
+	# 站到报纸右边会用自己的背包挡住大爷。两侧保留重叠区，走动时平滑换肩。
+	if reading_at.distance_squared_to(pivot)<12 and main>1.0 and _margin(pivot,back-right*SHOULDER)>1.0:
+		var d:=reading_at-pivot
+		var forward:=d.dot(Vector3.FORWARD.rotated(Vector3.UP,yaw))
+		var side:=d.dot(right)
+		if forward>0.35 and forward<3.05 and absf(side)<1.58:
+			if side<0.19: _reading_left=true
+			elif side>0.45: _reading_left=false
+			if _reading_left: want=-2.54
+			else: want=lerpf(1.80,SHOULDER,smoothstep(0.45,0.78,side))
+		else: _reading_left=false
 	_shoulder=move_toward(_shoulder,want,dt*5.4) if dt>0 else want
 	return _shoulder
 
