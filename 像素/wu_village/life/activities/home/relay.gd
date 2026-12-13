@@ -17,7 +17,7 @@ func _init(site) -> void:
 	host=home.host
 
 func start() -> void:
-	if state!="" or not host.item().is_empty() or host.locked!="": return
+	if state!="" or home.data.given or not host.item().is_empty() or host.locked!="": return
 	if not home.visit.eligible("H04",home.present(),true):
 		home.say("阿柚和笑禾得先入座。")
 		return
@@ -25,7 +25,9 @@ func start() -> void:
 	host.locked="home"
 	state="drop"
 	balance=0
-	date={"uid":host.diary.identity("枣"),"light":true,"cool":true}
+	if home.data.date=="": home.data.date=host.diary.identity("枣")
+	date={"uid":home.data.date,"light":true,"cool":true,"miss":false,"leaf":false,"cat":false}
+	host.diary.save()
 	shot={"p":View.START,"v":Vector3(-3.74,0.86,0.05),"bounce":false,"time":0.0,"relay":false}
 	home.say("等荷叶弹一下，再按空格。","click")
 
@@ -35,7 +37,15 @@ func stop() -> void:
 	shot.clear()
 	date.clear()
 	trace.clear()
-	home.view.fruit.position=View.START
+	home.view.fruit.position=View.BOWL-Vector3.UP*0.078 if home.data.given else View.START
+
+func _will_miss() -> bool:
+	var top: float = shot.v.y*shot.v.y+32.0*(shot.p.y-View.BOWL.y)
+	if top<=0.0: return true
+	var time: float = (shot.v.y+sqrt(top))/16.0
+	if time<=0: return true
+	var crossing: Vector3 = shot.p+shot.v*time-Vector3.UP*8.0*time*time
+	return flight.horizontal(crossing,View.BOWL)>0.58
 
 func catch_once() -> void:
 	if state!="drop": return
@@ -44,6 +54,8 @@ func catch_once() -> void:
 		return
 	var cat: Vector3 = host.sites.square.cat.position+Vector3.UP*0.54
 	if not flight.can_relay(shot,date,cat,host.focus.clear_line(cat,shot.p)): return
+	date.miss=_will_miss()
+	date.cat=true
 	state="caught"
 	host.press.clear()
 	from=shot.p
@@ -75,14 +87,17 @@ func _integrate(step: float) -> void:
 		if u>=0 and home.data.raised:
 			shot.p=a.lerp(b,u)
 			shot.bounce=true
+			date.leaf=true
 			shot.v=Vector3(shot.v.x*0.64,13.28,shot.v.z*0.64)
 			host.sites.delivery.view.leaf.laugh()
 			host.audio.play_cue("spring")
 			home.say("弹起来了！    空格喊阿柚","",1.14)
 			return
-	if state=="pass" and shot.relay and flight.cross(a,b,View.BOWL,View.BOWL,0.58)>=0:
+	if state=="pass" and shot.relay and date.uid==home.data.date and date.leaf and date.cat and flight.cross(a,b,View.BOWL,View.BOWL,0.58)>=0:
 		home.data.given=true
-		home.data.date=date.uid
+		home.data.passed=date.duplicate()
+		home.data.passed.day=host.diary.state.day
+		home.data.passed.turn=home.visit.data.turn
 		stop()
 		host.audio.play_cue("accept")
 		return
@@ -91,7 +106,9 @@ func _integrate(step: float) -> void:
 		home.say("枣滚回桌上了。挪一挪荷叶，再试。","knock")
 
 func tick(dt: float) -> void:
-	if state=="": return
+	if state=="":
+		home.view.fruit.position=View.BOWL-Vector3.UP*0.078 if home.data.given else View.START
+		return
 	if not home.close(home.TABLE,9) or home.data.kit!="leaf" or not home.visit.eligible("H04",home.present(),true):
 		stop()
 		return

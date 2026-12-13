@@ -34,6 +34,9 @@ var luggage: Node3D
 var edge: Node3D
 var board: Node3D
 var gifts := {}
+var mug: Node3D
+var chair: Node3D
+var tray: Node3D
 
 func _ready() -> void:
 	var pack: Node3D = Asset.instantiate()
@@ -100,8 +103,8 @@ func _cinema() -> void:
 	for i in 11:
 		M.cube(shadow,Vector3(0.84,2.43-i*0.113,0),Vector3(0.07,0.087,1.77),"bc8252")
 	M.label(c,Vector3(-10.31,1.46,11.47),"拉帘","f9e7af",0.53)
-	Props.seat(c,Vector3(-11.14,0,10.63))
-	M.dish(c,Vector3(-11.15,0.46,11.46),0.27,0.21,0.48,"ffefcb")
+	chair=Props.seat(c,Vector3(-11.14,0,10.63))
+	mug=M.dish(c,Vector3(-11.15,0.46,11.46),0.27,0.21,0.48,"ffefcb")
 
 func _relay() -> void:
 	leaf = M.root(groups.leaf,LEAF,"Plate")
@@ -145,7 +148,7 @@ func _gifts() -> void:
 	M.dish(gifts.H03,Vector3(0.4,0.58,0.05),0.09,0.09,0.18,"fbeccd")
 	gifts.H04 = M.root(self,BOWL,"SupplyLine")
 	M.span(gifts.H04,Vector3.ZERO,Vector3(1.58,-1.21,2.8),0.051,"f4cf85")
-	M.dish(gifts.H04,Vector3(1.46,-1.45,2.64),0.33,0.28,0.54,"c27a35")
+	tray=M.dish(gifts.H04,Vector3(1.46,-1.45,2.64),0.33,0.28,0.54,"c27a35")
 	gifts.H05 = M.signpost(self,Vector3(-16.66,0,11.79),"请进",1.23)
 	gifts.H06 = M.root(self,TABLE+Vector3(0.98,1.55,-0.47),"Catch")
 	M.hoop(gifts.H06,Vector3.ZERO,0.49,0.065,"fcedb4")
@@ -156,7 +159,7 @@ func _gifts() -> void:
 func tick(home,dt: float) -> void:
 	time+=dt
 	var d: Dictionary = home.data
-	for id in groups: groups[id].visible = d.kit==id
+	for id in groups: groups[id].visible = d.kit==id or (d.together and id in ["box","leaf"])
 	for id in gifts: gifts[id].visible = home.visit.data.keeps.has(id)
 	for i in steam.size():
 		var t:=fmod(time*0.74+i*0.2,1.0)

@@ -10,6 +10,7 @@ const DOOR := Vector3(-17.75,1.29,8.59)
 const WARM := View.HEAT+Vector3.UP*0.27
 const ROLL := Vector3(-11.19,0.02,10.65)
 var relay
+var gifts
 var visit: Visit
 var seats: Guests
 var extras := preload("extras.gd").new()
@@ -29,7 +30,7 @@ func build() -> void:
 	relay = preload("relay.gd").new(self)
 	prep = Prep.new(data)
 	add_child(view)
-	data.merge({"eave":false,"hung":false})
+	data.merge({"eave":false,"hung":false,"together":false})
 	hanging=Model.root(self,Vector3(-17.18,1.14,7.9),"HangingBowl")
 	Model.dish(hanging,Vector3.ZERO,0.42,0.24,0.35,"468598")
 	Model.hoop(hanging,Vector3.UP*0.18,0.41,0.066,"ffebcc")
@@ -42,7 +43,7 @@ func build() -> void:
 	book = Book.new(self)
 	add_child(extras)
 	extras.prepare(self)
-	visit.dawn()
+	gifts=preload("gifts.gd").new(self)
 	if not visit.data.dinner: seats.close()
 	view.tick(self,0)
 	_near = true
@@ -62,6 +63,9 @@ func tea() -> void:
 	say("新客茶    +1 工分" if gain>0 else "茶还温着，吴婶把你那份盖好了。","water")
 
 func sleep() -> void:
+	if not data.wait.is_empty():
+		choose()
+		return
 	host.ui.dismiss()
 	host.controls.clear()
 	var day: int = diary.state.day
@@ -71,13 +75,14 @@ func sleep() -> void:
 func on_shift(next_day: bool) -> void:
 	relay.stop()
 	prep.clear()
-	if not next_day: return
+	if not next_day or visit.data.since==diary.state.day: return
 	seats.close()
 	visit.dawn()
 	data.eave = diary.state.receipts.has("event/E13")
 	data.played.clear()
 	data.wait.clear()
 	prep.reset()
+	gifts.reset()
 	for id in visit.data.keeps:
 		if visit.data.earned[id]==diary.state.day-1:
 			diary.news("back"+id,Catalog.PARTIES[id]+"的回礼",Visit.RESULTS[int(id.right(1))-1]+"。",2)
@@ -92,26 +97,35 @@ func reserve(id: String) -> void:
 	book.table()
 
 func borrow(id: String) -> void:
-	var old: String = data.kit
-	if old!="": visit.data.placed.erase(old)
-	data.kit = ""
-	if old!=id:
-		if not visit.place(id):
-			data.kit = old
-			if old!="": visit.data.placed.append(old)
-			host.ui.dismiss()
-			say("院里满了，收一件再借。")
-			return
-		data.kit = id
+	if not data.wait.is_empty():
+		choose()
+		return
+	if id!="duet" and id not in Visit.FREE: return
+	var before: String="duet" if data.together else data.kit
+	var required: Array=[] if before==id else (["box","leaf"] if id=="duet" else [id])
+	var occupied: Array=visit.data.placed.filter(func(x): return not x in Visit.FREE)
+	if required.size()+occupied.size()>visit.capacity() or (required.size()>1 and visit.slots()<2):
+		host.ui.dismiss()
+		say("双份宴得有两个主客位和两个空位。" if required.size()>1 else "院里满了，收一件再借。")
+		return
+	relay.stop()
+	visit.data.placed=occupied+required
+	data.together=required.size()==2
+	gifts.reset()
+	data.kit="" if required.is_empty() else required.front()
 	prep.reset()
 	landings.clear()
 	view.tick(self,0.0)
 	diary.save()
 	host.ui.dismiss()
-	if data.kit!="": say(Prep.CLUES[prep.index()],"paper",6.4)
+	if data.together: say("暖箱和檐碗都来了。请阿柚和笑禾，先铺暖箱。","paper",6.4)
+	elif data.kit!="": say(Prep.CLUES[prep.index()],"paper",6.4)
 	else: say("这套用完了，已经还给吴婶。")
 
 func ring() -> void:
+	if not data.wait.is_empty():
+		choose()
+		return
 	host.ui.dismiss()
 	if visit.data.dinner:
 		seats.close()
@@ -121,6 +135,19 @@ func ring() -> void:
 		say("喝过最后一口茶，客人各回各家。","paper")
 	else:
 		visit.open()
+		relay.stop()
+		if data.together:
+			data.kit="box"
+			prep.reset()
+			data.played.erase("H04")
+		if data.kit=="leaf":
+			data.date=""
+			data.given=false
+			data.passed={}
+		if data.kit=="potato":
+			data.turned=[false,false,false]
+			data.burnt=false
+			data.roast=0.0
 		data.work=0
 		data.played.erase(prep.story())
 		data.wait.clear()
@@ -187,9 +214,7 @@ func spots() -> void:
 	for id in present():
 		var p: Vector3 = seats.guest[id].global_position if id in seats.guest else host.people.all[int(id.substr(1))].p
 		if not id.begins_with("r"): spot("table_"+id,"问问"+seats.title(id),p+Vector3.UP*0.6,0.46,"它在看什么？",-0.06)
-	for id in view.gifts:
-		if not view.gifts[id].visible: continue
-		spot("gift_"+id,"看看回礼",view.gifts[id].global_position+Vector3.UP*0.46,0.55,Visit.RESULTS[int(id.right(1))-1])
+	gifts.spots()
 	match data.kit:
 		"box":
 			spot("warmth","转向阳帘",View.HEAT+Vector3(0.83,1.24,0.55),0.42,"看暖光落在箱口还是箱底。",0.17)
@@ -204,7 +229,7 @@ func spots() -> void:
 			spot("drape","拉一道布帘",Vector3(-10.31,1.36,11.47),0.56,"别让光照到水母。")
 		"leaf":
 			spot("lily","挪荷叶",view.leaf.position+Vector3.UP*0.23,0.77,"枣子偏了，空格能喊阿柚。")
-			spot("jujube","把枣拨下桌",View.START,0.43,"先弹再接。")
+			if not data.given: spot("jujube","把枣拨下桌",View.START,0.43,"先弹再接。")
 		"door":
 			spot("wall_space","挪墙上车位",View.DOORS[1]+Vector3(0,1.67,-0.23),0.77,"车不能堵住门。")
 			for i in 3:
@@ -219,8 +244,8 @@ func use(id: String,_hold: bool) -> void:
 	if id=="net_catch": extras.use_catch(extras.data.catch_id); return
 	if id.begins_with("passing_"): seats.greet(id.trim_prefix("passing_")); return
 	if id.begins_with("table_"): _talk(id.trim_prefix("table_")); return
-	if id.begins_with("gift_"):
-		say(Visit.RESULTS[int(id.right(1))-1]+"。","paper")
+	if id.begins_with("gift_") or id=="shift_chair":
+		gifts.use(id.trim_prefix("gift_"))
 		return
 	match id:
 		"fold":
@@ -243,6 +268,9 @@ func use(id: String,_hold: bool) -> void:
 				diary.save()
 
 func _talk(id: String) -> void:
+	if id=="G11" and data.kit=="cloth":
+		gifts.talk()
+		return
 	var n := prep.index()
 	var line: String = "这个位置挺好，记住啦。" if n<0 else Prep.CLUES[n]
 	host.menu("dinner_talk",seats.title(id),line,[["请慢用",host.ui.dismiss],["换换座位",book.rotate]],"人齐了也可以先吃饭。")
@@ -266,7 +294,7 @@ func _places() -> void:
 
 func _dark() -> bool:
 	var skills: Dictionary = host.sites.skills.data
-	return (extras.netshade.visible and extras.netshade.position.distance_to(ROLL)<1.0) or (data.covered and absf(view.shadow.position.x-ROLL.x)<0.3) or (skills.shade>0 and skills.shade_at.distance_to(ROLL)<1.26) or host.feet.distance_to(ROLL+Vector3.BACK*0.6)<0.52
+	return host.sites.market.covers(ROLL) or gifts.shaded() or (extras.netshade.visible and extras.netshade.position.distance_to(ROLL)<1.0) or (data.covered and absf(view.shadow.position.x-ROLL.x)<0.3) or (skills.shade>0 and skills.shade_at.distance_to(ROLL)<1.26) or host.feet.distance_to(ROLL+Vector3.BACK*0.6)<0.52
 
 func _physically_ready() -> bool:
 	match data.kit:
@@ -302,6 +330,7 @@ func tick(dt: float) -> void:
 	seats.tick(dt)
 	view.tick(self,dt)
 	extras.tick(dt)
+	gifts.tick(dt)
 	if not nearby:
 		prep.clear()
 		return
@@ -309,11 +338,11 @@ func tick(dt: float) -> void:
 	_log_arrivals()
 	if data.kit=="": return
 	var key := prep.story()
-	var playing := visit.eligible(key,present(),data.work>0)
+	var playing := visit.eligible(key,present(),true)
 	var curled: bool = seats.assigned.has("G01") and seats.guest.G01.global_position.distance_to(WARM)<0.11
 	var ready := _physically_ready()
 	var result := prep.step(dt,close(TABLE,10.5),playing,curled,ready,_dark())
-	if result!="" and (ready or result=="H01"): _finish(result)
+	if result!="" and data.work>0 and (ready or result=="H01"): _finish(result)
 	if close(TABLE,6) and host.hud.hint=="":
 		if not visit.eligible(key,present(),true): host.hud.hint = "等客人    "+book.names(Visit.EXPECT[key])
 		elif data.played.has(key): host.hud.hint="饭后到门口歇脚    ·    B 看晚报"
@@ -325,8 +354,17 @@ func tick(dt: float) -> void:
 func _finish(id: String) -> void:
 	data.played[id]=true
 	data.wait[id]=prep.stamps(id)
-	if data.wait.size()==1: register(id)
-	else: choose()
+	if not data.together:
+		register(id)
+	elif id=="H01":
+		data.kit="leaf"
+		data.work=0
+		prep.clear()
+		diary.save()
+		say("阿柚睡够了。现在到荷叶旁传枣，或回桌边记下暖箱。","paper",6.0)
+	else:
+		diary.save()
+		choose()
 
 func choose() -> void:
 	var choices: Array = []
@@ -336,13 +374,14 @@ func choose() -> void:
 func register(id: String) -> void:
 	if not id in data.wait: return
 	host.ui.dismiss()
+	if not visit.eligible(id,present(),true):
+		say("客人还在路上，等他们入座再记。")
+		return
 	var old: bool = diary.state.receipts.has("party/"+id)
 	var list: Array = data.wait[id]
-	var gain := visit.record(id,present(),list)
+	var gain := visit.record(id,present(),list,data.wait)
 	if gain<0:
 		say("进度没写下来，回桌边再试。")
 		return
-	data.wait.clear()
-	diary.save()
 	var info := "明天来门口看看。" if gain>0 else "下回试试别的摆法。" if old else "已经记过一桌，明天还能再摆。"
 	say(Catalog.PARTIES[id]+("   +%d 工分   "%gain if gain>0 else "    ")+info,"receipt",5.0)

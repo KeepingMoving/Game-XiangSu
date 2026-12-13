@@ -55,13 +55,17 @@ func eligible(key: String,present: Array,changed: bool) -> bool:
 		if who not in present or who not in data.invited: return false
 	return true
 
-func record(key: String,present: Array,stamps: Array) -> int:
+func record(key: String,present: Array,stamps: Array,pending: Dictionary={}) -> int:
 	if not eligible(key,present,true): return 0
 	var memory := func():
 		var first: bool = not diary.state.receipts.has("party/"+key) and diary.count_today("party")==0
 		if first: data.earned[key] = diary.state.day
-		data.history[key] = diary.state.day
-		for who in EXPECT[key]: diary.meet(who,Catalog.PARTIES[key],2)
+		for story in pending.keys()+[key]:
+			if story!=key and not eligible(story,present,true): continue
+			if data.history.get(story,0)==diary.state.day: continue
+			data.history[story] = diary.state.day
+			for who in EXPECT[story]: diary.meet(who,Catalog.PARTIES[story],2)
+		pending.clear()
 		diary.news(key,Catalog.PARTIES[key],"明天到门前看看。" if first else "客人记住了今天换过的摆法。",7 if first else 2)
 	return diary.confirm("party",key,stamps,memory)
 

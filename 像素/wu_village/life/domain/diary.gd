@@ -88,6 +88,9 @@ func advance(seconds: float) -> bool:
 		if state.history.size()>7: state.history.pop_back()
 		state.news = []
 		state.day += 1
+	if crossed:
+		# 已提交时钟、未完成场景换班。中途断开时入口会重做幂等的切段工作。
+		state.world.pending_shift = before.day
 	if crossed and save()!=OK:
 		_restore(state,before)
 		return false

@@ -90,7 +90,8 @@ func tick(dt: float) -> void:
 		host.sites.pond.data.spray = false
 	var before: Vector3 = data.p
 	_breath = maxf(0,_breath-dt)
-	var blowing: bool = data.air and data.clipped
+	var windbreak: bool = host.sites.has("market") and host.sites.market.wind_blocked(BEAST+Vector3.UP*0.68,data.p)
+	var blowing: bool = data.air and data.clipped and not windbreak
 	var slack: bool = data.bath and data.place==2
 	var resting := false
 	if active:
@@ -124,4 +125,4 @@ func tick(dt: float) -> void:
 			var f := fmod(now*(0.71 if slack else 1.86)+i*0.181,1.0)
 			piece.position = (BEAST+Vector3.UP*0.62).lerp(data.p,f)+Vector3(cos(i)*0.24,0.14*sin(i*1.73),0)
 	if close(CENTER,4.8) and active and data.participated:
-		host.hud.hint = "纸龙含水  %d%%     %s"%[ceili(data.water*100),"等它落稳" if data.water<=0.2 else "让风穿过布"]
+		host.hud.hint = "纸箱挡住了喷嚏" if windbreak else "纸龙含水  %d%%     %s"%[ceili(data.water*100),"等它落稳" if data.water<=0.2 else "让风穿过布"]

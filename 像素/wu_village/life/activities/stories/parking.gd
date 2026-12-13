@@ -101,7 +101,7 @@ func tick(dt: float) -> void:
 	_glow.visible = _stir>0
 	var talent: Dictionary = host.sites.skills.data
 	var shade_here: bool = talent.shade>0 and talent.shade_at.distance_to(FLOOR)<2.0
-	shade.visible = data.tilt or shade_here or data.routes.has("影子")
+	shade.visible = data.tilt or (host.sites.has("market") and host.sites.market.covers(FLOOR)) or shade_here or data.routes.has("影子")
 	shade.position.x = FLOOR.x+(0.56*sin(diary.state.elapsed/2160.0*TAU) if data.routes.has("影子") else 0.0)
 	ladder.visible = data.routes.has("墙面")
 	var dest := _target()

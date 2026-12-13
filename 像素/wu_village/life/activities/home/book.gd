@@ -30,6 +30,7 @@ func table() -> void:
 	var line := "已邀 "+list if not list.is_empty() else "还没留座，先看看今天请谁"
 	var seats: String = "%d / %d"%( [visit.data.invited.size(),visit.slots()] )
 	var text: String = "主客  "+seats+"      "+line+"\n"+kit+"    ·    摆件 %d / %d"%[visit.data.placed.size(),visit.capacity()]
+	if site.data.together: text=text.replace(kit,"暖箱与檐碗双份宴")
 	var open: bool = visit.data.dinner
 	var options := [["给熟人留座",invite],["借一套器具",borrow],["收桌送客" if open else "喊一声开饭",site.ring],
 		["翻看六张食笺",recipes],["院里摆件",decor],["翻鱼篓",catches],["换个座位",rotate],["喝口热茶",site.tea]]
@@ -60,7 +61,8 @@ func borrow() -> void:
 		var name: String = Prep.NAMES[i]
 		if site.data.kit==Visit.FREE[i]: name="归还 · "+name
 		opts.append([name,site.borrow.bind(Visit.FREE[i])])
-	host.menu("borrow","公厨外借簿","吴婶说，先借着用。换一套，前一套就替你收回去。\n摆设可以提前放。开饭以后，记得亲手动一动。",opts,"每套占一个位置，归还不花工分。",table)
+	opts.append(["归还双份宴" if site.data.together else "双份宴 · 暖箱和檐碗",site.borrow.bind("duet")])
+	host.menu("borrow","公厨外借簿","换一套，前一套会收回。开饭后记得亲手动一动。\n双份宴邀阿柚和笑禾，先趴暖箱再传枣，选一件上报。",opts,"每套占一个位置，双份宴占两个。",table)
 
 func recipes() -> void:
 	var opts := []

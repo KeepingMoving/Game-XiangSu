@@ -103,12 +103,15 @@ func _start() -> void:
 	light.tick(diary.state.elapsed,feet,0.0)
 	player.last_safe = Vector3(feet.x,0,feet.z)
 	eye.track(feet,0.0)
+	var prior: int = diary.state.world.get("pending_shift",diary.state.world.get("visits",{}).get("since",diary.state.day))
+	var resume: bool = diary.state.world.has("pending_shift") or prior<diary.state.day
 	for key in MODULES:
 		var site = MODULES[key].new()
 		sites[key] = site
 		site.name = key.to_pascal_case()
 		add_child(site)
 		site.setup(self,key)
+	if resume: _shift(prior)
 	ready_for_play = true
 	hud.hiding = diary.state.prefs.get("hidden",false)
 	if diary.from_backup: tell("读到了上一次可用的进度。请检查手里的东西。")
@@ -174,6 +177,7 @@ func _snapshot() -> void:
 func _shift(day: int) -> void:
 	var next: bool = diary.state.day>day
 	for site in sites.values(): site.on_shift(next)
+	diary.state.world.erase("pending_shift")
 	if next: tell("第 %d 天，昨天的晚报已经收好。   B  翻报"%diary.state.day,"paper")
 	else: tell(["早上好。","正午了，公厨开席。","灯亮起来了，回家留个座吧。"][diary.phase()],"bird")
 	diary.save()

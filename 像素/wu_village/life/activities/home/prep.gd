@@ -10,7 +10,9 @@ const CLUES := ["阿柚想把尾巴伸出来。转动向阳帘，让光落在箱
 	"给长板留一片影子，门边留路，敲铃叫队伍过来。"]
 var data: Dictionary
 var elapsed := 0.0
-var roast := 0.0
+var roast: float:
+	get: return data.roast
+	set(value): data.roast=value
 var who: Array = []
 var giggle := 0.0
 var _held := 0.0
@@ -19,7 +21,7 @@ var _live := false
 func _init(page: Dictionary) -> void:
 	data = page
 	data.merge({"kit":"","warm":false,"gap":false,"bath":false,"turned":[false,false,false],
-		"burnt":false,"covered":false,"sieve":0,"high":false,"raised":false,"path":false,
+		"burnt":false,"roast":0.0,"date":"","passed":{},"covered":false,"sieve":0,"high":false,"raised":false,"path":false,
 		"route":[],"bang":0,"shade":false,"bell":false,"given":false,"played":{},"wait":{},"work":0})
 
 func index() -> int:
@@ -30,13 +32,15 @@ func story() -> String:
 
 func clear() -> void:
 	elapsed = 0.0
-	roast = 0.0
 	_held = 0.0
 	_live = false
 	giggle = 0
 
 func reset() -> void:
 	clear()
+	roast = 0.0
+	data.date = ""
+	data.passed = {}
 	data.work = 0
 	data.warm = false
 	data.gap = false
@@ -112,7 +116,7 @@ func turn(id: String) -> String:
 
 func step(seconds: float,here: bool,ready: bool,cat: bool,ray: bool,other_shade: bool) -> String:
 	var key := story()
-	_live = here and ready and data.work>0 and not data.played.has(key)
+	_live = here and ready and (data.work>0 or key=="H02") and not data.played.has(key)
 	if not _live:
 		clear()
 		return ""
@@ -121,22 +125,39 @@ func step(seconds: float,here: bool,ready: bool,cat: bool,ray: bool,other_shade:
 	match key:
 		"H01": ok = data.warm and data.gap and cat
 		"H02":
-			roast += seconds*(0.25 if data.bath else 1.0)
+			roast += seconds*(0.25 if data.bath and ray else 1.0)
 			if roast>9.0 and false in data.turned: data.burnt = true
 			giggle = fmod(roast,1.74)
-			ok = data.bath and false not in data.turned and not data.burnt
+			ok = ray and data.bath and false not in data.turned and not data.burnt
 		"H03": ok = (data.covered or other_shade) and data.sieve==1 and ray
-		"H04": ok = data.given
+		"H04": ok = data.given and data.date!="" and data.passed.get("uid","")==data.date
 		"H05": ok = data.high and data.route.size()==3 and ray
 		"H06": ok = data.bell and data.path and data.shade and ray
 	_held = _held+seconds if ok else 0.0
 	var duration := 2.0 if key in ["H01","H03"] else 0.45 if key in ["H05","H06"] else 0.0
 	return key if ok and _held+0.000001>=duration else ""
 
+## 只查这桌起效的摆放、原件和伙伴，不以菜单项、动画或客人数量计章。
 func stamps(key: String) -> Array:
+	var stamps: Array = []
+	var placed := false
+	var changed := false
 	match key:
-		"H02": return ["花样翻新"]
-		"H03": return ["心里有数"] if data.covered else ["牵线搭桥"]
-		"H04": return ["反悔大师","牵线搭桥"]
-		"H05","H06": return ["花样翻新","心里有数"]
-	return ["心里有数"]
+		"H01": placed=data.warm and data.gap
+		"H02": changed=data.bath and data.turned.count(true)==3 and not data.burnt
+		"H03": placed=data.covered and data.sieve==1
+		"H04":
+			var p: Dictionary=data.passed
+			if not data.given or data.date=="" or p.get("uid","")!=data.date: return []
+			if p.cat and p.miss: stamps.append("反悔大师")
+			if p.cat and p.leaf: stamps.append_array(["牵线搭桥","土法炼金"])
+			placed=p.leaf and data.raised
+		"H05":
+			placed=data.high and data.route.size()==3
+			changed=placed
+		"H06":
+			placed=data.bell and data.path and data.shade
+			changed=placed
+	if placed: stamps.append("心里有数")
+	if changed: stamps.append("花样翻新")
+	return stamps

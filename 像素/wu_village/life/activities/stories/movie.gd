@@ -127,7 +127,7 @@ func tick(dt: float) -> void:
 	var offset: float = absf(veil.position.x-guest.position.x)
 	_value = Gate.coverage(offset,1.5,1.04)
 	var skills: Dictionary = host.sites.skills.data
-	if skills.shade>0 and skills.shade_at.distance_to(SEAT)<1.02: _value = 1.0
+	if (skills.shade>0 and skills.shade_at.distance_to(SEAT)<1.02) or (host.sites.has("market") and host.sites.market.covers(SEAT)): _value = 1.0
 	if not active: return
 	var visible_rows := 0
 	for i in [0,1,2,3]:

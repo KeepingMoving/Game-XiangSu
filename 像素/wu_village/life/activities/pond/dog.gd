@@ -37,9 +37,14 @@ func call_back() -> bool:
 	_sense = 0.0
 	return true
 
+func guarding(at: Vector3) -> bool:
+	return data.guard>0 and data.follow and data.at.distance_to(at)<=12.0
+
 func guard() -> void:
 	if data.owner=="dog": data.owner = "dock"
 	data.guard = 60.0
+	data.wait = 0.0
+	_sense = 0.0
 	data.follow = true
 	data.path = PackedVector3Array()
 	data.node = 0

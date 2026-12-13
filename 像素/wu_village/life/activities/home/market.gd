@@ -8,6 +8,8 @@ const FAVORS := {"pins":["收一篮夹子",Vector3(-18.6,0.8,26.71),3],"cooler":
 	"dozen":["给吴婶捎一份糖",Vector3(28.86,0.83,-15.69),4]}
 var boxes: Salvage
 var helpers
+var haze=preload("heat_haze.gd").new()
+var _holes := []
 var bike: Node3D
 var basket: Node3D
 var fan: Node3D
@@ -25,6 +27,9 @@ func initial() -> Dictionary:
 
 func build() -> void:
 	boxes = Salvage.new(diary)
+	haze.name="HeatHaze"
+	add_child(haze)
+	haze.setup(host,data)
 	for n in boxes.BOXES:
 		var at: Vector3 = boxes.BOXES[n][0]
 		var colour := "62876b" if n==17 else "bb8148"
@@ -47,7 +52,12 @@ func build() -> void:
 	fan = Model.root(self,Vector3.ZERO,"CoolingFan")
 	Model.dish(fan,Vector3.UP*0.035,1.12,1.11,0.023,"212b32",0,0.57)
 	Model.hoop(fan,Vector3.UP*0.056,0.88,0.08,"dcc474")
-	basket = Model.blocks(self,Vector3.ZERO,"KittenBox",[[0,15,0,93,30,75,"a26440"],[0,32,0,86,5,70,"efaa64"]])
+	for i in 7:
+		_holes.append(Model.dish(fan,Vector3(0.57*sin(i*TAU/7),0.06,0.57*cos(i*TAU/7)),0.077,0.077,0.01,"fcd989",0.36))
+	basket = Model.blocks(self,Vector3.ZERO,"KittenBox",[
+		[0,15,0,93,30,75,"a26440"],[0,32,0,86,5,70,"efaa64"],[0,69,-36,96,84,6,"b87239"],
+		[0,64,-32,12,76,5,"edbe76"],[-44,45,0,7,84,76,"c58248"],[44,45,0,7,84,76,"d39651"],
+		[0,46,34,89,21,5,"df9949"],[0,43,38,35,11,5,"fbd784"]])
 	goose = Scenery.guest(self,Vector3.ZERO,"feather")
 	helpers=preload("helpers.gd").new(self)
 	for i in 8: _breeze.append(Model.cube(self,Vector3.ZERO,Vector3(0.045,0.052,0.48),"b4fafa",0.49,0.56))
@@ -91,7 +101,10 @@ func tick(dt: float) -> void:
 	basket.visible = data.box.is_finite()
 	if basket.visible: basket.position = data.box
 	fan.visible = data.hat
-	if data.hat: fan.position = host.feet+Vector3.FORWARD.rotated(Vector3.UP,data.angle)*1.43
+	if data.hat:
+		fan.position = shadow_at()
+		fan.rotation.y=data.angle
+	haze.step(dt,wind_blocked)
 	for n in _old:
 		var lid: Node3D = _old[n]
 		lid.rotation.x = lerpf(lid.rotation.x,-1.12 if boxes.data.searched.has(n) else 0.0,minf(1,dt*4))
@@ -107,8 +120,20 @@ func tick(dt: float) -> void:
 			var offset := Vector3(sin(i*22.5)*0.56,0.78+cos(i*6.7)*0.51,fmod(_time*4.7+i*0.5,2.6))
 			_breeze[i].position = host.feet+offset.rotated(Vector3.UP,guest.rotation.y)
 			_breeze[i].rotation.y = guest.rotation.y
-	if host.sites.pond.dog.data.guard>0 and close(host.sites.pond.dog.data.at,16) and host.hud.hint=="":
+	if host.sites.pond.dog.guarding(host.feet) and host.hud.hint=="":
 		host.hud.hint = "大黄把风    还剩 %d 秒"%ceili(host.sites.pond.dog.data.guard)
+
+func shadow_at() -> Vector3:
+	return host.feet+Vector3.FORWARD.rotated(Vector3.UP,data.angle)*1.43
+
+func covers(point: Vector3) -> bool:
+	return data.hat and shadow_at().distance_to(point)<0.97
+
+func wind_blocked(a: Vector3,b: Vector3) -> bool:
+	if not data.box.is_finite(): return false
+	var extents:=Vector3(0.54,0.63,0.48)
+	var box:=AABB(data.box+Vector3.UP*0.59-extents,2*extents)
+	return box.intersects_segment(a,b)!=null
 
 func motion(v: Vector3,_delta: float) -> Vector3:
 	if host.controls.driving:
@@ -118,6 +143,8 @@ func motion(v: Vector3,_delta: float) -> Vector3:
 
 func spots() -> void:
 	if host.controls.driving: return
+	if data.box.is_finite():
+		spot("pack_box","折起纸箱",data.box+Vector3.UP*0.73,0.55,"收好就不挡风了。")
 	spot("shop","在小卖部换东西",SHOP,0.77,"只花余额，院子等级不变。",0.19)
 	if host.detail.anchors.has("ice"):
 		spot("freezer","尝一口冰棍",host.detail.anchors.ice,0.53,"村口每天一份。正店在 B002。")
@@ -161,8 +188,13 @@ func use(id: String,hold: bool) -> void:
 			if data.sample!=diary.state.day:
 				data.sample = diary.state.day
 				data.ice = 30.0
+				data.gust_available=true
 				say("凉快三十秒，跑起来带风。正店在西北。","accept")
 			else: say("今天尝过了。想再吃可以去 B002。")
+		"pack_box":
+			data.box=Vector3.INF
+			if host.sites.square.data.cat_home=="box": host.sites.square.data.cat_home="nest"
+			say("收起来了，纸箱还能再摆。","paper")
 		"shop": shop()
 	diary.save()
 
@@ -195,7 +227,7 @@ func _scavenge(n: int) -> void:
 		if i==3 and helpers.page.cover>0 and r.owner==code: continue
 		rows.append({"id":"r%02d"%i,"p":r.p+Vector3.UP*1.49,"dir":Vector3.FORWARD.rotated(Vector3.UP,r.yaw)})
 	var who := boxes.spotted(rows,host.feet+Vector3.UP*1.06,helpers.visible)
-	var guard: bool = host.sites.pond.dog.data.guard>0.0
+	var guard: bool = host.sites.pond.dog.guarding(boxes.BOXES[n][0])
 	var result := boxes.search(n,1.2,host.feet.distance_to(host.controls.pressed_at),true,who,guard)
 	if not result.ok: say("没翻成，站稳一点再试。"); return
 	var copy: String = result.id+("  ×2" if result.count==2 else "")
@@ -279,18 +311,29 @@ func quick() -> void:
 	var ok := true
 	var at: Vector3 = host.feet+Vector3.FORWARD.rotated(Vector3.UP,host.eye.yaw)*1.5
 	match id:
-		"C01": dog.guard()
+		"C01":
+			dog.guard()
+			if not dog.guarding(host.feet): label="火腿肠，大黄正往这儿跑，等它到身边再翻"
 		"C02": helpers.feed()
 		"C03":
 			if host.sites.pond.line.data.light: ok = false
 			else: host.sites.pond.line.data.light = true
-		"C04": data.ice=30.0
+		"C04":
+			data.ice=30.0
+			data.gust_available=true
 		"T01": ok=dog.call_back()
 		"T02":
-			data.angle += PI/2
-			data.hat = true
-			host.sites.skills.data.shade_at = host.feet+Vector3.FORWARD.rotated(Vector3.UP,data.angle)*1.43
-			host.sites.skills.data.shade = 8.0
+			if not data.hat:
+				data.angle=host.eye.yaw
+				data.start=host.eye.yaw
+				data.hat=true
+				data.turns=0
+			else:
+				data.turns=data.get("turns",0)+1
+				data.angle=data.get("start",0.0)+data.turns*PI/2
+				if data.turns>=4:
+					data.hat=false
+					label="竹筛帽，已经收好"
 		"T03":
 			var which := 0
 			var best := INF
@@ -302,6 +345,9 @@ func quick() -> void:
 				host.sites.delivery.data.wide=which
 				if host.sites.has("crater"): host.sites.crater.data.wide=-1
 		"T04":
+			if not host.paths.walkable(at) or not host.focus.clear_line(host.feet+Vector3.UP,at+Vector3.UP*0.5):
+				say("纸箱没摆下。换个空地方再试。")
+				return
 			data.box = at
 			if host.sites.square.data.cat_home not in ["yard","quiet","busy"] and host.sites.delivery.state=="free":
 				host.sites.square.data.cat_home = "box"
