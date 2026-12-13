@@ -72,7 +72,7 @@ func travel(p: Vector3,label: String) -> void:
 	host.ui.dismiss()
 	host.move_to(p)
 	if p==STOPS[1][1]: host.eye.tilt = 0.04
-	if p in [STOPS[4][1],STOPS[6][1]]: host.eye.yaw = PI
+	if p in [STOPS[3][1],STOPS[4][1],STOPS[6][1]]: host.eye.yaw = PI
 	if p==STOPS[10][1]:
 		host.eye.yaw = -2.2
 		host.eye.tilt = 0.45

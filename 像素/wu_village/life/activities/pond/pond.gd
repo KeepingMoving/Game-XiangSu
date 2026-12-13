@@ -21,7 +21,12 @@ var _hold := 0.0
 var _refocus := 0.0
 var _auto := false
 var _found := false
-var _desired := 0
+const PLACES := [Vector3(-25,1.2,41),Vector3(-16,1.9,27),Dock.CUP]
+const NAMES := ["黄瓜架","晒衣绳","搪瓷杯"]
+const CUCUMBER := Vector3(-25.2,2.45,41.72)
+var _desired := -1
+var _choice := -1
+var _pixel := Vector2.ZERO
 var _notified := false
 
 func initial() -> Dictionary:
@@ -47,6 +52,10 @@ func spots() -> void:
 	elif r.owner=="dock":
 		spot("cane","捡空心蔗",dock.cane.position,0.66,"插进水桶试试。")
 	if state!="free": return
+	if data.grown and data.get("picked",0)!=diary.state.day:
+		spot("cucumber","跳起来摘瓜",CUCUMBER,0.45,"风把瓜带高了。")
+	if data.cool_cup:
+		spot("wet_cloth","接水润湿布巾",Dock.CUP+Vector3.UP*0.3,0.43,"可以带去地下电台。",0.2)
 	spot("rod","拿起鱼竿",Dock.ROD,0.57,"看准鱼影，按住左键，再松开。")
 	spot("bamboo","装竹筒" if not data.tube else "拆竹筒",Dock.BAMBOO,0.44,"竹筒和甘蔗都能通水。")
 	spot("valve","再喂一次" if data.done else ("关水" if data.open else "拧开水阀"),Dock.VALVE+Vector3.UP*0.19,0.44,"留意接头哪端漏水。")
@@ -67,6 +76,20 @@ func use(id: String,_hold: bool) -> void:
 			dog.data.owner = "hand"
 			take("cane","空心蔗",dog.data.uid)
 			say("蔗里是空的，送到塘边桶口试试。","knock")
+		"cucumber":
+			if host.feet.y<0.51: say("瓜长得高，跳到半空再伸手。"); return
+			data.picked=diary.state.day
+			diary.state.bag["黄瓜"]=diary.state.bag.get("黄瓜",0)+1
+			host.gesture("wave",0.4)
+			say("黄瓜摘到了。看，大黄在田埂那边。","accept")
+			host.guide.track("大黄",dog.data.at)
+		"wet_cloth":
+			if host.sites.crater.data.cool or host.sites.crater.data.cloth:
+				say("已经有了，给下一位留点水吧。")
+				return
+			data.cool_cup=false
+			host.sites.crater.data.cloth=true
+			say("带一块湿巾。下坑拿原件时，记得按住 E 包好。","water")
 		"taste":
 			data.mimic = true
 			dog.data.scent = Dog.BUCKET
@@ -224,6 +247,11 @@ func _keep(keep: bool) -> void:
 	if fish==3:
 		state = "rain"
 		_hold = 0.0
+		_desired = -1
+		_choice = -1
+		_pixel=host.cursor
+		host.eye.yaw = -0.51
+		host.eye.tilt = 0.34
 		say("朝菜架、晒绳或搪瓷杯稳住 0.6 秒。","water")
 		return
 	_finish()
@@ -241,6 +269,10 @@ func _finish() -> void:
 
 func keypress(k: int) -> bool:
 	if state=="free": return false
+	if state=="rain" and k in [KEY_1,KEY_2,KEY_3]:
+		_choice=k-KEY_1
+		_pixel=host.cursor
+		return true
 	if k==KEY_SPACE and state=="pour":
 		var sq = host.sites.square
 		if sq.data.cat_home=="kitchen" and kitchen.flight.can_relay(_shot,host.item(),sq.cat.position,host.focus.clear_line(sq.cat.position+Vector3.UP*0.75,ball)):
@@ -301,8 +333,8 @@ func _fishing(dt: float) -> void:
 	elif state=="caught" and not host.ui.opened(): _keep(false)
 
 func _rain(dt: float) -> void:
-	var spots := [Vector3(-25,1.2,41),Vector3(-16,1.9,27),Dock.CUP]
-	var selected := 2
+	var spots := PLACES
+	var selected := -1
 	var best := 90.0
 	for i in 3:
 		if not host.eye.visible_at(spots[i]): continue
@@ -310,18 +342,24 @@ func _rain(dt: float) -> void:
 		if d<best:
 			best = d
 			selected = i
+	if _pixel.distance_to(host.cursor)>5.0: _choice=-1
+	if _choice>=0: selected=_choice
 	if selected!=_desired: _hold=0.0
 	_desired = selected
+	host.hud.hint = "雨龙   1  黄瓜架    2  晒衣绳    3  搪瓷杯"
+	if selected<0: return
 	_hold += dt
-	host.hud.hint = ["黄瓜架","晒衣绳","搪瓷杯"][selected]+"    指稳 0.6 秒"
-	if _hold>=0.6:
+	host.hud.hint += "    ·    "+NAMES[selected]+"   %.1f 秒"%_hold
+	if _hold+0.0000001>=0.6:
 		data.rain = 4.0
 		data.rain_at = spots[selected]
 		match selected:
 			0: data.grown = true
 			1: data.spray = true
 			2: data.cool_cup = true
-		say("雨龙打了个喷嚏。","water")
+		host.guide.track(NAMES[selected],spots[selected])
+		say(["瓜架长高了。跳起来摘一根。","湿布压弯了晒绳，移开夹子试试。","接一块湿巾，可以带到坑底。"][selected],"water")
+		diary.save()
 		_finish()
 
 func _drink(dt: float) -> void:
@@ -371,6 +409,13 @@ func tick(dt: float) -> void:
 	dock.animate(self,dt)
 
 func overlay(h) -> void:
+	if state=="rain":
+		for i in 3:
+			if not host.eye.visible_at(PLACES[i]): continue
+			var at: Vector2 = host.eye.screen(PLACES[i])
+			h.patch(at-Vector2(48,17),Vector2(96,34),h.Cream if i==_desired else h.Green)
+			h.print_at(at+Vector2(0,6),str(i+1)+"  "+NAMES[i],16,h.Ink if i==_desired else h.Cream,true)
+			if i==_desired: h.draw_arc(at,57,-PI/2,-PI/2+TAU*_hold/0.6,48,h.Yellow,3)
 	if state in ["cast","pull"] and host.eye.visible_at(float_at):
 		var pos: Vector2 = host.eye.screen(float_at)
 		h.draw_circle(pos,15,h.Yellow,false,2.3,true)

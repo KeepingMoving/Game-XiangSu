@@ -24,6 +24,18 @@ func restart() -> void:
 	data.path = PackedVector3Array()
 	data.node = 0
 	data.follow = false
+	data.guard = 0
+	data.whistle = 0.0
+
+func call_back() -> bool:
+	if data.owner=="dog": return false
+	data.follow = true
+	data.whistle = 32.0
+	data.wait = 0.0
+	data.path = PackedVector3Array()
+	data.node = 0
+	_sense = 0.0
+	return true
 
 func guard() -> void:
 	if data.owner=="dog": data.owner = "dock"
@@ -52,6 +64,7 @@ func _find(dest: Vector3) -> void:
 
 func step(dt: float,feet: Vector3) -> void:
 	data.guard = maxf(0,data.guard-dt)
+	data.whistle = maxf(0,data.get("whistle",0.0)-dt)
 	data.speed = 0.0
 	if data.wait>0:
 		data.wait -= dt
@@ -60,7 +73,7 @@ func step(dt: float,feet: Vector3) -> void:
 	if _sense<=0:
 		_sense = 0.25
 		var smell: bool = data.scent.is_finite() and data.at.distance_to(data.scent)<=12 and data.owner=="dog" and not data.follow
-		if data.follow and data.guard<=0:
+		if data.follow and data.guard<=0 and data.whistle<=0:
 			data.follow = false
 			data.path = PackedVector3Array()
 			data.node = 0

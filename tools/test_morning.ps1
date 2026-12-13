@@ -20,7 +20,10 @@ $cases = @(
     'life/tests/test_set', 'life/tests/test_lighting',
     'life/tests/test_stories', 'life/tests/test_vignettes', 'life/tests/test_return_visits', 'life/tests/test_interrupt',
     'life/tests/test_crater', 'life/tests/test_pit', 'life/tests/test_pit_routes',
-    'life/tests/test_pit_departure'
+    'life/tests/test_pit_departure',
+    'life/tests/test_visit', 'life/tests/test_market', 'life/tests/test_yard', 'life/tests/test_dinners', 'life/tests/test_celebrations',
+    'life/tests/test_skill_routes', 'life/tests/test_keepsakes', 'life/tests/test_intent',
+    'life/tests/test_courtesy', 'life/tests/test_rain', 'life/tests/test_sundries'
 )
 foreach ($case in $cases) {
     Write-Host "Running $case"

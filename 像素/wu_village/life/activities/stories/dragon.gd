@@ -84,7 +84,7 @@ func observe() -> void:
 func tick(dt: float) -> void:
 	var active := live(dt)
 	if not close(CENTER,29) and dt>0: return
-	if host.sites.pond.data.spray and not data.rain:
+	if host.sites.pond.data.spray:
 		data.water = 1.0
 		data.rain = true
 		host.sites.pond.data.spray = false
@@ -104,8 +104,8 @@ func tick(dt: float) -> void:
 		resting = (data.place==1 or slack) and data.clipped and data.p.distance_to(_target)<0.05
 		if timer.feed(Gate.paper(data.water,resting,before.distance_to(data.p)/maxf(dt,0.00001)),dt):
 			if done("横批干了，字还在游","吴奶奶说，窗花的尾巴刚才明明朝左。","布坡" if slack else "窗花",["花样翻新","土法炼金"]):
-				diary.meet("麻薯","被迟到的喷嚏吓一跳")
-				diary.meet("小熨斗","朝湿布吹过一口气")
+				diary.meet("G21","被迟到的喷嚏吓一跳")
+				diary.meet("G24","朝湿布吹过一口气")
 				diary.save()
 	dragon.position = data.p
 	dragon.rotation.y = -PI*0.5 if data.place==1 and data.p.distance_to(WINDOW)<0.12 else 0

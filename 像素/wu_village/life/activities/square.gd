@@ -114,7 +114,9 @@ func use(id: String,_hold: bool) -> void:
 		"rim":
 			data.rim += 1
 			roll = 0.1
-			say("钢卷只动了十厘米。换只脚压住试试。","ratchet")
+			if data.cat_home=="nest": pull = 1.0
+			if _holding(): diary.meet("r01","使劲推了十厘米",0)
+			say("只动了十厘米，阿柚还推了回来。" if data.cat_home=="nest" else "只动了十厘米。让大爷换只脚试试。","ratchet")
 		"assist":
 			data.press = true
 			press = 1

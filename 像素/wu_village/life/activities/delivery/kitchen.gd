@@ -13,6 +13,8 @@ var bowls: Array[Node3D] = []
 var whale := Cloud.new()
 var leaf := Leaf.new()
 var food: Node3D
+var _flower: Node3D
+var _sugar: Node3D
 var basket: Node3D
 var cord: MeshInstance3D
 var short_line: MeshInstance3D
@@ -39,6 +41,8 @@ func _ready() -> void:
 		var bright := Model.hoop(self,Vector3.ZERO,1.03,0.045,"ffd75e",0.65)
 		_marks.append(bright)
 	food = _rice(self,Vector3.ZERO)
+	_flower = Model.blocks(food,Vector3.UP*0.23,"Osmanthus",[[0,3,0,12,6,9,"faba25"],[4,3,4,6,5,9,"ffac11"],[-5,3,-6,6,6,11,"fda223"]])
+	_sugar = Model.blocks(food,Vector3.UP*0.23,"Sugar",[[0,3,0,17,9,15,"be331d"],[-4,4,0,7,7,24,"d9592b"]])
 	caught = Model.root(self,Vector3.ZERO,"Receiver")
 	Model.dish(caught,Vector3(0,-0.22,0),0.61,0.42,0.48,"b97835")
 	Model.hoop(caught,Vector3.ZERO,0.61,0.08,"fedc80")
@@ -144,6 +148,8 @@ func animate(s,dt: float) -> void:
 		_marks[i].position = p+Vector3.UP*0.04
 		_marks[i].scale = Vector3.ONE*s.flight.radius(d,i)
 		_marks[i].visible = s.holds("rice") and d.dishes[i]=="" and (i<2 or not d.pond)
+	_flower.visible=d.flavor=="flower"
+	_sugar.visible=d.flavor=="sugar"
 	whale.position = bowls[2].position
 	whale.move(s.clock,d.pause>0)
 	leaf.position = d.leaf-Vector3.UP*0.15

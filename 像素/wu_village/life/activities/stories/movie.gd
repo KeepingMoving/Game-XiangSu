@@ -5,6 +5,7 @@ const LENS := Vector3(76.0,1.82,-76.28)
 const SEAT := Vector3(73.63,0.04,-78.75)
 const CLIP := Vector3(77.34,1.05,-78.07)
 const HOLE := Vector3(74.72,1.35,-77.89)
+var lantern: Node3D
 var guest: Node3D
 var cloth: Node3D
 var veil: Node3D
@@ -34,7 +35,9 @@ func build() -> void:
 	for i in 4:
 		Scenery.seat(self,Vector3(74.6+i*1.23,0,-75.4))
 	Scenery.seat(self,SEAT-Vector3.RIGHT*0.65)
-	Scenery.guest(self,Vector3(77.52,0,-75.92),"soup").rotation.y = PI
+	lantern = Scenery.guest(self,Vector3(77.52,0,-75.92),"soup")
+	lantern.rotation.y = PI
+	Model.dish(lantern,Vector3.UP*1.12,0.21,0.29,0.36,"ffe58f",1.12)
 	for pos in [CLIP,HOLE]:
 		var p: Vector3 = pos
 		Model.cube(self,p-Vector3.UP*0.5,Vector3(0.08,p.y+0.04,0.08),"775229")
@@ -132,6 +135,6 @@ func tick(dt: float) -> void:
 	if timer.feed(Gate.movie(_value,visible_rows,beam_open),dt):
 		var method := "星空" if data.sky else "球赛"
 		if done("吴奶奶洗出一场球","晚灯说，后面也看得见。",method,["花样翻新","心里有数"]):
-			diary.meet("晚灯",method+"散场还在叫好",2)
-			diary.meet("柳一人","给后排让了视线",1)
+			diary.meet("G06",method+"散场还在叫好",2)
+			diary.meet("G11","给后排让了视线",1)
 			diary.save()

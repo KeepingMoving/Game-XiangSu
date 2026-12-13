@@ -123,5 +123,6 @@ func tick(dt: float) -> void:
 		var method := "墙面" if data.slot=="wall" else ("空卷" if data.slot=="coilspot" else "影子" if shade.visible else "地面")
 		if done("本村民宿按圈算房","阿柚睡得很稳。飞碟在"+method+"上倒了个库。",method,["花样翻新","心里有数"]):
 			sq.data.cat_home = "nest"
+			diary.meet("G05","教飞碟找着车位",2)
 			diary.meet("G01","一起住过会飞的民宿",2)
 			diary.save()

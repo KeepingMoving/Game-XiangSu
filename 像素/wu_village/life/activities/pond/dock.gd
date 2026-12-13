@@ -20,6 +20,8 @@ var bobber: Node3D
 var holder: Node3D
 var arm: Node3D
 var sprout: Node3D
+var cucumber: Node3D
+var cloth: Node3D
 var scent: Node3D
 var dog_ears := []
 var legs := []
@@ -96,6 +98,10 @@ func _pool() -> void:
 	sprout = Model.blocks(self,Vector3(-25,0,41),"CucumberRack",[
 		[0,90,-15,11,180,11,"905d39"],[0,90,133,11,180,11,"905d39"],[0,167,60,12,11,193,"784523"],
 		[0,112,38,23,35,33,"4a9a42"],[0,148,65,32,26,54,"789b32"],[0,128,88,24,57,35,"609238"]])
+	cucumber = Model.blocks(self,Vector3(-25.2,2.45,41.72),"Cucumber",[[0,0,0,17,54,17,"3a903e"],[0,25,0,23,9,23,"8ac351"],[-3,-27,1,10,9,11,"ffdc64"]])
+	cloth=Model.blocks(self,CUP+Vector3.UP*0.34,"Cloth",[[0,0,0,37,8,29,"77c6be"],[0,7,0,33,6,24,"e0f5df"]])
+	cucumber.hide()
+	cloth.hide()
 	trophy = Model.blocks(self,Vector3(-31.42,0.45,42.94),"Prize",[
 		[0,0,0,35,31,59,"ed832f"],[0,2,38,64,18,15,"ffba36"],[-16,8,-21,7,7,9,"342417"],
 		[16,8,-21,7,7,9,"342417"],[0,18,0,11,14,26,"fcaa42"]])
@@ -177,6 +183,8 @@ func animate(s,dt: float) -> void:
 	var actor = s.host.sites.people.visitor
 	trophy.visible = not s.line.data.kept.is_empty()
 	sprout.scale.y = 1.5 if p.grown else 1.0
+	cucumber.visible = p.grown and p.get("picked",0)!=s.diary.state.day
+	cloth.visible=p.cool_cup
 	marker.visible = s.kitchen.data.pond
 	neck.visible = p.tube
 	arm.visible = not p.tube

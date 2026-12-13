@@ -41,6 +41,7 @@ func tick(dt: float) -> void:
 		visitor.rotation.y = lerp_angle(visitor.rotation.y,host.eye.yaw,minf(1,dt*20))
 	var action := "walk" if pace>0.1 else "idle"
 	if not host.item().is_empty(): action = "hold"
+	if host.controls.driving: action = "sit"
 	if host.pose_time>0.0: action = host.pose_name
 	visitor.pose(action,pace,dt)
 	for n in actors:
@@ -76,6 +77,10 @@ func use(id: String,_hold: bool) -> void:
 		header = row[11]+"\n"+row[4]
 	var choices := []
 	for j in 3: choices.append([row[5+j*2],_respond.bind(n,j)])
+	if host.sites.has("market"):
+		var thing: String = host.sites.market.give_owner(n)
+		if n==3: choices.append(["想问问旧物箱的事",host.sites.market.helpers.talk])
+		if thing!="": choices.insert(0,["还给您"+thing,host.sites.market.handback.bind(n,thing)])
 	choices.append(["您忙，我先走了",host.ui.dismiss])
 	host.menu("talk",row[0]+"   /   "+row[1],header,choices,host.people.location(n))
 

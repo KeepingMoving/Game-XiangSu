@@ -19,7 +19,9 @@ const MODULES := {
 	"school":preload("activities/stories/school.gd"),
 	"dragon":preload("activities/stories/dragon.gd"),
 	"soup":preload("activities/stories/soup.gd"),
-	"crater":preload("activities/crater/crater.gd")
+	"crater":preload("activities/crater/crater.gd"),
+	"market":preload("activities/home/market.gd"),
+	"home":preload("activities/home/home.gd")
 }
 @export_range(0.1,0.6) var aim_scale := 0.24
 @export_range(5,60) var save_seconds := 22
@@ -132,6 +134,7 @@ func _physics_process(delta: float) -> void:
 	var rate: float = aim_scale if press.aiming() and locked!="pond" else 1.0
 	if diary.state.prefs.get("slow",false): rate *= easy_scale
 	var dt := delta*rate
+	sites.home.prepare_frame()
 	controls.move(dt,rate)
 	pose_time = maxf(0,pose_time-dt)
 	var day: int = diary.state.day
@@ -159,6 +162,9 @@ func find_spots(dt: float) -> void:
 	focus.spots.clear()
 	for site in sites.values(): site.spots()
 	focus.seek(feet,cursor,dt)
+	if press.code==KEY_E and press.lock.begins_with("old") and (press.lock!=focus.target or feet.distance_to(controls.pressed_at)>0.4):
+		press.clear()
+		tell("翻找停下了，站稳再来。")
 
 func _snapshot() -> void:
 	diary.state.position = feet
@@ -182,6 +188,8 @@ func jump_time() -> void:
 func move_to(p: Vector3) -> void:
 	controls.clear()
 	player.position = p
+	focus.manual=false
+	cursor=get_viewport().get_visible_rect().get_center()
 	player.last_safe = p
 	player.velocity = Vector3.ZERO
 	eye.yaw = 0.0

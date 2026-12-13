@@ -8,6 +8,7 @@ var target := ""
 var peek := ""
 var nearby: Array[String] = []
 var elapsed := 0.0
+var manual := false
 var _last := ""
 var _pin := ""
 var _pin_cursor := Vector2.ZERO
@@ -70,7 +71,7 @@ func seek(feet: Vector3,cursor: Vector2,delta: float) -> void:
 		if nearest<nearby_best:
 			fallback = s.id
 			nearby_best = nearest
-	if target=="": target = fallback
+	if target=="" and not manual: target = fallback
 	if cursor.distance_to(_pin_cursor)>4 or _pin not in nearby: _pin = ""
 	if _pin!="": target = _pin
 	if _last!=target: elapsed = 0

@@ -128,7 +128,7 @@ func use(id: String,_hold: bool) -> void:
 		var carrying: String = host.item().get("id","")
 		if not Luggage.CLAIM.has(carrying): say("客人看看你的空手，又看看自己的号码牌。"); return
 		if not line.hand(carrying,who): say("递回来了。包上的字对不上。","knock"); return
-		diary.meet("卧云" if who=="cloud" else "金梳","替它找到了行李",2)
+		diary.meet("N07" if who=="cloud" else "N05","替它找到了行李",2)
 		host.drop()
 		say("包交还了。还有汤路要照看。","accept")
 		touch()
@@ -296,5 +296,5 @@ func tick(dt: float) -> void:
 			if data.open: data.routes["侧门"] = true
 			if data.board: data.routes["过顶"] = true
 			_update(0)
-			diary.meet("缺牙","厨房门前让出半步",2)
+			diary.meet("N06","厨房门前让出半步",2)
 			diary.save()

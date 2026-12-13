@@ -33,6 +33,7 @@ func _init(street: Node3D) -> void:
 		for z in range(ceili(box.position.z-0.68),floori(box.end.z+0.68)+1):
 			for x in range(ceili(box.position.x-0.68),floori(box.end.x+0.68)+1):
 				if grid.is_in_bounds(x,z): grid.set_point_solid(Vector2i(x,z))
+	grid.set_point_solid(Vector2i(-14,11)) # B008 榆木桌
 	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://wu_village/world/old_hamlet.json")).buildings
 	for row in rows:
 		address[int(row.id.substr(1))] = row

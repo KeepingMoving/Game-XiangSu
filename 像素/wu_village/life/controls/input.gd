@@ -8,6 +8,7 @@ var hand
 var keys := {}
 var origin := Vector2.ZERO
 var velocity_y := 0.0
+var pressed_at := Vector3.ZERO
 var jumping := false
 var driving := false
 var steering := false
@@ -64,6 +65,7 @@ func move(dt: float,rate: float) -> void:
 func handle(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		game.cursor = event.position
+		game.focus.manual = true
 		if hand.code==MOUSE_BUTTON_RIGHT:
 			_drag_distance += event.relative.length()
 			if _drag_distance>4:
@@ -72,6 +74,7 @@ func handle(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		game.cursor = event.position
+		game.focus.manual = true
 		if game.photo and event.button_index!=MOUSE_BUTTON_RIGHT: return
 		_mouse(event.button_index,event.pressed)
 		return
@@ -86,6 +89,7 @@ func handle(event: InputEvent) -> void:
 func _down(k: int) -> void:
 	if keys.has(k): return
 	keys[k] = true
+	if k in [KEY_W,KEY_A,KEY_S,KEY_D]: game.focus.manual=false
 	if k==KEY_ESCAPE:
 		if hand.code:
 			clear()
@@ -97,7 +101,7 @@ func _down(k: int) -> void:
 	match k:
 		KEY_E:
 			var target: String = game.focus.target
-			if target!="": hand.start(KEY_E,target)
+			if target!="" and hand.start(KEY_E,target): pressed_at = game.feet
 		KEY_R: hand.start(KEY_R,"rescue")
 		KEY_SPACE:
 			for key in game.sites:
@@ -183,6 +187,8 @@ func _mouse(k: int,down: bool) -> void:
 		var action: String = hand.finish(k,"")
 		if game.dragging:
 			game.dragging = false
+			game.cursor = game.get_viewport().get_visible_rect().get_center()
+			game.focus.manual = false
 		elif action=="observe" and game.focus.peek!="" and game.focus.spots.has(game.focus.peek):
 			var pick: Dictionary = game.focus.spots[game.focus.peek]
 			game.tell(pick.hint if pick.hint!="" else pick.verb,"")

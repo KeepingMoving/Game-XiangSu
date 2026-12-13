@@ -80,7 +80,7 @@ func use(id: String,_hold: bool) -> void:
 			else: _sip()
 		"tray":
 			if flight.complete(data):
-				host.menu("again","这锅已经上齐了","再来一锅可以换个做法，已得的工分不变。",[["换空碗，再来一次",again],["留在桌上",host.ui.dismiss]])
+				host.menu("again","这锅已经上齐了","再来一锅可以换个做法，已得的工分不变。",[["换空碗，再来一次",again],["换成桂花馅",again.bind("flower")],["来一锅红糖的",again.bind("sugar")],["留在桌上",host.ui.dismiss]])
 			else: serve()
 		"low","ledge": _place(0 if id=="low" else 1)
 		"lotus": _arrange()
@@ -115,8 +115,9 @@ func _sip() -> void:
 	var gain: int = diary.settle("tea","welcome")
 	say("新客茶    +1 工分" if gain>0 else "茶还温着。","water")
 
-func again() -> void:
+func again(flavor:="rice") -> void:
 	host.ui.dismiss()
+	data.flavor = flavor
 	data.pot += 1
 	data.dishes = ["","",""]
 	data.issued = ""
@@ -128,14 +129,15 @@ func again() -> void:
 	data.pond = false
 	data.trace = PackedVector3Array()
 	diary.save()
-	say("新锅上桌，换个办法吧。","paper")
+	say({"rice":"新锅上桌，换个办法吧。","flower":"桂花馅点了金色的花。","sugar":"红糖那一锅，碗里多了一朵红花。"}[flavor],"paper")
 
 func serve() -> void:
 	if state!="free" or not host.item().is_empty():
 		say("手里那一颗还在呢。")
 		return
 	var uid: String = diary.identity("rice%d"%data.pot)
-	if not take("rice","汤圆",uid,{"pot":data.pot,"kind":data.flavor,"light":true,"cool":true}): return
+	var label: String = {"rice":"汤圆","flower":"桂花汤圆","sugar":"红糖汤圆"}[data.flavor]
+	if not take("rice",label,uid,{"pot":data.pot,"kind":data.flavor,"light":true,"cool":true}): return
 	if not flight.take(data,host.item()): host.drop(); return
 	if absf(host.eye.yaw)<0.18 and not host.eye.overview: host.eye.tilt = minf(host.eye.tilt,0.03)
 	state = "hand"
@@ -368,6 +370,7 @@ func _miss(hit: Dictionary) -> void:
 	diary.save()
 
 func _release() -> void:
+	_cat_ready = false
 	_caught = false
 	_bounced = false
 	_would_miss = false
