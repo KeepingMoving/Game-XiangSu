@@ -2,7 +2,7 @@ extends "../site.gd"
 const Flight = preload("flight.gd")
 const Kitchen = preload("kitchen.gd")
 const NAMES := ["低桌","屋檐","鲸碗"]
-const CAT := Vector3(24.69,0,-9)
+const CAT := Vector3(23.79,0,-9.25)
 const SERVE := Vector3(23,0,-6.3)
 var flight := Flight.new()
 var view := Kitchen.new()
@@ -68,7 +68,7 @@ func barrier(a: Vector3,b: Vector3) -> float:
 	return clampf(a.distance_to(hit.position)/maxf(0.00001,a.distance_to(b)),0,1)
 
 func spots() -> void:
-	spot("tray","再开一锅" if flight.complete(data) else "拿颗汤圆",Kitchen.TRAY,0.65,"手放，或朝三只碗长按左键。",0.14)
+	spot("tray","手上有一颗" if state=="hand" else "再开一锅" if flight.complete(data) else "拿颗汤圆",Kitchen.TRAY,0.65,"手放，或朝三只碗长按左键。",0.66 if state=="free" else -0.42)
 	spot("kitchen_tea","喝口茶",Vector3(24.48,1.1,-7.28),0.41,"借住屋和公厨只记一次新客茶。")
 	spot("ladder","爬上屋檐",Kitchen.LADDER+Vector3.UP*1.2,0.5,"端着也能上去。")
 	spot("rope","挂上绳篮",Kitchen.ROPE,0.53,"挂好后会滑向鲸碗。")
@@ -145,7 +145,7 @@ func serve() -> void:
 	var label: String = {"rice":"汤圆","flower":"桂花汤圆","sugar":"红糖汤圆"}[data.flavor]
 	if not take("rice",label,uid,{"pot":data.pot,"kind":data.flavor,"light":true,"cool":true}): return
 	if not flight.take(data,host.item()): host.drop(); return
-	if absf(host.eye.yaw)<0.18 and not host.eye.overview: host.eye.tilt = minf(host.eye.tilt,0.03)
+	if absf(host.eye.yaw)<0.18 and host.eye.mode=="third" and close(SERVE,3.4): host.eye.tilt = 0.16
 	state = "hand"
 	_caught = false
 	_bounced = false
@@ -155,7 +155,7 @@ func serve() -> void:
 	data.pond = false
 	call_cat(CAT)
 	diary.save()
-	say("端到碗边轻放，或按住左键瞄准。","accept",2.7)
+	say("瞄准荷叶，看看金线通向哪只碗。" if data.dishes[1]=="" and data.leaf.distance_to(SERVE)<6 else "端到碗边轻放，或按住左键瞄准。","accept",2.7)
 
 func call_cat(p: Vector3) -> bool:
 	var sq: Dictionary = host.sites.square.data

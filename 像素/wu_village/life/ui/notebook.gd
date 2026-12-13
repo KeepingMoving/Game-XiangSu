@@ -62,16 +62,8 @@ func show_page(id: String,title: String,content: String,options: Array,footnote:
 	var map_width := 488 if _map else 0
 	_width = 660+map_width if _map else 752
 	var count := mini(_choices.size(),8)
-	var lines := 0
-	for paragraph in content.split("\n"):
-		lines += maxi(1,ceili(FONT.get_string_size(paragraph,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x/(553.0 if _map else 641.0)))
-	var columns := 1 if count<=3 and lines<=3 and _map==null else 2
-	var row_count := ceili(count/float(columns))
-	var height := 604 if _map else clampi(207+maxi(lines,1)*32+row_count*57,335,662)
-	if _choices.size()>8: height = maxi(height,562)
 	card(layer,Vector2.ZERO,size,Color(0.04,0.12,0.105,0.53),INK,0).set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	panel = ticket(layer,Vector2.ZERO,Vector2(_width,height))
-	_layout()
+	panel = ticket(layer,Vector2.ZERO,Vector2(_width,604))
 	layer.show()
 	var inset := 42.0
 	var header := card(panel,Vector2(inset,28),Vector2(48,48),RED,RED,0)
@@ -87,13 +79,30 @@ func show_page(id: String,title: String,content: String,options: Array,footnote:
 		_map.size = Vector2(456,454)
 		inset += map_width
 	var area := _width-inset-42
-	var text := words(panel,content,Vector2(inset,107),Vector2(area,1),19,_ink)
+	# 导出后中文按实际标点、空格换行，逐段字宽相加会漏算一行。
+	var text := words(panel,"",Vector2(inset,107),Vector2(area,1),19,_ink)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	text.add_theme_constant_override("line_spacing",5)
-	var y := height-73-row_count*57
+	text.text = content
+	var columns := 1 if count<=3 and text.get_line_count()<=3 and _map==null else 2
+	var row_count := ceili(count/float(columns))
+	var tail := 73+row_count*57+(47 if _choices.size()>8 else 0)
+	var fixed := 107+19+tail
+	var size_px := 19
+	var lines_px := ceili(text.get_minimum_size().y)
+	while fixed+lines_px>692 and size_px>15:
+		size_px -= 1
+		text.add_theme_font_size_override("font_size",size_px)
+		text.add_theme_constant_override("line_spacing",2)
+		lines_px = ceili(text.get_minimum_size().y)
+	text.size = Vector2(area,lines_px)
+	var height := maxi(604 if _map else 335,fixed+lines_px)
+	if _choices.size()>8: height = maxi(height,562)
+	panel.size.y = height
+	_layout()
+	var y := height-tail
 	if _choices.size()>8:
-		y -= 47
 		button(panel,"上页",Vector2(_width-255,height-117),Vector2(96,36),_flip.bind(-1),false,16)
 		button(panel,"下页",Vector2(_width-141,height-117),Vector2(98,36),_flip.bind(1),false,16)
 		var pages := words(panel,"",Vector2(inset,height-116),Vector2(130,36),16,BROWN)

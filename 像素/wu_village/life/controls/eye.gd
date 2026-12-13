@@ -12,6 +12,8 @@ var confined := false
 var _align := false
 var neighbours: Dictionary={}
 var steady := false
+var serving := false
+var _pull_back := 0.0
 var _shoulder := SHOULDER
 var _other_side := false
 
@@ -87,7 +89,10 @@ func track(feet: Vector3,dt: float) -> void:
 		position = pivot
 		if mode!="first":
 			var right := Vector3.RIGHT.rotated(Vector3.UP,yaw)
-			var length := minf(boom,2.92) if confined else boom
+			if not steady or dt<=0.0:
+				var more := 0.85 if serving else 0.0
+				_pull_back = move_toward(_pull_back,more,dt*5.8) if dt>0 else more
+			var length := minf(boom,2.92) if confined else boom+_pull_back
 			var arm := -dir*length+right*_offset(pivot,-dir*length,right,dt)
 			_probe.transform = Transform3D(Basis.IDENTITY,pivot)
 			_probe.motion = arm

@@ -4,7 +4,7 @@ const Bowl = preload("../../../banquet/cast/bowl.gd")
 const Cloud = preload("../../companions/whale.gd")
 const Leaf = preload("../../companions/lotus.gd")
 const Model = preload("../../scenery/shapes.gd")
-const TRAY := Vector3(21.47,1.04,-7.27)
+const TRAY := Vector3(20.94,1.04,-6.16)
 const LADDER := Vector3(17.5,0,-10.86)
 const LEDGE := Vector3(18.72,3.03,-13.87)
 const ROPE := Vector3(27.52,1.07,-9.1)
@@ -129,7 +129,7 @@ func _cook() -> void:
 			_rice(stand,Vector3(x,0.14,z)).scale = Vector3.ONE*0.71
 	cover = Model.dish(stand,Vector3.UP*0.29,0.45,0.87,0.39,"cb8443")
 	Model.hoop(cover,Vector3.UP*0.18,0.45,0.052,"ffe792")
-	Model.signpost(self,TRAY+Vector3(-1.3,-1.04,0),"试吃",0.95)
+	Model.signpost(self,TRAY+Vector3(-0.59,-1.04,-1.41),"试吃",0.95)
 	kettle = Model.blocks(self,Vector3(24.48,0,-7.28),"TeaBooth",[
 		[0,73,0,81,11,66,"90462b"],[0,35,0,61,70,43,"7d4426"],[0,86,0,72,9,52,"d39a57"],
 		[0,105,0,25,31,28,"e8e9cd"],[0,122,0,32,5,32,"165a78"],[0,124,0,25,4,26,"9b5b20"],

@@ -154,6 +154,7 @@ func _physics_process(delta: float) -> void:
 	_snapshot()
 	if diary.advance(dt): _shift(day)
 	people.step(dt,feet)
+	eye.serving = sites.delivery.close(sites.delivery.SERVE,3.4)
 	eye.steady=press.code!=0 or locked!=""
 	eye.track(feet,dt)
 	hud.hint = ""
@@ -209,6 +210,7 @@ func move_to(p: Vector3) -> void:
 	player.velocity = Vector3.ZERO
 	eye.yaw = 0.0
 	eye.tilt = 0.28
+	eye.serving = sites.delivery.close(sites.delivery.SERVE,3.4)
 	eye.track(feet,0.0)
 	_snapshot()
 	find_spots(0.0)

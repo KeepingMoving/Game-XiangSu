@@ -91,7 +91,7 @@ func travel(p: Vector3,label: String) -> void:
 		host.tell("站台上有人，等一小会儿再来。")
 		return
 	host.move_to(here)
-	if p==STOPS[1][1]: host.eye.tilt = 0.04
+	if p==STOPS[1][1]: host.eye.tilt = 0.16
 	if p in [STOPS[3][1],STOPS[4][1],STOPS[6][1]]: host.eye.yaw = PI
 	if p==STOPS[10][1]:
 		host.eye.yaw = -2.2
@@ -117,7 +117,7 @@ func friends() -> void:
 func friend_card(n: int) -> void:
 	var row: Array = Roster.TALK[n]
 	var mem: Dictionary = diary.state.people.get("r%02d"%n,{})
-	var intro: String = row[2]+"  "+row[3]
+	var intro: String = row[2]+"  "+row[3].replace(" ","\n")
 	var home: int = host.people.Lodgings.HOME[n]
 	var text: String = intro+"\n\n眼下   "+host.people.location(n)+"\n"
 	text += "歇脚   "+host.paths.address[home].name+"\n"
