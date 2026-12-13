@@ -147,13 +147,16 @@ func _physics_process(delta: float) -> void:
 	street.departure_paused = paused
 	if paused:
 		if ui.page=="fold": sites.stops.roll(delta)
-		if photo: eye.track(feet,delta)
+		if photo:
+			eye.track(feet,delta)
+			sites.doors.camera_clearance()
 		return
 	press.advance(delta)
 	var rate: float = aim_scale if press.aiming() and locked!="pond" else 1.0
 	if diary.state.prefs.get("slow",false): rate *= easy_scale
 	var dt := delta*rate
 	sites.home.prepare_frame()
+	sites.tour.prepare_frame()
 	controls.move(dt,rate)
 	pose_time = maxf(0,pose_time-dt)
 	var day: int = diary.state.day

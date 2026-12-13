@@ -63,7 +63,8 @@ $cases = @(
     'life/tests/test_teapot',
     'life/tests/test_tile',
     'life/tests/test_sightline',
-    'life/tests/test_steam'
+    'life/tests/test_steam',
+    'life/tests/test_chimes', 'life/tests/test_prompt_space'
 )
 foreach ($case in $cases) {
     Write-Host "Running $case"

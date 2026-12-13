@@ -126,6 +126,34 @@ func _wayfinding() -> void:
 	draw_colored_polygon(PackedVector2Array([c+Vector2(0,-11).rotated(angle),c+Vector2(-8,8).rotated(angle),c+Vector2(0,5).rotated(angle),c+Vector2(8,8).rotated(angle)]),Yellow)
 	print_at(xy+Vector2(40,25),msg,16,Cream)
 
+# 物件在多人之间时，在附近找既在屏内、又不压住眼睛的空白处。
+func spare_faces(center: Vector2,base: Vector2,wh: Vector2,faces: Array) -> Vector2:
+	var best:=base
+	var minimum:=INF
+	var domain:=Vector2(16,89)
+	for p: Vector2 in [base,center+Vector2(27,21),center+Vector2(-wh.x-31,-53),
+			center+Vector2(-wh.x-31,21),center+Vector2(-wh.x*.5,-128),center+Vector2(-wh.x*.5,69)]:
+		p=p.clamp(domain,size-wh-Vector2(16,102))
+		var box:=Rect2(p,wh)
+		var cost:=p.distance_squared_to(base)*0.00001
+		if box.grow(12.0).has_point(center): cost+=22.0
+		for face: Vector2 in faces:
+			if box.grow(42.0).has_point(face): cost+=10.0
+			if box.grow(23.0).has_point(face): cost+=60.0
+		if cost<minimum:
+			best=p
+			minimum=cost
+		if cost==0: break
+	return best
+
+func _at_eyes() -> Array:
+	var eyes: Array[Vector2]=[]
+	for spot: Dictionary in game.focus.spots.values():
+		if not spot.id.begins_with("chat_") and spot.owner!="people": continue
+		if spot.p.distance_squared_to(game.feet)>31 or not game.eye.visible_at(spot.p): continue
+		eyes.append(game.eye.screen(spot.p))
+	return eyes
+
 func _action() -> void:
 	var f = game.focus
 	var press = game.press
@@ -147,6 +175,7 @@ func _action() -> void:
 		var pad:=clampf(size.y*0.47/m,65,265)
 		xy=center+Vector2(pad,5)
 		if xy.x+wh.x>size.x-16: xy.x=center.x-wh.x-pad
+	elif action.owner=="tour": xy=spare_faces(center,xy,wh,_at_eyes())
 	if xy.x+wh.x>size.x-16: xy.x = center.x-wh.x-32
 	xy.x = clampf(xy.x,16,size.x-wh.x-16)
 	xy.y = clampf(xy.y,89,size.y-139)

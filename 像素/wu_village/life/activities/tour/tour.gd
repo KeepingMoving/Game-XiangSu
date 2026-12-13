@@ -2,7 +2,7 @@ extends "../site.gd"
 ## 旅客的身体由正式村庄持有，出工和回院在同一个节点上交接。
 const Roster = preload("company_list.gd")
 const Company = preload("../../classmates/company.gd")
-const STAGES:=[preload("school_pass.gd"),preload("rain_tile.gd"),preload("steam.gd")]
+const STAGES:=[preload("school_pass.gd"),preload("rain_tile.gd"),preload("steam.gd"),preload("chimes.gd")]
 var kit: Node3D
 var actors: Dictionary={}
 var station: Dictionary={}
@@ -66,6 +66,9 @@ func dining(id: String) -> bool:
 	if not host.sites.has("home"): return false
 	return host.sites.home.seats.curled.has(id)
 
+func prepare_frame() -> void:
+	station.N08.restore()
+
 func tick(dt: float) -> void:
 	for stage in scenes: stage.tick(dt)
 	for id in actors:
@@ -79,10 +82,10 @@ func tick(dt: float) -> void:
 		shoulders[id].collision_layer=8 if on_road else 0
 		if on_road:
 			host.people.passing[id]=actor.position*Vector3(1,0,1)
-			watching[id]=actor.position
 		else:
 			host.people.passing.erase(id)
-			watching.erase(id)
+		if ground and not busy(id): watching[id]=actor.position
+		else: watching.erase(id)
 
 func spots() -> void:
 	spots_by_name.clear()

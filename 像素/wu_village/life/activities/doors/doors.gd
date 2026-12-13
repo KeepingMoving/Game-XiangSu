@@ -112,6 +112,21 @@ func _slice(n: int) -> void:
 	if n: rooms[n].shell.material_override = _cut
 	_sliced = n
 
+func camera_clearance() -> void:
+	var eye=host.eye
+	var candidate:=occupied if eye.overview else 0
+	if not occupied and eye.mode=="third":
+		var at:=Vector2(eye.position.x,eye.position.z)
+		var best:=1.92
+		for n in _cells.get(_cell(eye.position),[]):
+			var wall: Rect2=rooms[n].rect
+			var gap:=at.distance_squared_to(at.clamp(wall.position,wall.end))
+			if gap<best:
+				best=gap
+				candidate=n
+	_slice(candidate)
+	if _sliced: _cut.set_shader_parameter("view_origin",eye.position)
+
 func tick(dt: float) -> void:
 	_barrier = maxf(0,_barrier-dt)
 	var p: Vector3 = host.feet
@@ -140,8 +155,7 @@ func tick(dt: float) -> void:
 				host.hud.set_guide("",Vector3.INF)
 	_page.visible = occupied>0
 	host.eye.confined = occupied>0 or nearest<2.4
-	_slice(occupied if host.eye.overview else 0)
-	if _sliced: _cut.set_shader_parameter("view_origin",host.eye.position)
+	camera_clearance()
 	var house := occupied if occupied else porch
 	_lamp.visible = house!=0
 	if house!=0:

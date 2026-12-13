@@ -34,5 +34,13 @@ func exercise() -> void:
 	point(game.focus.spots.paper.p)
 	await ticks(46)
 	check(not person.has_method("showing_target") or not person.showing_target(),"开场仍然看得到背包")
+	await go(Vector3(-36.62,0,-5.24),-0.13,0.33)
+	await ticks(60)
+	var across=game.sites.doors.rooms[25].shell
+	print("outside house ",across.name," at ",game.eye.position)
+	check(across.material_override is ShaderMaterial,"豆腐坊檐下的灯笼让出近景")
+	tap(KEY_V)
+	await ticks(4)
+	check(across.material_override==game.sites.doors.rooms[25].normal,"第一人称保留近处构造")
 	game.free()
 	finished=true
