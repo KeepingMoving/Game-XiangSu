@@ -187,8 +187,9 @@ func animate(s,dt: float) -> void:
 	if p.open and p.tube:
 		Model.beam(flow,tube_tip,tube_tip+Vector3.DOWN*(2.65 if p.leak>0.3 else 0.10))
 	else: flow.hide()
+	cup.show()
 	cup.position = CUP
-	if s.holds("water"): cup.position = s.ball if s.state=="pour" else actor.socket("serve").global_position+Vector3.UP*0.26
+	if s.holds("water"): cup.position = s.ball if s.state in ["pour","pass"] else actor.socket("serve").global_position+Vector3.UP*0.26
 	holder.visible = s.state not in ["cast","pull","caught"]
 	wire.visible = s.state in ["cast","pull"]
 	bobber.visible = wire.visible

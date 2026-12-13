@@ -62,8 +62,12 @@ func show_page(id: String,title: String,content: String,options: Array,footnote:
 	var map_width := 488 if _map else 0
 	_width = 660+map_width if _map else 752
 	var count := mini(_choices.size(),8)
-	var lines := clampi(1+content.count("\n"),1,8)
-	var height := 604 if _map else clampi(246+maxi(0,lines-2)*26+ceili(count/2.0)*57,335,627)
+	var lines := 0
+	for paragraph in content.split("\n"):
+		lines += maxi(1,ceili(FONT.get_string_size(paragraph,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x/(553.0 if _map else 641.0)))
+	var columns := 1 if count<=3 and lines<=3 and _map==null else 2
+	var row_count := ceili(count/float(columns))
+	var height := 604 if _map else clampi(207+maxi(lines,1)*32+row_count*57,335,662)
 	if _choices.size()>8: height = maxi(height,562)
 	card(layer,Vector2.ZERO,size,Color(0.04,0.12,0.105,0.53),INK,0).set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	panel = ticket(layer,Vector2.ZERO,Vector2(_width,height))
@@ -87,9 +91,6 @@ func show_page(id: String,title: String,content: String,options: Array,footnote:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	text.add_theme_constant_override("line_spacing",5)
-	var columns := 2
-	if count<=3 and lines<=3 and _map==null: columns = 1
-	var row_count := ceili(count/float(columns))
 	var y := height-73-row_count*57
 	if _choices.size()>8:
 		y -= 47

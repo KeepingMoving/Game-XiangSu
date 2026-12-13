@@ -110,6 +110,14 @@ func exercise() -> void:
 	dog.restart()
 	var loc: Vector3 = dog.data.at
 	check(dog.grab(loc) and not dog.grab(loc),"Single cane")
+	var sniffer = Dog.new(Diary.new(""))
+	sniffer.data.at=Dog.BUCKET+Vector3.RIGHT*1.2
+	sniffer.data.wait=0
+	sniffer.data.scent=Dog.BUCKET
+	sniffer.step(1.0/60,Dog.BUCKET)
+	check(sniffer.grab(Dog.BUCKET),"Catch scented cane")
+	for j in 110: sniffer.step(1.0/60,Dog.BUCKET)
+	check(sniffer.data.owner=="hand","Previous scent cannot duplicate hand")
 	dog.guard()
 	check(dog.data.guard==60 and dog.data.owner=="hand","No second cane")
 	finished = true

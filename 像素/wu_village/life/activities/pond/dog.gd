@@ -39,6 +39,10 @@ func grab(at: Vector3) -> bool:
 	var to: Vector3 = at-data.at
 	if to.length()>0.36 and to.normalized().dot(data.dir)<-0.2: return false
 	data.owner = "hand"
+	data.sniff = false
+	data.scent = Vector3.INF
+	data.path = PackedVector3Array()
+	data.node = 0
 	data.wait = 1.5
 	return true
 
@@ -77,7 +81,7 @@ func step(dt: float,feet: Vector3) -> void:
 		if data.sniff:
 			data.wait = 1.0
 			data.scent = Vector3.INF
-			if data.at.distance_to(BUCKET)<2: data.owner="dock"
+			if data.owner=="dog" and data.at.distance_to(BUCKET)<2: data.owner="dock"
 			return
 		if not data.path.is_empty():
 			if data.next==4 and data.laps<2:

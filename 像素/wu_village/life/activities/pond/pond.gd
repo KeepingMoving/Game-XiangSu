@@ -82,6 +82,7 @@ func use(id: String,_hold: bool) -> void:
 		"cup":
 			if take("water","清水杯","cup:pond",{"light":true,"cool":true}):
 				kitchen.data.pond = true
+				kitchen.call_cat(Vector3(-29,0,45.3))
 				say("瞄准蓝圈，按住左键把水送过去。","water")
 		"valve":
 			kitchen.data.pond = true
@@ -180,16 +181,19 @@ func _hook() -> void:
 func release_item(_throwing: bool) -> void:
 	if state=="cast":
 		_hook()
-	elif holds("water") and state=="free":
+	elif holds("water") and state in ["free","pass"]:
 		var target: Vector3 = host.eye.floor_hit(host.cursor,0.0)
 		if host.eye.visible_at(Dock.TOP) and host.cursor.distance_to(host.eye.screen(Dock.TOP))<83: target = Dock.TOP
-		if not _throwing:
+		if not _throwing and state!="pass":
 			host.drop()
 			say("水杯放回去了。","water")
 			return
 		kitchen.data.pond = true
-		_shot = kitchen.flight.launch(host.feet+Vector3.UP*1.66,target,2)
-		_shot.relay = false
+		var relay := state=="pass"
+		if target!=Dock.TOP and host.eye.visible_at(kitchen.data.leaf) and host.cursor.distance_to(host.eye.screen(kitchen.data.leaf))<65:
+			target = kitchen.data.leaf
+		_shot = kitchen.flight.launch(ball if relay else host.feet+Vector3.UP*1.66,target,2)
+		_shot.relay = relay
 		state = "pour"
 		host.locked = code
 		_carry = 0.0
@@ -226,6 +230,8 @@ func _keep(keep: bool) -> void:
 	say("鲸把嘴低了下来。" if task else Catalog.FISH[fish]+("   +2 工分" if points>0 else "   这次也记下了。"),"accept")
 
 func _finish() -> void:
+	if state in ["pass","pour"] and host.sites.square.data.cat_home=="kitchen":
+		host.sites.square.data.cat_at = Vector3(-29,0,45.3)
 	host.locked = ""
 	state = "free"
 	host.press.clear()
@@ -235,6 +241,17 @@ func _finish() -> void:
 
 func keypress(k: int) -> bool:
 	if state=="free": return false
+	if k==KEY_SPACE and state=="pour":
+		var sq = host.sites.square
+		if sq.data.cat_home=="kitchen" and kitchen.flight.can_relay(_shot,host.item(),sq.cat.position,host.focus.clear_line(sq.cat.position+Vector3.UP*0.75,ball)):
+			var tip := ball+Vector3.UP*1.38
+			var hit: float = kitchen.barrier(ball,tip)
+			ball = tip if hit<0 else ball.lerp(tip,hit)
+			sq.data.cat_at = ball-Vector3.UP*1.12
+			state = "pass"
+			host.press.clear()
+			say("杯盖扣牢了，阿柚接住！再瞄准蓝圈。","cat")
+		return true
 	if k==KEY_ESCAPE:
 		_finish()
 		return true
@@ -255,6 +272,8 @@ func recall() -> void:
 
 func on_shift(new_day: bool) -> void:
 	if state!="free": _finish()
+	_water_step = 0.0
+	if not data.done: water = Water.new()
 	if new_day and data.done:
 		data.shade = true
 		data.yesterday = true
@@ -321,15 +340,16 @@ func _pour(dt: float) -> void:
 	while _carry+0.0000001>=Flight.STEP and state=="pour":
 		_carry -= Flight.STEP
 		var a := ball
-		ball += _shot.v*Flight.STEP+Vector3.DOWN*8*Flight.STEP*Flight.STEP
-		_shot.v.y -= 16*Flight.STEP
-		_shot.p = ball
-		if kitchen.barrier(a,ball)>=0 or ball.y<=0:
+		var hit: Dictionary = kitchen.flight.step(kitchen.data,_shot,0.0)
+		ball = _shot.p
+		if not hit.is_empty():
+			host.drop()
 			_finish()
 			say("水洒了，再舀一回。","water")
 		elif _shot.v.y<0 and water.pour(ball,Dock.TOP,true):
 			_sip("杯子")
 			_finish()
+		elif _shot.bounce and a.distance_to(_shot.bump)<0.1: kitchen.view.leaf.laugh()
 
 func tick(dt: float) -> void:
 	dog.step(dt,host.feet)
@@ -339,7 +359,11 @@ func tick(dt: float) -> void:
 		if close(Dog.PIER,13): say("大黄把蔗留在了钓台。吴二叔正打它的主意。","bird")
 	if host.feet.distance_to(Flight.PIER)<9 and not kitchen.data.pond and not kitchen.holds("rice"):
 		kitchen.data.pond = true
-	if data.tube and not data.done: _drink(dt)
+	if data.tube and not data.done:
+		if nearby_whale(): _drink(dt)
+		else:
+			_water_step = 0.0
+			water.wet = 0
 	if state in ["cast","pull","caught"]: _fishing(dt)
 	if state=="rain": _rain(dt)
 	if state=="pour": _pour(dt)

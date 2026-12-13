@@ -41,7 +41,9 @@ func build() -> void:
 	flight.barrier = barrier
 	flight.is_water = is_water
 	_last_foot = host.feet
-	if holds("rice") and data.issued==host.item().uid: state = "hand"
+	if holds("rice") and data.issued==host.item().uid:
+		state = "hand"
+		if host.sites.square.data.cat_home=="kitchen": call_cat(CAT)
 	else: data.issued = ""
 	if data.raised and not close(Kitchen.STEEL,4): data.raised = false
 	tick(0)
@@ -241,7 +243,7 @@ func _aim_at() -> Vector3:
 			pick = i
 	var leaf_dist: float = pointer.distance_to(host.eye.screen(data.leaf)) if host.eye.visible_at(data.leaf) else INF
 	if leaf_dist<score and leaf_dist<68:
-		_last = 1
+		_last = -1
 		return host.eye.aim_near(pointer,data.leaf,1.48)
 	if score<92 and pick>=0:
 		_last = pick
@@ -366,6 +368,12 @@ func _miss(hit: Dictionary) -> void:
 	diary.save()
 
 func _release() -> void:
+	_caught = false
+	_bounced = false
+	_would_miss = false
+	_first = -1
+	_last = -1
+	_last_prediction = -1
 	state = "free"
 	host.locked = ""
 	forecast = {}

@@ -110,5 +110,9 @@ func exercise() -> void:
 	game.change_focus(true)
 	await ticks(5)
 	check(game.feet.distance_to(before)<0.02,"Release on switch")
+	game.sites.skills.choose()
+	await ticks(4)
+	check(game.ui.buttons[0].position.y>=165,"Options below two lines")
+	game.ui.dismiss()
 	game.free()
 	finished = true
