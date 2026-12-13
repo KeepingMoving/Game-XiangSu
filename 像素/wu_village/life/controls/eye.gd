@@ -18,6 +18,7 @@ var _shoulder := SHOULDER
 var _other_side := false
 var reading_at := Vector3.INF
 var _reading_left := false
+var _work_left := false
 
 func _ready() -> void:
 	super()
@@ -55,6 +56,28 @@ func _margin(pivot: Vector3,arm: Vector3) -> float:
 		best=minf(best,head.distance_to(nearest))
 	return best
 
+# 旁观人干活时，最近的正面人物和背包分居两侧。赶路的路人不牵动镜头。
+func _work_side(pivot: Vector3,right: Vector3) -> float:
+	var best := 3.36
+	var side := INF
+	var ahead := Vector3.FORWARD.rotated(Vector3.UP,yaw)
+	for r in neighbours.values():
+		var delta: Vector3 = r.p - pivot
+		if delta.length_squared()>17 or r.speed>0.02 or r.act in ["read","idle","rest"]: continue
+		var forward := delta.dot(ahead)
+		if forward<0.6 or forward>best: continue
+		var across := delta.dot(right)
+		if absf(across)>1.43: continue
+		side = across
+		best = forward
+	if is_inf(side):
+		_work_left=false
+		return SHOULDER
+	if side < -0.08: _work_left=true
+	if side > 0.24: _work_left=false
+	var spread := lerpf(2.12,SHOULDER,smoothstep(0.05,0.67,absf(side)))
+	return -spread if _work_left else spread
+
 func _offset(pivot: Vector3,back: Vector3,right: Vector3,dt: float) -> float:
 	if confined or neighbours.is_empty():
 		_other_side=false
@@ -79,6 +102,9 @@ func _offset(pivot: Vector3,back: Vector3,right: Vector3,dt: float) -> float:
 			if _reading_left: want=-2.54
 			else: want=lerpf(1.80,SHOULDER,smoothstep(0.45,0.78,side))
 		else: _reading_left=false
+	elif not serving and not _other_side and main>1.0 and absf(tilt)<0.57:
+		var desired := _work_side(pivot,right)
+		if desired>0 or _margin(pivot,back+right*desired)>1.0: want=desired
 	_shoulder=move_toward(_shoulder,want,dt*5.4) if dt>0 else want
 	return _shoulder
 
