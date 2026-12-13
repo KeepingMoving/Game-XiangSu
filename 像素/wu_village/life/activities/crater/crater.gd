@@ -17,7 +17,8 @@ var digger: Digging
 var elapsed := 0.0
 var mole_pos := Place.FORK
 var scent := {}
-var _sprout := 0.0
+const Water=preload("irrigation.gd")
+var row=preload("row.gd").new()
 var _in_pit := false
 
 func initial() -> Dictionary:
@@ -33,6 +34,9 @@ func build() -> void:
 	soil.refresh(host.feet)
 	add_child(ground)
 	ground.setup(host.street,soil)
+	Water.open_beds(data)
+	add_child(row)
+	row.setup(self)
 	rig=Rig.new(self)
 	add_child(view)
 	view.setup(host)
@@ -67,6 +71,7 @@ func _intro() -> void:
 func spots() -> void:
 	if rig.mode!="": return
 	digger.spots()
+	row.spots()
 	if data.tunnel:
 		spot("pit_back","从地道回坑口",Place.REAR+Vector3.UP,0.63)
 		spot("pit_tunnel","钻到宗祠后院",Vector3(51.07,1.0,58.06),0.63)
@@ -113,6 +118,9 @@ func spots() -> void:
 
 func use(id: String,hold: bool) -> void:
 	if rig.mode!="": return
+	if id in ["sprinkle","roll_root"]:
+		row.use(id)
+		return
 	if id.begins_with("spade"):
 		equip("破铁锹")
 		return
@@ -291,7 +299,7 @@ func _rain() -> bool:
 func _flow(i: int) -> void:
 	host.gesture("water",0.45)
 	if data.water[i] and data.open[i]:
-		data.wet[i]=true
+		Water.flow(data,i)
 		if i==0: _cool("引水降温")
 		say("水到了，五个芽节正顺着竹架长上去。","water")
 	else: say("水斗还空着，先来一勺。" if not data.water[i] else "转动工字木条，接通水沟。","ratchet")
@@ -483,6 +491,8 @@ func motion(v: Vector3,dt: float) -> Vector3:
 
 func tick(dt: float) -> void:
 	digger.tick(dt)
+	row.tick(dt)
+	if Water.tick(data,dt) and active_here(): host.audio.play_cue("water")
 	var here := active_here()
 	if not here and _in_pit:
 		_free_cat()
@@ -496,13 +506,6 @@ func tick(dt: float) -> void:
 		var reached := Place.dry_spot(host.feet)
 		if reached>=0 and host.player.is_on_floor(): data.platform=reached
 		_sniff(dt)
-		_sprout+=dt
-		if _sprout>=0.24:
-			_sprout-=0.24
-			for i in 3:
-				if data.wet[i] and data.vines[i]<5:
-					data.vines[i]+=1
-					host.audio.play_cue("water")
 		if _carrying(): host.hud.hint="原件已凉    E 交接    R 收回" if data.cool else "热原件    对湿巾长按 E"
 		rig.update(dt)
 	if host.feet.y< -16.4 or host.feet.y< -3.0 and not underground():
