@@ -55,7 +55,7 @@ func destination(i: int) -> void:
 	var options := [["沿路指方向",track.bind(p[0],p[1])],["收起路标",track.bind("",Vector3.INF)]]
 	if diary.state.prefs.get("survey",false):
 		options.append(["试玩快行",travel.bind(p[1],p[0])])
-	elif diary.state.visits.has(i) and (host.feet.distance_to(STOPS[13][1])<4 or diary.state.owned.has("T09")):
+	elif diary.state.visits.has(i) and (host.feet.distance_to(STOPS[13][1])<4 or diary.state.owned.has("T09") or host.sites.people.memories.flower_stop()):
 		options.append(["坐折路车",travel.bind(p[1],p[0])])
 	host.menu("route",p[0],p[2]+"。\n离脚下约 %d 米，路口会标出方向。"%ceili(host.feet.distance_to(p[1])),options,"站牌只通向走过的地方   ·   试玩快行可在辅助中开启",map)
 
@@ -112,7 +112,13 @@ func friend_card(n: int) -> void:
 	var text: String = intro+"\n\n眼下   "+host.people.location(n)+"\n"
 	text += "歇脚   "+host.paths.address[home].name+"\n"
 	text += "上次   "+str(mem.last) if mem else "还没正式说过话。"
-	host.menu("friend",row[0]+"   /   "+row[1],text,[["跟着这位乡亲",track.bind(row[0],host.people.all[n].p,n)],["看看一天的安排",routine.bind(n)]],"人在走，路标也会跟着走",friends)
+	var choices := [["跟着这位乡亲",track.bind(row[0],host.people.all[n].p,n)],["看看一天的安排",routine.bind(n)]]
+	var scene=host.sites.people.memories
+	if scene.active.has(n):
+		text+="\n回礼   "+scene.ITEMS[n][5]
+		choices.append(["找一找"+scene.ITEMS[n][0],track.bind(scene.ITEMS[n][0],scene.at(n))])
+	elif mem.get("first_day",0)>0: text+="\n明早再来，会有点变化。"
+	host.menu("friend",row[0]+"   /   "+row[1],text,choices,"人在走，路标也会跟着走",friends)
 
 func routine(n: int) -> void:
 	var lines := []
@@ -163,6 +169,9 @@ func bag() -> void:
 			if d.bag[id]<=0: continue
 			label += "   × "+str(d.bag[id])
 		opts.append([label,use_good.bind(id)])
+	var gifts=host.sites.people.memories
+	for n in host.sites.people.data.pocket:
+		if gifts.POCKET.has(n): opts.append([gifts.POCKET[n],gifts.pocket.bind(n)])
 	if opts.is_empty(): opts.append(["看小卖部方向",track.bind("小卖部",STOPS[3][1])])
 	host.menu("bag","随身口袋","能用的东西挑出来，放在顺手的位置。\n走到现场，按 G 取出快捷物。",opts,"滚轮换快捷物    ·    物品只在用上时消耗",travel_book)
 

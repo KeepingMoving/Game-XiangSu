@@ -156,6 +156,10 @@ func _switch(action: String) -> void:
 		_bench.visible = on_bench
 
 
+func show_stool(needed: bool) -> void:
+	if _bench: _bench.visible=needed and _action in SEATED and _action!="read"
+
+
 func pose(action: String, velocity: float, delta: float) -> void:
 	if not _rig:
 		return

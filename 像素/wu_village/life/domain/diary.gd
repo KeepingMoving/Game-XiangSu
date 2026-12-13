@@ -196,6 +196,10 @@ func buy(code: String) -> bool:
 
 func meet(id: String,story: String,adjust:=1) -> void:
 	var visit: Dictionary = state.people.get(id,{"bond":30,"count":0,"day":0,"last":""})
+	if id.begins_with("r") and not visit.has("first_day") and visit.day>0:
+		visit.first_day=visit.day
+	if adjust>=0 and visit.get("first_day",0)==0: visit.first_day=state.day
+	elif adjust<0 and not visit.has("first_day"): visit.first_day=0
 	visit.bond = clampi(visit.bond+adjust,0,100)
 	visit.day = state.day
 	visit.count += 1

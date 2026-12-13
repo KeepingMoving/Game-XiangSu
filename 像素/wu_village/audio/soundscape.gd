@@ -177,6 +177,21 @@ func _build() -> void:
 	b.tone(0.39, 0.21, 0.037, 2735, 3768, 0.066)
 	b.tone(0.51, 0.25, 0.034, 3350, 2318, 0.039)
 	_bank.bird = b.wav()
+	# 同一只铜铃的槌击、铃壁高频和衰减尾音。
+	b = Buffer.new(1.18)
+	b.noise(0.0,0.064,0.38,0.83)
+	b.tone(0.004,1.16,0.20,1269,1265)
+	b.tone(0.002,0.43,0.11,2984,2970)
+	b.tone(0.001,0.8,0.085,1721,1708)
+	_bank.schoolbell=b.wav()
+	# 开场前压低声音清嗓，两次呼气的间隔里留白。
+	b = Buffer.new(0.72)
+	for off in [0.0,0.245]:
+		b.noise(off,0.29,0.28,0.23,0.035)
+		b.tone(off+0.012,0.23,0.19,138,92,0.038)
+		b.tone(off+0.027,0.14,0.12,269,217,0.041)
+	_bank.clearing=b.wav()
+
 	b = Buffer.new(6.0)
 	b.breeze()
 	_bank.breeze = b.wav(true)

@@ -90,6 +90,7 @@ func use(id: String,_hold: bool) -> void:
 	match id:
 		"screen":
 			data.up = not data.up
+			if data.up and host.sites.people.memories.active.has(9): host.audio.play_cue("clearing")
 			say("白被拉好了。松一孔，看看后排。" if data.up else "被子收起了。","paper")
 		"clip":
 			data.clip = not data.clip

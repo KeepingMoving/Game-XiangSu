@@ -6,6 +6,7 @@ var actors := {}
 var poses := {}
 var body_shape := CapsuleShape3D.new()
 var visitor
+var memories := preload("memories.gd").new()
 var _talk := {}
 var _t := 0.0
 
@@ -40,6 +41,8 @@ func build() -> void:
 		bubble.hide()
 		_talk[n] = bubble
 		poses[n] = 0.0
+	add_child(memories)
+	memories.setup(self)
 	tick(0.0)
 
 func tick(dt: float) -> void:
@@ -75,13 +78,19 @@ func tick(dt: float) -> void:
 			actor.pose(r.act,r.speed,poses[n])
 			poses[n] = 0.0
 
+	memories.tick(dt)
+
 func spots() -> void:
+	memories.spots()
 	for n in actors:
 		var r: Dictionary = host.people.all[n]
 		if r.p.distance_squared_to(host.feet)>190: continue
 		spot("r%02d"%n,"找"+Roster.TALK[n][1]+"说话",r.p+Vector3.UP*1.29,0.49,host.people.location(n),-0.12)
 
 func use(id: String,_hold: bool) -> void:
+	if id.begins_with("memory_"):
+		memories.open(int(id.right(2)))
+		return
 	var n := int(id.substr(1))
 	var row: Array = Roster.TALK[n]
 	var previous: Dictionary = diary.state.people.get(id,{})
