@@ -2,7 +2,7 @@ extends "../site.gd"
 const Salvage = preload("salvage.gd")
 const Scenery = preload("../stories/story_props.gd")
 const SHOP := Vector3(-35.87,1.26,-20.13)
-const STATION := Vector3(3.66,1.04,-93.04)
+const STATION := Vector3(4.61,1.98,-93.10)
 const GARAGE := Vector3(71.41,0,-34.45)
 const FAVORS := {"pins":["收一篮夹子",Vector3(-18.6,0.8,26.71),3],"cooler":["给摊上添凉水",Vector3(-35.25,0.84,-23.66),5],
 	"dozen":["给吴婶捎一份糖",Vector3(28.86,0.83,-15.69),4]}
@@ -64,7 +64,8 @@ func build() -> void:
 			host.locked=code
 		data.riding=host.controls.driving
 		data.gust=0.0
-	Model.signpost(self,Vector3(STATION.x,0,STATION.z),"折路班车",1.47)
+	var north:=Model.signpost(self,STATION-Vector3.UP*1.25,"折路班车",1.47,-0.89)
+	Model.cube(north,Vector3(0,-0.41,0),Vector3(0.105,0.89,0.115),"745233")
 	Model.signpost(self,Vector3(GARAGE.x-1.12,0,GARAGE.z),"免费借车",1.46)
 	fan = Model.root(self,Vector3.ZERO,"CoolingFan")
 	Model.dish(fan,Vector3.UP*0.035,1.12,1.11,0.023,"212b32",0,0.57)
@@ -183,7 +184,7 @@ func spots() -> void:
 	spot("shop","在小卖部换东西",SHOP,0.77,"只花余额，院子等级不变。",0.19)
 	if host.detail.anchors.has("ice"):
 		spot("freezer","尝一口冰棍",host.detail.anchors.ice,0.53,"村口每天一份。正店在 B002。")
-	spot("station","搭折路车",STATION,0.62,"已走过的站点可以直达。")
+	spot("station","搭折路车",STATION,0.62,"摸过站牌的地方可以直达。")
 	spot("trike","免费借三轮",bike.to_global(Vector3(0,1.08,-0.28)),0.83,"车尾能装货或请人搭车。E 下车。",0.42)
 	spot("boot","查看车斗",bike.to_global(boot.STAND),0.45,"两个人或三件货物，一个人还能捎一件。",-0.56)
 	for n in boxes.BOXES:
@@ -192,7 +193,10 @@ func spots() -> void:
 	for k in FAVORS:
 		if available(k) and not holds("parcel") and not (helpers.page.back and helpers.page.bring==k):
 			spot("favor_"+k,FAVORS[k][0],FAVORS[k][1],0.38,"把东西递到旁边的托盘。")
-	if holds("parcel"): spot("handoff","把东西放稳",FAVORS[host.item().task][1]+Vector3.LEFT*1.45,0.54,"贴着筐边放。",0.22)
+	if holds("parcel"):
+		var tag: String=host.item().get("task","")
+		if tag in FAVORS and host.item().get("uid","")=="parcel:"+tag:
+			spot("handoff","把东西放稳",FAVORS[tag][1]+Vector3.LEFT*1.45,0.54,"贴着筐边放。",0.22)
 
 func use(id: String,hold: bool) -> void:
 	if id.begins_with("old"):
@@ -227,8 +231,7 @@ func use(id: String,hold: bool) -> void:
 			host.locked = code
 			say("车钥匙在座垫下，坐稳咯。","ratchet")
 		"station":
-			diary.state.visits[13] = true
-			host.guide.map()
+			host.sites.stops.touch(host.sites.stops.NORTH)
 		"freezer":
 			if data.sample!=diary.state.day:
 				data.sample = diary.state.day
@@ -245,7 +248,10 @@ func use(id: String,hold: bool) -> void:
 
 func _give() -> void:
 	if not holds("parcel"): return
-	var task: String = host.item().task
+	var task: String = host.item().get("task","")
+	if task not in FAVORS or host.item().get("uid","")!="parcel:"+task:
+		say("货单认不出来，按 R 先送回原处。")
+		return
 	var to: Vector3 = FAVORS[task][1]+Vector3.LEFT*1.45
 	if not close(to,2.31): say("放在旁边的托盘。"); return
 	var remember := func():

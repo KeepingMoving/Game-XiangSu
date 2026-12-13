@@ -160,6 +160,9 @@ func escape() -> void:
 	else: dismiss()
 
 func input_key(k: int) -> void:
+	if page=="fold" and k in [KEY_E,KEY_SPACE,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
+		choose(0)
+		return
 	if k==KEY_ESCAPE: escape()
 	elif k>=KEY_1 and k<=KEY_8: choose(k-KEY_1)
 	elif k in [KEY_PAGEDOWN,KEY_BRACKETRIGHT]: _flip(1)

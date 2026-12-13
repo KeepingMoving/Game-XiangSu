@@ -26,7 +26,8 @@ const MODULES := {
 	"home":preload("activities/home/home.gd"),
 	"lesson":preload("activities/delivery/newcomer.gd"),
 	"porch":preload("activities/porch/porch.gd"),
-	"doors":preload("activities/doors/doors.gd")
+	"doors":preload("activities/doors/doors.gd"),
+	"stops":preload("activities/stops/stops.gd")
 }
 @export_range(0.1,0.6) var aim_scale := 0.24
 @export_range(5,60) var save_seconds := 22
@@ -144,6 +145,7 @@ func _physics_process(delta: float) -> void:
 	var paused: bool = not foreground or ui.opened() or photo
 	street.departure_paused = paused
 	if paused:
+		if ui.page=="fold": sites.stops.roll(delta)
 		if photo: eye.track(feet,delta)
 		return
 	press.advance(delta)
@@ -221,6 +223,10 @@ func move_to(p: Vector3) -> void:
 	eye.track(feet,0.0)
 	_snapshot()
 	find_spots(0.0)
+
+func save_arrival() -> void:
+	_snapshot()
+	if diary.save()!=OK: tell("已下车，进度还没存下来。请在暂停菜单重试。")
 
 func item() -> Dictionary:
 	return diary.state.world.hand

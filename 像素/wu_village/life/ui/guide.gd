@@ -47,21 +47,29 @@ func tick(delta: float) -> void:
 	if guest_id!="": host.hud.guide_point=host.sites.home.seats.guest[guest_id].global_position
 	if track_dog: host.hud.guide_point=host.sites.pond.dog.data.at
 
-func map() -> void:
+func map(note: String="") -> void:
 	var opts := []
 	for i in STOPS.size():
 		var stop: Array = STOPS[i]
-		opts.append([stop[0]+("   · 已到" if diary.state.visits.has(i) else ""),destination.bind(i)])
-	host.menu("map","老槐庄   /   乡路图","红点是你，墨点是走动的乡亲。选一站看方向。\n"+SUGGEST[mini(4,diary.state.day-1)],opts,"上页、下页翻图    ·    在旅行本里找人",Callable(),Chart.new(host,STOPS))
+		var tag: String="   · 通车" if host.sites.stops.lit(i) else "   · 已到" if diary.state.visits.has(i) else ""
+		opts.append([stop[0]+tag,destination.bind(i)])
+	host.menu("map","老槐庄   /   乡路图",note if note!="" else "红点是你，墨点是乡亲。摸过站牌才能乘车。\n"+SUGGEST[mini(4,diary.state.day-1)],opts,"上页、下页翻图    ·    在旅行本里找人",Callable(),Chart.new(host,STOPS))
 
 func destination(i: int) -> void:
 	var p: Array = STOPS[i]
 	var options := [["沿路指方向",track.bind(p[0],p[1])],["收起路标",track.bind("",Vector3.INF)]]
 	if diary.state.prefs.get("survey",false):
 		options.append(["试玩快行",travel.bind(p[1],p[0])])
-	elif diary.state.visits.has(i) and (host.feet.distance_to(STOPS[13][1])<4 or diary.state.owned.has("T09") or host.sites.people.memories.flower_stop()):
-		options.append(["坐折路车",travel.bind(p[1],p[0])])
-	host.menu("route",p[0],p[2]+"。\n离脚下约 %d 米，路口会标出方向。"%ceili(host.feet.distance_to(p[1])),options,"站牌只通向走过的地方   ·   试玩快行可在辅助中开启",map)
+	elif diary.state.visits.has(i) and host.sites.people.memories.flower_stop():
+		options.append(["借道槐花站",travel.bind(p[1],p[0])])
+	elif host.sites.stops.allowed(i):
+		options.append(["坐折路车",host.sites.stops.board.bind(i)])
+	var line: String="站牌已点亮，站内免费，路边需要通票。" if host.sites.stops.lit(i) else "到地方摸一摸青色小站牌，点亮回程。"
+	if i==13 and not host.sites.stops.lit(i): line="到北口摸一摸折路班车牌，点亮回程。"
+	var mark: Vector3=host.sites.stops.point(i)
+	if not host.sites.stops.lit(i) and not diary.state.prefs.get("survey",false):
+		options[0]=["沿路找站牌",track.bind(p[0]+"站牌",mark)]
+	host.menu("route",p[0],p[2]+"。\n离脚下约 %d 米。"%ceili(host.feet.distance_to(p[1]))+line,options,"通车地点可乘车   ·   试玩快行可在辅助中开启",map)
 
 func track(title: String,p: Vector3,n:=0) -> void:
 	track_id = n
@@ -74,19 +82,17 @@ func follow_dog() -> void:
 	track("大黄",host.sites.pond.dog.data.at)
 	track_dog=true
 
-func travel(p: Vector3,label: String) -> void:
-	if not host.item().is_empty() or host.locked!="":
+func clear_hands() -> bool:
+	if not host.item().is_empty() or host.locked!="" or host.controls.driving:
 		host.ui.dismiss()
-		host.tell("先放下手上的东西，结束这一手。")
-		return
+		host.tell("先停好车，放下手上的东西，结束这一手。")
+		return false
+	return true
+
+func travel(p: Vector3,label: String) -> void:
+	if not clear_hands(): return
 	host.ui.dismiss()
-	var here:=p
-	var people: Array=[]
-	for person in host.people.all.values(): people.append(person.p)
-	for other: Vector3 in people:
-		if here.distance_to(other)<0.96:
-			here=host.paths.near(p,people,1.04)
-			break
+	var here: Vector3 = host.sites.stops.safe_arrival(p)
 	if not here.is_finite() or here.distance_to(p)>3:
 		host.tell("站台上有人，等一小会儿再来。")
 		return
@@ -103,6 +109,7 @@ func travel(p: Vector3,label: String) -> void:
 	host.sites.people.visitor.rotation.y=host.eye.yaw
 	host.tell("到了，"+label+"。","step")
 	track("",Vector3.INF)
+	host.save_arrival()
 
 func friends() -> void:
 	var opts := []
