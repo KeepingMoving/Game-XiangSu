@@ -6,18 +6,18 @@ const STOPS := [
 	["槐树广场",Vector3(5.1,0,5.9),"翻今天的晨报"],
 	["吴家公厨",Vector3(23,0,-6.3),"端盘，给屋檐送一颗"],
 	["借住小院",Vector3(-16,0,10),"喝茶、过日子、请客"],
-	["吴家小卖部",Vector3(-35,0,-21),"找旧物，换趁手工具"],
-	["鱼塘钓台",Vector3(-30,0,42),"看鱼漂和大黄的耳朵"],
+	["吴家小卖部",Vector3(-35.90,0,-21.90),"找旧物，换趁手工具"],
+	["鱼塘钓台",Vector3(-30,0,44.45),"看鱼漂和大黄的耳朵"],
 	["榨糖坊蔗地",Vector3(-67,0,-31),"追蔗或借一截竹筒"],
 	["吴大爷家",Vector3(30,0,9.95),"给飞碟画个车位"],
 	["老水塔",Vector3(76,0,-77),"把光借给后排"],
-	["村小晨读",Vector3(40,0,-67),"替迟到的影子撑伞"],
+	["村小晨读",Vector3(39.4,0,-66),"替迟到的影子撑伞"],
 	["晒衣院",Vector3(-16,0,26.2),"晒干洗软的横批"],
 	["红薯田",Vector3(34,0,32),"挖土，给藤床浇水"],
 	["陨石坑",Vector3(62,0,58),"给烫手的原件降温"],
 	["农机铺",Vector3(72,0,-33),"借一辆电三轮"],
 	["北口站牌",Vector3(3,0,-92),"找慢慢师傅"],
-	["吴家宗祠",Vector3(-23,0,-60),"看看旧砖和门楣"]
+	["吴家宗祠",Vector3(-21.1,0,-61.75),"看看旧砖和门楣"]
 ]
 const SUGGEST := [
 	"想试身手，就去公厨端盘。想歇脚，去借住屋喝茶。",
@@ -70,7 +70,17 @@ func travel(p: Vector3,label: String) -> void:
 		host.tell("先放下手上的东西，结束这一手。")
 		return
 	host.ui.dismiss()
-	host.move_to(p)
+	var here:=p
+	var people: Array=[]
+	for person in host.people.all.values(): people.append(person.p)
+	for other: Vector3 in people:
+		if here.distance_to(other)<0.96:
+			here=host.paths.near(p,people,1.04)
+			break
+	if not here.is_finite() or here.distance_to(p)>3:
+		host.tell("站台上有人，等一小会儿再来。")
+		return
+	host.move_to(here)
 	if p==STOPS[1][1]: host.eye.tilt = 0.04
 	if p in [STOPS[3][1],STOPS[4][1],STOPS[6][1]]: host.eye.yaw = PI
 	if p==STOPS[10][1]:
@@ -79,6 +89,8 @@ func travel(p: Vector3,label: String) -> void:
 	if p==STOPS[11][1]:
 		host.eye.yaw = PI/2
 		host.eye.tilt = 0.5
+	host.eye.track(here,0)
+	host.sites.people.visitor.rotation.y=host.eye.yaw
 	host.tell("到了，"+label+"。","step")
 	track("",Vector3.INF)
 

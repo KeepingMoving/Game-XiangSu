@@ -4,6 +4,7 @@ const Person = preload("../people/person.gd")
 const Roster = preload("roster.gd")
 var actors := {}
 var poses := {}
+var body_shape := CapsuleShape3D.new()
 var visitor
 var _talk := {}
 var _t := 0.0
@@ -14,12 +15,24 @@ func build() -> void:
 	visitor.setup(0)
 	visitor.name = "Guest"
 	Model.shadow(visitor)
+	body_shape.height=1.58
+	body_shape.radius=0.36
 	for n in host.people.all:
 		var actor := Person.new()
 		add_child(actor)
 		actor.setup(n)
 		actor.name = "Resident%02d"%n
 		Model.shadow(actor,0.4,0.36)
+		# 使用独立的居民层。只挡旅客的身体，不挡镜头、谈话、取件和薄板通行检测。
+		var person := StaticBody3D.new()
+		person.name="Shoulders"
+		person.collision_layer=8
+		person.collision_mask=0
+		var hull:=CollisionShape3D.new()
+		hull.shape=body_shape
+		hull.position.y=0.79
+		person.add_child(hull)
+		actor.add_child(person)
 		actors[n] = actor
 		var bubble := Model.label(actor,Vector3.UP*2.26,"","fff7d5",2.88)
 		bubble.font_size = 54
@@ -49,8 +62,8 @@ func tick(dt: float) -> void:
 		var actor: Node3D = actors[n]
 		var d: float = r.p.distance_squared_to(host.feet)
 		actor.visible = d<6400 or n==1
+		if actor.position!=r.p: actor.position = r.p
 		if not actor.visible: continue
-		actor.position = r.p
 		actor.rotation.y = r.yaw if dt==0 else lerp_angle(actor.rotation.y,r.yaw,minf(1.0,13*dt))
 		var bubble: Label3D = _talk[n]
 		var viewpoint: Vector3 = host.eye.position
