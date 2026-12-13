@@ -471,12 +471,12 @@ func _plate(pos: Vector3) -> int:
 		if pos.distance_squared_to(Place.board(i)-Vector3.UP*0.63)<0.88: return i
 	return -1
 
-func impact(pos: Vector3) -> void:
+func impact(pos: Vector3,drop: float=2.0) -> void:
 	var level := _plate(pos)
 	if level>=0:
 		if rig.mode=="aim" and rig.stage==level: rig.fire()
 		return
-	digger.impact(pos)
+	if is_finite(drop) and drop>=2.0: digger.impact(pos)
 
 func motion(v: Vector3,dt: float) -> Vector3:
 	return rig.motion(v,dt)

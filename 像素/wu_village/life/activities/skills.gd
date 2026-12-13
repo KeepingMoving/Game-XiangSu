@@ -1,5 +1,7 @@
 extends "site.gd"
 const Talents = preload("../domain/talents.gd")
+const RELEASE:=2.0
+const FALL_TIME:=sqrt(2.0*RELEASE/preload("updraft.gd").GRAVITY)
 const TIPS := [
 	"","朝前闪六米，五秒内能再来一次。","空格升，Ctrl 降，五秒后缓缓落地。","五只鸡排队，再按能叫回来。",
 	"前方落下一片阴凉，八秒内还能挪一次。","把十秒内刚敲的铃、推的板再做一遍。","前方垫一卷钢，能站人、压板。",
@@ -162,7 +164,7 @@ func cast() -> void:
 			data.roll = 15.0
 			data.roll_at = target
 			data.press = plate
-			data.fall = 0.48
+			data.fall = FALL_TIME
 			say("钢卷能垫脚十五秒。","drop")
 		7:
 			data.speaker = 6.0
@@ -221,13 +223,13 @@ func tick(dt: float) -> void:
 				say("有人走过，钢卷先收了。")
 			else:
 				var pit = host.sites.crater
-				pit.impact(data.roll_at)
+				pit.impact(data.roll_at,RELEASE)
 				if not data.press: data.roll_at.y=pit.surface_at(data.roll_at)
 				host.audio.play_cue("drop")
 				diary.save()
 	coil.visible = data.roll>0
-	var t: float = 0.48-data.fall
-	coil.position = data.roll_at+Vector3.UP*maxf(0.0,1.8432-8*t*t)
+	var t: float = FALL_TIME-data.fall
+	coil.position = data.roll_at+Vector3.UP*maxf(0.0,RELEASE-0.5*preload("updraft.gd").GRAVITY*t*t)
 	solid.collision_layer = 1 if coil.visible and data.fall<=0 and not data.press else 0
 	if data.speaker<=data.next+0.000001 and data.next>=0 and trumpet.visible and dt>0:
 		recall_birds(data.speaker_at)

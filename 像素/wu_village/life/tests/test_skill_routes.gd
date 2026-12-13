@@ -8,9 +8,12 @@ func exercise() -> void:
 	var skills = game.sites.skills
 	var c = game.sites.crater
 	await go(Vector3(39.5,0,38.7),0,0.35)
+	c.impact(Vector3(39.5,0,36.5),1.999)
+	check(c.soil.depth(Vector2i(39,36))==0,"R10 差一毫米不能开坑")
 	skills.equip(6)
 	tap(KEY_F)
 	await ticks(4)
+	check(skills.coil.position.y>=1.935,"R10 钢卷从两米落下")
 	check(skills.data.roll>14 and skills.coil.position.y>0.35,"A06 must fall before contact")
 	check(c.soil.depth(Vector2i(39,36))==0,"No early terrain mutation")
 	await ticks(29)

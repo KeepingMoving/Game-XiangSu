@@ -9,6 +9,8 @@ func exercise() -> void:
 		finished=true
 		return
 	var b=t.station.N01
+	for pair in [[0.0,0.0],[0.5,0.5],[1.0,2.0],[1.25,2.5],[1.5,2.0],[2.0,0.0]]:
+		check(absf(b._height(pair[0])-pair[1])<0.0005,"R04 净加速度、离开气柱、回落 "+str(pair[0]))
 	for mesh in t.kit.get_children():
 		check(mesh is MeshInstance3D and mesh.mesh.surface_get_material(0).vertex_color_use_as_albedo,"保留手绘顶点颜色 "+str(mesh.name))
 	check(t.kit.get_child_count()==14,"14 项可编辑现场零件")

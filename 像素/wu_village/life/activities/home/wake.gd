@@ -1,5 +1,6 @@
 extends RefCounted
 ## R04 用于两秒的车尾上升气流。每件东西保留原落脚高度，受风只改变竖直分量。
+const Wind=preload("../updraft.gd")
 var bike
 var site
 var state:Dictionary
@@ -20,9 +21,7 @@ func sample(id:String,ground:Vector3,dt:float,free:bool)->Vector3:
 		if inside: inside=not site.wind_blocked(bike.to_global(Vector3(0,0.7,1.03)),ground)
 	if not inside and not state.has(id): return ground
 	var s:Dictionary=state.get_or_add(id,{"y":0.0,"v":0.0})
-	var add:float=4.0 if inside and s.y<2.9 else -16.0
-	s.v=minf(5.0,s.v+add*dt)
-	s.y+=s.v*dt
+	Wind.integrate(s,inside and s.y<2.9,dt)
 	if s.y<=0:
 		state.erase(id)
 		return ground

@@ -1,5 +1,12 @@
 extends "play_case.gd"
 func exercise() -> void:
+	var wind=preload("../activities/updraft.gd")
+	for hz in [20,60,120]:
+		var moving:={"v":0.0,"y":0.0}
+		for i in hz*2: wind.integrate(moving,true,1.0/hz)
+		check(is_equal_approx(moving.v,5.0) and absf(moving.y-6.875)<0.00005,"实际风场限速 %.1f"%hz)
+		wind.integrate(moving,false,0.5)
+		check(is_equal_approx(moving.v,-3.0),"离开风场")
 	var dir:="user://tailwind_"+str(Time.get_ticks_usec())
 	await start_life(dir)
 	var m=game.sites.market

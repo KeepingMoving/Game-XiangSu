@@ -7,7 +7,8 @@ const POT:=LID+Vector3.UP*0.123
 const TABLE:=Grounds.BENCH+Vector3.UP*0.82
 const TRAY:=Grounds.STOVE+Vector3(-0.45,0,1.22)
 const QUILT:=Grounds.COVER+Vector3.UP*0.92
-const DURATION:=2.24
+const Wind=preload("../updraft.gd")
+const DURATION:=Wind.DURATION
 var basket: Node3D
 var cover: Node3D
 var tray: Node3D
@@ -49,7 +50,7 @@ func _over() -> bool:
 	return absf(d.x)<0.47 and absf(d.z)<0.47 and absf(d.y)<0.36
 
 func _height(t: float) -> float:
-	return 1.95*pow(maxf(0,sin(PI*clampf(t/DURATION,0,1))),1.42)
+	return Wind.rise(t)
 
 func lift(v: Vector3,dt: float) -> Vector3:
 	if not state.ride or dt<=0.0: return v
