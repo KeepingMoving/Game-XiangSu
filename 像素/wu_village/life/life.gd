@@ -23,6 +23,7 @@ const MODULES := {
 	"crater":preload("activities/crater/crater.gd"),
 	"market":preload("activities/home/market.gd"),
 	"home":preload("activities/home/home.gd"),
+	"porch":preload("activities/porch/porch.gd"),
 	"doors":preload("activities/doors/doors.gd")
 }
 @export_range(0.1,0.6) var aim_scale := 0.24

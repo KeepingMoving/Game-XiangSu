@@ -2,6 +2,7 @@ extends RefCounted
 ## 只在进村时建立。权重读取旧村地表的路网，房屋、树干、栅栏以实际碰撞为准。
 const Roster = preload("roster.gd")
 const EXTENT := 109
+const Porch = preload("../activities/porch/footprint.gd")
 var grid := AStarGrid2D.new()
 var address := {}
 var _cache := {}
@@ -35,6 +36,12 @@ func _init(street: Node3D) -> void:
 		for z in range(ceili(box.position.z-0.68),floori(box.end.z+0.68)+1):
 			for x in range(ceili(box.position.x-0.68),floori(box.end.x+0.68)+1):
 				if grid.is_in_bounds(x,z): grid.set_point_solid(Vector2i(x,z))
+	for row in Porch.FURNITURE:
+		var pos: Vector3=row[0]
+		var half: Vector3=row[1]*0.5+Vector3(0.4,0,0.4)
+		grid.set_point_solid(cell_of(pos))
+		for z in range(ceili(pos.z-half.z),floori(pos.z+half.z)+1):
+			for x in range(ceili(pos.x-half.x),floori(pos.x+half.x)+1): grid.set_point_solid(Vector2i(x,z))
 	grid.set_point_solid(Vector2i(-14,11)) # B008 榆木桌
 	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://wu_village/world/old_hamlet.json")).buildings
 	for row in rows:

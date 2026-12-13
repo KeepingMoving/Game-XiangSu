@@ -157,7 +157,18 @@ func strollers() -> void:
 		var where: String="小院里吃饭" if id in chairs.curled else chairs.walkers.description(id)
 		opts.append([who+"    "+where,follow_guest.bind(id)])
 		points.append([who,chairs.guest[id].global_position])
-	host.menu("strollers","走街串巷的客人","这三位在庄上歇脚，聊上几句就能请来吃饭。",opts,"路标会跟着客人走。",travel_book,Chart.new(host,points))
+	var p=host.sites.porch
+	var hint: String="塘边那只搪瓷盆，刚好能接檐水。"
+	if p.data.visited>0: hint=p.NOTE
+	var current: String="竹帘下" if p.available() and p.reflected() else "老水塔"
+	if "G11" in chairs.curled: current="小院里吃饭"
+	opts.append(["柳一人    "+current,follow_guest.bind("G11")])
+	points.append(["柳一人",chairs.guest.G11.global_position])
+	var basin: Vector3=p.data.placed if p.data.placed.is_finite() else p.SHADOW if p.data.set_down else p.RACK
+	if p.held(): basin=p.SHADOW if p.data.full else p.RAIN
+	opts.append(["找一找    "+("檐水" if p.held() and not p.data.full else "搪瓷盆和竹帘"),track.bind("檐水和竹帘",basin)])
+	points.append(["搪瓷盆",basin])
+	host.menu("strollers","走街串巷的客人","看见谁了？聊上几句，再请来吃饭。\n"+hint,opts,"路标会跟着客人走。",travel_book,Chart.new(host,points))
 
 func follow_guest(id: String) -> void:
 	var chairs=host.sites.home.seats
