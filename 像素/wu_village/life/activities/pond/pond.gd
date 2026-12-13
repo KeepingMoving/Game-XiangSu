@@ -69,7 +69,9 @@ func spots() -> void:
 	spot("cup","舀一杯清水",Dock.CUP,0.49,"瞄着蓝色水圈把杯子送过去。")
 	spot("taste","尝口水，给大黄看",Vector3(-30,0.54,49.25),0.6,"狗也会学你喝水。")
 	spot("start_dog","放一截甜蔗梢",Dog.FIELD+Vector3.UP*0.96,0.58,"叫大黄再跑一圈。")
-	if dog.data.owner=="dog": spot("scent","收回蔗梢" if r.scent.is_finite() else "引大黄到桶边",Vector3(-29.06,0.6,43.81),0.46,"放下有甜味的蔗梢。")
+	if dog.data.owner=="dog":
+		spot("other_scent","收回草边的蔗梢" if r.side_scent.is_finite() else "在草边留蔗梢",Dog.GRASS+Vector3(0.1,0.48,0.21),0.38,"离桶近还是离草地近？大黄停下吃甜头时，能从前面接蔗。")
+		spot("scent","收回蔗梢" if r.scent.is_finite() else "引大黄到桶边",Vector3(-29.06,0.6,43.81),0.46,"放下有甜味的蔗梢。")
 
 func use(id: String,_hold: bool) -> void:
 	match id:
@@ -102,9 +104,14 @@ func use(id: String,_hold: bool) -> void:
 			dog.data.scent = Dog.BUCKET
 			if not data.tube and dog.data.owner=="dock": _install(true)
 			say("大黄舔舔嘴，奔着水桶去了。","water")
-		"scent":
-			dog.data.scent = Dog.BUCKET if not dog.data.scent.is_finite() else Vector3.INF
-			say("十二米内，大黄会循着甜味过来。" if dog.data.scent.is_finite() else "蔗梢收好了，大黄又走上了原来的路。","bird")
+		"scent","other_scent":
+			var key:="scent" if id=="scent" else "side_scent"
+			var offered:bool=not dog.data[key].is_finite()
+			dog.data[key]=(Dog.BUCKET if id=="scent" else Dog.GRASS) if offered else Vector3.INF
+			if not offered: say("收好这一截了。看看大黄的耳朵。","paper")
+			elif dog.data.scent.is_finite() and dog.data.side_scent.is_finite(): say("两边都甜，它会挑哪条路？","bird")
+			else: say("十二米内，大黄闻得到这截甜蔗梢。","bird")
+			diary.save()
 		"start_dog":
 			if dog.data.owner in ["hand","tube","pup"] or dog.data.dive!="":
 				say("还有事没做完。等大黄回来，蔗也放下了再跑。")

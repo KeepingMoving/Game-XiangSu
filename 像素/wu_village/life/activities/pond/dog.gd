@@ -3,6 +3,7 @@ extends RefCounted
 const START := Vector3(7.95,0,4.05)
 const FIELD := Vector3(-67,0,-31)
 const PIER := Vector3(-30,0,42)
+const GRASS:=Vector3(-31,0,42)
 const BUCKET := Vector3(-29,0,47)
 const STOPS := [Vector3(-4,0,-12),Vector3(-32,0,-22),FIELD,Vector3(-57,0,4),PIER,Vector3(-42,0,14)]
 var paths
@@ -15,7 +16,7 @@ func _init(book,roads=null) -> void:
 		"next":0,"wait":6.0,"path":PackedVector3Array(),"node":0,"dir":Vector3.LEFT,"scent":Vector3.INF,
 		"sniff":false,"look":0.0,"speed":0.0,"follow":false,"angle":0.0})
 
-	data.merge({"dive":"","splash_day":0,"dive_time":0.0,"fish":0.0,"help":0.0,
+	data.merge({"nose":"scent" if data.sniff else "","side_scent":Vector3.INF,"ears":0.0,"dive":"","splash_day":0,"dive_time":0.0,"fish":0.0,"help":0.0,
 		"look":0.0,"whistle":0.0,"shore":PIER,"wet_at":Vector3.ZERO,"saved_dir":Vector3.LEFT})
 
 func look_back(toward: Vector3) -> bool:
@@ -42,8 +43,7 @@ func splash(day: int,at: Vector3) -> bool:
 	data.look=0.0
 	data.dive_time=0.0
 	data.wait=0.0
-	data.sniff=false
-	data.scent=Vector3.INF
+	_clear_trail()
 	return true
 
 func _swim(dt: float) -> void:
@@ -77,9 +77,8 @@ func restart() -> void:
 	data.node = 0
 	data.follow = false
 	data.guard = 0
-	data.scent = Vector3.INF
+	_clear_trail()
 	data.look=0.0
-	data.sniff=false
 	data.fish=0.0
 	data.whistle = 0.0
 
@@ -106,8 +105,7 @@ func guard() -> void:
 	data.follow = true
 	data.path = PackedVector3Array()
 	data.node = 0
-	data.sniff=false
-	data.scent=Vector3.INF
+	_clear_trail()
 
 func grab(at: Vector3) -> bool:
 	if data.owner!="dog" or data.at.distance_to(at)>2.0: return false
@@ -115,8 +113,7 @@ func grab(at: Vector3) -> bool:
 	if to.length()>0.36 and to.normalized().dot(data.dir)<-0.2: return false
 	data.owner = "hand"
 	data.look=0.0
-	data.sniff = false
-	data.scent = Vector3.INF
+	_clear_trail()
 	if data.dive!="approach":
 		data.path = PackedVector3Array()
 		data.node = 0
@@ -126,6 +123,48 @@ func grab(at: Vector3) -> bool:
 func _find(dest: Vector3) -> void:
 	data.path = paths.route(data.at,paths.near(dest)) if paths else PackedVector3Array([dest])
 	data.node = 0
+
+func _clear_trail() -> void:
+	data.sniff=false
+	data.nose=""
+	data.ears=0.0
+	data.scent=Vector3.INF
+	data.side_scent=Vector3.INF
+
+## 气味半径取直线，选择按实际可走的路程。栈桥的桶在栏杆外，鼻子可从边上探到。
+func _pick_scent() -> void:
+	var best:=""
+	var best_length:=INF
+	var found:=PackedVector3Array()
+	var original:String=data.nose
+	if data.wait>0.0 and not data.sniff: return
+	for key in ["scent","side_scent"] if original!="side_scent" else ["side_scent","scent"]:
+		var p:Vector3=data[key]
+		if not p.is_finite() or p.distance_to(data.at)>12.0: continue
+		var q:Vector3=paths.near(p) if paths else p
+		if not q.is_finite() or q.distance_to(p)>1.45: continue
+		var route:PackedVector3Array=paths.route(data.at,q) if paths else PackedVector3Array([q])
+		if route.is_empty(): continue
+		var d:=0.0
+		var x:Vector3=data.at
+		for y in route:
+			d+=x.distance_to(y)
+			x=y
+		if best==original and best!="" and d>best_length-1.0: continue
+		if d>=best_length: continue
+		best=key
+		best_length=d
+		found=route
+	if best==original and (best=="" or (not data.path.is_empty() and found[-1]==data.path[-1])): return
+	data.nose=best
+	data.sniff=best!=""
+	data.ears=0.0
+	if best=="":
+		_find(STOPS[data.next])
+		return
+	data.path=found
+	data.node=0
+	data.ears=0.105
 
 func step(dt: float,feet: Vector3) -> void:
 	data.guard = maxf(0,data.guard-dt)
@@ -148,16 +187,11 @@ func step(dt: float,feet: Vector3) -> void:
 		data.dive="out"
 		if data.owner=="dog": data.owner="dock"
 		return
-	if data.sniff and not data.scent.is_finite():
-		data.sniff=false
-		if not data.follow: _find(STOPS[data.next])
-	if data.wait>0:
-		data.wait -= dt
-		return
-	_sense -= dt
-	if _sense<=0 and data.dive=="":
-		_sense = 0.25
-		var smell: bool = data.scent.is_finite() and data.at.distance_to(data.scent)<=12 and data.owner=="dog" and not data.follow
+	_sense-=dt
+	if data.nose!="" and not data[data.nose].is_finite():
+		_sense=0.0
+	if _sense<=0.000001 and data.dive=="":
+		_sense=0.25
 		if data.follow and data.guard<=0 and data.whistle<=0:
 			data.follow = false
 			data.path = PackedVector3Array()
@@ -168,18 +202,28 @@ func step(dt: float,feet: Vector3) -> void:
 				data.node = 0
 				return
 			if data.path.is_empty() or data.path[-1].distance_to(feet)>2: _find(feet)
-		elif smell and not data.sniff:
-			data.sniff = true
-			_find(data.scent)
-		elif data.sniff and not smell:
-			data.sniff = false
-			_find(STOPS[data.next])
+		elif data.owner=="dog":
+			_pick_scent()
+	if data.ears>0:
+		data.ears=maxf(0,data.ears-dt)
+		return
+	if data.wait>0:
+		data.wait -= dt
+		return
 	if data.node>=data.path.size():
 		if data.follow: return
-		if data.sniff:
-			data.wait = 1.0
-			data.scent = Vector3.INF
-			if data.owner=="dog" and data.at.distance_to(BUCKET)<2: data.owner="dock"
+		if data.sniff and data.nose!="":
+			var here:String=data.nose
+			data[here]=Vector3.INF
+			data.wait=2.5 if here=="side_scent" else 1.0
+			data.nose=""
+			data.sniff=false
+			data.ears=0.0
+			data.node=0
+			data.path=PackedVector3Array()
+			if here=="scent" and data.owner=="dog" and data.at.distance_to(BUCKET)<2:
+				data.owner="dock"
+				_clear_trail()
 			return
 		if not data.path.is_empty():
 			if data.next==4 and data.laps<2:

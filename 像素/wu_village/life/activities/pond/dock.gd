@@ -26,6 +26,7 @@ var sprout: Node3D
 var cucumber: Node3D
 var cloth: Node3D
 var scent: Node3D
+var tip: Node3D
 var ripples := []
 var shadows := []
 var shimmer := []
@@ -66,6 +67,10 @@ func _dog() -> void:
 		Model.cube(cane,Vector3((i-2.5)*0.29,0,0),Vector3(0.285,0.096,0.105),"b5b949" if i%2 else "90ae39")
 		Model.cube(cane,Vector3((i-2.92)*0.29,0,0),Vector3(0.046,0.123,0.13),"617e27")
 	Model.cube(cane,Vector3(1.02,0.067,0),Vector3(0.45,0.05,0.12),"6aa037").rotation.z = 0.39
+	var tray:=Model.blocks(self,Dog.GRASS+Vector3(0.1,0,0.21),"SweetRest",[
+		[0,16,0,19,32,16,"73502c"],[0,2,0,33,5,28,"a67747"],[0,35,0,49,8,32,"b08044"],
+		[0,40,0,42,5,28,"387660"],[-21,49,6,5,19,6,"467532"],[-14,58,6,13,5,6,"a8c541"]])
+	tip=Model.blocks(tray,Vector3.UP*0.44,"CaneTip",[[0,5,0,36,8,9,"a8cd40"],[10,5,0,4,10,11,"fff3a4"],[17,8,4,14,7,9,"76952e"]])
 	scent = Model.blocks(self,Vector3.ZERO,"SweetTip",[[0,7,0,44,12,14,"92b343"],[15,12,0,16,8,10,"f3d84f"]])
 	for i in 24:
 		var foot := Model.blocks(self,Vector3.ZERO,"Footprint",[
@@ -139,7 +144,11 @@ func animate(s,dt: float) -> void:
 	if dog.node+2<dog.path.size():
 		var forward: Vector3 = dog.path[dog.node+2]-dog.at
 		turn=direction.cross(forward.normalized()).y
-	animal.move(_time,dog.speed,turn,dog.wait>0 or dog.look>0)
+	if dog.ears>0 and dog.nose!="":
+		var to:Vector3=dog.at.direction_to(dog[dog.nose])
+		turn=signf(direction.cross(to).y)
+	animal.move(_time,dog.speed,turn,dog.wait>0 or dog.look>0 or dog.ears>0)
+	tip.visible=dog.side_scent.is_finite()
 	wet_fish.visible=dog.fish>0
 	if wet_fish.visible: wet_fish.rotation.z=sin(_time*12.0)*0.19
 	for i in 12:
