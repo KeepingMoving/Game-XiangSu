@@ -228,12 +228,31 @@ func take(source: String,id: String,title: String,uid:="",other: Dictionary={}) 
 func drop() -> void:
 	item().clear()
 
-func outcome(event: String,story: String,line: String,stamps: Array=[],method:="",change:=Callable()) -> bool:
+func _witness_nearby() -> bool:
+	for r in people.all.values():
+		if r.p.distance_squared_to(feet)>64: continue
+		if r.act!="rest" and focus.clear_line(r.p+Vector3.UP*1.35,feet+Vector3.UP): return true
+	return false
+
+func outcome(event: String,story: String,line: String,stamps: Array=[],method:="",change:=Callable(),proof: Array=[],landmark:="") -> bool:
 	var first: bool = not diary.state.receipts.has("event/"+event)
+	for trail in proof:
+		if not Diary.Trail.valid(trail):
+			push_error("Incomplete event trace "+event)
+			return false
+	if not proof.is_empty(): stamps=Diary.Trail.stamps(proof)
+	var old: Dictionary=diary.state.world.stories.get(event,{})
+	var seen: Dictionary=old.get("routes",{}).duplicate()
+	var changes: Dictionary=old.get("landmarks",{}).duplicate()
+	var impact:=landmark if landmark!="" else method
+	var score:=Diary.Trail.priority(not seen.has(method),"反悔大师" in stamps,not changes.has(impact),_witness_nearby())
+	seen[method]=true
+	changes[impact]=true
 	var write := func():
 		if change.is_valid(): change.call()
-		diary.state.world.stories[event] = {"day":diary.state.day,"method":method,"title":story,"line":line,"stamps":stamps}
-		diary.news(event,story,line,int(first)*4+int("反悔大师" in stamps)*3+2+int("牵线搭桥" in stamps))
+		diary.state.world.stories[event]={"day":diary.state.day,"method":method,"title":story,"line":line,
+			"stamps":stamps,"proof":proof.duplicate(true),"routes":seen,"landmarks":changes,"priority":score}
+		diary.news(event,story,line,score)
 	var gain := diary.confirm("event",event,stamps,write)
 	if gain<0:
 		tell("未能保存，请重试。")

@@ -1,6 +1,7 @@
 extends RefCounted
 ## 账本只接收现场已确认的结果。保存失败时不发布回执。
 const Storage = preload("storage.gd")
+const Trail=preload("trail.gd")
 const Catalog = preload("catalog.gd")
 const SEGMENT := 720.0
 const DAY := 3.0*SEGMENT
@@ -176,6 +177,12 @@ func _record(kind: String,key: String,stamps: Array,day:=0) -> int:
 			if count_today(kind)<3: gain = 3
 	if not gain or state.receipts.has(ref): return 0
 	state.receipts[ref] = {"day":day,"kind":kind,"key":key,"gain":gain,"stamps":unique}
+	if kind=="event":
+		var item: Dictionary=state.world.get("stories",{}).get(key,{})
+		if item.has("proof"):
+			state.receipts[ref].proof=item.proof.duplicate(true)
+			state.receipts[ref].method=item.method
+			state.receipts[ref].story=item.title
 	state.balance += gain
 	state.total += gain
 	return gain

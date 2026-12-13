@@ -226,9 +226,25 @@ func receipts() -> void:
 	if opts.is_empty(): opts.append(["回去翻报纸",ledger])
 	host.menu("receipts","工分明细","两处茶共一杯。重演能换做法，首通只记一次。",opts,"收据按新到旧排列",ledger)
 
+func trace(title: String,r: Dictionary,index:=0) -> void:
+	var arc: Dictionary=r.proof[index]
+	var copy: String=preload("../domain/trail.gd").describe(arc)
+	var options: Array=[]
+	for i in r.proof.size():
+		var dest: String=r.proof[i].steps.back().after
+		options.append([("正在看  " if i==index else "看一看  ")+dest,trace.bind(title,r,i)])
+	var back:=receipt.bind(title,r)
+	options.append(["收好",back])
+	host.menu("trace",title+"   /   这一手","第 %d 天    %s\n\n%s"%[arc.day,arc.origin,copy],
+		options,"原件  "+arc.uid+"    ·    留在首张收据上",back)
+
 func receipt(title: String,r: Dictionary) -> void:
 	var stamps := "   ".join(r.stamps)
-	host.menu("receipt",title,"第 %d 天    +%d 工分\n"%[r.day,r.gain]+(stamps if stamps!="" else "这一次，方法简单也管用。"),[["收好",receipts]],"工分已经入账",receipts)
+	var options: Array=[["收好",receipts]]
+	if not r.get("proof",[]).is_empty(): options.append(["看看怎么做到的",trace.bind(title,r)])
+	var first: String=r.get("story","")
+	if first!="": first+="\n"
+	host.menu("receipt",title,first+"第 %d 天    +%d 工分\n"%[r.day,r.gain]+(stamps if stamps!="" else "这一次，方法简单也管用。"),options,"工分已经入账",receipts)
 
 func history() -> void:
 	var opts := []

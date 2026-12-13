@@ -1,6 +1,7 @@
 extends Node3D
 ## 场地只写自己在 world 中的一页，跨场交接统一向入口提出。
 const Model = preload("../scenery/shapes.gd")
+const Trail = preload("../domain/trail.gd")
 const Catalog = preload("../domain/catalog.gd")
 var host
 var diary
@@ -64,5 +65,5 @@ func take(id: String,title: String,uid:="",other: Dictionary={}) -> bool:
 func holds(id: String) -> bool:
 	return host.item().get("id","")==id
 
-func mark(event: String,story: String,line: String,stamps: Array=[],method:="",change:=Callable()) -> bool:
-	return host.outcome(event,story,line,stamps,method,change)
+func mark(event: String,story: String,line: String,stamps: Array=[],method:="",change:=Callable(),proof: Array=[],landmark:="") -> bool:
+	return host.outcome(event,story,line,stamps,method,change,proof,landmark)

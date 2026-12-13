@@ -29,6 +29,7 @@ var _last_foot := Vector3.ZERO
 var _last_prediction := -1
 var _basket := false
 var _timer := 0.0
+var _trail: Dictionary={}
 
 func initial() -> Dictionary:
 	return flight.initial()
@@ -209,13 +210,19 @@ func relay_point() -> Vector3:
 	return _relay
 
 func _catch() -> void:
+	if host.item().get("relayed",false):
+		say("这一颗已经接过了。","cat")
+		return
 	var sq = host.sites.square
 	var cat: Vector3 = sq.cat.position
 	var clear: bool = _cat_ready and sq.data.cat_home=="kitchen" and host.focus.clear_line(cat+Vector3.UP*0.5,shot.p)
 	if not flight.can_relay(shot,host.item(),cat,clear):
 		say("阿柚够不着，汤圆还在飞。","cat")
 		return
-	_would_miss = _last_prediction<0
+	_would_miss = _last_prediction<0 and _last_prediction!=Flight.NET
+	host.item().relayed=true
+	if not _trail.is_empty():
+		Trail.link(_trail,"阿柚接住","阿柚",diary.state.day,{"reaction":"接力","partner":"G01","saved":_would_miss})
 	_relay = shot.p+Vector3.UP*1.38
 	var collision := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(shot.p,_relay,3))
 	if not collision.is_empty(): _relay = collision.position-Vector3.UP*0.08
@@ -223,6 +230,7 @@ func _catch() -> void:
 	state = "cat"
 	sq.data.cat_at = _relay-Vector3.UP*1.12
 	host.press.clear()
+	diary.save()
 	host.eye.tilt = minf(host.eye.tilt,-0.052)
 	say("阿柚接住了。再瞄一回，换只碗也行。","cat")
 
@@ -262,6 +270,11 @@ func _aim_at() -> Vector3:
 	var floor_y := 1.42 if state!="cat" else _relay.y
 	return host.eye.floor_hit(pointer,floor_y)
 
+func _begin(label: String,action: String) -> void:
+	var uid: String=host.item().uid
+	_trail=Trail.start(diary.identity("E13"),uid,host.item().title,diary.state.day)
+	Trail.link(_trail,label,"我",diary.state.day,{"act":action})
+
 func _new_shot() -> Dictionary:
 	_aim = _aim_at()
 	var high: bool = data.raised or (host.feet.y>2.75 and state!="cat")
@@ -282,7 +295,11 @@ func release_item(throwing: bool) -> void:
 	shot = _new_shot()
 	forecast = flight.preview(data,shot)
 	_last_prediction = forecast.hit
-	if not _caught: _first = _last
+	if not _caught:
+		_first = _last
+		var high: bool=shot.lift and data.raised
+		_begin(("借钢卷抛向" if high else "抛向")+(NAMES[_first] if _first>=0 else "空中"),"钢卷" if high else "投掷")
+	else: Trail.link(_trail,"改给"+(NAMES[_last] if _last>=0 else "另一边"),"我",diary.state.day,{"act":"二传"})
 	data.trace = forecast.track
 	state = "air"
 	_carry = 0
@@ -293,16 +310,23 @@ func release_item(throwing: bool) -> void:
 
 func _air_step() -> void:
 	var was: bool = shot.bounce
+	var old_corner: bool=shot.has("corner")
 	var result := flight.step(data,shot,0.0)
+	if not old_corner and shot.has("corner"):
+		Trail.link(_trail,"沿拐角转弯","活字 L",diary.state.day,{"act":"改向","own":true,"reaction":"导向"})
 	if shot.bounce and not was:
 		_bounced = true
+		var moved: bool=data.get("moved",false)
+		var proof: Dictionary={"reaction":"弹力","partner":"G02","own":moved}
+		if moved: proof.act="挪叶"
+		Trail.link(_trail,"笑禾弹高","笑禾",diary.state.day,proof)
 		view.leaf.laugh()
 		view.burst(shot.bump)
 		host.audio.play_cue("spring")
-	if _timer>0 and shot.p.distance_to(view.caught.position)<0.58:
+	if result.is_empty() and _timer>0 and shot.p.distance_to(view.caught.position)<0.58:
+		_release()
 		state = "hand"
-		host.locked = ""
-		_timer = 0
+		call_cat(CAT)
 		say("竹篓抄住了，再投一次。","accept")
 		return
 	if result.is_empty(): return
@@ -325,20 +349,21 @@ func _accept(i: int,method: String,hand:=Vector3.INF) -> void:
 	if not accepted:
 		_miss({"p":view.food.position,"hit":-1})
 		return
-	var stamps: Array = data.stamps.duplicate()
-	var modes: Array = []
-	for chain in data.chain:
-		if chain.method not in modes: modes.append(chain.method)
-	if not method in modes: modes.append(method)
-	if modes.size()>1 and not "花样翻新" in stamps: stamps.append("花样翻新")
-	if _caught and _would_miss and "反悔大师" not in stamps: stamps.append("反悔大师")
-	if _bounced and _caught:
-		for label in ["牵线搭桥","土法炼金"]:
-			if label not in stamps: stamps.append(label)
-	if _bounced and data.get("moved",false) and "心里有数" not in stamps: stamps.append("心里有数")
+	if method=="手放": _begin("轻轻放下","手放")
+	if method=="绳篮": _begin("挂进绳篮","绳篮")
+	if method=="围兜": Trail.link(_trail,"顺围兜滑下","吨吨",diary.state.day,{"reaction":"导向","partner":"G04"})
+	var end: Dictionary=_trail.duplicate(true)
+	if not Trail.seal(end,item.uid,NAMES[i]+"收到",diary.state.day):
+		_restore()
+		return
+	var proof: Array=[]
+	for prior in data.chain:
+		if prior.has("proof"): proof.append(prior.proof)
+	proof.append(end)
+	var stamps:=Trail.stamps(proof)
 	var special: bool = data.special or (i==2 and _caught and _first==1)
 	var fact := {"uid":item.uid,"day":diary.state.day,"method":method,"accepted":i,"intent":_first,
-		"cat":_caught,"leaf":_bounced,"before":item.get("source",""),"after":Flight.KEYS[i]}
+		"proof":end,"cat":_caught,"leaf":_bounced,"before":item.get("source",""),"after":Flight.KEYS[i]}
 	var confirm := func():
 		flight.accept(data,item,i)
 		data.stamps = stamps
@@ -354,7 +379,7 @@ func _accept(i: int,method: String,hand:=Vector3.INF) -> void:
 	if done:
 		var title := "今日送菜最远送到天上" if special else "三只碗终于坐齐了"
 		var text := "吴婶说他瞄的是屋檐，阿柚坚持是自己改的地址。" if special else "最后一颗靠"+method+"。吴婶又多添了一副筷子。"
-		if not mark("E13",title,text,stamps,method,confirm): _restore(); return
+		if not mark("E13",title,text,stamps,method,confirm,proof,"猫窝" if special else "檐碗"): _restore(); return
 	else:
 		if diary.confirm("","",[],confirm)<0: _restore(); return
 		say(NAMES[i]+"收到了。    %d / 3"%data.chain.size(),"accept")
@@ -367,6 +392,7 @@ func retake() -> void:
 	call_cat(host.feet+Vector3.RIGHT*1.2)
 
 func _restore() -> void:
+	_release()
 	state = "hand"
 	host.locked = ""
 	say("存档写入失败，这一颗先放回手里。")
@@ -397,6 +423,7 @@ func _miss(hit: Dictionary) -> void:
 	diary.save()
 
 func _release() -> void:
+	_trail={}
 	_cat_ready = false
 	_caught = false
 	_bounced = false
@@ -494,7 +521,7 @@ func tick(dt: float) -> void:
 		if host.press.aiming() and state in ["hand","cat"]: forecast = flight.preview(data,_new_shot())
 		elif state not in ["air","guide"]: forecast = {}
 		if state=="cat": host.hud.hint = "阿柚接住了    再瞄一次送出去"
-		elif state=="air": host.hud.hint = "空格 / J  阿柚接力     G  抄篓" if not _caught else "二传出手"
+		elif state=="air": host.hud.hint = "空格 / J  阿柚接力     G  抄篓" if not host.item().get("relayed",false) else "已接过一次    G  抄篓"
 		elif state=="net": host.hud.hint="字牌接住了    E 取回     R 收回公厨"
 		elif state=="hand": host.hud.hint = "汤圆    轻点放下   长按瞄准    Q 挪叶    R 收回"
 	view.animate(self,dt)
