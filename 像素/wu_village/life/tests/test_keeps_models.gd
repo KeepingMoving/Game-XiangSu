@@ -83,8 +83,15 @@ func _run() -> void:
 			var longest := maxf(envelope.size.x, maxf(envelope.size.y, envelope.size.z))
 			_check(longest <= 0.79, tag + " tabletop size")
 		_check(emits == (index == 16), tag + " emissive stars only")
+		if index == 1:
+			_check_crossword_column(prop)
+		if index == 4:
+			_check_stool_lacquer(prop)
+		if index == 15:
+			_check_shadow_seat(prop)
 		if index == 21:
 			_check_passage(prop, meshes)
+			_check_mug_mount(prop)
 		if index == 17:
 			var open := _ray_hits(prop, meshes, Vector3(0.082, 0.1, 0), Vector3(0.082, -0.1, 0))
 			var paper := _ray_hits(prop, meshes, Vector3(0.0, 0.1, 0), Vector3(0.0, -0.1, 0))
@@ -144,17 +151,103 @@ func _check_passage(prop: Node3D, meshes: Array[Node]) -> void:
 					return
 
 
+func _check_crossword_column(prop: Node3D) -> void:
+	var paper := prop.find_child("PaperFolds", true, false) as MeshInstance3D
+	var ink := prop.find_child("CrosswordAndColumns", true, false) as MeshInstance3D
+	var visible_lines := 0
+	for line in 8:
+		var z := 0.110 - float(line) * 0.030
+		var from := Vector3(0.15, 0.15, z)
+		var to := Vector3(0.15, 0.04, z)
+		var paper_hits := _intersections(prop, [paper], from, to)
+		var ink_hits := _intersections(prop, [ink], from, to)
+		if not paper_hits.is_empty() and not ink_hits.is_empty():
+			if _highest_point(ink_hits) >= _highest_point(paper_hits) + 0.001:
+				visible_lines += 1
+	_check(visible_lines == 8, "K01 printed column above paper (%d/8 visible)" % visible_lines)
+
+
+func _check_stool_lacquer(prop: Node3D) -> void:
+	var seat := prop.find_child("RedLacquerSeat", true, false) as MeshInstance3D
+	var top_hits := _intersections(
+		prop, [seat], Vector3(0.102, 0.496, 0.161), Vector3(0.102, 0.470, 0.161)
+	)
+	var distinct := top_hits.size() == 2 and absf(top_hits[0].y - top_hits[1].y) >= 0.003
+	_check(distinct, "K04 lacquer top is distinct from underlying wood")
+
+
+func _check_shadow_seat(prop: Node3D) -> void:
+	var body := prop.find_child("SeatedIndigoSilhouette", true, false) as MeshInstance3D
+	var legs := prop.find_child("LegsAndShoes", true, false) as MeshInstance3D
+	var shadow_parts: Array[Node] = [body]
+	if legs != null:
+		shadow_parts.append(legs)
+	var seat_cut := false
+	var attached_feet := true
+	var pitch_extreme := PI / (2.0 * 2.7)
+	for seconds: float in [0.0, pitch_extreme, pitch_extreme * 3.0]:
+		prop.pose(seconds, true)
+		for x: float in [-0.087, 0.087]:
+			for z: float in [0.143, 0.179, 0.215, 0.251]:
+				seat_cut = seat_cut or _ray_hits(
+					prop, shadow_parts, Vector3(x, 0.245, z), Vector3(x, 0.175, z)
+				)
+			# Below the wooden lip, both the shin and shoe must be forward of Z=.262.
+			var shin := _ray_hits(prop, shadow_parts, Vector3(x, 0.152, 0.264), Vector3(x, 0.152, 0.41))
+			var shoe := _ray_hits(prop, shadow_parts, Vector3(x, 0.111, 0.334), Vector3(x, 0.036, 0.334))
+			attached_feet = attached_feet and shin and shoe
+	prop.pose(0.0, false)
+	_check(not seat_cut, "K15 shadow legs stay out of the wooden seat in both pitch extremes")
+	_check(attached_feet, "K15 connected shins and shoes drop forward of the wooden lip")
+	if legs != null:
+		for x: float in [-0.087, 0.087]:
+			# At the ankle, the same sample line cuts both interlocking volumes.
+			var ankle := _intersections(prop, [legs], Vector3(x, 0.085, 0.274), Vector3(x, 0.085, 0.380))
+			_check(ankle.size() >= 4, "K15 lower leg meets the shoe at the ankle")
+
+
+func _check_mug_mount(prop: Node3D) -> void:
+	var cord := prop.find_child("SuspensionCord", true, false) as MeshInstance3D
+	var handle := prop.find_child("EnamelHandle", true, false) as MeshInstance3D
+	_check(cord != null and handle != null and cord.get_parent() == handle.get_parent(),
+		"K21 hanging cord and cup handle share a pivot")
+	if cord == null or handle == null:
+		return
+	var from := Vector3(0.728, 1.051, 0.170)
+	var to := Vector3(0.728, 1.051, 0.250)
+	var cord_hits := _intersections(prop, [cord], from, to)
+	var handle_hits := _intersections(prop, [handle], from, to)
+	var touching := false
+	for end: Vector3 in cord_hits:
+		for hand: Vector3 in handle_hits:
+			touching = touching or end.distance_to(hand) < 0.012
+	_check(touching, "K21 cord wraps the cup handle at the hanging knot")
+
+
+func _highest_point(points: PackedVector3Array) -> float:
+	var highest := -INF
+	for point in points:
+		highest = maxf(highest, point.y)
+	return highest
+
+
 func _ray_hits(prop: Node3D, meshes: Array[Node], from: Vector3, to: Vector3) -> bool:
+	return not _intersections(prop, meshes, from, to).is_empty()
+
+
+func _intersections(prop: Node3D, meshes: Array[Node], from: Vector3, to: Vector3) -> PackedVector3Array:
+	var hits := PackedVector3Array()
 	for mesh_node: Node in meshes:
 		var part := mesh_node as MeshInstance3D
 		var relative := prop.global_transform.affine_inverse() * part.global_transform
 		var faces := part.mesh.get_faces()
 		for i in range(0, faces.size(), 3):
-			if Geometry3D.segment_intersects_triangle(
+			var hit: Variant = Geometry3D.segment_intersects_triangle(
 				from, to, relative * faces[i], relative * faces[i + 1], relative * faces[i + 2]
-			) != null:
-				return true
-	return false
+			)
+			if hit != null:
+				hits.append(hit)
+	return hits
 
 
 func _check(condition: bool, reason: String) -> void:

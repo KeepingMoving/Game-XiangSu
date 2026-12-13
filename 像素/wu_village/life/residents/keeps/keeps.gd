@@ -42,7 +42,7 @@ const MOTION_A: Array[Vector4] = [
 	Vector4(0.17, 0.09, 0.13, 3.0), # osmanthus
 	Vector4(0.00, 0.00, 0.052, 3.1), # blue soymilk cup
 	Vector4(0.19, 0.08, 0.07, 3.6), # paper boat
-	Vector4(0.04, 0.06, 0.08, 2.7), # silhouette and seat stub
+	Vector4(0.04, 0.06, 0.028, 2.7), # silhouette and seat stub
 	Vector4(0.00, 0.035, 0.00, 2.8), # reflected stars
 	Vector4(0.22, 0.02, 0.10, 2.7), # ticket corner
 	Vector4(0.26, 0.00, 0.09, 3.8), # paper window curtain
