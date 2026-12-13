@@ -10,6 +10,7 @@ const DOT := Vector3(31.5,0,-9.39)
 const FULL := 1200
 const SIDE := FULL/2
 var line
+var lineup=preload("lineup.gd").new()
 var seats: Array = []
 var sides: Array = []
 var cases := {}
@@ -28,14 +29,22 @@ var _tray := 0.0
 var _last_pos := START
 var _art := 0.0
 var _label: Label3D
+var _shadow: Node3D
+var _cheese: Node3D
+var _wait_for_shade:=Gate.new(60)
+var _quiet_now:=false
+const TOOTH:=Vector3(36.42,0,-14.25)
+const SNACK:=Vector3(35.90,0,-10.75)
+const PLANK:=Vector3(35.13,0.46,-9.33)
 
 func initial() -> Dictionary:
 	return {"started":false,"shifted":[false,false],"line":{},"stage":"waiting","width":9999,
-		"board":false,"open":false,"tried":false,"turns":0,"bell":false,"met":false,"locked":false}
+		"board":false,"open":false,"shade_asked":false,"scent_asked":false,"tried":false,"turns":0,"bell":false,"met":false,"locked":false}
 
 func build() -> void:
 	prepare("E14",Vector3(34,0,-12))
 	line = Luggage.new(data.line)
+	data.merge({"shade_asked":data.board,"scent_asked":false})
 	_shape.radius = 0.60
 	_scan.shape = _shape
 	_scan.collision_mask = 1
@@ -64,9 +73,14 @@ func build() -> void:
 	bell = Model.dish(self,DOT+Vector3.UP*1.13,0.17,0.27,0.35,"e5a630")
 	Model.cube(self,DOT+Vector3.UP*0.65,Vector3(0.1,1.3,0.12),"855424")
 	Model.signpost(self,DOT+Vector3.LEFT,"行李铃",1.33)
-	Model.blocks(self,Vector3(36.62,0,-10.1),"Cheese",[
+	_cheese=Model.blocks(self,Vector3(36.62,0,-10.1),"Cheese",[
 		[0,27,0,58,54,46,"894127"],[0,67,0,22,24,24,"ffee78"]])
-	guests.tooth = Ensemble.make(self,"N06",Vector3(36.42,0,-14.25))
+	guests.tooth = Ensemble.make(self,"N06",SNACK if data.open else TOOTH)
+	_shadow=Model.dish(self,Vector3(36.27,0.033,-8.24),1.23,1.23,0.012,"243837",0.0,0.42)
+	add_child(lineup)
+	lineup.setup(self)
+	if data.board: guests.cloud.position=PLANK
+	if data.shade_asked: tent.position=Vector3(-1.14,2.24,-1.09)
 	basket = Model.dish(self,Vector3(33.34,0.64,-9.35),0.41,0.31,0.43,"b37b3b")
 	tracks = Model.root(self,Vector3(34.3,0.052,-14.6),"Tracks")
 	for j in 9:
@@ -97,7 +111,8 @@ func bag_at(id: String) -> Vector3:
 	return customer(holder)+Vector3.RIGHT*0.78
 
 func spots() -> void:
-	spot("bell","再试一次" if data.done else "摇行李铃",DOT+Vector3.UP,0.42,"摇一声，让队伍转身。")
+	spot("bell","再试一次" if data.done else "摇行李铃",DOT+Vector3.UP,0.42,"短按转身，按住 0.6 秒收队。")
+	if data.egg_at.is_finite() and not data.nest_spot: spot("beat_egg","拿节拍蛋",data.egg_at,0.36,"放在铃边，替你收队。")
 	if data.done: return
 	for i in 2:
 		spot("seat%d"%(i+1),"搬开红凳" if not data.shifted[i] else "把凳子放回",seats[i].position+Vector3.UP*0.67,0.41,"托盘要一米二净宽。")
@@ -112,7 +127,9 @@ func spots() -> void:
 	spot("cheese","拿奶酪引路",Vector3(36.62,0.75,-10.1),0.44,"缺牙在侧帘后嗅气味。")
 	spot("apron","拉侧帘",Vector3(34.48,1.33,-13.26),0.51,"留条小路，别挡端汤。")
 
-func use(id: String,_hold: bool) -> void:
+func use(id: String,hold: bool) -> void:
+	if id=="beat_egg": lineup.take_egg(); return
+	if id=="bell" and holds("beat_egg"): lineup.put_egg(true); return
 	if data.done: replay_here(); return
 	if id.begins_with("bag_"):
 		var tag := id.trim_prefix("bag_")
@@ -139,25 +156,26 @@ func use(id: String,_hold: bool) -> void:
 			data.shifted[idx] = not data.shifted[idx]
 			say("吴婶的托盘要一米二宽。" if not data.shifted.has(false) else "一边让出了一点空。","step")
 		"awning":
-			data.board=true
-			data.shifted[0]=true
-			_art=1.18
-			say("卧云翻身压住长板，筐弹上去了。","spring")
-		"cheese","apron":
+			data.shade_asked=true
+			say("把遮布挪到长板上。卧云闻到凉快了。","paper")
+		"cheese":
+			data.scent_asked=true
+			say("奶酪留在侧门，墙后有脚步声。","bird")
+		"apron":
 			data.open=true
 			data.shifted[1]=true
 			say("侧帘被牵开了，那里通风了。","ratchet")
 		"bell":
-			data.bell=true
-			data.turns+=1
-			host.sites.skills.remember(code,id)
-			say("金梳转身，把队伍让到路外。","ratchet")
+			if not lineup.ring(DOT,hold,true): return
+			host.sites.skills.remember(code,"gather" if hold else id)
 	touch()
 
 func release_item(_throwing: bool) -> void:
+	if holds("beat_egg"): lineup.put_egg(true); return
 	if host.item().get("id") in Luggage.CLAIM: recall()
 
 func recall() -> void:
+	if holds("beat_egg"): lineup.put_egg(false); return
 	var tag: String = host.item().get("id","")
 	if not Luggage.CLAIM.has(tag): return
 	line.data[Luggage.FIELDS[tag]] = "shop" if line.data.sent else "door"
@@ -166,10 +184,43 @@ func recall() -> void:
 	say("行李放回寄存地了。")
 
 func replay(id: String) -> void:
-	if id=="bell": data.turns += 1; host.audio.play_cue("ratchet")
+	if id in ["bell","gather"] and lineup.ring(DOT,id=="gather"): host.audio.play_cue("ratchet")
 
-func pulse(pos: Vector3) -> void:
-	if pos.distance_to(DOT)<=8: replay("bell")
+func pulse(pos: Vector3,long_ring:=false) -> void:
+	lineup.ring(pos,long_ring)
+
+func _arrivals(dt: float) -> void:
+	var destination:=Vector3(-1.14,2.24,-1.09) if data.shade_asked else Vector3.UP*2.24
+	tent.position=tent.position.move_toward(destination,dt*4.82)
+	_shadow.position=tent.global_position*Vector3(1,0,1)+Vector3.UP*0.033
+	var area: float=1.0-smoothstep(0.62,1.27,_shadow.position.distance_to(PLANK*Vector3(1,0,1)))
+	var skills: Dictionary=host.sites.skills.data
+	if skills.shade>0:
+		var v: Vector3=skills.shade_at-PLANK
+		area=maxf(area,Gate.coverage(v.x,3,1.27)*Gate.coverage(v.z,3,1.07))
+	if area<0.6: _quiet_now=false
+	if _wait_for_shade.feed(area>=0.8,dt): _quiet_now=true
+	var target: Vector3=PLANK if data.board or _quiet_now else OWNERS.cloud
+	guests.cloud.position=guests.cloud.position.move_toward(target,dt*1.58)
+	if _quiet_now and not data.board and not data.done and guests.cloud.position.distance_to(PLANK)<0.01:
+		data.board=true
+		data.shifted[0]=true
+		_art=1.18
+		say("卧云一翻身，竹筐飞过了头顶。","spring")
+		diary.save()
+	_cheese.visible=not data.open
+	if data.scent_asked and not data.open:
+		_cheese.position=SNACK
+		guests.tooth.position=guests.tooth.position.move_toward(SNACK,dt*2.25)
+		if guests.tooth.position.distance_to(SNACK)<0.01:
+			data.open=true
+			data.shifted[1]=true
+			say("缺牙找到近路，把侧帘拉开了。","ratchet")
+			diary.save()
+	else:
+		_cheese.position=Vector3(36.62,0,-10.1)
+		guests.tooth.position=guests.tooth.position.move_toward(SNACK if data.open else TOOTH,dt*2.25)
+	curtain.scale.x=move_toward(curtain.scale.x,0.1 if data.open or line.data.sent else 1.0,dt*3)
 
 func _update(dt: float) -> void:
 	for i in 2:
@@ -180,16 +231,14 @@ func _update(dt: float) -> void:
 		cases[tag].visible = line.data[Luggage.FIELDS[tag]]!="door" or data.started
 		cases[tag].position = bag_at(tag)
 		if holds(tag): cases[tag].position = host.sites.people.visitor.socket("serve").global_position-Vector3.UP*0.17
-	guests.cloud.position = guests.cloud.position.move_toward(Vector3(35.13,0.46,-9.33) if data.board else OWNERS.cloud,dt*1.2)
-	guests.feather.rotation.y = lerp_angle(guests.feather.rotation.y,PI*0.5*data.turns,minf(1,dt*6))
-	guests.tooth.position = guests.tooth.position.move_toward(Vector3(35.9,0,-10.75) if data.open else Vector3(36.42,0,-14.25),dt*2.25)
-	curtain.scale.x = move_toward(curtain.scale.x,0.1 if data.open or line.data.sent else 1.0,dt*3)
-	tent.position.x = move_toward(tent.position.x,-1.13 if data.board else 0.0,dt)
+	_arrivals(dt)
 	board.rotation.z = -0.23 if data.board else 0.0
 	_art = maxf(0,_art-dt)
 	basket.position.y = 0.65+2.3*sin(PI*_art/1.18)
 	catcher.visible = data.routes.has("过顶")
-	tracks.visible = data.routes.has("侧门")
+	tracks.visible = data.routes.has("侧门") or data.open or data.scent_asked
+	for part in tracks.get_children():
+		part.visible=data.routes.has("侧门") or data.open or tracks.position.z+part.position.z<=guests.tooth.position.z
 	ladle.visible = line.data.soup
 	_label.visible = data.started and not line.data.soup and close(center,7)
 	if _label.visible: _label.text = "汤路   %.2f 米"%(space_mm()/1000.0)
@@ -217,6 +266,14 @@ func _sweep(a: Vector3,b: Vector3) -> bool:
 	return space.cast_motion(_scan)[0]>=0.99999
 
 func _human(a: Vector3,b: Vector3) -> bool:
+	if lineup.crowd_in_lane(a,b): return true
+	for guest in guests.values():
+		if Geometry3D.get_closest_point_to_segment(guest.position,a,b).distance_to(guest.position)<0.98: return true
+	if host.sites.has("home"):
+		var book=host.sites.home.seats
+		for id in book.MEETING:
+			var at: Vector3=book.guest[id].global_position
+			if Geometry3D.get_closest_point_to_segment(at,a,b).distance_to(at)<0.93: return true
 	var p: Vector3 = host.feet
 	if Geometry3D.get_closest_point_to_segment(p,a,b).distance_to(p)<1.01: return true
 	for n in host.people.all:
@@ -261,25 +318,40 @@ func _escort() -> void:
 			say("汤端到了。行李按花纹找主人。","accept")
 
 func reopen() -> void:
+	_wait_for_shade.reset()
+	_quiet_now=false
+	data.gathered=false
+	data.crowd=false
+	data.heard=0
+	data.quarter=0
 	line = Luggage.new(data.line)
 	data.stage = "waiting"
 
 func on_shift(next: bool) -> void:
 	super(next)
+	_wait_for_shade.reset()
+	_quiet_now=false
+	if next: lineup.dawn()
 	if not line.data.soup and data.stage=="across":
 		_tray = 0.0
 		data.stage = "return"
 		host.people.assign(4,code,START,"换班前把汤放回桌边","serve")
 
 func tick(dt: float) -> void:
+	lineup.tick(dt)
 	if not data.started and close(center,8): data.started = true
 	var active: bool = data.started and live(dt,20)
+	if not active:
+		_wait_for_shade.reset()
+		_quiet_now=false
 	if data.started and not line.done():
 		var sent: bool = line.data.sent
 		if active: line.clock(dt)
 		if not sent and line.data.sent:
 			data.shifted = [true,true]
 			data.open = true
+			data.crowd=false
+			data.gathered=true
 			diary.news("E14","午车到站了","吴婶让开了侧门，余下的行李转寄小卖部。",1)
 			diary.save()
 			if active: say("行李已转交小卖部，侧门留了条路。","paper")
@@ -289,7 +361,7 @@ func tick(dt: float) -> void:
 			elif aunt.owner==code:
 				host.people.release(4,code)
 				data.stage="waiting"
-	if active or holds("leaf") or holds("comb") or close(SHOP,9) or dt==0: _update(dt)
+	if active or holds("leaf") or holds("comb") or close(SHOP,9) or dt==0: _update(dt if active else 0.0)
 	if active and line.done():
 		var method := "过顶" if data.board else "侧门" if data.open else "搬凳"
 		if done("一碗汤疏通了午班车","行李各归其主，吴婶一滴也没洒。",method,["花样翻新","心里有数"]):

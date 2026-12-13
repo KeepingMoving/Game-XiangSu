@@ -3,6 +3,7 @@ extends RefCounted
 const AIM := 0.18
 const TAP := 0.22
 const HOLD := 1.2
+const RING := 0.60
 const RESCUE := 2.0
 const EPS := 0.0000001
 var code := 0
@@ -27,6 +28,9 @@ func advance(delta: float) -> void:
 func aiming() -> bool:
 	return code==MOUSE_BUTTON_LEFT and elapsed+EPS>=AIM
 
+func limit() -> float:
+	return RING if lock=="bell" else HOLD
+
 func finish(key: int,id: String) -> String:
 	if key!=code: return ""
 	var same := lock==id
@@ -35,6 +39,7 @@ func finish(key: int,id: String) -> String:
 	if not same: return ""
 	match key:
 		KEY_E:
+			if id=="bell": return "hold" if t>=RING else "tap"
 			if t<TAP: return "tap"
 			if t>=HOLD: return "hold"
 		MOUSE_BUTTON_LEFT: return "place" if t<AIM else "throw"

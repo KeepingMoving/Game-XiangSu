@@ -192,6 +192,10 @@ func _bundle(at: Vector3) -> bool:
 func _bearing() -> bool:
 	return data.roll>0 and Vector2(host.feet.x-data.roll_at.x,host.feet.z-data.roll_at.z).length()<1.15 and host.feet.y-data.roll_at.y>0.8
 
+func recall_birds(origin: Vector3) -> void:
+	if data.flock>0 and data.flock_at.distance_to(origin)<=8.0:
+		data.flock=0.0
+
 func remember(owner: String,id: String) -> void:
 	data.echo = {"owner":owner,"id":id}
 	data.echo_left = 10.0
@@ -226,8 +230,9 @@ func tick(dt: float) -> void:
 	coil.position = data.roll_at+Vector3.UP*maxf(0.0,1.8432-8*t*t)
 	solid.collision_layer = 1 if coil.visible and data.fall<=0 and not data.press else 0
 	if data.speaker<=data.next+0.000001 and data.next>=0 and trumpet.visible and dt>0:
+		recall_birds(data.speaker_at)
 		for s in host.sites.values():
-			if s.has_method("pulse"): s.pulse(data.speaker_at)
+			if s.has_method("pulse"): s.pulse(data.speaker_at,true)
 		data.next -= 2.0
 		host.audio.play_cue("knock")
 	trumpet.visible = data.speaker>0

@@ -146,6 +146,10 @@ func _hit(d: Dictionary,a: Vector3,b: Vector3,t: float,shot: Dictionary) -> Arra
 			contacts.append([u,"water" if wet_spot else "earth",3 if wet_spot else 4,-4 if wet_spot else -1])
 	return earliest(contacts)
 
+static func turn_horizontal(v: Vector3,mode: int) -> Vector3:
+	var side:=1.0 if mode==0 else -1.0
+	return Vector3(-v.z*side,v.y,v.x*side)
+
 func step(d: Dictionary,shot: Dictionary,t: float) -> Dictionary:
 	var a: Vector3 = shot.p
 	var v: Vector3 = shot.v
@@ -162,8 +166,7 @@ func step(d: Dictionary,shot: Dictionary,t: float) -> Dictionary:
 		var glyph: String=contact[4]
 		shot.get_or_add("used",[]).append(glyph)
 		if contact[3]==TURN:
-			var side:=1.0 if shot.frames[glyph].mode==0 else -1.0
-			var out:=Vector3(-v.z*side,shot.v.y,v.x*side)
+			var out:=turn_horizontal(shot.v,shot.frames[glyph].mode)
 			shot.v=out
 			shot.corner=point
 			shot.turn=Vector3(out.x,0,out.z).normalized()

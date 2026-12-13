@@ -152,7 +152,7 @@ func _action() -> void:
 	print_at(xy+Vector2(5+tag*0.5,25),key,17,Cream,true)
 	print_at(xy+Vector2(tag+13,25),copy,18,Ink)
 	if press.code==KEY_E:
-		draw_arc(center,16,-PI*0.5,-PI*0.5+TAU*minf(press.elapsed/1.2,1),40,Yellow,4,true)
+		draw_arc(center,16,-PI*0.5,-PI*0.5+TAU*minf(press.elapsed/press.limit(),1),40,Yellow,4,true)
 
 func _feedback() -> void:
 	if age>0:
