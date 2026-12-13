@@ -12,6 +12,7 @@
 script = ExtResource("life")
 
 [node name="Street" parent="." instance=ExtResource("street")]
+kitchen_pole = Vector3(31.2,0,-6.4)
 
 [node name="Player" parent="." instance=ExtResource("body")]
 

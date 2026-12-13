@@ -11,7 +11,9 @@ const HOME := "res://wu_village/arrival/arrival.tscn"
 const MODULES := {
 	"people":preload("residents/neighbors.gd"),
 	"square":preload("activities/square.gd"),
-	"skills":preload("activities/skills.gd")
+	"skills":preload("activities/skills.gd"),
+	"delivery":preload("activities/delivery/delivery.gd"),
+	"pond":preload("activities/pond/pond.gd")
 }
 @export_range(0.1,0.6) var aim_scale := 0.24
 @export_range(5,60) var save_seconds := 22
@@ -112,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		if photo: eye.track(feet,delta)
 		return
 	press.advance(delta)
-	var rate: float = aim_scale if press.aiming() else 1.0
+	var rate: float = aim_scale if press.aiming() and locked!="pond" else 1.0
 	if diary.state.prefs.get("slow",false): rate *= easy_scale
 	var dt := delta*rate
 	controls.move(dt,rate)

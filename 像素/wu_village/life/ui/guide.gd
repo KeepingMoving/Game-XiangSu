@@ -71,6 +71,7 @@ func travel(p: Vector3,label: String) -> void:
 		return
 	host.ui.dismiss()
 	host.move_to(p)
+	if p==STOPS[1][1]: host.eye.tilt = 0.04
 	host.tell("到了，"+label+"。","step")
 	track("",Vector3.INF)
 

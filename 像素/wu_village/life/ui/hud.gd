@@ -126,7 +126,7 @@ func _wayfinding() -> void:
 func _action() -> void:
 	var f = game.focus
 	var press = game.press
-	if game.press.aiming() or game.dragging: return
+	if game.press.aiming() or game.dragging or game.locked!="": return
 	if f.target=="" or not f.revealed() or not f.spots.has(f.target): return
 	var action: Dictionary = f.spots[f.target]
 	var center: Vector2 = game.eye.screen(action.p)
@@ -135,6 +135,7 @@ func _action() -> void:
 	var h := 37.0
 	var wh := Vector2(width(copy,18)+57,h)
 	var xy := center+Vector2(27,-53)
+	if f.target=="paper": xy = center+Vector2(66,34)
 	if xy.x+wh.x>size.x-16: xy.x = center.x-wh.x-32
 	xy.x = clampf(xy.x,16,size.x-wh.x-16)
 	xy.y = clampf(xy.y,89,size.y-139)

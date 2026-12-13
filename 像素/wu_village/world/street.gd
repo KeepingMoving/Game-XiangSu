@@ -16,6 +16,7 @@ const Roadside = preload("res://wu_village/world/landscape/roadside.gd")
 @export_range(0.0, 4.0) var sunlight := 1.04
 @export_range(0.0, 0.1, 0.001) var haze := 0.006
 @export var coach_departs := true
+@export var kitchen_pole := Vector3(25.2,0,-6.5)
 
 @onready var _coach: Node3D = $Coach
 @onready var _gate: Node3D = $NorthGate
@@ -119,7 +120,7 @@ func _paving(b: Batch) -> void:
 
 func _road(b: Batch) -> void:
 	var road := Roadside.new(b)
-	road.poles([Vector3(-40.3,0,-23.8), Vector3(-29.2,0,-23.2), Vector3(-13.3,0,-11.5), Vector3(-7.3,0,2.2), Vector3(-5.7,0,14.2), Vector3(4.8,0,16.5), Vector3(22.5,0,17.5), Vector3(25.2,0,-6.5)])
+	road.poles([Vector3(-40.3,0,-23.8), Vector3(-29.2,0,-23.2), Vector3(-13.3,0,-11.5), Vector3(-7.3,0,2.2), Vector3(-5.7,0,14.2), Vector3(4.8,0,16.5), Vector3(22.5,0,17.5), kitchen_pole])
 	road.fence(Vector3(16.3,0,-7.3),0,6)
 	road.fence(Vector3(-8.8,0,9.1),90,4)
 	road.fence(Vector3(23.0,0,22.5),-90,5)

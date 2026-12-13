@@ -52,7 +52,9 @@ func tick(dt: float) -> void:
 		actor.position = r.p
 		actor.rotation.y = r.yaw if dt==0 else lerp_angle(actor.rotation.y,r.yaw,minf(1.0,13*dt))
 		var bubble: Label3D = _talk[n]
-		bubble.visible = r.say!="" and d<90
+		var viewpoint: Vector3 = host.eye.position
+		bubble.visible = r.say!="" and d<90 and host.locked=="" and not host.press.aiming() and viewpoint.distance_squared_to(bubble.global_position)>17
+		bubble.pixel_size = minf(0.0042,0.00045*viewpoint.distance_to(bubble.global_position))
 		if bubble.visible and bubble.text!=r.say: bubble.text = r.say
 		poses[n] += dt
 		if d<450 or poses[n]>0.14 or dt==0 or n==1:

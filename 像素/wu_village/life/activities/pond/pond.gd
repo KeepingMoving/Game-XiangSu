@@ -1,0 +1,362 @@
+extends "../site.gd"
+const Dog = preload("dog.gd")
+const Water = preload("water.gd")
+const Fishing = preload("fishing.gd")
+const Dock = preload("dock.gd")
+const Flight = preload("../delivery/flight.gd")
+var dog: Dog
+var water := Water.new()
+var line: Fishing
+var kitchen
+var dock := Dock.new()
+var state := "free"
+var float_at := Vector3.ZERO
+var ball := Vector3.ZERO
+var _cast_time := 0.0
+var _carry := 0.0
+var _shot := {}
+var _water_step := 0.0
+var _direction := Vector3.ZERO
+var _hold := 0.0
+var _refocus := 0.0
+var _auto := false
+var _found := false
+var _desired := 0
+var _notified := false
+
+func initial() -> Dictionary:
+	return {"tube":false,"open":false,"leak":0.68,"done":false,"method":"","rain":0.0,"rain_at":Vector3.ZERO,
+		"grown":false,"shade":false,"spray":false,"swept":false,"yesterday":false,"mimic":false,
+		"stool":false,"cool_cup":false,"guest":false}
+
+func build() -> void:
+	kitchen = host.sites.delivery
+	line = Fishing.new(diary)
+	dog = Dog.new(diary,host.paths)
+	water.sipped = data.done
+	add_child(dock)
+	tick(0.0)
+
+func nearby_whale() -> bool:
+	return kitchen.data.pond and host.feet.distance_to(Flight.PIER)<15
+
+func spots() -> void:
+	var r: Dictionary = dog.data
+	if r.owner=="dog":
+		spot("dog","从前面接蔗",r.at+Vector3.UP*0.72,0.73,"耳朵先动，看它要往哪边拐。",0.1)
+	elif r.owner=="dock":
+		spot("cane","捡空心蔗",dock.cane.position,0.66,"插进水桶试试。")
+	if state!="free": return
+	spot("rod","拿起鱼竿",Dock.ROD,0.57,"看准鱼影，按住左键，再松开。")
+	spot("bamboo","装竹筒" if not data.tube else "拆竹筒",Dock.BAMBOO,0.44,"竹筒和甘蔗都能通水。")
+	spot("valve","再喂一次" if data.done else ("关水" if data.open else "拧开水阀"),Dock.VALVE+Vector3.UP*0.19,0.44,"留意接头哪端漏水。")
+	if data.tube and not data.done: spot("turn","扭半圈",Dock.VALVE+Vector3.UP*0.72,0.33,"转准饮水口，等水流稳住。",0.09)
+	spot("cup","舀一杯清水",Dock.CUP,0.49,"瞄着蓝色水圈把杯子送过去。")
+	spot("taste","尝口水，给大黄看",Vector3(-30,0.54,49.25),0.6,"狗也会学你喝水。")
+	spot("start_dog","放一截甜蔗梢",Dog.FIELD+Vector3.UP*0.96,0.58,"叫大黄再跑一圈。")
+	if dog.data.owner=="dog": spot("scent","引大黄到桶边",Vector3(-29.06,0.6,43.81),0.46,"放下有甜味的蔗梢。")
+
+func use(id: String,_hold: bool) -> void:
+	match id:
+		"dog","cane":
+			if not host.item().is_empty(): say("先腾出一只手。"); return
+			if id=="dog" and not dog.grab(host.feet):
+				say("绕到大黄前面去接。")
+				return
+			if id=="cane" and dog.data.owner!="dock": return
+			dog.data.owner = "hand"
+			take("cane","空心蔗",dog.data.uid)
+			say("蔗里是空的，送到塘边桶口试试。","knock")
+		"taste":
+			data.mimic = true
+			dog.data.scent = Dog.BUCKET
+			if not data.tube and dog.data.owner=="dock": _install(true)
+			say("大黄舔舔嘴，奔着水桶去了。","water")
+		"scent":
+			dog.data.scent = Dog.BUCKET if not dog.data.scent.is_finite() else Vector3.INF
+			say("十二米内，大黄会循着甜味过来。","bird")
+		"start_dog":
+			dog.restart()
+			say("大黄在往蔗田跑，拐弯前先看耳朵。","bird")
+		"rod": _begin()
+		"cup":
+			if take("water","清水杯","cup:pond",{"light":true,"cool":true}):
+				kitchen.data.pond = true
+				say("瞄准蓝圈，按住左键把水送过去。","water")
+		"valve":
+			kitchen.data.pond = true
+			if data.done:
+				host.menu("drink_again","大黄又渴了吗","把管子收起来，换一次喂水办法。",[["重新接水",restart],["等会再来",host.ui.dismiss]])
+				return
+			if not data.tube:
+				if holds("cane"): _install(true)
+				else: say("先装空心蔗，或用旁边的竹筒。"); return
+			data.open = not data.open
+			say("接头在漏水。瞧瞧上端。","water") if data.open and data.leak>0.3 else say("阀门转动了。","ratchet")
+		"bamboo":
+			if data.done: return
+			if data.tube:
+				data.open = false
+				data.tube = false
+				if dog.data.owner=="tube": dog.data.owner = "dock"
+				say("竹筒放回了原处。")
+			else: _install(holds("cane"))
+		"turn":
+			data.leak = 0.0 if data.leak>0.3 else 0.68
+			say("两头对正了，等水流过去。" if data.leak==0 else "上端偏了，水漏出来了。","ratchet")
+	diary.save()
+
+func _install(cane: bool) -> void:
+	kitchen.data.pond = true
+	data.tube = true
+	data.open = false
+	data.leak = 0.68
+	if cane:
+		dog.data.owner = "tube"
+		if holds("cane"): host.drop()
+	say("水桶接好了。开阀试试。","knock")
+
+func restart() -> void:
+	host.ui.dismiss()
+	data.done = false
+	data.open = false
+	data.leak = 0.68
+	data.tube = false
+	if dog.data.owner=="tube": dog.data.owner="dock"
+	water = Water.new()
+	diary.save()
+
+func _sip(method: String) -> void:
+	if data.done: return
+	var commit := func():
+		data.done = true
+		data.open = false
+		data.method = method
+		diary.meet("G03","给云鲸喝了水",2)
+		if holds("water"): host.drop()
+	var marks := ["花样翻新"] if method!="杯子" else []
+	if data.mimic and method=="甘蔗": marks.append("心里有数")
+	if not mark("E01","大黄歇业，吸管自己上班","云鲸喝到了一口。大黄嘴里还沾着甜味。",marks,method,commit):
+		water = Water.new()
+		return
+	dock.swivel.rotation.y = 0
+	kitchen.view.burst(Dock.TOP)
+	host.audio.play_cue("water")
+
+func _begin() -> void:
+	if not host.item().is_empty() or host.locked!="":
+		say("先把手里的东西放下。")
+		return
+	host.locked = code
+	host.eye.yaw = PI
+	host.eye.tilt = 0.38
+	state = "cast"
+	_auto = diary.state.prefs.get("easy",false)
+	host.sites.people.visitor.rotation.y = PI
+	say("看水面。按住左键送远，松开落漂，右键收竿。","water")
+
+func shadow_at(i: int) -> Vector3:
+	var p: Vector2 = Fishing.PLACES[i]
+	return Vector3(p.x,0.14,p.y)
+
+func _cast_at(t: float) -> Vector3:
+	var p: Vector3 = host.eye.floor_hit(host.cursor,0.14)
+	var origin: Vector3 = host.feet
+	origin.y = 0.14
+	return origin+origin.direction_to(p)*line.range_m(t)
+
+func _hook() -> void:
+	var from: Vector3 = host.feet
+	from.y = 0.14
+	float_at = _cast_at(_cast_time)
+	var index := line.find(Vector2(float_at.x,float_at.z))
+	if not line.start(index,from.distance_to(float_at)):
+		say("只捞到水草。靠近一圈鱼影再试，没费饵。","water")
+		return
+	state = "pull"
+	float_at = shadow_at(index)
+	host.audio.play_cue("water")
+
+func release_item(_throwing: bool) -> void:
+	if state=="cast":
+		_hook()
+	elif holds("water") and state=="free":
+		var target: Vector3 = host.eye.floor_hit(host.cursor,0.0)
+		if host.eye.visible_at(Dock.TOP) and host.cursor.distance_to(host.eye.screen(Dock.TOP))<83: target = Dock.TOP
+		if not _throwing:
+			host.drop()
+			say("水杯放回去了。","water")
+			return
+		kitchen.data.pond = true
+		_shot = kitchen.flight.launch(host.feet+Vector3.UP*1.66,target,2)
+		_shot.relay = false
+		state = "pour"
+		host.locked = code
+		_carry = 0.0
+		ball = _shot.p
+		host.gesture("throw",0.35)
+	elif holds("cane") and state=="free":
+		if close(Dock.VALVE,2.5): _install(true)
+		else: recall()
+
+func _landing() -> void:
+	state = "caught"
+	host.press.clear()
+	var fish: String = Catalog.FISH[line.landed]
+	var guest: bool = line.index==3
+	if guest:
+		host.menu("catch","有朵云在扯线","这道云影连着喝水的鲸。让它在塘边歇一歇。",[["请到塘边",_keep.bind(false)]],"这一次不费饵，也不占野钓首获")
+		return
+	host.menu("catch","上岸了   /   "+fish,"原来是"+fish+"。"+Fishing.USES[line.landed]+"。\n第一次钓到就能记账，放生也算。",[["请它去院里",_keep.bind(true)],["放回塘里",_keep.bind(false)]],"能带走的收进竹篓，巨客在院子外等你。")
+
+func _keep(keep: bool) -> void:
+	var fish: int = line.landed
+	var task := line.index==3
+	var points := line.bring_home(kitchen.data,keep)
+	if points<0:
+		say("暂时没法记账，再试试。")
+		return
+	host.ui.dismiss()
+	if fish==3:
+		state = "rain"
+		_hold = 0.0
+		say("朝菜架、晒绳或搪瓷杯稳住 0.6 秒。","water")
+		return
+	_finish()
+	say("鲸把嘴低了下来。" if task else Catalog.FISH[fish]+("   +2 工分" if points>0 else "   这次也记下了。"),"accept")
+
+func _finish() -> void:
+	host.locked = ""
+	state = "free"
+	host.press.clear()
+	host.pose_time = 0.0
+	line.index = -1
+	line.landed = -1
+
+func keypress(k: int) -> bool:
+	if state=="free": return false
+	if k==KEY_ESCAPE:
+		_finish()
+		return true
+	if state=="pull" and line.data.slips>=2 and k==KEY_F:
+		_auto = not _auto
+		return true
+	return k in [KEY_E,KEY_Q,KEY_F,KEY_G,KEY_SPACE,KEY_R]
+
+func recall() -> void:
+	if holds("cane"):
+		dog.data.owner = "dock"
+		host.drop()
+		say("甘蔗留在了塘边。")
+	elif holds("water"):
+		host.drop()
+		say("空杯回到了竹套边。")
+	_finish()
+
+func on_shift(new_day: bool) -> void:
+	if state!="free": _finish()
+	if new_day and data.done:
+		data.shade = true
+		data.yesterday = true
+
+func motion(v: Vector3,_dt: float) -> Vector3:
+	if state in ["cast","pull","rain","caught"]: return Vector3(0,v.y,0)
+	return v
+
+func _fishing(dt: float) -> void:
+	host.gesture("fish",0.1)
+	if state=="cast":
+		_cast_time = host.press.elapsed if host.press.code==MOUSE_BUTTON_LEFT else 0.2
+		float_at = _cast_at(_cast_time)
+		host.hud.hint = "左键蓄力  %.1f 米      松手落漂      右键收竿"%line.range_m(_cast_time)
+	elif state=="pull":
+		var result := line.pull(dt,host.press.code==MOUSE_BUTTON_LEFT,_auto)
+		var text := "按住收线，松开缓力" if not _auto else "正在稳线"
+		if line.warning: text = "鱼要冲刺了，快松手"
+		host.hud.hint = "%s    还剩 %.1f 米"%( [text,maxf(0,line.distance)] )
+		if result=="land": _landing()
+		elif result=="slip":
+			state = "cast"
+			host.press.clear()
+			say("脱钩了。松开缓力，别一直绷紧。"+("再上钩时按 F 可稳线。" if line.data.slips>=2 else ""),"water")
+	elif state=="caught" and not host.ui.opened(): _keep(false)
+
+func _rain(dt: float) -> void:
+	var spots := [Vector3(-25,1.2,41),Vector3(-16,1.9,27),Dock.CUP]
+	var selected := 2
+	var best := 90.0
+	for i in 3:
+		if not host.eye.visible_at(spots[i]): continue
+		var d: float = host.eye.screen(spots[i]).distance_to(host.cursor)
+		if d<best:
+			best = d
+			selected = i
+	if selected!=_desired: _hold=0.0
+	_desired = selected
+	_hold += dt
+	host.hud.hint = ["黄瓜架","晒衣绳","搪瓷杯"][selected]+"    指稳 0.6 秒"
+	if _hold>=0.6:
+		data.rain = 4.0
+		data.rain_at = spots[selected]
+		match selected:
+			0: data.grown = true
+			1: data.spray = true
+			2: data.cool_cup = true
+		say("雨龙打了个喷嚏。","water")
+		_finish()
+
+func _drink(dt: float) -> void:
+	_water_step += dt
+	while _water_step+0.0000001>=Flight.STEP:
+		_water_step -= Flight.STEP
+		var tip: Vector3 = Dock.TOP-Vector3.RIGHT*data.leak
+		var angle := rad_to_deg((tip-Dock.VALVE).angle_to(Dock.TOP-Dock.VALVE))
+		water.contact(0,tip.distance_to(Dock.TOP),angle,data.open and data.tube and kitchen.data.pond)
+		if water.sipped:
+			_sip("甘蔗" if dog.data.owner=="tube" else "竹筒")
+			break
+
+func _pour(dt: float) -> void:
+	_carry += dt
+	while _carry+0.0000001>=Flight.STEP and state=="pour":
+		_carry -= Flight.STEP
+		var a := ball
+		ball += _shot.v*Flight.STEP+Vector3.DOWN*8*Flight.STEP*Flight.STEP
+		_shot.v.y -= 16*Flight.STEP
+		_shot.p = ball
+		if kitchen.barrier(a,ball)>=0 or ball.y<=0:
+			_finish()
+			say("水洒了，再舀一回。","water")
+		elif _shot.v.y<0 and water.pour(ball,Dock.TOP,true):
+			_sip("杯子")
+			_finish()
+
+func tick(dt: float) -> void:
+	dog.step(dt,host.feet)
+	if data.mimic and dog.data.owner=="dock" and not data.done and not data.tube: _install(true)
+	if dog.data.laps>=2 and not _notified:
+		_notified = true
+		if close(Dog.PIER,13): say("大黄把蔗留在了钓台。吴二叔正打它的主意。","bird")
+	if host.feet.distance_to(Flight.PIER)<9 and not kitchen.data.pond and not kitchen.holds("rice"):
+		kitchen.data.pond = true
+	if data.tube and not data.done: _drink(dt)
+	if state in ["cast","pull","caught"]: _fishing(dt)
+	if state=="rain": _rain(dt)
+	if state=="pour": _pour(dt)
+	data.rain = maxf(0,data.rain-dt)
+	dock.animate(self,dt)
+
+func overlay(h) -> void:
+	if state in ["cast","pull"] and host.eye.visible_at(float_at):
+		var pos: Vector2 = host.eye.screen(float_at)
+		h.draw_circle(pos,15,h.Yellow,false,2.3,true)
+		if state=="cast":
+			var within := line.find(Vector2(float_at.x,float_at.z))>=0
+			h.draw_circle(pos,8,Color("a6ffae") if within else h.Cream,false,3.0)
+	if state=="pull":
+		var xy: Vector2 = Vector2(h.size.x*0.5-153,h.size.y-121)
+		h.patch(xy,Vector2(306,41),h.Green)
+		h.draw_rect(Rect2(xy+Vector2(10,18),Vector2(286,7)),Color("657666"))
+		h.draw_rect(Rect2(xy+Vector2(95,14),Vector2(128,15)),Color("95be65"))
+		for i in [96,223]: h.draw_line(xy+Vector2(i,10),xy+Vector2(i,32),h.Cream,2)
+		h.draw_rect(Rect2(xy+Vector2(8+286*line.tension,6),Vector2(5,29)),h.Yellow if line.tension<0.9 else Color("ff6239"))
