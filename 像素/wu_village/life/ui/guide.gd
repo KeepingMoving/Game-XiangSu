@@ -29,6 +29,7 @@ const SUGGEST := [
 var host
 var diary
 var track_id := 0
+var guest_id := ""
 var step := 0.0
 
 func _init(scene) -> void:
@@ -42,6 +43,7 @@ func tick(delta: float) -> void:
 	for i in STOPS.size():
 		if host.feet.distance_to(STOPS[i][1])<=6.0: diary.state.visits[i] = true
 	if track_id>0: host.hud.guide_point = host.people.all[track_id].p
+	if guest_id!="": host.hud.guide_point=host.sites.home.seats.guest[guest_id].global_position
 
 func map() -> void:
 	var opts := []
@@ -61,6 +63,7 @@ func destination(i: int) -> void:
 
 func track(title: String,p: Vector3,n:=0) -> void:
 	track_id = n
+	guest_id=""
 	host.hud.set_guide(title,p)
 	host.ui.dismiss()
 
@@ -136,7 +139,23 @@ func travel_book() -> void:
 	var info := "熟面孔  %d       到过  %d 处       小院  Lv.%d\n"%[d.people.size(),d.visits.size(),diary.level()]
 	info += "带着「%s」「%s」。回槐树下可换。\n"%[Catalog.SIGNS[d.signs[d.active]],Catalog.SIGNS[d.signs[1-d.active]]]
 	info += SUGGEST[mini(4,d.day-1)]
-	host.menu("book","旅行本   /   第 %d 天"%d.day,info,[["找一位乡亲",friends],["随身口袋",bag],["翻看晚报",ledger],["打开村图",map],["八场见闻",journal],["操作与辅助",help],["逐户门牌与便条",houses]],"今天想逛哪儿，自己定。")
+	host.menu("book","旅行本   /   第 %d 天"%d.day,info,[["找一位乡亲",friends],["随身口袋",bag],["翻看晚报",ledger],["打开村图",map],["八场见闻",journal],["操作与辅助",help],["逐户门牌与便条",houses],["散客走到哪儿了",strollers]],"今天想逛哪儿，自己定。")
+
+func strollers() -> void:
+	var chairs=host.sites.home.seats
+	var opts: Array=[]
+	var points: Array=[]
+	for id in chairs.MEETING:
+		var who: String=chairs.title(id)
+		var where: String="小院里吃饭" if id in chairs.curled else chairs.walkers.description(id)
+		opts.append([who+"    "+where,follow_guest.bind(id)])
+		points.append([who,chairs.guest[id].global_position])
+	host.menu("strollers","走街串巷的客人","这三位在庄上歇脚，聊上几句就能请来吃饭。",opts,"路标会跟着客人走。",travel_book,Chart.new(host,points))
+
+func follow_guest(id: String) -> void:
+	var chairs=host.sites.home.seats
+	track(chairs.title(id),chairs.guest[id].global_position)
+	guest_id=id
 
 func houses(page:=0) -> void:
 	var choices := []

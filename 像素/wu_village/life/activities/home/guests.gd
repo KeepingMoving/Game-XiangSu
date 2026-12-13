@@ -3,10 +3,14 @@ extends RefCounted
 const Visit = preload("visit.gd")
 const Model = preload("../../scenery/shapes.gd")
 const Ensemble = preload("../../visitors/ensemble.gd")
-const MEETING := {"G17":Vector3(-7.8,0,-3.1),"G22":Vector3(-20,0,12.4),"G03":Vector3(-26.3,0,42.6)}
-const LINES := {"G17":["你说开饭？我听成开门了。","我敲两下，你听几下？","下回拿着铃来，一下我就知道。"],
-	"G22":["我在等我里面那一位。","你还有几双筷子？","一双。一人一头，正好。"],
-	"G03":["御剑太累了，今天只坐板凳。","一起去钓板凳？","你下钩，我帮你问它愿不愿意。"]}
+const Walkers=preload("strolls.gd")
+const MEETING := Walkers.ROUND
+const LINES := {
+	"G17":["您要打包？包在哪儿，我打轻点。","把菜单画出来","它叼来了同样形状的云。","学它倒着说话","这回端来的茶还冒着气。","纸箱，纸箱。它往旅馆的方向倒着飞。","隔天把昨天漏的那口茶单送来。"],
+	"G22":["把我装进去之前先数一遍。","给小的分床","最大的自己钻进了床底。","拿透明饭盒装行李","总算知道是谁偷吃糖了。","咚咚咚。最小的那只把旅馆门牌从箱缝里塞了出来。","回寄八张大小不同的明信片。"],
+	"G03":["替我跟它说一句，下班了。","剑兄，收工","它先把最后一屉送了。你看这脾气。","给它系条红围裙","好，今天它值堂，我去摸鱼。","往蔗叶子倒下的地方去。道友若瞧见我的鞋，也请一并捎来。","回村改坐大巴，给剑单买靠窗座。"]
+}
+var walkers: Walkers
 var site
 var host
 var visit
@@ -23,12 +27,13 @@ func _init(home) -> void:
 	site = home
 	host = home.host
 	visit = home.visit
+	walkers=Walkers.new(host)
 	var s: Dictionary = host.sites
 	guest = {"G01":s.square.cat,"G02":s.delivery.view.leaf.frog,"G04":s.delivery.view.whale,
 		"G05":s.parking.ship,"G06":s.movie.lantern,"G11":s.movie.guest,"G21":s.dragon.bath,
 		"G24":s.dragon.blower,"N05":s.soup.guests.feather,"N06":s.soup.guests.tooth,"N07":s.soup.guests.cloud}
 	for id in MEETING:
-		guest[id] = Ensemble.make(home,id,MEETING[id])
+		guest[id] = Ensemble.make(home,id,walkers.all[id].p)
 		Model.label(guest[id],Vector3.UP*1.51,Visit.NAMES[id],"ffedaf",0.63)
 	for i in 3:
 		var note := Model.blocks(home,Vector3.ZERO,"PlaceCard",[
@@ -43,17 +48,29 @@ func title(id: String) -> String:
 
 func greet(id: String) -> void:
 	var line: Array = LINES[id]
-	var name := title(id)
-	host.menu("stopover",name,line[0],[[line[1],_reply.bind(id)],["回头再说",host.ui.dismiss]],"客人住得近，聊过就能邀来坐。")
+	var greeting: String=line[0]
+	var previous: Dictionary=host.diary.state.people.get(id,{})
+	if previous.get("day",host.diary.state.day)<host.diary.state.day: greeting=line[6]+"\n"+greeting
+	var opts: Array=[[line[1],_reply.bind(id,0)],[line[3],_reply.bind(id,1)],["村里哪儿有热闹？",_reply.bind(id,2)],["回头再说",host.ui.dismiss]]
+	host.menu("stopover",title(id),greeting,opts,walkers.description(id)+"    ·    聊过就能邀来坐。")
 
-func _reply(id: String) -> void:
-	host.diary.meet(id,LINES[id][1])
+func _reply(id: String,index: int) -> void:
+	var key: String = "村里哪儿有热闹？" if index==2 else LINES[id][1+index*2]
+	host.diary.meet(id,key)
 	host.diary.save()
-	host.menu("reply",title(id),LINES[id][2],[["到我那儿坐坐",host.guide.track.bind("借住屋",site.TABLE)],["回头见",host.ui.dismiss]],"翻翻小院里的留座册。")
+	host.menu("reply",title(id),LINES[id][mini(5,2+index*2)],[["到我那儿坐坐",host.guide.track.bind("借住屋",site.TABLE)],["回头见",host.ui.dismiss]],"翻翻小院里的留座册。")
+
+func stroll(dt: float) -> void:
+	for id in MEETING:
+		var dining: bool=visit.data.dinner and id in visit.data.invited and site.close(site.TABLE,19)
+		walkers.step(id,dt,dining)
+		var w: Dictionary=walkers.all[id]
+		guest[id].position=w.p
+		guest[id].rotation.y=w.yaw
 
 func gather_spots() -> void:
 	for id in MEETING:
-		if not assigned.has(id):
+		if not assigned.has(id) and not curled.has(id):
 			site.spot("passing_"+id,"问问"+title(id),guest[id].global_position+Vector3.UP*0.8,0.61,"它就住在庄上。")
 
 func restore_pose() -> void:
@@ -128,12 +145,14 @@ func animate() -> void:
 	var seconds: float = host.diary.state.elapsed
 	for id in guest:
 		var actor: Node3D = guest[id]
-		if not actor.has_meta("visitor_id") or actor.global_position.distance_squared_to(host.feet)>1225: continue
+		if not actor.has_meta("visitor_id"): continue
+		if not curled.has(id) and actor.global_position.distance_squared_to(host.feet)>1225: continue
 		var action := "idle"
 		if assigned.has(id): action = "sit"
 		elif curled.has(id): action = "walk"
 		elif id in MEETING:
-			actor.rotation.y = 0.46*sin(seconds*1.24+MEETING[id].x)
+			if walkers.all[id].walking: action="walk"
+			else: actor.rotation.y+=0.22*sin(seconds*1.24+walkers.all[id].p.x)
 			if unspoken.has(id):
 				var d: Vector3 = host.feet - actor.global_position
 				actor.rotation.y = atan2(d.x,d.z)

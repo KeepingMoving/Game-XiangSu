@@ -3,6 +3,7 @@ extends RefCounted
 const Roster = preload("roster.gd")
 const Paths = preload("paths.gd")
 var all := {}
+var passing := {}
 var paths: Paths
 var diary
 var _round := 0
@@ -57,7 +58,7 @@ func location(n: int) -> String:
 	return ("去" if r.index<r.path.size() else "")+paths.place(r.site)+" · "+r.task
 
 func _reserved(n: int) -> Array:
-	var busy := []
+	var busy := passing.values()
 	for m in all:
 		if m==n: continue
 		busy.append(all[m].goal)
@@ -195,6 +196,8 @@ func _update_near() -> void:
 	_dirty = false
 
 func _busy(p: Vector3,n: int) -> Vector3:
+	for id in passing:
+		if p.distance_squared_to(passing[id])<0.90: return passing[id]
 	for m in _near[n]:
 		var q: Vector3 = all[m].p
 		if p.distance_squared_to(q)<0.86: return q

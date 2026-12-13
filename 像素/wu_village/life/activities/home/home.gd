@@ -322,6 +322,7 @@ func tick(dt: float) -> void:
 	hanging.visible=data.eave and data.kit!="leaf"
 	hanging.position.y=move_toward(hanging.position.y,2.26 if data.hung else 1.14,dt*2)
 	relay.tick(dt)
+	seats.stroll(dt)
 	seats.animate()
 	seats.quiet(dt)
 	var nearby := close(TABLE,19)
