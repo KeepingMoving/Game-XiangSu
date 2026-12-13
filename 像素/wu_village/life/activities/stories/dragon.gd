@@ -36,9 +36,9 @@ func build() -> void:
 	for i in 2:
 		clips.append(Model.blocks(self,CLIP+Vector3.RIGHT*2.79*i,"Pin",[
 			[0,-53,0,7,95,7,"725530"],[0,0,0,21,32,11,"d5a55b"],[0,0,7,14,11,5,"874322"]]))
-	blower = Scenery.guest(self,BEAST,"fire")
+	blower = Ensemble.make(self,"G24",BEAST)
 	blower.rotation.y = -1.35
-	bath = Scenery.guest(self,Vector3(-17.77,0,26.83),"soup")
+	bath = Ensemble.make(self,"G21",Vector3(-17.77,0,26.83))
 	Model.dish(self,Vector3(-17.77,0.18,26.83),0.72,0.61,0.36,"895934")
 	Model.dish(self,Vector3(-17.77,0.37,26.83),0.68,0.68,0.04,"569aa0")
 	strip = Model.cube(self,TO_SLOPE,Vector3(1.4,0.12,3.7),"ca9047")

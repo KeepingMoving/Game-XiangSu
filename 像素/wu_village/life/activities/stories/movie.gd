@@ -26,7 +26,7 @@ func build() -> void:
 	prepare("E03",Vector3(76,0,-77))
 	lines = "吴奶奶把被子围成围脖，留一线光给人回家。"
 	cloth = Scenery.laundry(self,SCREEN)
-	guest = Scenery.guest(self,SEAT,"glow")
+	guest = Ensemble.make(self,"G11",SEAT)
 	guest.rotation.y = PI
 	frame = Model.blocks(self,LENS,"Projector",[
 		[0,-54,0,12,120,10,"694832"],[0,0,0,55,42,40,"6e8b87"],[0,-2,-22,32,26,17,"26404a"],
@@ -35,9 +35,8 @@ func build() -> void:
 	for i in 4:
 		Scenery.seat(self,Vector3(74.6+i*1.23,0,-75.4))
 	Scenery.seat(self,SEAT-Vector3.RIGHT*0.65)
-	lantern = Scenery.guest(self,Vector3(77.52,0,-75.92),"soup")
+	lantern = Ensemble.make(self,"G06",Vector3(77.52,0,-75.92))
 	lantern.rotation.y = PI
-	Model.dish(lantern,Vector3.UP*1.12,0.21,0.29,0.36,"ffe58f",1.12)
 	for pos in [CLIP,HOLE]:
 		var p: Vector3 = pos
 		Model.cube(self,p-Vector3.UP*0.5,Vector3(0.08,p.y+0.04,0.08),"775229")
@@ -123,7 +122,7 @@ func tick(dt: float) -> void:
 	for i in stars.size(): stars[i].visible = data.sky or i<7
 	ball.visible = not data.sky
 	ball.position = Vector3(1.6*sin(now*2.2),0.5*sin(now*3.4),0.12)
-	guest.position.y = 0.45+0.104*sin(now*2.6)
+	guest.position.y = 0.22+0.077*sin(now*2.6)
 	var offset: float = absf(veil.position.x-guest.position.x)
 	_value = Gate.coverage(offset,1.5,1.04)
 	var skills: Dictionary = host.sites.skills.data

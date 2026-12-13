@@ -1,6 +1,7 @@
 extends "../site.gd"
 ## 仅持续成功时结算。离开、切段和存读档均不会保留未完成的计时。
 const Gate = preload("conditions.gd")
+const Ensemble = preload("../../visitors/ensemble.gd")
 const Scenery = preload("story_props.gd")
 var timer := Gate.new(240)
 var now := 0.0

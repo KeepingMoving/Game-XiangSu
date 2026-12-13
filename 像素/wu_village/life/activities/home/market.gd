@@ -58,7 +58,7 @@ func build() -> void:
 		[0,15,0,93,30,75,"a26440"],[0,32,0,86,5,70,"efaa64"],[0,69,-36,96,84,6,"b87239"],
 		[0,64,-32,12,76,5,"edbe76"],[-44,45,0,7,84,76,"c58248"],[44,45,0,7,84,76,"d39651"],
 		[0,46,34,89,21,5,"df9949"],[0,43,38,35,11,5,"fbd784"]])
-	goose = Scenery.guest(self,Vector3.ZERO,"feather")
+	goose = Scenery.goose(self,Vector3.ZERO)
 	helpers=preload("helpers.gd").new(self)
 	for i in 8: _breeze.append(Model.cube(self,Vector3.ZERO,Vector3(0.045,0.052,0.48),"b4fafa",0.49,0.56))
 	tick(0.0)

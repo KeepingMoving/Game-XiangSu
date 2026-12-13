@@ -95,8 +95,18 @@ func _fishing() -> void:
 			0:
 				M.blocks(item,Vector3.ZERO,"Fish",[[0,12,0,42,29,28,"fa9e22"],[-26,15,0,16,29,27,"df5326"],[16,18,15,6,7,4,"291c21"],[0,22,0,11,17,16,"ffdc65"]])
 			1: Props.seat(item,Vector3.ZERO)
-			2: Props.alien(item,Vector3.UP*0.18).scale=Vector3.ONE*0.4
-			3: Props.guest(item,Vector3.ZERO,"bamboo").scale=Vector3.ONE*0.49
+			2:
+				M.dish(item,Vector3.UP*0.14,0.42,0.26,0.17,"4b918c")
+				M.hoop(item,Vector3.UP*0.21,0.39,0.06,"ffb93b")
+				M.dish(item,Vector3.UP*0.28,0.2,0.26,0.19,"87cfc7",0.16,0.83)
+				M.blocks(item,Vector3.ZERO,"Portholes",[
+					[-8,27,24,7,8,6,"3b463e"],[8,27,24,7,8,6,"3b463e"]])
+			3:
+				for j in 6:
+					M.cube(item,Vector3(0.23-j*0.092,0.15+0.1*cos(j*1.25),0.11*sin(j*1.23)),Vector3.ONE*(0.186-j*0.016),"d64431" if j%2 else "ed9836")
+				M.blocks(item,Vector3.ZERO,"Dragon",[
+					[24,28,0,24,26,22,"cc3929"],[36,25,2,14,12,21,"fa9a33"],[25,30,12,5,6,3,"452e20"],
+					[17,45,-8,4,13,5,"e9b552"],[17,45,8,4,13,5,"e9b552"]])
 			4:
 				M.dish(item,Vector3.UP*0.11,0.41,0.41,0.22,"bcad8d")
 				M.dish(item,Vector3.UP*0.231,0.3,0.3,0.025,"245672")

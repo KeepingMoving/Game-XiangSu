@@ -53,7 +53,7 @@ func build() -> void:
 		var id := "leaf" if left else "comb"
 		cases[id] = bag
 		var which: String = Luggage.CLAIM[id]
-		guests[which] = Scenery.guest(self,OWNERS[which],which)
+		guests[which] = Ensemble.make(self,"N07" if left else "N05",OWNERS[which])
 		Model.label(guests[which],Vector3(0,1.31,0),shape+"  号","ffe4a7",0.69)
 	curtain = Model.root(self,Vector3(34.29,1.46,-13.32),"SideScreen")
 	for j in 7:
@@ -66,7 +66,7 @@ func build() -> void:
 	Model.signpost(self,DOT+Vector3.LEFT,"行李铃",1.33)
 	Model.blocks(self,Vector3(36.62,0,-10.1),"Cheese",[
 		[0,27,0,58,54,46,"894127"],[0,67,0,22,24,24,"ffee78"]])
-	guests.tooth = Scenery.guest(self,Vector3(36.42,0,-14.25),"tooth")
+	guests.tooth = Ensemble.make(self,"N06",Vector3(36.42,0,-14.25))
 	basket = Model.dish(self,Vector3(33.34,0.64,-9.35),0.41,0.31,0.43,"b37b3b")
 	tracks = Model.root(self,Vector3(34.3,0.052,-14.6),"Tracks")
 	for j in 9:

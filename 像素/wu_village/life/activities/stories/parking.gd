@@ -20,7 +20,7 @@ func initial() -> Dictionary:
 func build() -> void:
 	prepare("E02",ORIGIN)
 	lines = "咔嚓拍了一张倒库失败照。阿柚居然在笑。"
-	ship = Scenery.alien(self,data.last)
+	ship = Ensemble.make(self,"G05",data.last)
 	cart = Model.blocks(self,Vector3(30.68,0,10.41),"Chalk",[
 		[0,36,0,53,26,37,"397477"],[0,52,0,47,9,27,"fff1d6"],[0,68,-10,10,44,9,"775338"],
 		[0,92,-10,46,8,10,"a74a29"],[-30,17,0,10,28,28,"272a2a"],[30,17,0,10,28,28,"272a2a"]])
@@ -30,7 +30,7 @@ func build() -> void:
 		[-48,6,0,9,44,89,"af7442"],[48,6,0,9,44,89,"bd7f44"],[0,3,0,88,14,79,"ee8f62"]])
 	box.rotation.y = PI
 	Model.shadow(box)
-	mirror = Scenery.guest(self,Vector3(27.83,0,10.41),"camera")
+	mirror = Ensemble.make(self,"G13",Vector3(27.83,0,10.41))
 	mirror.rotation.y = PI
 	ring = Model.hoop(self,WALL,1.17,0.078,"fff5cb",0.53)
 	for i in 5:
@@ -99,6 +99,7 @@ func tick(dt: float) -> void:
 	if not close(ORIGIN,29) and dt>0: return
 	_stir -= dt
 	_glow.visible = _stir>0
+	mirror.pose(now,"react" if _stir>0 else "idle")
 	var talent: Dictionary = host.sites.skills.data
 	var shade_here: bool = talent.shade>0 and talent.shade_at.distance_to(FLOOR)<2.0
 	shade.visible = data.tilt or (host.sites.has("market") and host.sites.market.covers(FLOOR)) or shade_here or data.routes.has("影子")

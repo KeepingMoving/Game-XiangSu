@@ -26,46 +26,16 @@ static func table(parent: Node3D,p: Vector3) -> Node3D:
 		[-55,41,0,12,82,48,"784421"],[55,41,0,12,82,48,"88522a"],[0,16,0,121,9,8,"925421"],
 		[9,101,17,20,19,20,"e9e9d7"],[9,112,17,23,4,23,"408da6"],[-36,95,0,16,9,23,"ffdd82"]])
 
-static func guest(parent: Node3D,p: Vector3,style: String) -> Node3D:
-	var c: Array = {
-		"cloud":["eee6cc","fff5da","a9d6d5","ffab89"],"feather":["f0cf61","ffeeba","e7401c","ef8d35"],
-		"tooth":["b79868","f9e0b5","61432b","f78b7a"],"glow":["94d6e0","c9f5df","d29bdd","fbbe78"],
-		"fire":["c7512e","f49a49","863423","f6c357"],"bamboo":["65b884","c4d287","45664f","d77654"],
-		"soup":["ac8354","dbc788","8d4c2f","fa9e68"],"camera":["698a87","ddd9c1","414852","3988a1"]}[style]
-	var guest := M.blocks(parent,p,style.capitalize(),[
+static func goose(parent: Node3D,p: Vector3) -> Node3D:
+	var c := ["f0cf61","ffeeba","e7401c","ef8d35"]
+	var guest := M.blocks(parent,p,"Goose",[
 		[0,36,0,67,47,59,c[0]],[0,61,0,75,49,61,c[0]],[0,86,0,57,15,48,c[0]],
 		[0,44,22,54,34,23,c[1]],[0,58,36,10,6,4,"563832"],[-20,9,12,22,17,33,c[2]],
 		[20,9,12,22,17,33,c[2]],[-16,68,31,8,11,6,"302a27"],[16,68,31,8,11,6,"302a27"],
 		[-28,59,31,11,6,5,c[3]],[28,59,31,11,6,5,c[3]]])
-	if style=="glow":
-		M.dish(guest,Vector3.UP*0.85,0.41,0.62,0.45,"b69cee",0.42,0.86)
-		M.hoop(guest,Vector3.UP*0.65,0.61,0.09,"ffe7ca",0.8)
-		for i in 6: M.cube(guest,Vector3(0.44*cos(i),0.21,0.44*sin(i)),Vector3(0.11,0.79,0.12),"8ce1e9",0.24,0.72)
-	elif style=="feather":
-		M.blocks(guest,Vector3.ZERO,"Crest",[[0,95,0,15,19,31,c[2]],[0,58,38,16,9,17,c[3]],[-38,51,0,14,41,38,c[1]],[38,51,0,14,41,38,c[1]]])
-	elif style=="camera":
-		M.dish(guest,Vector3(0,0.52,0.38),0.19,0.23,0.23,"293740").rotation.x = PI/2
-		M.dish(guest,Vector3(0,0.52,0.53),0.13,0.13,0.05,"5ad2ca",0.45).rotation.x = PI/2
-	elif style=="cloud":
-		for i in 5: M.dish(guest,Vector3(0.35*cos(i),0.64+0.18*sin(i*6),0.18*sin(i)),0.18,0.22,0.54,"fff3da")
-	else:
-		for side in [-1,1]:
-			M.blocks(guest,Vector3(side*0.26,0.92,0),"Ear",[[0,0,0,21,19,18,c[2]],[0,4,9,13,11,4,c[3]]])
-		if style=="tooth": M.cube(guest,Vector3(0.04,0.49,0.362),Vector3(0.09,0.13,0.045),"fff2b4")
+	M.blocks(guest,Vector3.ZERO,"Crest",[[0,95,0,15,19,31,c[2]],[0,58,38,16,9,17,c[3]],[-38,51,0,14,41,38,c[1]],[38,51,0,14,41,38,c[1]]])
 	M.shadow(guest)
 	return guest
-
-static func alien(parent: Node3D,p: Vector3) -> Node3D:
-	var craft := M.root(parent,p,"Saucer")
-	M.dish(craft,Vector3.DOWN*0.12,1.03,0.57,0.36,"397d83")
-	M.dish(craft,Vector3.UP*0.12,0.62,1.05,0.22,"ebae3b")
-	M.hoop(craft,Vector3.ZERO,1.0,0.113,"d1582a")
-	M.dish(craft,Vector3.UP*0.37,0.31,0.61,0.45,"66dfd3",0.13,0.87)
-	for i in 12:
-		M.cube(craft,Vector3(0.99*cos(i*TAU/12),0.009,0.99*sin(i*TAU/12)),Vector3(0.12,0.11,0.12),"ffdd76",0.74)
-	for i in [-1,1]:
-		M.cube(craft,Vector3(0.19*i,0.34,0.49),Vector3(0.08,0.16,0.069),"193438")
-	return craft
 
 static func laundry(parent: Node3D,p: Vector3) -> Node3D:
 	var frame := M.root(parent,p,"Sheet")

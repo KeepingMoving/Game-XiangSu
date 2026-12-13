@@ -2,7 +2,7 @@ extends RefCounted
 ## 持有同一个来客节点。原场每步读取自己的位置，落座发生在玩法结算之后。
 const Visit = preload("visit.gd")
 const Model = preload("../../scenery/shapes.gd")
-const Props = preload("../stories/story_props.gd")
+const Ensemble = preload("../../visitors/ensemble.gd")
 const MEETING := {"G17":Vector3(-7.8,0,-3.1),"G22":Vector3(-20,0,12.4),"G03":Vector3(-26.3,0,42.6)}
 const LINES := {"G17":["你说开饭？我听成开门了。","我敲两下，你听几下？","下回拿着铃来，一下我就知道。"],
 	"G22":["我在等我里面那一位。","你还有几双筷子？","一双。一人一头，正好。"],
@@ -27,17 +27,8 @@ func _init(home) -> void:
 	guest = {"G01":s.square.cat,"G02":s.delivery.view.leaf.frog,"G04":s.delivery.view.whale,
 		"G05":s.parking.ship,"G06":s.movie.lantern,"G11":s.movie.guest,"G21":s.dragon.bath,
 		"G24":s.dragon.blower,"N05":s.soup.guests.feather,"N06":s.soup.guests.tooth,"N07":s.soup.guests.cloud}
-	var bird := Props.guest(home,MEETING.G17,"feather")
-	Model.blocks(bird,Vector3.UP*0.86,"Phones",[[-40,-9,0,11,26,29,"40557c"],[40,-9,0,11,26,29,"40557c"],[0,17,0,77,8,14,"2a4165"]])
-	var octo := Props.guest(home,MEETING.G22,"soup")
-	for i in 8:
-		var toe := Model.blocks(octo,Vector3(0.54*sin(i*PI/4),0.17,0.54*cos(i*PI/4)),"Foot",[
-			[0,0,0,21,29,26,"c65c50"],[0,-7,10,14,14,13,"ef9f76"],[0,4,13,7,7,4,"f5c9a3"]])
-		toe.rotation.y = i*PI/4
-	var guest3 := Props.guest(home,MEETING.G03,"bamboo")
-	Model.dish(guest3,Vector3.UP*1.12,0.13,0.65,0.27,"e9c468")
-	guest.merge({"G17":bird,"G22":octo,"G03":guest3})
 	for id in MEETING:
+		guest[id] = Ensemble.make(home,id,MEETING[id])
 		Model.label(guest[id],Vector3.UP*1.51,Visit.NAMES[id],"ffedaf",0.63)
 	for i in 3:
 		var note := Model.blocks(home,Vector3.ZERO,"PlaceCard",[
@@ -63,7 +54,7 @@ func _reply(id: String) -> void:
 func gather_spots() -> void:
 	for id in MEETING:
 		if not assigned.has(id):
-			site.spot("passing_"+id,"问问"+title(id),MEETING[id]+Vector3.UP*0.8,0.61,"它就住在庄上。")
+			site.spot("passing_"+id,"问问"+title(id),guest[id].global_position+Vector3.UP*0.8,0.61,"它就住在庄上。")
 
 func restore_pose() -> void:
 	for id in remembered:
@@ -132,9 +123,25 @@ func _sit(id: String,p: Vector3,i: int) -> bool:
 	elif id=="G01": actor.scale=Vector3(0.82,0.61 if id in site.landings else 0.82,0.82)
 	return t>=1.0
 
+# 仅做表演，是否在原场、被占用和入席仍由活动本身判定。
+func animate() -> void:
+	var seconds: float = host.diary.state.elapsed
+	for id in guest:
+		var actor: Node3D = guest[id]
+		if not actor.has_meta("visitor_id") or actor.global_position.distance_squared_to(host.feet)>1225: continue
+		var action := "idle"
+		if assigned.has(id): action = "sit"
+		elif curled.has(id): action = "walk"
+		elif id in MEETING:
+			actor.rotation.y = 0.46*sin(seconds*1.24+MEETING[id].x)
+			if unspoken.has(id):
+				var d: Vector3 = host.feet - actor.global_position
+				actor.rotation.y = atan2(d.x,d.z)
+				action = "react"
+		elif _reserved(id): action = "work"
+		actor.pose(seconds,action)
+
 func tick(dt: float) -> void:
-	for id in MEETING:
-		if not assigned.has(id): guest[id].rotation.y = 0.46*sin(host.diary.state.elapsed*1.24+MEETING[id].x)
 	if not visit.data.dinner or not site.close(site.TABLE,19.0):
 		if not assigned.is_empty() or elapsed>0 or host.sites.square.data.cat_home=="yard": close()
 		return
