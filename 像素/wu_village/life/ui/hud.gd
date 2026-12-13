@@ -82,10 +82,11 @@ func _date() -> void:
 		draw_rect(Rect2(x+i*24,60,20*progress,3),Yellow)
 
 func _corner() -> void:
-	var w := 256.0
+	var shortcuts: String = game.bindings.localize("M   村图      B   晚报      H   操作")
+	var w := maxf(256,width(shortcuts,16)+28)
 	var x := size.x-w-23
 	patch(Vector2(x,21),Vector2(w,40),Green)
-	print_at(Vector2(x+14,47),"M   村图      B   晚报      H   操作",16,Cream)
+	print_at(Vector2(x+14,47),shortcuts,16,Cream)
 	if game.diary.last_error!=OK: print_at(Vector2(x,90),"存档失败，请先重试保存",18,Yellow)
 
 func _bottom() -> void:
@@ -96,14 +97,16 @@ func _bottom() -> void:
 		var sig: String = Catalog.SIGNS[d.signs[d.active]]
 		var cooldown: float = game.sites.skills.remaining()
 		var label := "F   "+sig+("  %d 秒"%ceili(cooldown) if cooldown>0 else "     X  换签")
+		label = game.bindings.localize(label)
 		patch(Vector2(x,size.y-64),Vector2(width(label,16)+26,41),Green)
 		print_at(Vector2(x+13,size.y-37),label,16,Cream)
-		var tools := "Tab  旅行本     右拖  转身"
+		var tools: String = game.bindings.localize("Tab  旅行本     右拖  转身")
 		var w := width(tools,16)+28
 		patch(Vector2(size.x-w-23,size.y-64),Vector2(w,41),Green)
 		print_at(Vector2(size.x-w-9,size.y-37),tools,16,Cream)
 	if not item.is_empty() or hint!="":
 		var label: String = hint if hint!="" else item.title+"    左键  放下     R  收回"
+		label = game.bindings.localize(label)
 		var px := 17
 		while width(label,px)>size.x-550 and px>14: px-=1
 		var wh := Vector2(width(label,px)+32,41)
@@ -133,7 +136,9 @@ func _action() -> void:
 	var copy: String = action.verb
 	if copy.is_empty(): return
 	var h := 37.0
-	var wh := Vector2(width(copy,18)+57,h)
+	var key: String = game.bindings.name_of(KEY_E)
+	var tag := maxf(width(key,17)+10,27)
+	var wh := Vector2(width(copy,18)+30+tag,h)
 	var xy := center+Vector2(27,-53)
 	if f.target=="paper": xy = center+Vector2(66,34)
 	if xy.x+wh.x>size.x-16: xy.x = center.x-wh.x-32
@@ -143,9 +148,9 @@ func _action() -> void:
 	draw_circle(center,6.0+sin(_tick*4)*1.2,Ink)
 	draw_circle(center,3.6,Yellow)
 	patch(xy,wh,Cream)
-	draw_rect(Rect2(xy+Vector2(5,5),Vector2(27,27)),Red)
-	print_at(xy+Vector2(18,25),"E",18,Cream,true)
-	print_at(xy+Vector2(40,25),copy,18,Ink)
+	draw_rect(Rect2(xy+Vector2(5,5),Vector2(tag,27)),Red)
+	print_at(xy+Vector2(5+tag*0.5,25),key,17,Cream,true)
+	print_at(xy+Vector2(tag+13,25),copy,18,Ink)
 	if press.code==KEY_E:
 		draw_arc(center,16,-PI*0.5,-PI*0.5+TAU*minf(press.elapsed/1.2,1),40,Yellow,4,true)
 

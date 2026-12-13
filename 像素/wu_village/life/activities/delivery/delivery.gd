@@ -460,7 +460,7 @@ func tick(dt: float) -> void:
 		if host.press.aiming() and state in ["hand","cat"]: forecast = flight.preview(data,_new_shot())
 		elif state not in ["air","guide"]: forecast = {}
 		if state=="cat": host.hud.hint = "阿柚接住了    再瞄一次送出去"
-		elif state=="air": host.hud.hint = "空格  阿柚接力     G  抄篓" if not _caught else "二传出手"
+		elif state=="air": host.hud.hint = "空格 / J  阿柚接力     G  抄篓" if not _caught else "二传出手"
 		elif state=="hand": host.hud.hint = "汤圆    轻点放下   长按瞄准    Q 挪叶    R 收回"
 	view.animate(self,dt)
 	view.food.visible = holds("rice")

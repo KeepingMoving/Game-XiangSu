@@ -203,7 +203,7 @@ func journal() -> void:
 	host.menu("events","老槐庄的八场热闹","看过也能重演，缺席不扣分。选一件看看地点。",opts,"有些事会因为你换个做法而改变。",travel_book)
 
 func help() -> void:
-	var guide := "WASD 走动，Shift 跑，空格跳，右键拖动转身。\nV 贴身看，C 俯看，指向目标或按 Z 轮换。\nE 轻按互动，长按 1.2 秒拿大件，中途松开取消。\n左键轻放，按住慢瞄，松开抛。短按右键取消。\nF 用签，X 换签，Q 摆物，G 快捷物，R 收回，长按脱困。\nM 村图，B 晚报，Tab 旅行本，P 拍照，Esc 暂停。"
+	var guide := "WASD 走动，Shift 跑，空格跳或接，J 接力，右键拖动转身。\nV 贴身看，C 俯看，指向目标或按 Z 轮换。\nE 轻按互动，长按 1.2 秒拿大件，中途松开取消。\n左键轻放，按住慢瞄，松开抛。短按右键取消。\nF 用签，X 换签，Q 摆物，G 快捷物，R 收回，长按脱困。\nM 村图，B 晚报，Tab 旅行本，P 拍照，Esc 暂停。"
 	host.menu("help","随身指南",guide,[["辅助与显示",settings],["我去试试",host.ui.dismiss]],"从家里跳时段，进度随时自动保存")
 
 func settings() -> void:
@@ -211,6 +211,7 @@ func settings() -> void:
 	for pair in [["survey","试玩快行"],["easy","自动稳线"],["slow","世界半速"],["hidden","收起常驻界面"],["touch","点按代替长按"]]:
 		var on: bool = diary.state.prefs.get(pair[0],false)
 		opts.append([pair[1]+("    开" if on else "    关"),toggle.bind(pair[0])])
+	opts.append(["按键设置",host.key_settings.show_page])
 	host.menu("settings","辅助与显示","试玩快行会在村图开放所有落脚点，方便直接试一场。\n每项辅助独立生效，不影响工分。",opts,"默认按正常村路步行",help)
 
 func toggle(key: String) -> void:

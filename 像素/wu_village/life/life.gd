@@ -43,6 +43,8 @@ var people: Population
 var guide: Guide
 var focus: Focus
 var controls: Controls
+var bindings = preload("controls/bindings.gd").new()
+var key_settings
 var sites := {}
 var press := Press.new()
 var ready_for_play := false
@@ -94,6 +96,8 @@ func _start() -> void:
 	people.setup(diary,paths)
 	guide = Guide.new(self)
 	focus = Focus.new(eye)
+	bindings.configure(diary.state.prefs)
+	key_settings = preload("ui/key_settings.gd").new(self,bindings)
 	controls = Controls.new(self)
 	cursor = get_viewport().get_visible_rect().get_center()
 	eye.yaw = diary.state.yaw
@@ -122,7 +126,10 @@ func _input(event: InputEvent) -> void:
 	if ui and ui.opened():
 		if event is InputEventKey and event.pressed and not event.echo:
 			get_viewport().set_input_as_handled()
-			ui.input_key(event.keycode)
+			if not foreground: return
+			if ui.page=="capture" and key_settings:
+				key_settings.receive(event)
+			else: ui.input_key(bindings.read(event,true) if ready_for_play else event.keycode)
 		return
 	if not ready_for_play or not foreground: return
 	controls.handle(event)
@@ -244,12 +251,15 @@ func action(id: String,hold: bool) -> void:
 
 func menu(id: String,title: String,copy: String,options: Array,foot:="",back:=Callable(),map: Control=null) -> void:
 	controls.clear()
+	if id not in ["capture","keys","exchange","reset_keys"]:
+		copy=bindings.localize(copy)
+		foot=bindings.localize(foot)
 	ui.show_page(id,title,copy,options,foot,back,map)
 	hud.queue_redraw()
 	audio.play_cue("paper")
 
 func tell(copy: String,cue:="click",duration:=3.6) -> void:
-	hud.tell(copy,duration)
+	hud.tell(bindings.localize(copy),duration)
 	if cue!="": audio.play_cue(cue)
 
 func gesture(action_name: String,duration: float) -> void:
@@ -287,5 +297,6 @@ func leave() -> void:
 	if _save_exit(): get_tree().quit()
 
 func _exit_tree() -> void:
+	if controls: bindings.release()
 	if not _quitting and ready_for_play and is_instance_valid(player): diary.save()
 	get_tree().auto_accept_quit = true

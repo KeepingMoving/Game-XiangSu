@@ -396,7 +396,7 @@ func press_item() -> bool:
 
 func tap_right() -> bool:
 	if not holds("spade"): return false
-	if not digger.fill(): say("这里不能填。对准挖过的空格再试。","knock")
+	if not digger.fill(): say("这里不能填。对准挖过的空地再试。","knock")
 	return true
 
 func keypress(k: int) -> bool:

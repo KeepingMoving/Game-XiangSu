@@ -275,7 +275,7 @@ func update(dt: float) -> void:
 		"air","pass":
 			timer-=dt
 			_elapsed_air(dt)
-			if mode=="air": game.hud.hint="空格   阿柚接一次" if not _attempt else "二传出手了"
+			if mode=="air": game.hud.hint="空格 / J   阿柚接一次" if not _attempt else "二传出手了"
 		"lift": _wind(dt)
 		"vine","rescue": _climb()
 

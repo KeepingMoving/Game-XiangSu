@@ -79,7 +79,8 @@ func handle(event: InputEvent) -> void:
 		_mouse(event.button_index,event.pressed)
 		return
 	if not event is InputEventKey or event.echo: return
-	var k: int = event.keycode if event.keycode!=0 else event.physical_keycode
+	var k: int = game.bindings.read(event)
+	if k==KEY_NONE: return
 	if game.photo:
 		if event.pressed and k in [KEY_P,KEY_ESCAPE]: game.photo = false
 		return
@@ -96,6 +97,9 @@ func _down(k: int) -> void:
 			return
 		if game.locked!="" and game.sites[game.locked].keypress(k): return
 		game.guide.pause()
+		return
+	if k==KEY_J:
+		if game.locked in ["delivery","pond","crater","home"]: game.sites[game.locked].keypress(KEY_SPACE)
 		return
 	if game.locked!="" and game.sites[game.locked].keypress(k): return
 	match k:
