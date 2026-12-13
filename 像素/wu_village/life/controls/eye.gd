@@ -8,6 +8,7 @@ var before_yard := "third"
 var point := Vector3.INF
 var focus_at := Vector3.ZERO
 var in_wall := false
+var confined := false
 var _align := false
 
 func _ready() -> void:
@@ -34,6 +35,7 @@ func turn(relative: Vector2) -> void:
 func track(feet: Vector3,dt: float) -> void:
 	var pivot := feet+Vector3.UP*GAZE
 	var facing := Vector3.FORWARD.rotated(Vector3.UP,yaw)
+	in_wall = false
 	if overview:
 		projection = PROJECTION_ORTHOGONAL
 		position = feet+Vector3(0,29,20).rotated(Vector3.UP,yaw)
@@ -48,15 +50,15 @@ func track(feet: Vector3,dt: float) -> void:
 			facing = Vector3.FORWARD.rotated(Vector3.UP,yaw)
 		var dir := facing*cos(tilt)-Vector3.UP*sin(tilt)
 		position = pivot
-		in_wall = false
 		if mode!="first":
 			var right := Vector3.RIGHT.rotated(Vector3.UP,yaw)
-			var arm := -dir*boom+right*SHOULDER
+			var length := minf(boom,2.92) if confined else boom
+			var arm := -dir*length+right*(0.42 if confined else SHOULDER)
 			_probe.transform = Transform3D(Basis.IDENTITY,pivot)
 			_probe.motion = arm
 			var found := get_world_3d().direct_space_state.cast_motion(_probe)[0]
 			_arm = minf(_arm+dt*2.5,found) if dt>0 else found
-			in_wall = _arm*boom<1.05
+			in_wall = arm.length()*maxf(0.0,_arm-0.015)<(2.15 if confined else 1.05)
 			position += arm*maxf(_arm-0.015,0.0)
 		focus_at = pivot+dir*4.6
 		if _align and point.distance_squared_to(pivot)>0.03: focus_at = point

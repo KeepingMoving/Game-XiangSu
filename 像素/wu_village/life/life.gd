@@ -21,7 +21,8 @@ const MODULES := {
 	"soup":preload("activities/stories/soup.gd"),
 	"crater":preload("activities/crater/crater.gd"),
 	"market":preload("activities/home/market.gd"),
-	"home":preload("activities/home/home.gd")
+	"home":preload("activities/home/home.gd"),
+	"doors":preload("activities/doors/doors.gd")
 }
 @export_range(0.1,0.6) var aim_scale := 0.24
 @export_range(5,60) var save_seconds := 22

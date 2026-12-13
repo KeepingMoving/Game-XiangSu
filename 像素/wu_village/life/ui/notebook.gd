@@ -127,6 +127,13 @@ func _refresh() -> void:
 		panel.get_node("Pages").text = "第 %d / %d 页"%[floori(_index/8.0)+1,ceili(_choices.size()/8.0)]
 	if not buttons.is_empty(): buttons[0].grab_focus()
 
+func open_at(row: int) -> void:
+	if row<0 or row>=_choices.size(): return
+	_index = floori(row/8.0)*8
+	_refresh()
+	buttons[row-_index].grab_focus()
+	_highlight(row-_index)
+
 func _flip(dir: int) -> void:
 	var pages := ceili(_choices.size()/8.0)
 	if pages<=1: return

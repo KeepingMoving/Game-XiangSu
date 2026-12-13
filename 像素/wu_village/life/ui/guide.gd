@@ -118,7 +118,29 @@ func travel_book() -> void:
 	var info := "熟面孔  %d       到过  %d 处       小院  Lv.%d\n"%[d.people.size(),d.visits.size(),diary.level()]
 	info += "带着「%s」「%s」。回槐树下可换。\n"%[Catalog.SIGNS[d.signs[d.active]],Catalog.SIGNS[d.signs[1-d.active]]]
 	info += SUGGEST[mini(4,d.day-1)]
-	host.menu("book","旅行本   /   第 %d 天"%d.day,info,[["找一位乡亲",friends],["随身口袋",bag],["翻看晚报",ledger],["打开村图",map],["八场见闻",journal],["操作与辅助",help]],"今天想逛哪儿，自己定。")
+	host.menu("book","旅行本   /   第 %d 天"%d.day,info,[["找一位乡亲",friends],["随身口袋",bag],["翻看晚报",ledger],["打开村图",map],["八场见闻",journal],["操作与辅助",help],["逐户门牌与便条",houses]],"今天想逛哪儿，自己定。")
+
+func houses(page:=0) -> void:
+	var choices := []
+	var pins := []
+	var doors = host.sites.doors
+	for n in doors.rooms:
+		var r: Dictionary = doors.rooms[n]
+		var note := "   已读" if doors.data.read.has(r.id) else ("   到过" if doors.data.arrived.has(r.id) else "")
+		choices.append(["%02d   %s%s"%[n,r.title,note],house.bind(n)])
+		pins.append([r.title,r.entry+0.45*r.face])
+	var info := "走过 %d / 56 户，读过 %d 张便条。\n砖红可进屋，青绿可进院。门口的小白点是入口。"%[doors.data.arrived.size(),doors.data.read.size()]
+	host.menu("houses","老槐庄   /   逐户门牌",info,choices,"沿原路走进门，看看每户主人写了什么。",travel_book,Chart.new(host,pins,true))
+	host.ui.open_at(page)
+
+func house(n: int) -> void:
+	var doors = host.sites.doors
+	var r: Dictionary = doors.rooms[n]
+	var where: Vector3 = r.entry+r.face*1.25
+	var info := ("可进院" if r.yard else "可进屋")+"    ·    离门口 %d 米\n"%roundi(host.feet.distance_to(where))
+	if doors.data.read.has(r.id): info += doors.Stories.NOTES[n-1]
+	else: info += "屋主留了一张便条，走进门找找。"
+	host.menu("house",r.id+"    "+r.title,info,[["记下方向",track.bind(r.title,where)],["回门牌簿",houses.bind(n-1)]],"红点是你，白点是门口。",houses.bind(n-1),Chart.new(host,[[r.title,where]],true))
 
 func bag() -> void:
 	var opts := []

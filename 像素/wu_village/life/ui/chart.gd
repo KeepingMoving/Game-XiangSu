@@ -3,10 +3,12 @@ extends Control
 const Paper = preload("../../ui/paper.gd")
 var game
 var selected := 0
+var addresses := false
 var points: Array
 var map_image: ImageTexture
 
-func _init(g,stops: Array) -> void:
+func _init(g,stops: Array,porches:=false) -> void:
+	addresses = porches
 	game = g
 	points = stops
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -36,10 +38,15 @@ func _draw() -> void:
 	for row in game.paths.address.values():
 		var p := _dot(Vector3(row.x,0,row.z))
 		var side := Vector2(row.w,row.d)*k
-		draw_rect(Rect2(p-side*0.5,side),Color("82654b"))
-	for n in game.people.all:
-		draw_circle(_dot(game.people.all[n].p),3.1,Paper.INK)
+		draw_rect(Rect2(p-side*0.5,side),Color("ad5133" if row.planned_access=="室内" else "287669"))
+		if addresses:
+			var door := _dot(Vector3(row.entry_x,0,row.entry_z))
+			draw_circle(door,2.55,Paper.LIGHT)
+	if not addresses:
+		for n in game.people.all:
+			draw_circle(_dot(game.people.all[n].p),3.1,Paper.INK)
 	for i in points.size():
+		if addresses and i!=selected: continue
 		var at := _dot(points[i][1])
 		var active := i==selected
 		draw_circle(at,9.0 if active else 5.0,Paper.RED if active else Paper.PAPER)
