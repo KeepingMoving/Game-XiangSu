@@ -136,6 +136,7 @@ func _down(k: int) -> void:
 		KEY_P:
 			clear()
 			game.photo = true
+			game.sites.people.clear_view()
 			game.hud.queue_redraw()
 		KEY_T: game.guide.settings()
 

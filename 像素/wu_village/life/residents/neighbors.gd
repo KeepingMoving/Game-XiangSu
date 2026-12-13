@@ -6,6 +6,7 @@ var actors := {}
 var poses := {}
 var body_shape := CapsuleShape3D.new()
 var visitor
+var window
 var memories := preload("memories.gd").new()
 var _talk := {}
 var _t := 0.0
@@ -14,6 +15,7 @@ func build() -> void:
 	visitor = Person.new()
 	add_child(visitor)
 	visitor.setup(0)
+	window=preload("../people/sightline.gd").new(visitor)
 	visitor.name = "Guest"
 	Model.shadow(visitor)
 	body_shape.height=1.58
@@ -45,6 +47,12 @@ func build() -> void:
 	memories.setup(self)
 	tick(0.0)
 
+func clear_view() -> void:
+	window.restore()
+
+func showing_target() -> bool:
+	return window.active
+
 func tick(dt: float) -> void:
 	_t += dt
 	var v: Vector3 = host.player.velocity
@@ -60,6 +68,7 @@ func tick(dt: float) -> void:
 	if host.controls.driving: action = "sit"
 	if host.pose_time>0.0: action = host.pose_name
 	visitor.pose(action,pace,dt)
+	window.tick(host,dt)
 	for n in actors:
 		var r: Dictionary = host.people.all[n]
 		var actor: Node3D = actors[n]

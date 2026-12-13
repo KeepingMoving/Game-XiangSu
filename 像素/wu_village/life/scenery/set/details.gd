@@ -40,6 +40,10 @@ func setup(street: Node3D) -> void:
 	_original.hide()
 	var canopy := ShaderMaterial.new()
 	canopy.shader = CANOPY
+	var rungs := ShaderMaterial.new()
+	rungs.shader = CANOPY
+	rungs.set_shader_parameter("reach", 1.95)
+	rungs.set_shader_parameter("surface_roughness", 0.65)
 	for asset in MODELS:
 		var model: Node3D = asset.instantiate()
 		add_child(model)
@@ -53,6 +57,8 @@ func setup(street: Node3D) -> void:
 			part.visibility_range_end = 75.0
 			if part.name in BOWERS:
 				part.material_override = canopy
+			if part.name == "TowerSteps":
+				part.material_override = rungs
 			if part.name == "FallenLeaves":
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				part.visibility_range_end = 28.0
