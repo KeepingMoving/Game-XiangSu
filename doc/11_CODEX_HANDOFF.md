@@ -1,5 +1,9 @@
 # 11 · 开发交接
 
+## 2026-12-14 · 404 室七夜试玩
+
+实现提交 `0b49aac`，分支 `feat/room404-seven-nights`。[add-room404-game](../openspec/changes/add-room404-game/tasks.md) 尚待手机真机与商用发布复核。使用 [404 室交接记录](audits/ROOM404.md) 的 F6 或命令行入口。下一步重点验证移动浏览器首次着色器编译、操作热区、实际帧时间和扬声器音量。继续使用独立应用包及独立存档。
+
 ## 2026-12-10 · 吴家村地图工坊
 
 双击 `tools/village-map/index.html` 编辑村图。核对正式内容选“0.9.0 游戏现状”，讨论摆位选“完整布局草案”。草案在现状上补入 24 处院落与设施、两条支巷，北河钓位西侧可找到补网棚。方案用 JSON 接力，审图用 SVG。获确认的摆位再进入 Godot 白盒。变更编号 `add-village-layout-editor`。[打开工坊](../tools/village-map/index.html) · [村庄地图与生活路线](design/wu-village-workshop/map.md)

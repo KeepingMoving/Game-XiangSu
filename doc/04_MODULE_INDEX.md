@@ -2,6 +2,7 @@
 
 | 状态 | 所有者与位置 | 输入、输出和维护入口 |
 |---|---|---|
+| Implemented | [404 室](../像素/room404/main.tscn)、[规则](../像素/room404/rules/game.gd)、[构建工具](../tools/room404) | 独立七夜会话，场景组装实体、视听和输入。按 F6 运行，导出单独暂存。[交接及实测](audits/ROOM404.md) |
 | Implemented | [南圩与通行规则](../像素/wu_village/first_day/districts)、[游客](../像素/wu_village/first_day/visitors) | 地图持有碰撞与分区，上午会话处理回村和柜台，档案保存已领奖委托及通票。游客自行走动与会面。 |
 | Implemented | [首日上午两段农活](../像素/wu_village/first_day) | 西田拥有红桩、转犁与田痕。北河拥有钓位、漂相、控钩进度和渔获归宿。右侧量表读取当竿状态，上午会话提供时钟、输入和回访。 |
 | Implemented | [正式村庄 0.7.0](../像素/wu_village/world/village.tscn)与[功能资产](../像素/wu_village/production) | 组合六处地标、田间和住宅实例、正式导航、站牌与农户动作。普通双端预设与默认入口共用。[资产与实拍](audits/WU_VILLAGE_PRODUCTION.md) |
