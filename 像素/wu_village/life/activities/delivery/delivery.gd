@@ -27,6 +27,7 @@ var _ladder := Vector3.ZERO
 var _guide := 0.0
 var _last_foot := Vector3.ZERO
 var _last_prediction := -1
+var _last_gap: Dictionary={}
 var _basket := false
 var _timer := 0.0
 var _trail: Dictionary={}
@@ -134,6 +135,7 @@ func again(flavor:="rice") -> void:
 	data.frog_hint=Vector3.ZERO
 	data.pond = false
 	data.trace = PackedVector3Array()
+	data.last_result=""
 	diary.save()
 	say({"rice":"新锅上桌，换个办法吧。","flower":"桂花馅点了金色的花。","sugar":"红糖那一锅，碗里多了一朵红花。"}[flavor],"paper")
 
@@ -283,6 +285,14 @@ func _new_shot() -> Dictionary:
 	if host.sites.has("letters"): next.frames=host.sites.letters.frames().duplicate(true)
 	return next
 
+func _watch() -> int:
+	if _last>=0: return _last
+	if data.dishes.count("")==1: return data.dishes.find("")
+	return -1
+
+func _forecast(toss: Dictionary) -> Dictionary:
+	return flight.preview(data,toss,_watch())
+
 func release_item(throwing: bool) -> void:
 	if not holds("rice") or state not in ["hand","cat"] or _placing: return
 	if not throwing and state=="hand":
@@ -293,7 +303,8 @@ func release_item(throwing: bool) -> void:
 		_place(nearest)
 		return
 	shot = _new_shot()
-	forecast = flight.preview(data,shot)
+	forecast = _forecast(shot)
+	_last_gap=forecast.get("gap",{})
 	_last_prediction = forecast.hit
 	if not _caught:
 		_first = _last
@@ -372,6 +383,7 @@ func _accept(i: int,method: String,hand:=Vector3.INF) -> void:
 		if special and flight.complete(data): data.guest_day=diary.state.day+1
 		data.miss = 0
 		data.trace = PackedVector3Array()
+		data.last_result=""
 		if _caught: diary.meet("G01","帮忙接住汤圆",2)
 		if _bounced: diary.meet("G02","一弹上桌",2)
 		host.drop()
@@ -397,9 +409,19 @@ func _restore() -> void:
 	host.locked = ""
 	say("存档写入失败，这一颗先放回手里。")
 
+func _distance(gap: Dictionary) -> String:
+	if gap.is_empty(): return ""
+	if gap.filled: return NAMES[gap.index]+"已有了"
+	if gap.height>0.01: return "低了 %.1f 米"%gap.height
+	if gap.has("point"):
+		var depth: float=gap.side-flight.radius(data,gap.index)
+		if depth>0: return "离碗沿 %.1f 米"%maxf(depth,0.1)
+	return ""
+
 func _miss(hit: Dictionary) -> void:
 	data.miss += 1
 	data.previous = hit.p
+	data.last_result=_distance(_last_gap) if hit.hit==-1 else ""
 	if data.miss==1:
 		var dir: Vector3=hit.p-data.leaf
 		dir.y=0
@@ -416,7 +438,16 @@ func _miss(hit: Dictionary) -> void:
 	elif hit.hit==-3:
 		say("被实物挡住了。换个角度试试。","knock")
 	else:
-		say("落在了地上。试让笑禾弹高，或空格请猫接。","drop")
+		var detail: String=data.last_result
+		if detail.is_empty(): detail="落在了地上"
+		if _caught and _last==2:
+			say(detail+"。再试时，瞄准鲸碗前面的小青圈。","drop")
+		elif _last_gap.get("filled",false):
+			say(detail+"。还在飞时，按 J 请阿柚换一桌。","drop")
+		elif _caught:
+			say(detail+"。阿柚接过一次了，重新来吧。","drop")
+		else:
+			say(detail+"。试试荷叶，或在空中按 J 请猫接。","drop")
 	data.issued = ""
 	host.drop()
 	_release()
@@ -431,6 +462,7 @@ func _release() -> void:
 	_first = -1
 	_last = -1
 	_last_prediction = -1
+	_last_gap={}
 	state = "free"
 	host.locked = ""
 	forecast = {}
@@ -518,9 +550,9 @@ func tick(dt: float) -> void:
 	if _placing:
 		host.hud.hint = "左键  移动荷叶    右键  取消"
 	elif holds("rice"):
-		if host.press.aiming() and state in ["hand","cat"]: forecast = flight.preview(data,_new_shot())
+		if host.press.aiming() and state in ["hand","cat"]: forecast = _forecast(_new_shot())
 		elif state not in ["air","guide"]: forecast = {}
-		if state=="cat": host.hud.hint = "阿柚接住了    再瞄一次送出去"
+		if state=="cat": host.hud.hint = "瞄青圈，看见「能接」再松手" if data.dishes[2]=="" else "阿柚接住了    再瞄一次送出去"
 		elif state=="air": host.hud.hint = "空格 / J  阿柚接力     G  抄篓" if not host.item().get("relayed",false) else "已接过一次    G  抄篓"
 		elif state=="net": host.hud.hint="字牌接住了    E 取回     R 收回公厨"
 		elif state=="hand": host.hud.hint = "汤圆    轻点放下   长按瞄准    Q 挪叶    R 收回"
@@ -545,7 +577,12 @@ func overlay(h) -> void:
 		var p: Vector3 = host.eye.floor_hit(host.cursor,0.15)
 		if host.eye.visible_at(p): h.draw_circle(host.eye.screen(p),20,h.Yellow,false,2.5)
 	if not holds("rice") and not close(SERVE,4): return
-	if data.miss>=1 and not data.trace.is_empty(): draw_track(h,data.trace,-1,true)
+	if data.miss>=1 and not data.trace.is_empty():
+		draw_track(h,data.trace,-1,true)
+		if data.last_result!="" and host.eye.visible_at(data.previous) and not host.press.aiming():
+			_tag(h,host.eye.screen(data.previous),"上次  "+data.last_result,Color("65372dda"))
+	if state=="cat" and data.dishes[2]=="" and not data.pond:
+		_lead(h)
 	if not forecast.is_empty() and host.press.aiming():
 		draw_forecast(h,forecast)
 		var p: Vector3 = forecast.p
@@ -556,8 +593,35 @@ func overlay(h) -> void:
 			h.draw_circle(end,7,h.Yellow if will else h.Cream,false,2.2)
 			var label: String = NAMES[mini(2,forecast.hit)]+"  能接" if forecast.hit>=0 else "差一点"
 			if forecast.hit==Flight.NET: label=forecast.letter+"  接住"
-			h.patch(end+Vector2(-47,18),Vector2(94,30),h.Green if will else h.Red)
-			h.print_at(end+Vector2(0,39),label,16,h.Cream,true)
+			if not will:
+				var reason:=_distance(forecast.get("gap",{}))
+				if reason!="": label=reason
+				if forecast.hit==-3: label="被挡住了"
+			else:
+				var pts:=PackedVector2Array([end+Vector2(-4,0),end+Vector2(-1,3),end+Vector2(5,-4)])
+				h.draw_polyline(pts,h.Cream,2.0,true)
+			_tag(h,end,label,h.Green if will else h.Red)
+
+func _tag(h,point: Vector2,copy: String,ink: Color) -> void:
+	var w: float=h.width(copy,16)+24
+	var at:=Vector2(clampf(point.x-w/2,14,h.size.x-w-14),clampf(point.y+18,84,h.size.y-186))
+	h.patch(at,Vector2(w,31),ink)
+	h.print_at(at+Vector2(w/2,22),copy,16,h.Cream,true)
+
+func _lead(h) -> void:
+	# 猫接后的新段参考时间为 1.04 秒。这里只画预测位置，仍要靠玩家自己调整。
+	var aim:=flight.bowl(data,2,1.04)
+	if not host.eye.visible_at(aim): return
+	var next: Vector2=host.eye.screen(aim)
+	var at: Vector2=host.eye.screen(bowls[2].position)
+	var water:=Color("7dfbdc")
+	if next.distance_to(at)>17:
+		for i in range(0,9,2):
+			h.draw_line(at.lerp(next,i/10.0),at.lerp(next,(i+1)/10.0),h.Ink,3.4,true)
+			h.draw_line(at.lerp(next,i/10.0),at.lerp(next,(i+1)/10.0),water,1.7,true)
+	h.draw_circle(next,14,h.Ink,false,5,true)
+	h.draw_circle(next,14,water,false,2.7,true)
+	h.draw_circle(next,2.6,water)
 
 func draw_forecast(h,path: Dictionary) -> void:
 	draw_track(h,path.track,path.split,false)

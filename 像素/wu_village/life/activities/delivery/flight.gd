@@ -179,13 +179,27 @@ func step(d: Dictionary,shot: Dictionary,t: float) -> Dictionary:
 		return {}
 	return {"hit":contact[3],"p":point,"bounce":shot.bounce,"time":shot.time,"bump":shot.bump}
 
-func preview(d: Dictionary,shot: Dictionary) -> Dictionary:
+# 只记录飞行采样，不修正玩家出手。落在两子步之间的碗口沿用接收器的相对平面。
+func preview(d: Dictionary,shot: Dictionary,watch:=-1) -> Dictionary:
 	var copy := shot.duplicate(true)
 	var track := PackedVector3Array([copy.p])
 	var event := {}
 	var split := -1
+	var gap: Dictionary={}
+	var peak: float=copy.p.y
+	var target:=bowl(d,watch) if watch>=0 else Vector3.ZERO
 	for j in 520:
+		var before: Vector3=copy.p
 		event = step(d,copy,j*STEP)
+		if watch>=0:
+			var after: Vector3=copy.p
+			peak=maxf(peak,after.y)
+			if before.y>target.y and after.y<=target.y:
+				var fraction:=(before.y-target.y)/(before.y-after.y)
+				var center:=bowl(d,watch,(j+fraction)*STEP)
+				var spot:=before.lerp(after,fraction)
+				gap={"side":horizontal(spot,center),"delta":center-spot,"lead":center,"point":spot}
+
 		if copy.bounce and split<0:
 			split = track.size()
 			track.append(copy.bump)
@@ -195,6 +209,12 @@ func preview(d: Dictionary,shot: Dictionary) -> Dictionary:
 	if copy.has("corner"):
 		event.corner=copy.corner
 		event.turn=copy.turn
+	if watch>=0:
+		gap.height=maxf(0,target.y-peak)
+		gap.index=watch
+		gap.filled=d.dishes[watch]!=""
+		if not gap.has("lead"): gap.lead=bowl(d,watch,1.04)
+		event.gap=gap
 	event.track = track
 	event.split = split
 	return event
