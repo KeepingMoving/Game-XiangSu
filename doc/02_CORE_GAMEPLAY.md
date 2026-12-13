@@ -1,5 +1,11 @@
 # 02 · 核心玩法
 
+## 天上那桌
+
+[送餐规则](../像素/wu_village/banquet/rules/supper.gd)按 120 Hz 检查下穿碗口、叶面、地面和水。低碗、檐碗、鲸碗记 2、3、4 分，接力不多算一次首投。三种手法另加 2，三投全中加 1，先弹再接成功与投塘各可加 1。单锅最高 13。投塘或请二叔让鲸停留 18 秒。换锅保留工分与一次性竹圈，离开本场重置。[验收场景](../openspec/changes/play-wu-village-v5/specs/banquet/spec.md)
+
+## 第七只猫
+
 [首个循环与试玩问题](superpowers/specs/2026-12-12-add-wu-village-v24-morning-design.md)采用 A。任务 `q01_grandpa_coil` 只在明确应允后激活，接活、领签、落楔可按六种顺序发生。三者齐全才允许确认交差。[数据分册](05_DATA_SCHEMA.md) · [行为合同](../openspec/changes/add-wu-village-v24-morning/specs/village-morning/spec.md)
 
 | 玩家的动作 | 可见结果和状态归属 |

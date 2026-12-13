@@ -1,6 +1,6 @@
 # 00 · 项目简报
 
-《像素》为 3D 体素游戏工程，维护对象是本仓库中的 Godot 工程。工程基线包括协作规则、固定引擎和可执行检查。本分支的新游戏以[吴家村 v2.4](design/wu-village-v2.4/README.md)为准，先做 PC 离线单机。[晨练提案](../openspec/changes/add-wu-village-v24-morning/proposal.md)已选 A，Windows 首个可玩版本见[操作说明](06_UI_UX_SPEC.md)。
+《像素》为 3D 体素游戏工程，维护对象是本仓库中的 Godot 工程。工程基线包括协作规则、固定引擎和可执行检查。默认体验为 [v5 老槐庄三桌送餐](design/wu-village-v5/README.md)。原村庄和「第七只猫」以[吴家村 v2.4](design/wu-village-v2.4/README.md)为准，先做 PC 离线单机。[晨练提案](../openspec/changes/add-wu-village-v24-morning/proposal.md)已选 A，Windows 首个可玩版本见[操作说明](06_UI_UX_SPEC.md)。
 
 | 项目 | 实测或约定 |
 |---|---|

@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-13 · 天上那桌
+
+分支 `feat/wu-village-v24`。主功能 `8cd01ceebb387086fb267d77e3da5eac034776fd`，屋檐浮签修正 `8ed4345797ad534cfb4806a396ad1ff081eb9ed6`。从 [play-wu-village-v5](../openspec/changes/play-wu-village-v5/proposal.md) 进入[设计](../openspec/changes/play-wu-village-v5/design.md)、[任务](../openspec/changes/play-wu-village-v5/tasks.md)及[原件与覆盖](design/wu-village-v5/README.md)。保留其他分支工作。用 Godot 4.7.2 打开 [工程](../像素/project.godot) 按 F5，第一张票上菜，第三张票读旧档。Windows 预设导出同一入口。WASD 走，右键拖转，左键抛，空格接，C 观察，M 查乡亲位置。
+
+[工程与游戏实测](08_TESTING_SPEC.md)和[性能](09_PERFORMANCE_SPEC.md)已记录。只做三桌试玩，点位由原图决定，不采用参考图的单院布局。六人首测 0/6。先观察能否通过环境认人、第二手失误后愿不愿重试，再决定赶路和提示强度。通过真人验收后再同步归档。回退依次反向撤销浮签修正和主功能，无存档迁移。交接提交用 git log -1 -- doc/11_CODEX_HANDOFF.md 查询。
+
 ## 2026-12-13 · 乡村票据版
 
 `feat/wu-village-v24` 功能提交 `a322ab2e8c9ca88bc4b4f55432109ff8a635f5c8`，OpenSpec [restyle-wu-village-v24-ui](../openspec/changes/restyle-wu-village-v24-ui/proposal.md)。用 Godot 4.7.2 导入 像素/project.godot，F5 选走进村子或选择进度。街上 Tab 看账，谈话 Tab 换说法。已测 11 场景、83 资源、16 组回归及 Windows 导出包重进、交差与另开新档。详见[验收与限制](audits/WU_VILLAGE_V24_PRINT_UI.md)。存档沿用原格式。待新玩家核对选项层级、物资图标和窄屏阅读，再同步归档。回退功能提交可恢复上版界面。

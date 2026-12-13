@@ -1,6 +1,6 @@
 # 03 · 架构与依赖
 
-[工程配置](../像素/project.godot)指定[到访页](../像素/wu_village/arrival/arrival.tscn)。到访页按需异步读取[村庄](../像素/wu_village/world/world_root.tscn)，交接同一个 Session，替换当前场景并释放自身。加载中屏蔽二次进入，失败返回菜单。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。
+[工程配置](../像素/project.godot)指定[到访页](../像素/wu_village/arrival/arrival.tscn)。到访页按票异步加载。[送餐入口](../像素/wu_village/banquet/banquet.gd)单独组装原 Street、Player、第三人称镜头、角色、界面和本场 Supper。UI 发意图，规则给出结果，投影、动作和声音读结果。相机和角色共用原村世界坐标，详见[坐标、输入与碰撞约定](../openspec/changes/play-wu-village-v5/design.md)。旧晨练票读取[村庄](../像素/wu_village/world/world_root.tscn)，交接同一个 Session，替换当前场景并释放自身。加载中屏蔽二次进入，失败返回菜单。不同于仓库根，`res://` 的相对路径由 `像素/` 起算。导入器从 SVG 和导入设置重建纹理，测试驱动位于资源根之外。
 
 ```mermaid
 flowchart LR

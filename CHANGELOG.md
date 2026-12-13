@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-13 · 吴家村 v5 天上那桌
+
+加入原图三维送餐、五处生活站位、阿柚二传、荷叶反弹、钢卷抬升、停鲸、工分和换锅。保留晨练及旧档。修复树冠挡人、檐口浮签重叠和异步材质退出警告。[范围和试玩](doc/design/wu-village-v5/README.md) · [验收](doc/08_TESTING_SPEC.md)
+
 ## 2026-12-13 · 吴家村乡村票据版
 
 - [restyle-wu-village-v24-ui](openspec/changes/restyle-wu-village-v24-ui/proposal.md) 改为进村票菜单、单张回执、跟随物体的提示和只读物资账。修正键鼠接管和切分类丢失选择。沿用 v2.4 晨练与进度。[验收](doc/audits/WU_VILLAGE_V24_PRINT_UI.md)。
