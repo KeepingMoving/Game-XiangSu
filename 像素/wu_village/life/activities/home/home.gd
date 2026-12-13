@@ -78,6 +78,7 @@ func on_shift(next_day: bool) -> void:
 	seats.close()
 	visit.defer(data.wait)
 	visit.dawn()
+	extras.dawn()
 	data.eave = diary.state.receipts.has("event/E13")
 	data.played.clear()
 	data.wait.clear()

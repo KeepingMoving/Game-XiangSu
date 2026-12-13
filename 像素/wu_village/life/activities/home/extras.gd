@@ -28,10 +28,15 @@ var stars := []
 var extra: Node3D
 var cast := {}
 var time := 0.0
-var _near := false
-var _wet := 0.0
-var _last := 0.0
-var _inside := false
+var mirror:=preload("../porch/reflection.gd").new()
+var projection:Node3D
+var sample:Node3D
+var _blush:StandardMaterial3D
+var _apron:Node3D
+var umbra:Node3D
+var _last:Vector3=Vector3.INF
+var _heat:OmniLight3D
+var _lens:MeshInstance3D
 
 func prepare(home) -> void:
 	site=home
@@ -42,6 +47,7 @@ func prepare(home) -> void:
 	for id in SPOTS:
 		nodes[id]=M.root(self,SPOTS[id],"Placed"+id)
 	_build()
+	_reactions()
 	_fishing()
 	tick(0)
 
@@ -82,6 +88,68 @@ func _build() -> void:
 		M.dish(wheel,pos,0.19,0.11,0.08,"f9ecd5")
 		M.cube(wheel,pos+Vector3.UP*0.081,Vector3(0.19,0.094,0.16),["fcc653","c13b2a","86b92b","d99863"][i%4])
 	M.cube(nodes.D08,Vector3(0,0.96,-0.97),Vector3(0.14,0.15,0.19),"ffd96c",0.3)
+
+func _reactions() -> void:
+	umbra=M.dish(nodes.D01,Vector3.UP*0.048,1.04,1.05,0.014,"293039",0,0.49)
+	umbra.scale.z=0.71
+	_heat=OmniLight3D.new()
+	nodes.D03.add_child(_heat)
+	_heat.position=Vector3(0,0.69,0.56)
+	_heat.omni_range=1.76
+	_heat.light_color=Color("fdb448")
+	# 月亮水缸的半边檐给了过半阴影，也可以收起再摆。
+	_apron=M.blocks(nodes.D04,Vector3.ZERO,"Awning",[
+		[-60,86,-32,6,172,6,"70442f"],[60,86,-32,6,172,6,"70442f"],[0,174,-14,154,9,99,"975737"]])
+	for i in 9:
+		M.cube(_apron,Vector3((i-4)*0.175,1.81,-0.15),Vector3(0.171,0.065,1.14),"9b5939" if i%2 else "c4754a")
+	projection=M.root(nodes.D04,Vector3(0,0.04,1.52),"MoonOnPath")
+	M.dish(projection,Vector3.ZERO,0.89,0.89,0.023,"1f466d",0.22,0.87)
+	M.hoop(projection,Vector3.UP*0.02,0.88,0.04,"e6ce91",0.43)
+	M.dish(projection,Vector3(0.22,0.03,0.046),0.32,0.32,0.015,"ffd367",0.69)
+	M.dish(projection,Vector3(0.097,0.044,0.12),0.29,0.29,0.015,"294c75",0.19)
+	for i in 7:
+		var pos:Vector3=Vector3(sin(i*TAU/7),0,cos(i*TAU/7))*(0.67+0.042*sin(i))
+		M.cube(projection,pos+Vector3.UP*0.05,Vector3.ONE*0.065,"ffedcc",0.45)
+	_lens=M.hoop(nodes.D04,Vector3(0,0.97,0),0.57,0.026,"9cecef",0.25)
+	sample=M.root(nodes.D07,Vector3(0.45,0.58,0.29),"Peach")
+	M.cube(nodes.D07,Vector3(0.45,0.25,0.29),Vector3(0.14,0.50,0.14),"8b6134")
+	M.dish(nodes.D07,Vector3(0.45,0.52,0.29),0.36,0.24,0.14,"ab632f")
+	var peach:=M.dish(sample,Vector3.UP*0.19,0.22,0.14,0.31,"ca7436")
+	_blush=peach.material_override
+	for x in [-1,1]:
+		var cheek:=M.cube(sample,Vector3(0.082*x,0.275,0),Vector3(0.21,0.21,0.26),"e69a2e")
+		cheek.material_override=_blush
+		cheek.rotation.z=-0.21*x
+	M.cube(sample,Vector3(-0.12,0.48,0.03),Vector3(0.23,0.08,0.09),"7e9d32").rotation.z=-0.43
+	M.cube(sample,Vector3(0,0.39,0),Vector3(0.039,0.21,0.047),"693e22")
+
+func shaded(p:Vector3) -> bool:
+	if not nodes.D01.visible or not data.flip: return false
+	var pos:Vector3=p-SPOTS.D01
+	return absf(pos.x)<0.86 and absf(pos.z)<0.69
+
+func dawn() -> void:
+	data.age=wrapi(data.age+1,1,8)
+	mirror.disturb()
+
+func _ambience(dt: float) -> void:
+	umbra.visible=nodes.D01.visible and data.flip
+	_heat.visible=nodes.D03.visible and data.hot and site.close(SPOTS.D03,9)
+	_heat.light_energy=0.82+0.14*sin(time*6.3)
+	var active:bool=nodes.D04.visible
+	var radius:float=0.35+0.65*mirror.progress()
+	_lens.scale=Vector3.ONE*radius
+	projection.visible=mirror.feed(active,0.67 if _apron.visible else 0.0,dt)
+	projection.rotation.y=basin.rotation.y
+	var at:Vector3=host.feet-SPOTS.D06
+	var across:bool=_last.is_finite() and _last.distance_squared_to(at)<1.0 and at.x*_last.x<=0.0 and absf(at.x-_last.x)>0.001
+	if nodes.D06.visible and absf(at.z)<0.81 and absf(at.y)<1.0 and across and data.wind<=0:
+		data.wind=2.4
+		host.audio.play_cue("paper")
+	_last=at
+	var day:float=(data.age-1.0)/6.0
+	sample.scale=Vector3.ONE*(0.43+0.68*day)
+	_blush.albedo_color=Color("8fb845").lerp(Color("ffd663"),day*2.0) if day<0.50 else Color("ffd663").lerp(Color("ef6247"),(day-0.50)*2.0)
 
 func _fishing() -> void:
 	var tray := M.root(self,FISH_AT,"Landed")
@@ -191,7 +259,7 @@ func act(id: String) -> void:
 			if data.hot: site.tea()
 		"D04":
 			data.moon=fmod(data.moon+PI/4,TAU)
-			_wet=0.0
+			mirror.disturb()
 		"D05":
 			data.over=not data.over
 			if site.data.kit=="leaf": site.prep.turn("lily")
@@ -211,10 +279,10 @@ func tick(dt: float) -> void:
 	cover.rotation.z=lerp_angle(cover.rotation.z,PI if data.flip else 0,minf(1,dt*7))
 	extra.position=Vector3(-0.68,0,0) if data.wide else Vector3.UP*0.46
 	cup.position.x=-0.15 if data.hot else 0.18
-	_wet+=dt
-	basin.rotation.y=data.moon
+	_ambience(dt)
+	basin.rotation.y=lerp_angle(basin.rotation.y,data.moon,minf(1,dt*9))
 	for i in stars.size():
-		stars[i].scale=Vector3.ONE*(0.26+0.78*minf(1,_wet/2)+0.26*cos(time*3+i))
+		stars[i].scale=Vector3.ONE*(0.24+0.78*mirror.progress()+0.22*cos(time*3+i))
 	cross.position.z=1.37 if data.over else 0.0
 	cloth.rotation.z=0.36*sin(time*6) if data.wind>0 else sin(time*1.2)*0.046
 	for i in steam.size():
