@@ -21,7 +21,9 @@ func _init(street: Node3D) -> void:
 			var cell := Vector2i(x,z)
 			var sample := map.get_pixel(floori((x+128)*ratio),floori((z+128)*ratio))
 			var soil := (DIG_ZONES.slope.has_point(cell) or DIG_ZONES.shoal.has_point(cell)) and sample.r<=0.55
-			if soil or sample.b - sample.r*0.94 > 0.46 or cell.distance_squared_to(Vector2i(55,58))<=49:
+			# countryside._docks 的十九块木板铺在水纹上方。只借中央一米，两侧留给木柱和钓具。
+			var pier := x==-30 and z>=42 and z<=51
+			if soil or (sample.b - sample.r*0.94 > 0.46 and not pier) or cell.distance_squared_to(Vector2i(55,58))<=49:
 				grid.set_point_solid(cell)
 			elif sample.r<0.65:
 				grid.set_point_weight_scale(cell,1.85-sample.r)

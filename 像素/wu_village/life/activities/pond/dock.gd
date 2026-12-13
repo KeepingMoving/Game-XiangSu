@@ -9,6 +9,9 @@ const CUP := Vector3(-31.12,0.89,47.66)
 const ROD := Vector3(-31.14,1.05,44.95)
 const BAMBOO := Vector3(-29,0.78,46.09)
 var animal: Node3D
+var wet_fish: Node3D
+var droplets: Array=[]
+var dust: Array=[]
 var head: Node3D
 var cane: Node3D
 var cup: Node3D
@@ -44,6 +47,12 @@ var _foot := 0
 
 func _ready() -> void:
 	_dog()
+	wet_fish=Model.blocks(head,Vector3(0,0.35,-0.16),"BalancedFish",[
+		[0,0,0,36,17,15,"ef7819"],[17,-1,0,13,10,11,"ed6020"],[-9,5,-8,5,5,4,"402d26"],
+		[-9,5,8,5,5,4,"402d26"],[22,2,0,9,16,8,"ffc348"],[0,10,0,14,6,5,"ffb83b"]])
+	for i in 12:
+		droplets.append(Model.cube(self,Vector3.ZERO,Vector3(0.055,0.11,0.058),"c9fbfa",0.55,0.8))
+		dust.append(Model.cube(self,Vector3.ZERO,Vector3(0.16,0.11,0.12),"f8d48e",0.13,0.41))
 	_pool()
 	_pipe()
 	_reed()
@@ -154,6 +163,17 @@ func animate(s,dt: float) -> void:
 		if dog.node+2<dog.path.size():
 			var forward: Vector3 = dog.path[dog.node+2]-dog.at
 			dog_ears[i].rotation.z -= direction.cross(forward.normalized()).y*0.45
+	wet_fish.visible=dog.fish>0
+	if wet_fish.visible: wet_fish.rotation.z=sin(_time*12.0)*0.19
+	for i in 12:
+		var t:=fmod(i*0.081+_time*1.67,1.0)
+		droplets[i].visible=dog.at.y<0.1 and (dog.dive in ["out","return"] or dog.fish>7.0)
+		if droplets[i].visible:
+			droplets[i].position=dog.at+Vector3((0.28+t)*cos(4.39*i),0.21+0.83*sin(t*PI),(0.28+t)*sin(4.39*i))
+		dust[i].visible=dog.speed>3.9 and animal.visible
+		if dust[i].visible:
+			dust[i].position=dog.at+Vector3(0.26*sin(i*1.9),0.06+t*0.28,0.36+t*1.72).rotated(Vector3.UP,animal.rotation.y)
+			dust[i].scale=Vector3.ONE*(1.0-t)
 	if dog.speed>1 and _footpt.distance_to(dog.at)>0.6:
 		_footpt = dog.at
 		_foot = (_foot+1)%24

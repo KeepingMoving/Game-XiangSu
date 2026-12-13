@@ -97,14 +97,25 @@ func use(id: String,_hold: bool) -> void:
 	var header: String = row[4]
 	if previous.get("day",diary.state.day)<diary.state.day:
 		header = row[11]+"\n"+row[4]
+	if n==1 and host.sites.pond.dog.data.splash_day==diary.state.day-1 and diary.state.day>1:
+		header="大黄托我问问，今天还得下水不？\n"+header
 	var choices := []
 	for j in 3: choices.append([row[5+j*2],_respond.bind(n,j)])
+	if n==1 and host.sites.pond.dog.data.owner=="dog":
+		choices.append(["帮我喊一声大黄",_hail])
 	if host.sites.has("market"):
 		var thing: String = host.sites.market.give_owner(n)
 		if n==3: choices.append(["想问问旧物箱的事",host.sites.market.helpers.talk])
 		if thing!="": choices.insert(0,["还给您"+thing,host.sites.market.handback.bind(n,thing)])
 	choices.append(["您忙，我先走了",host.ui.dismiss])
 	host.menu("talk",row[0]+"   /   "+row[1],header,choices,host.people.location(n))
+
+func _hail() -> void:
+	host.ui.dismiss()
+	if host.sites.pond.dog.look_back(host.people.all[1].p):
+		host.guide.follow_dog()
+		host.tell("大黄回头了。绕到它前面接住甘蔗！","bird")
+	else: host.tell("它这会儿忙着呢，等一等。")
 
 func _respond(n: int,j: int) -> void:
 	var row: Array = Roster.TALK[n]

@@ -67,7 +67,7 @@ func spots() -> void:
 	spot("cup","舀一杯清水",Dock.CUP,0.49,"瞄着蓝色水圈把杯子送过去。")
 	spot("taste","尝口水，给大黄看",Vector3(-30,0.54,49.25),0.6,"狗也会学你喝水。")
 	spot("start_dog","放一截甜蔗梢",Dog.FIELD+Vector3.UP*0.96,0.58,"叫大黄再跑一圈。")
-	if dog.data.owner=="dog": spot("scent","引大黄到桶边",Vector3(-29.06,0.6,43.81),0.46,"放下有甜味的蔗梢。")
+	if dog.data.owner=="dog": spot("scent","收回蔗梢" if r.scent.is_finite() else "引大黄到桶边",Vector3(-29.06,0.6,43.81),0.46,"放下有甜味的蔗梢。")
 
 func use(id: String,_hold: bool) -> void:
 	match id:
@@ -87,7 +87,7 @@ func use(id: String,_hold: bool) -> void:
 			diary.state.bag["黄瓜"]=diary.state.bag.get("黄瓜",0)+1
 			host.gesture("wave",0.4)
 			say("黄瓜摘到了。看，大黄在田埂那边。","accept")
-			host.guide.track("大黄",dog.data.at)
+			host.guide.follow_dog()
 		"wet_cloth":
 			if host.sites.crater.data.cool or host.sites.crater.data.cloth:
 				say("已经有了，给下一位留点水吧。")
@@ -102,9 +102,13 @@ func use(id: String,_hold: bool) -> void:
 			say("大黄舔舔嘴，奔着水桶去了。","water")
 		"scent":
 			dog.data.scent = Dog.BUCKET if not dog.data.scent.is_finite() else Vector3.INF
-			say("十二米内，大黄会循着甜味过来。","bird")
+			say("十二米内，大黄会循着甜味过来。" if dog.data.scent.is_finite() else "蔗梢收好了，大黄又走上了原来的路。","bird")
 		"start_dog":
+			if dog.data.owner in ["hand","tube"] or dog.data.dive!="":
+				say("还有事没做完。等大黄回来，蔗也放下了再跑。")
+				return
 			dog.restart()
+			_notified=false
 			say("大黄在往蔗田跑，拐弯前先看耳朵。","bird")
 		"rod": _begin()
 		"cup":
@@ -397,7 +401,14 @@ func _pour(dt: float) -> void:
 		elif _shot.bounce and a.distance_to(_shot.bump)<0.1: kitchen.view.leaf.laugh()
 
 func tick(dt: float) -> void:
+	var was_fishing: bool=dog.data.fish>0
 	dog.step(dt,host.feet)
+	if not was_fishing and dog.data.fish>0 and close(Dog.PIER,18):
+		say("大黄，你头顶那条是二叔的吗？","water")
+	if dog.data.owner=="dog" and dog.data.at.distance_to(host.people.all[2].p)<5.0 and close(Dog.PIER,16):
+		var r: Dictionary=host.people.all[2]
+		if r.again<=0 and r.act=="fish" and r.pause<=0:
+			host.people.react(2,"大黄，嘴下留蔗！",1.31,"wave",dog.data.at)
 	if data.mimic and dog.data.owner=="dock" and not data.done and not data.tube: _install(true)
 	if dog.data.laps>=2 and not _notified:
 		_notified = true

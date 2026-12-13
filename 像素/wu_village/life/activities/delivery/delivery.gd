@@ -364,7 +364,10 @@ func _miss(hit: Dictionary) -> void:
 	if hit.hit==-4:
 		flight.wet(data)
 		data.pond = true
-		diary.news("splash","鲸停下看了十八秒","水面留了两圈金泡。下一竿试试。",3)
+		if host.sites.pond.dog.splash(diary.state.day,hit.p):
+			diary.news("splash","空着的狗碗","咚！大黄扔下饭碗，去听汤圆落水的声音了。",3)
+		else:
+			diary.news("splash","鲸停下看了十八秒","水面留了两圈金泡。下一竿试试。",3)
 		say("云鲸停了十八秒，下一批鱼影多了甜味。","water")
 	elif hit.hit==-3:
 		say("被实物挡住了。换个角度试试。","knock")

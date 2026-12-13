@@ -30,6 +30,7 @@ var host
 var diary
 var track_id := 0
 var guest_id := ""
+var track_dog := false
 var step := 0.0
 
 func _init(scene) -> void:
@@ -44,6 +45,7 @@ func tick(delta: float) -> void:
 		if host.feet.distance_to(STOPS[i][1])<=6.0: diary.state.visits[i] = true
 	if track_id>0: host.hud.guide_point = host.people.all[track_id].p
 	if guest_id!="": host.hud.guide_point=host.sites.home.seats.guest[guest_id].global_position
+	if track_dog: host.hud.guide_point=host.sites.pond.dog.data.at
 
 func map() -> void:
 	var opts := []
@@ -64,8 +66,13 @@ func destination(i: int) -> void:
 func track(title: String,p: Vector3,n:=0) -> void:
 	track_id = n
 	guest_id=""
+	track_dog=false
 	host.hud.set_guide(title,p)
 	host.ui.dismiss()
+
+func follow_dog() -> void:
+	track("大黄",host.sites.pond.dog.data.at)
+	track_dog=true
 
 func travel(p: Vector3,label: String) -> void:
 	if not host.item().is_empty() or host.locked!="":
