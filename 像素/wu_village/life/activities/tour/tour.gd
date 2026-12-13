@@ -2,7 +2,7 @@ extends "../site.gd"
 ## 旅客的身体由正式村庄持有，出工和回院在同一个节点上交接。
 const Roster = preload("company_list.gd")
 const Company = preload("../../classmates/company.gd")
-const STAGES:=[]
+const STAGES:=[preload("school_pass.gd"),preload("rain_tile.gd")]
 var actors: Dictionary={}
 var station: Dictionary={}
 var spots_by_name: Dictionary={}

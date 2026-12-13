@@ -13,6 +13,12 @@ var noodles: Node3D
 var booth: Node3D
 var _bunch := []
 var _pose := 0.0
+var gap:=Vector3.INF
+var pointing:=0.0
+var together:=false
+
+func gather(align: bool) -> void:
+	together=align
 
 func initial() -> Dictionary:
 	return {"angles":[0,0,0],"safe":0,"at":START,"alt":false}
@@ -79,8 +85,11 @@ func tick(dt: float) -> void:
 	if not close(center,28) and dt>0: return
 	_pose -= dt
 	for i in _bunch.size():
-		_bunch[i].position = Vector3(35.38+(i%3)*0.63,0.035,-67.5+floori(i/3.0)*1.21)
-		_bunch[i].rotation.y = sin(i+now*1.5)*0.38
+		var angle:=i*TAU/9
+		var where:=Vector3(35.38+(i%3)*0.63,0.035,-67.5+floori(i/3.0)*1.21)
+		if together: where=Vector3(35.62+1.16*sin(angle),0.035,-66.01+1.06*cos(angle))
+		_bunch[i].position=where if dt==0 else _bunch[i].position.move_toward(where,dt*1.6)
+		_bunch[i].rotation.y = angle if together else sin(i+now*1.5)*0.38
 	var points := [START]
 	for i in 3:
 		var canopy: Node3D = canopies[i]
@@ -95,6 +104,11 @@ func tick(dt: float) -> void:
 		points.append(shadow.position)
 	points.append(BREAKFAST if data.alt else GOAL)
 	var max_step := Gate.linked(points,R)-1
+	gap=Vector3.INF
+	if max_step<4 and data.at.distance_to(points[max_step])<0.14:
+		var after: Vector3=points[max_step+1]
+		gap=points[max_step].lerp(after,0.5)
+		pointing=atan2(gap.z-after.z,after.x-gap.x)
 	pupil.position = data.at
 	noodles.scale.y = 1.0+0.09*sin(now*7.2) if _pose>0 else 1.0
 	pupil.rotation.y = -PI/2+sin(now*3.5)*0.15
