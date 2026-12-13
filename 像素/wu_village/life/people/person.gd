@@ -61,6 +61,14 @@ func setup(index: int) -> void:
 	if index < 0 or index >= MODELS.size():
 		push_error("Life person index outside 0–21: %d" % index)
 		return
+	_setup_model(index,MODELS[index])
+
+
+func visiting(costume: PackedScene) -> void:
+	_setup_model(0,costume)
+
+
+func _setup_model(index: int,costume: PackedScene) -> void:
 	if _model:
 		_model.free()
 		_arms.clear()
@@ -77,7 +85,7 @@ func setup(index: int) -> void:
 		_serve.name = "Serve"
 		add_child(_serve)
 	_index = index
-	_model = MODELS[index].instantiate()
+	_model = costume.instantiate()
 	add_child(_model)
 	_rig = _model.get_node("Rig")
 	_stature = _rig.scale.y
@@ -255,6 +263,9 @@ func _gesture(action: String, beat: float) -> void:
 			var centre := _corner.socket("coil").position
 			_reach(0, (centre + Vector3.DOWN * 1.26) / _stature, Vector3.LEFT)
 			_reach(1, Vector3(0.67, 0.87, -0.38) / _stature)
+		"point":
+			_head.rotation.x=0.28
+			_reach(1,Vector3(0.23,y+0.84,-0.51),Vector3(0.2,-0.42,0))
 		"wave":
 			_head.rotation.z = -0.09
 			_reach(1, Vector3(0.45 + 0.10*sin(_clock*8), y + 0.82, -0.16), Vector3.RIGHT)
