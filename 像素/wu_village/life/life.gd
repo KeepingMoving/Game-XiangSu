@@ -23,6 +23,7 @@ const MODULES := {
 	"soup":preload("activities/stories/soup.gd"),
 	"crater":preload("activities/crater/crater.gd"),
 	"market":preload("activities/home/market.gd"),
+	"tour":preload("activities/tour/tour.gd"),
 	"home":preload("activities/home/home.gd"),
 	"lesson":preload("activities/delivery/newcomer.gd"),
 	"porch":preload("activities/porch/porch.gd"),

@@ -11,6 +11,7 @@ var in_wall := false
 var confined := false
 var _align := false
 var neighbours: Dictionary={}
+var visitors: Dictionary={}
 var steady := false
 var serving := false
 var _pull_back := 0.0
@@ -70,12 +71,20 @@ func _work_side(pivot: Vector3,right: Vector3) -> float:
 		if absf(across)>1.43: continue
 		side = across
 		best = forward
+	for spot: Vector3 in visitors.values():
+		var delta:=spot-pivot
+		if delta.length_squared()>17: continue
+		var forward:=delta.dot(ahead)
+		var across:=delta.dot(right)
+		if forward<0.55 or forward>best or absf(across)>1.42: continue
+		best=forward
+		side=across
 	if is_inf(side):
 		_work_left=false
 		return SHOULDER
 	if side < -0.08: _work_left=true
 	if side > 0.24: _work_left=false
-	var spread := lerpf(2.12,SHOULDER,smoothstep(0.05,0.67,absf(side)))
+	var spread := lerpf(2.51,SHOULDER,smoothstep(0.05,0.67,absf(side)))
 	return -spread if _work_left else spread
 
 func _offset(pivot: Vector3,back: Vector3,right: Vector3,dt: float) -> float:

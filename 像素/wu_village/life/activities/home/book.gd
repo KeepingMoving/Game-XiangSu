@@ -60,7 +60,7 @@ func names(ids: Array) -> String:
 
 func invite() -> void:
 	var choices := []
-	var ids := Visit.NAMES.keys()
+	var ids := Visit.names().keys()
 	for n in host.people.all: ids.append("r%02d"%n)
 	for id in ids:
 		if visit.seen(id):

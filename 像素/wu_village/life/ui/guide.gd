@@ -178,6 +178,10 @@ func strollers() -> void:
 	if p.held(): basin=p.SHADOW if p.data.full else p.RAIN
 	opts.append(["找一找    "+("檐水" if p.held() and not p.data.full else "搪瓷盆和竹帘"),track.bind("檐水和竹帘",basin)])
 	points.append(["搪瓷盆",basin])
+	for id in chairs.Roster.GROUND:
+		var destination_name: String="小院里吃饭" if id in chairs.curled else chairs.Roster.GROUND[id][2]
+		opts.append([chairs.title(id)+"    "+destination_name,follow_guest.bind(id)])
+		points.append([chairs.title(id),chairs.guest[id].global_position])
 	host.menu("strollers","走街串巷的客人","看见谁了？聊上几句，再请来吃饭。\n"+hint,opts,"路标会跟着客人走。",travel_book,Chart.new(host,points))
 
 func follow_guest(id: String) -> void:

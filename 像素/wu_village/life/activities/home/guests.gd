@@ -1,5 +1,6 @@
 extends RefCounted
 ## 持有同一个来客节点。原场每步读取自己的位置，落座发生在玩法结算之后。
+const Roster=preload("../tour/company_list.gd")
 const Visit = preload("visit.gd")
 const Model = preload("../../scenery/shapes.gd")
 const Ensemble = preload("../../visitors/ensemble.gd")
@@ -33,6 +34,7 @@ func _init(home) -> void:
 	guest = {"G01":s.square.cat,"G02":s.delivery.view.leaf.frog,"G04":s.delivery.view.whale,
 		"G05":s.parking.ship,"G06":s.movie.lantern,"G11":s.movie.guest,"G13":s.parking.mirror,"G20":s.dragon.dragon,"G21":s.dragon.bath,
 		"G24":s.dragon.blower,"N05":s.soup.guests.feather,"N06":s.soup.guests.tooth,"N07":s.soup.guests.cloud}
+	guest.merge(s.tour.actors)
 	for id in MEETING:
 		guest[id] = Ensemble.make(home,id,walkers.all[id].p)
 		Model.label(guest[id],Vector3.UP*1.51,Visit.NAMES[id],"ffedaf",0.63)
@@ -45,9 +47,10 @@ func _init(home) -> void:
 
 func title(id: String) -> String:
 	if id.begins_with("r"): return host.people.title(int(id.substr(1)))
-	return Visit.NAMES.get(id,"客人")
+	return Visit.NAMES.get(id,Roster.NAMES.get(id,"客人"))
 
 func lines_for(id: String) -> Array:
+	if id in Roster.LINES: return Roster.LINES[id]
 	return LINES[id] if id in LINES else Hellos.NEAR[id]
 
 func greet(id: String) -> void:
@@ -55,13 +58,15 @@ func greet(id: String) -> void:
 	var greeting: String=line[0]
 	var previous: Dictionary=host.diary.state.people.get(id,{})
 	if previous.get("day",host.diary.state.day)<host.diary.state.day: greeting=line[6]+"\n"+greeting
-	var opts: Array=[[line[1],_reply.bind(id,0)],[line[3],_reply.bind(id,1)],["村里哪儿有热闹？",_reply.bind(id,2)],["回头再说",host.ui.dismiss]]
+	var opts: Array=[[line[1],_reply.bind(id,0)],[line[3],_reply.bind(id,1)],[line[7] if id in Roster.LINES else "村里哪儿有热闹？",_reply.bind(id,2)],["回头再说",host.ui.dismiss]]
 	var place: String=walkers.description(id) if id in MEETING else "老槐庄来客"
+	if id in Roster.GROUND: place=Roster.GROUND[id][2]
 	host.menu("stopover",title(id),greeting,opts,place+"    ·    聊过就能邀来坐。")
 
 func _reply(id: String,index: int) -> void:
 	var line:=lines_for(id)
-	var key: String = "村里哪儿有热闹？" if index==2 else line[1+index*2]
+	var key: String = (line[7] if id in Roster.LINES else "村里哪儿有热闹？") if index==2 else line[1+index*2]
+	if id in Roster.LINES: host.sites.tour.response(id,index)
 	host.diary.meet(id,key)
 	host.diary.save()
 	if id=="G02": host.sites.delivery.view.leaf.laugh()
@@ -94,6 +99,12 @@ func stroll(dt: float) -> void:
 
 func gather_spots() -> void:
 	if host.locked!="" or not host.item().is_empty(): return
+	for id in Roster.GROUND:
+		if id in curled or id in assigned or host.sites.tour.busy(id): continue
+		var body: Node3D=guest[id]
+		if not body.visible: continue
+		var spot_at: Vector3=body.global_position+Vector3.UP*Roster.HEIGHT[id]
+		site.spot("chat_"+id,"问问"+title(id),spot_at,0.44,"先打声招呼，或在旁边安静坐十秒。",-0.16)
 	for id in Hellos.NEAR:
 		if assigned.has(id) or curled.has(id): continue
 		var actor: Node3D=guest[id]
@@ -116,6 +127,7 @@ func restore_pose() -> void:
 	remembered.clear()
 
 func _reserved(id: String) -> bool:
+	if id in Roster.GROUND: return host.sites.tour.busy(id)
 	if host.sites.market.boot.aboard(id): return true
 	var s: Dictionary = host.sites
 	match id:
@@ -159,7 +171,8 @@ func _sit(id: String,p: Vector3,i: int) -> bool:
 	var actor: Node3D = guest[id]
 	var start: Vector3 = site.TABLE + Vector3(-2.06+i*1.56,0.05,2.97)
 	var t := clampf((elapsed-0.32*i)/1.6,0,1)
-	var at: Vector3 = start.lerp(p+Vector3.UP*0.49,t)
+	var human:=id in ["G07","G08"]
+	var at: Vector3 = start.lerp(p+Vector3.UP*(0.0 if human else 0.49),t)
 	if id=="G01":
 		host.sites.square.data.cat_home="yard"
 		host.sites.square.data.cat_at=at
@@ -171,7 +184,7 @@ func _sit(id: String,p: Vector3,i: int) -> bool:
 		at = now.move_toward(site.landings[id],site.step_time*4.8)
 	curled[id] = at
 	remembered[id] = actor.global_transform
-	actor.global_position = at+Vector3.UP*(0.02+0.033*sin(elapsed*(4 if t>=1 else 12)))
+	actor.global_position = at if human else at+Vector3.UP*(0.02+0.033*sin(elapsed*(4 if t>=1 else 12)))
 	actor.global_rotation = Vector3(0,[PI/2,0,-PI/2][i] if not id in site.landings else 0.08,0)
 	if id=="G05": actor.scale=Vector3.ONE*0.65
 	elif id=="G20": actor.scale=Vector3.ONE*0.48
@@ -188,6 +201,8 @@ func animate() -> void:
 		var action := "idle"
 		if assigned.has(id) or host.sites.market.boot.aboard(id): action = "sit"
 		elif curled.has(id): action = "walk"
+		elif id in Roster.GROUND:
+			action=host.sites.tour.action(id)
 		elif id in MEETING:
 			if walkers.all[id].walking: action="walk"
 			else: actor.rotation.y+=0.22*sin(seconds*1.24+walkers.all[id].p.x)

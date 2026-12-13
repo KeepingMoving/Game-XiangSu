@@ -3,6 +3,7 @@ extends RefCounted
 const Catalog = preload("../../domain/catalog.gd")
 const EXPECT := {"H01":["G01"],"H02":["G21","G24"],"H03":["G06","G11"],
 	"H04":["G01","G02"],"H05":["G05","G17","G22"],"H06":["N07","N06","N05"]}
+const Roster=preload("../tour/company_list.gd")
 const NAMES := {"G01":"阿柚","G02":"笑禾","G03":"何闲","G04":"吨吨","G05":"刹不住","G06":"晚灯",
 	"G11":"柳一人","G13":"咔嚓","G17":"空耳","G20":"半两","G21":"麻薯","G22":"花卷","G24":"小熨斗","N05":"金梳","N06":"缺牙","N07":"卧云"}
 const FREE := ["box","potato","cloth","leaf","door","bell"]
@@ -45,16 +46,23 @@ func prune() -> void:
 			if diary.state.receipts.has("party/"+id): data.deferred[day].erase(id)
 		if data.deferred[day].is_empty(): data.deferred.erase(day)
 
+static func names() -> Dictionary:
+	return NAMES.merged(Roster.NAMES)
+
 func canonical(id: String) -> String:
 	if id=="N02": return "G02"
-	if id in NAMES: return id
+	if id in NAMES or id in Roster.NAMES: return id
 	for n in NAMES:
 		if NAMES[n]==id: return n
+	for n in Roster.NAMES:
+		if Roster.NAMES[n]==id: return n
 	return id
 
 func seen(id: String) -> bool:
 	var tag := canonical(id)
-	return tag in diary.state.people or (tag in NAMES and NAMES[tag] in diary.state.people)
+	if tag in diary.state.people: return true
+	if tag in Roster.NAMES: return Roster.NAMES[tag] in diary.state.people
+	return tag in NAMES and NAMES[tag] in diary.state.people
 
 func slots() -> int:
 	return Catalog.SEATS[diary.level()]
@@ -65,7 +73,7 @@ func capacity() -> int:
 func invite(id: String) -> bool:
 	var tag := canonical(id)
 	if not seen(tag) or tag in data.invited or data.invited.size()>=slots(): return false
-	if not tag in NAMES and not tag.begins_with("r"): return false
+	if tag not in NAMES and tag not in Roster.NAMES and not tag.begins_with("r"): return false
 	data.invited.append(tag)
 	return true
 

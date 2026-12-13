@@ -141,6 +141,12 @@ func _action() -> void:
 	var wh := Vector2(width(copy,18)+30+tag,h)
 	var xy := center+Vector2(27,-53)
 	if f.target=="paper": xy = center+Vector2(66,34)
+	elif f.target.begins_with("chat_") or f.target.begins_with("passing_") or action.owner=="people":
+		# 近看时提词退到肩外，给眼睛与手边动作留空。
+		var m:=maxf(0.92,game.eye.position.distance_to(action.p))
+		var pad:=clampf(size.y*0.47/m,65,265)
+		xy=center+Vector2(pad,5)
+		if xy.x+wh.x>size.x-16: xy.x=center.x-wh.x-pad
 	if xy.x+wh.x>size.x-16: xy.x = center.x-wh.x-32
 	xy.x = clampf(xy.x,16,size.x-wh.x-16)
 	xy.y = clampf(xy.y,89,size.y-139)

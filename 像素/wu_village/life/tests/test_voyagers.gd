@@ -20,6 +20,12 @@ func exercise() -> void:
 		var id: String=n.get_meta("visitor_id")
 		check(not copies.has(id),"复制 "+id)
 		copies[id]=n
-	check(copies.size()==12,"来客恰好12位")
+	var tour: Dictionary=game.sites.tour.Roster.NAMES
+	check(tour.size()==10 and copies.size()==22,"原有12位，再加村小与旅行团10位")
+	var legacy:=0
+	for id in copies:
+		if id in tour: check(game.sites.tour.actors[id]==copies[id],"沿用本人 "+id)
+		else: legacy+=1
+	check(legacy==12,"保留原来的12位")
 	game.free()
 	finished=true

@@ -275,6 +275,7 @@ func _talk(id: String) -> void:
 		return
 	var n := prep.index()
 	var line: String = "这个位置挺好，记住啦。" if n<0 else Prep.CLUES[n]
+	if id in seats.Roster.LINES: line=seats.lines_for(id)[8]
 	host.menu("dinner_talk",seats.title(id),line,[["请慢用",host.ui.dismiss],["换换座位",book.rotate]],"人齐了也可以先吃饭。")
 
 func _places() -> void:
