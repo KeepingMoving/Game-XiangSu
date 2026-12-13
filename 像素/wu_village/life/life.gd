@@ -18,7 +18,8 @@ const MODULES := {
 	"movie":preload("activities/stories/movie.gd"),
 	"school":preload("activities/stories/school.gd"),
 	"dragon":preload("activities/stories/dragon.gd"),
-	"soup":preload("activities/stories/soup.gd")
+	"soup":preload("activities/stories/soup.gd"),
+	"crater":preload("activities/crater/crater.gd")
 }
 @export_range(0.1,0.6) var aim_scale := 0.24
 @export_range(5,60) var save_seconds := 22

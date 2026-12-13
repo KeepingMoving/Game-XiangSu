@@ -5,6 +5,8 @@ const EXTENT := 109
 var grid := AStarGrid2D.new()
 var address := {}
 var _cache := {}
+# 可刨土真实边界，居民和狗优先绕行，坡口的硬路仍开放。
+const DIG_ZONES := preload("../activities/crater/soil.gd").AREAS
 
 func _init(street: Node3D) -> void:
 	grid.region = Rect2i(-EXTENT,-EXTENT,EXTENT*2+1,EXTENT*2+1)
@@ -18,7 +20,8 @@ func _init(street: Node3D) -> void:
 		for x in range(-EXTENT,EXTENT+1):
 			var cell := Vector2i(x,z)
 			var sample := map.get_pixel(floori((x+128)*ratio),floori((z+128)*ratio))
-			if sample.b - sample.r*0.94 > 0.46 or cell.distance_squared_to(Vector2i(55,58))<=49:
+			var soil := (DIG_ZONES.slope.has_point(cell) or DIG_ZONES.shoal.has_point(cell)) and sample.r<=0.55
+			if soil or sample.b - sample.r*0.94 > 0.46 or cell.distance_squared_to(Vector2i(55,58))<=49:
 				grid.set_point_solid(cell)
 			elif sample.r<0.65:
 				grid.set_point_weight_scale(cell,1.85-sample.r)

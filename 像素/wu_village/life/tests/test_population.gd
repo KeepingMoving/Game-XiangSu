@@ -63,6 +63,8 @@ func exercise() -> void:
 	village.add_child(detail)
 	detail.setup(village)
 	var paths = Paths.new(village)
+	check(not paths.walkable(Vector3(38,0,35)) and not paths.walkable(Vector3(-43,0,51)),"Excavations are off the village path")
+	check(paths.walkable(Vector3(34,0,32)),"Slope station remains open")
 	var crowd = Population.new()
 	crowd.setup(diary,paths)
 	check(paths.address.size()==56 and not paths.walkable(Vector3(30,0,15)),"All 56 houses block")

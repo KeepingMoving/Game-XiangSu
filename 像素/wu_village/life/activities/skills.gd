@@ -16,6 +16,8 @@ var beat: Node3D
 var clock := 0.0
 var descending := false
 var started := 0.0
+var _red: Node3D
+var _blocked := 0.0
 
 func initial() -> Dictionary:
 	return {"flight":0.0,"takeoff":0.0,"flock":0.0,"shade":0.0,"roll":0.0,"speaker":0.0,
@@ -24,6 +26,12 @@ func initial() -> Dictionary:
 
 func build() -> void:
 	talent = Talents.new(diary)
+	data.merge({"fall":0.0,"press":false})
+	_red = Model.root(self,Vector3.ZERO,"Unsafe")
+	for i in 5:
+		Model.cube(_red,Vector3((i-2)*0.43,0.069,0),Vector3(0.032,0.03,1.86),"e3472e",0.72)
+		Model.cube(_red,Vector3(0,0.069,(i-2)*0.43),Vector3(1.86,0.03,0.032),"e3472e",0.72)
+	_red.hide()
 	cloud = Model.blocks(self,Vector3.ZERO,"Cloud",[
 		[0,-12,0,142,15,67,"afe7e5"],[-20,-7,0,80,14,84,"f1ffff"],[47,-6,-5,44,19,46,"d6fbff"]])
 	for i in 5:
@@ -78,7 +86,18 @@ func _free(pos: Vector3) -> bool:
 	if not host.paths.walkable(pos) or pos.y< -0.1: return false
 	for n in host.people.all:
 		if host.people.all[n].p.distance_to(pos)<1.3: return false
+	if host.sites.has("home") and pos.distance_to(host.sites.home.TABLE)<1.15: return false
 	return true
+
+func _under(pos: Vector3) -> bool:
+	if host.feet.distance_to(pos)<1.12: return true
+	for r in host.people.all.values():
+		if r.p.distance_to(pos)<1.24: return true
+	if host.sites.pond.dog.data.at.distance_to(pos)<1.34: return true
+	var guests: Array = host.sites.home.seats.guest.values() if host.sites.has("home") else [host.sites.square.cat,host.sites.delivery.view.leaf.frog]
+	for guest in guests:
+		if guest.global_position.distance_to(pos)<1.04: return true
+	return false
 
 func cast() -> void:
 	var n: int = diary.state.signs[diary.state.active]
@@ -88,7 +107,18 @@ func cast() -> void:
 	var dir: Vector3 = host.controls.direction()
 	if dir==Vector3.ZERO: dir = Vector3.FORWARD.rotated(Vector3.UP,host.eye.yaw)
 	var target: Vector3 = host.feet+dir*([0,6,0,2,2.4,0,2.2,1.5,1.4][n])
-	target.y = 0
+	var plate := false
+	if n==6:
+		var pit = host.sites.crater
+		if pit.plate_at().is_finite():
+			target = pit.plate_at()
+			plate = true
+		else:
+			if host.feet.y < -0.3 and not pit.can_impact(target):
+				say("先在板端架好，再压钢卷。")
+				return
+			target.y = pit.surface_at(target)
+	else: target.y = 0
 	var ok := true
 	match n:
 		1: ok = _free(target) and host.feet.distance_to(target)<=6.01
@@ -96,8 +126,15 @@ func cast() -> void:
 		3: ok = talent.again(3) or _free(target)
 		4,7: ok = _free(target)
 		5: ok = data.echo_left>0 and host.sites.has(data.echo.get("owner",""))
-		6: ok = _free(target) and not _bearing()
-		8: ok = _bundle(target)
+		6:
+			ok = (_free(target) or host.sites.crater.can_impact(target)) and not _bearing() and not _under(target)
+			if not ok:
+				_blocked = 1.7
+				_red.position = target
+				if plate:
+					say("脚太靠近板端。先按 Esc，退半步再架板。","knock")
+					return
+		8: ok = host.locked=="" and host.item().is_empty() and _bundle(target)
 	var repeat: bool = talent.again(n)
 	if not talent.try_use(n,ok):
 		say("这里使不上。"+TIPS[n],"knock")
@@ -124,6 +161,8 @@ func cast() -> void:
 		6:
 			data.roll = 15.0
 			data.roll_at = target
+			data.press = plate
+			data.fall = 0.48
 			say("钢卷能垫脚十五秒。","drop")
 		7:
 			data.speaker = 6.0
@@ -151,7 +190,7 @@ func _bundle(at: Vector3) -> bool:
 	return false
 
 func _bearing() -> bool:
-	return data.roll>0 and Vector2(host.feet.x-data.roll_at.x,host.feet.z-data.roll_at.z).length()<1.15 and host.feet.y>0.8
+	return data.roll>0 and Vector2(host.feet.x-data.roll_at.x,host.feet.z-data.roll_at.z).length()<1.15 and host.feet.y-data.roll_at.y>0.8
 
 func remember(owner: String,id: String) -> void:
 	data.echo = {"owner":owner,"id":id}
@@ -162,15 +201,31 @@ func tick(dt: float) -> void:
 	clock += dt
 	started -= dt
 	if _bearing() and data.roll<=dt and dt>0:
-		host.move_to(host.paths.near(data.roll_at,[data.roll_at],1.9))
+		if data.roll_at.y< -0.2: host.sites.crater.recover()
+		else: host.move_to(host.paths.near(data.roll_at,[data.roll_at],1.9))
 	for field in ["shade","roll","flock","speaker","flight","echo_left","boost"]:
 		data[field] = maxf(0,data[field]-dt)
 	shade.visible = data.shade>0
 	shade.position = data.shade_at
+	_blocked = maxf(0.0,_blocked-dt)
+	_red.visible = _blocked>0.0
+	if data.fall>0.0:
+		data.fall = maxf(0.0,data.fall-dt)
+		if data.fall<=0:
+			if _under(data.roll_at):
+				data.roll=0
+				say("有人走过，钢卷先收了。")
+			else:
+				var pit = host.sites.crater
+				pit.impact(data.roll_at)
+				if not data.press: data.roll_at.y=pit.surface_at(data.roll_at)
+				host.audio.play_cue("drop")
+				diary.save()
 	coil.visible = data.roll>0
-	coil.position = data.roll_at
-	solid.collision_layer = 1 if coil.visible else 0
-	if data.speaker<=data.next and data.next>=0 and trumpet.visible and dt>0:
+	var t: float = 0.48-data.fall
+	coil.position = data.roll_at+Vector3.UP*maxf(0.0,1.8432-8*t*t)
+	solid.collision_layer = 1 if coil.visible and data.fall<=0 and not data.press else 0
+	if data.speaker<=data.next+0.000001 and data.next>=0 and trumpet.visible and dt>0:
 		for s in host.sites.values():
 			if s.has_method("pulse"): s.pulse(data.speaker_at)
 		data.next -= 2.0

@@ -142,6 +142,8 @@ func _up(k: int) -> void:
 		if hand.finish(KEY_R,"rescue")=="recover":
 			if game.locked!="" and game.sites[game.locked].has_method("recover"):
 				game.sites[game.locked].recover()
+			elif game.sites.has("crater") and game.sites.crater.underground():
+				game.sites.crater.recover()
 			else:
 				var p: Vector3 = game.paths.near(player.last_safe)
 				game.move_to(p if p.is_finite() else game.diary.START)
@@ -183,7 +185,9 @@ func _mouse(k: int,down: bool) -> void:
 			var pick: Dictionary = game.focus.spots[game.focus.peek]
 			game.tell(pick.hint if pick.hint!="" else pick.verb,"")
 		elif action=="cancel" and _owner()!="":
-			game.sites[_owner()].keypress(KEY_ESCAPE)
+			var site = game.sites[_owner()]
+			if site.has_method("tap_right") and site.tap_right(): return
+			site.keypress(KEY_ESCAPE)
 		return
 	if k!=MOUSE_BUTTON_LEFT: return
 	var owner := _owner()
