@@ -9,14 +9,16 @@ $cases = @(
     'world/tests/test_street', 'morning/tests/test_encounter', 'morning/tests/test_coil',
     'ui/tests/test_paper', 'ui/tests/test_imprint', 'ui/tests/test_ledger',
     'arrival/tests/test_tickets', 'ui/tests/test_receipt',
-    'world/tests/test_hamlet', 'world/tests/test_morning_loop'
+    'world/tests/test_hamlet', 'world/tests/test_morning_loop',
+    'banquet/rules/tests/test_supper', 'banquet/setting/tests/test_porch',
+    'banquet/cast/tests/test_cast', 'banquet/tests/test_banquet'
 )
 foreach ($case in $cases) {
     Write-Host "Running $case"
     $result = & $Godot --headless --fixed-fps 60 --path $project --script "res://wu_village/$case.gd" 2>&1
     $code = $LASTEXITCODE
     $result | ForEach-Object { Write-Host $_ }
-    if ($code -ne 0 -or $result -match 'SCRIPT ERROR:|^ERROR:|ObjectDB instances leaked') {
+    if ($code -ne 0 -or $result -match 'SCRIPT ERROR:|^ERROR:|ObjectDB (?:instances leaked|instances? (?:was|were) leaked)') {
         throw "Failed $case (exit $code)"
     }
 }

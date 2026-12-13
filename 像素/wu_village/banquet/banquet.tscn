@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://wu_village/banquet/banquet.gd" id="1"]
+[ext_resource type="PackedScene" path="res://wu_village/world/street.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://wu_village/banquet/cast/cast.tscn" id="3"]
+[ext_resource type="Script" path="res://wu_village/banquet/serving.gd" id="4"]
+[ext_resource type="Script" path="res://wu_village/banquet/menu.gd" id="5"]
+[ext_resource type="Script" path="res://wu_village/banquet/sight.gd" id="6"]
+[ext_resource type="Script" path="res://wu_village/audio/soundscape.gd" id="7"]
+
+[ext_resource type="PackedScene" path="res://wu_village/player/player.tscn" id="8"]
+[ext_resource type="Script" path="res://wu_village/banquet/orbit.gd" id="9"]
+[ext_resource type="PackedScene" path="res://wu_village/banquet/setting/porch.tscn" id="10"]
+
+[ext_resource type="Shader" path="res://wu_village/banquet/canopy.gdshader" id="11"]
+
+[node name="Banquet" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Street" parent="." instance=ExtResource("2")]
+coach_departs = false
+
+[node name="Porch" parent="." instance=ExtResource("10")]
+position = Vector3(-25.4,0,36.4)
+rotation = Vector3(0,1.57079632679,0)
+
+[node name="Player" parent="." instance=ExtResource("8")]
+
+[node name="Cast" parent="." instance=ExtResource("3")]
+
+[node name="Serving" type="Node3D" parent="."]
+script = ExtResource("4")
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("9")
+canopy_shader = ExtResource("11")
+size = 16.0
+current = true
+
+[node name="Soundscape" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Sight" type="Control" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="Menu" type="Control" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5")
