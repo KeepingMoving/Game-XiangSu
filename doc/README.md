@@ -1,6 +1,8 @@
 # 《像素》文档导航
 
-**当前试玩**　[吴家村 v5 原件、三桌玩法与后续范围](design/wu-village-v5/README.md) · [玩法验收](../openspec/changes/play-wu-village-v5/specs/banquet/spec.md) · [操作](06_UI_UX_SPEC.md) · [运行记录](08_TESTING_SPEC.md)
+**当前开发**　[v7 原件](design/wu-village-v7/README.md) · [老槐庄 P1 设计](superpowers/specs/2026-12-13-advance-wu-village-v7-design.md) · [计划](superpowers/plans/2026-12-13-advance-wu-village-v7.md) · [验收](../openspec/changes/advance-wu-village-v7/specs/village-life/spec.md)
+
+**v5 练习**　[吴家村 v5 原件、三桌玩法与后续范围](design/wu-village-v5/README.md) · [玩法验收](../openspec/changes/play-wu-village-v5/specs/banquet/spec.md) · [操作](06_UI_UX_SPEC.md) · [运行记录](08_TESTING_SPEC.md)
 
 新加入项目先看[项目简报](00_PROJECT_BRIEF.md)和[当前交接](11_CODEX_HANDOFF.md)。编辑器导入、运行与 CI 的命令在[测试分册](08_TESTING_SPEC.md)。按任务选择下面的入口。
 
