@@ -6,7 +6,7 @@ const LID:=Grounds.STOVE+Vector3.UP*0.733
 const POT:=LID+Vector3.UP*0.123
 const TABLE:=Grounds.BENCH+Vector3.UP*0.82
 const TRAY:=Grounds.STOVE+Vector3(-0.45,0,1.22)
-const QUILT:=Grounds.STOVE+Vector3(0,0.92,-1.28)
+const QUILT:=Grounds.COVER+Vector3.UP*0.92
 const DURATION:=2.24
 var basket: Node3D
 var cover: Node3D

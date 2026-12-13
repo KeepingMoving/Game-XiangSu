@@ -42,6 +42,7 @@ func _init(street: Node3D) -> void:
 		grid.set_point_solid(cell_of(pos))
 		for z in range(ceili(pos.z-half.z),floori(pos.z+half.z)+1):
 			for x in range(ceili(pos.x-half.x),floori(pos.x+half.x)+1): grid.set_point_solid(Vector2i(x,z))
+	grid.set_point_solid(cell_of(preload("../activities/tour/grounds.gd").FRAME))
 	grid.set_point_solid(Vector2i(-14,11)) # B008 榆木桌
 	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://wu_village/world/old_hamlet.json")).buildings
 	for row in rows:
