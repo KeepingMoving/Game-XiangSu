@@ -145,6 +145,8 @@ func _up(k: int) -> void:
 			elif game.sites.has("crater") and game.sites.crater.underground():
 				game.sites.crater.recover()
 			else:
+				if game.item().get("source","")=="crater" and game.item().get("id","")=="E15":
+					game.sites.crater.recall()
 				var p: Vector3 = game.paths.near(player.last_safe)
 				game.move_to(p if p.is_finite() else game.diary.START)
 				game.tell("回到了上一次站稳的地方。")

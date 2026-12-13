@@ -48,7 +48,9 @@ func build() -> void:
 	data.transit=""
 	if data.fork!=0: mole_pos=Place.FORK+Vector3(data.fork*0.53,0,0.15)
 	_in_pit=active_here()
-	if not _in_pit: _free_cat()
+	if not _in_pit:
+		_free_cat()
+		if _carrying() or holds("yam"): recall()
 	tick(0.0)
 
 func active_here() -> bool:
@@ -368,6 +370,9 @@ func recover() -> void:
 	say("回到最近站稳的平台。","step")
 
 func release_item(throwing: bool) -> void:
+	if not active_here() and (_carrying() or holds("yam")):
+		recall()
+		return
 	if rig.mode in ["aim","cat"]:
 		rig.fire()
 		return
@@ -390,7 +395,9 @@ func press_item() -> bool:
 	return rig.mode in ["roll","air","lift","pass","rescue","vine"] or not scent.is_empty()
 
 func tap_right() -> bool:
-	return holds("spade") and digger.fill()
+	if not holds("spade"): return false
+	if not digger.fill(): say("这里不能填。对准挖过的空格再试。","knock")
+	return true
 
 func keypress(k: int) -> bool:
 	if rig.mode!="": return rig.keypress(k)
@@ -455,7 +462,7 @@ func tick(dt: float) -> void:
 	var here := active_here()
 	if not here and _in_pit:
 		_free_cat()
-		if rig.mode!="": recall()
+		if rig.mode!="" or _carrying() or holds("yam"): recall()
 		scent.clear()
 	_in_pit=here
 	if here:
