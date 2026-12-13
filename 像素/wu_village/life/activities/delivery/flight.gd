@@ -10,6 +10,12 @@ const LEAF_RADIUS := 1.48
 const PIER := Vector3(-30,0,42)
 const MOUTH := Vector3(-28.6,3.92,48)
 const BIB := Vector3(1.04,-0.34,-1.30)
+# 通用字牌接触。负编号只报告实物接触，不能当事件交付。
+const RAIL_HEIGHT := {"O":0.44,"U":0.87,"L":1.79}
+const RAIL_RADIUS := {"O":0.79,"U":0.87,"L":0.76}
+const NET := -5
+const TURN := -6
+const WINDOW := -7
 var barrier := Callable()
 var is_water := Callable()
 
@@ -95,13 +101,32 @@ func earliest(contacts: Array) -> Array:
 		if best.is_empty() or c[0]<best[0] or (c[0]==best[0] and (c[2]<best[2] or (c[2]==best[2] and c[1]<best[1]))): best = c
 	return best
 
+func can_redirect(shot: Dictionary,id: String) -> bool:
+	var used: Array=shot.get("used",[])
+	return used.size()<4 and id not in used
+
+func _rails(a: Vector3,b: Vector3,shot: Dictionary,contacts: Array) -> void:
+	if shot.has("window"):
+		var gate: Vector3=shot.window
+		var touch:=cross(a,b,gate,gate,0.92)
+		if touch>=0: contacts.append([touch,"classroom",0,WINDOW])
+	if not shot.has("frames"): return
+	for id in shot.frames:
+		var mount: Dictionary=shot.frames[id]
+		if id not in RAIL_HEIGHT or not can_redirect(shot,id): continue
+		if mount.get("filled",false) or (id=="O" and mount.mode!=0): continue
+		var face: Vector3=mount.p+Vector3.UP*RAIL_HEIGHT[id]
+		var u:=cross(a,b,face,face,RAIL_RADIUS[id])
+		if u>=0: contacts.append([u,"rail/"+id,2 if id=="L" else 0,TURN if id=="L" else NET,id])
+
 func _hit(d: Dictionary,a: Vector3,b: Vector3,t: float,shot: Dictionary) -> Array:
 	var contacts := []
 	if barrier.is_valid():
 		var wall: float = barrier.call(a,b)
 		if wall>=0: contacts.append([wall,"wall",4,-3])
 	if a.y>b.y:
-		if not shot.get("water",false):
+		if shot.has("frames") or shot.has("window"): _rails(a,b,shot,contacts)
+		if not shot.get("water",false) and not shot.get("school",false):
 			for i in 3:
 				if d.dishes[i]!="": continue
 				var height: float=(MOUTH-BIB).y if i==2 and d.pond else DISHES[i].y
@@ -133,6 +158,17 @@ func step(d: Dictionary,shot: Dictionary,t: float) -> Dictionary:
 		return {}
 	var point := a.lerp(b,contact[0])
 	shot.p = point
+	if contact[3] in [NET,TURN]:
+		var glyph: String=contact[4]
+		shot.get_or_add("used",[]).append(glyph)
+		if contact[3]==TURN:
+			var side:=1.0 if shot.frames[glyph].mode==0 else -1.0
+			var out:=Vector3(-v.z*side,shot.v.y,v.x*side)
+			shot.v=out
+			shot.corner=point
+			shot.turn=Vector3(out.x,0,out.z).normalized()
+			return {}
+		return {"hit":NET,"letter":glyph,"p":point,"bounce":shot.bounce,"time":shot.time,"bump":shot.bump}
 	if contact[3]==-2:
 		shot.bounce = true
 		shot.bump = point
@@ -153,6 +189,9 @@ func preview(d: Dictionary,shot: Dictionary) -> Dictionary:
 		if j%5==0 or not event.is_empty(): track.append(copy.p)
 		if not event.is_empty(): break
 	if event.is_empty(): event = {"hit":-1,"p":copy.p,"bounce":copy.bounce,"time":copy.time}
+	if copy.has("corner"):
+		event.corner=copy.corner
+		event.turn=copy.turn
 	event.track = track
 	event.split = split
 	return event

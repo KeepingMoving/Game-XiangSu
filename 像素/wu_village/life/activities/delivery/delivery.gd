@@ -42,8 +42,12 @@ func build() -> void:
 	flight.is_water = is_water
 	_last_foot = host.feet
 	if holds("rice") and data.issued==host.item().uid:
-		state = "hand"
-		if host.sites.square.data.cat_home=="kitchen": call_cat(CAT)
+		state="hand"
+		var net: String=host.item().get("net","")
+		if net in ["O","U"] and diary.state.world.get("letters",{}).get("ground",{}).has(net):
+			state="net"
+		else: host.item().erase("net")
+		if state=="hand" and host.sites.square.data.cat_home=="kitchen": call_cat(CAT)
 	else: data.issued = ""
 	if data.raised and not close(Kitchen.STEEL,4): data.raised = false
 	tick(0)
@@ -259,7 +263,9 @@ func _new_shot() -> Dictionary:
 	_aim = _aim_at()
 	var high: bool = data.raised or (host.feet.y>2.75 and state!="cat")
 	var pos: Vector3 = _relay if state=="cat" else host.feet
-	return flight.launch(pos,_aim,2 if state=="cat" else (1 if high else 0))
+	var next:=flight.launch(pos,_aim,2 if state=="cat" else (1 if high else 0))
+	if host.sites.has("letters"): next.frames=host.sites.letters.frames().duplicate(true)
+	return next
 
 func release_item(throwing: bool) -> void:
 	if not holds("rice") or state not in ["hand","cat"] or _placing: return
@@ -298,6 +304,10 @@ func _air_step() -> void:
 		return
 	if result.is_empty(): return
 	match result.hit:
+		Flight.NET:
+			_release()
+			state="net"
+			host.sites.letters.catch_at(result.letter)
 		0,1,2: _accept(result.hit,"猫接" if _caught else ("荷叶" if _bounced else ("钢卷" if shot.lift else "直抛")))
 		3:
 			state = "guide"
@@ -347,6 +357,11 @@ func _accept(i: int,method: String,hand:=Vector3.INF) -> void:
 		say(NAMES[i]+"收到了。    %d / 3"%data.chain.size(),"accept")
 	view.burst(bowls[i].position)
 	_release()
+
+func retake() -> void:
+	if state!="net" or not holds("rice"): return
+	state="hand"
+	call_cat(host.feet+Vector3.RIGHT*1.2)
 
 func _restore() -> void:
 	state = "hand"
@@ -477,11 +492,15 @@ func tick(dt: float) -> void:
 		elif state not in ["air","guide"]: forecast = {}
 		if state=="cat": host.hud.hint = "阿柚接住了    再瞄一次送出去"
 		elif state=="air": host.hud.hint = "空格 / J  阿柚接力     G  抄篓" if not _caught else "二传出手"
+		elif state=="net": host.hud.hint="字牌接住了    E 取回     R 收回公厨"
 		elif state=="hand": host.hud.hint = "汤圆    轻点放下   长按瞄准    Q 挪叶    R 收回"
 	view.animate(self,dt)
 	view.food.visible = holds("rice")
 	if not view.food.visible: return
 	match state:
+		"net":
+			var id: String=host.item().net
+			view.food.position=diary.state.world.letters.ground[id].p+Vector3.UP*(Flight.RAIL_HEIGHT[id]+0.15)
 		"air": view.food.position = shot.p
 		"guide": view.food.position = shot.p.lerp(bowls[2].position,progress/_guide)
 		"cat": view.food.position = _relay
@@ -496,20 +515,35 @@ func overlay(h) -> void:
 		var p: Vector3 = host.eye.floor_hit(host.cursor,0.15)
 		if host.eye.visible_at(p): h.draw_circle(host.eye.screen(p),20,h.Yellow,false,2.5)
 	if not holds("rice") and not close(SERVE,4): return
-	if data.miss>=1 and not data.trace.is_empty(): _line(h,data.trace,-1,true)
+	if data.miss>=1 and not data.trace.is_empty(): draw_track(h,data.trace,-1,true)
 	if not forecast.is_empty() and host.press.aiming():
-		_line(h,forecast.track,forecast.split,false)
+		draw_forecast(h,forecast)
 		var p: Vector3 = forecast.p
 		if host.eye.visible_at(p):
 			var end: Vector2 = host.eye.screen(p)
-			var will: bool = forecast.hit>=0
+			var will: bool = forecast.hit>=0 or forecast.hit==Flight.NET
 			h.draw_circle(end,10,h.Green if will else h.Red)
 			h.draw_circle(end,7,h.Yellow if will else h.Cream,false,2.2)
-			var label: String = NAMES[mini(2,forecast.hit)]+"  能接" if will else "差一点"
+			var label: String = NAMES[mini(2,forecast.hit)]+"  能接" if forecast.hit>=0 else "差一点"
+			if forecast.hit==Flight.NET: label=forecast.letter+"  接住"
 			h.patch(end+Vector2(-47,18),Vector2(94,30),h.Green if will else h.Red)
 			h.print_at(end+Vector2(0,39),label,16,h.Cream,true)
 
-func _line(h,track: PackedVector3Array,split: int,old: bool) -> void:
+func draw_forecast(h,path: Dictionary) -> void:
+	draw_track(h,path.track,path.split,false)
+	if not path.has("corner"): return
+	var a: Vector3=path.corner
+	var b: Vector3=a+path.turn
+	if not host.eye.visible_at(a) or not host.eye.visible_at(b): return
+	var start: Vector2=host.eye.screen(a)
+	var axis: Vector2=start.direction_to(host.eye.screen(b))
+	if axis==Vector2.ZERO: return
+	var end: Vector2=start+axis*40
+	for pt in [start,end-axis*10+axis.orthogonal()*7,end-axis*10-axis.orthogonal()*7]:
+		h.draw_line(pt,end,Color("4a301b"),7.5,true)
+		h.draw_line(pt,end,h.Yellow,4.0,true)
+
+func draw_track(h,track: PackedVector3Array,split: int,old: bool) -> void:
 	for j in range(1,track.size()):
 		if j%2==0 or not host.eye.visible_at(track[j]) or not host.eye.visible_at(track[j-1]): continue
 		var a: Vector2 = host.eye.screen(track[j-1])

@@ -11,7 +11,7 @@ const STOPS := [
 	["榨糖坊蔗地",Vector3(-67,0,-31),"追蔗或借一截竹筒"],
 	["吴大爷家",Vector3(30,0,9.95),"给飞碟画个车位"],
 	["老水塔",Vector3(76,0,-77),"把光借给后排"],
-	["村小晨读",Vector3(39.4,0,-66),"替迟到的影子撑伞"],
+	["村小晨读",Vector3(39.4,0,-66),"替迟到的影子撑伞，校门东侧还有活字摊"],
 	["晒衣院",Vector3(-16,0,26.2),"晒干洗软的横批"],
 	["红薯田",Vector3(34,0,32),"挖土，给藤床浇水"],
 	["陨石坑",Vector3(62,0,58),"给烫手的原件降温"],
@@ -198,6 +198,7 @@ func bag() -> void:
 	var gifts=host.sites.people.memories
 	for n in host.sites.people.data.pocket:
 		if gifts.POCKET.has(n): opts.append([gifts.POCKET[n],gifts.pocket.bind(n)])
+	if not host.sites.letters.data.loans.is_empty(): opts.append(["校门活字",host.sites.letters.pocket])
 	if opts.is_empty(): opts.append(["看小卖部方向",track.bind("小卖部",STOPS[3][1])])
 	host.menu("bag","随身口袋","能用的东西挑出来，放在顺手的位置。\n走到现场，按 G 取出快捷物。",opts,"滚轮换快捷物    ·    物品只在用上时消耗",travel_book)
 

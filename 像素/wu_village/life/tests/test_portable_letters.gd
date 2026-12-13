@@ -1,0 +1,65 @@
+extends "play_case.gd"
+var slot := "user://p1_school_soup_"+str(Time.get_ticks_usec())
+
+func exercise() -> void:
+	await start_life(slot)
+	var l=game.sites.letters
+	await go(l.RACK+Vector3.BACK*1.47)
+	await target("alphabet")
+	tap(KEY_1)
+	tap(KEY_3)
+	tap(KEY_ESCAPE)
+	await go(l.SILL+Vector3.BACK*1.5)
+	await target("window_bar")
+	tap(KEY_1)
+	await ticks(45)
+	check(l.data.rolling>0 and not l.is_open(),"圆圈在滚动，尚未接触")
+	await ticks(62)
+	check(l.data.open>19.0 and not l.is_open(),"撞到搭扣还要等窗抬起来")
+	await ticks(12)
+	check(l.is_open(),"圆圈撞开窗")
+	await go(Vector3(23,0,-6.3),0.0,0.36)
+	tap(KEY_TAB)
+	tap(KEY_2)
+	tap(KEY_1)
+	check(game.ui.page=="alphabet_bag","从口袋摆活字")
+	tap(KEY_2)
+	tap(KEY_1)
+	check(game.locked=="letters" and l.choose=="U","选中 U")
+	var aim:=Vector3(25.21,0,-10.84)
+	var pt:=point(aim)
+	mouse(pt,true)
+	mouse(pt,false)
+	await ticks(4)
+	check(l.data.ground.has("U") and l.data.ground.U.p.distance_to(aim)<0.13,"弯兜落地")
+	if not l.data.ground.has("U"):
+		game.free()
+		finished=true
+		return
+	await target("tray")
+	var uid: String=game.item().uid
+	var k=game.sites.delivery
+	pt=point(Vector3(25.15,1.42,-10.6))
+	mouse(pt,true)
+	await ticks(16)
+	print("sling ",k.forecast.get("p")," ",k.forecast.get("hit")," ",k._aim)
+	check(k.forecast.get("letter","")=="U","预览会接住")
+	mouse(pt,false)
+	await ticks(72)
+	check(k.state=="net" and game.item().get("net","")=="U","未交的汤圆留在弯兜")
+	check(k.view.food.global_position.distance_to(l.contact("U"))<0.22,"实物在兜里")
+	game.change_focus(false)
+	game.free()
+	await ticks(3)
+	await start_life(slot)
+	l=game.sites.letters
+	k=game.sites.delivery
+	check(game.item().get("uid","")==uid and k.state=="net","重进在兜里，原件不变")
+	await go(Vector3(25.27,0,-9.35))
+	await target("unhook")
+	check(not game.item().has("net") and k.state=="hand" and game.item().uid==uid,"取回还是原件")
+	await go(Vector3(23,0,-10.95))
+	await target("low")
+	check(k.data.dishes[0]==uid and k.data.eaten.size()==1 and game.item().is_empty(),"送进低碗")
+	game.free()
+	finished=true

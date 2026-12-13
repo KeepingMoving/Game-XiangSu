@@ -17,6 +17,7 @@ const MODULES := {
 	"parking":preload("activities/stories/parking.gd"),
 	"movie":preload("activities/stories/movie.gd"),
 	"school":preload("activities/stories/school.gd"),
+	"letters":preload("activities/alphabet/letters.gd"),
 	"dragon":preload("activities/stories/dragon.gd"),
 	"soup":preload("activities/stories/soup.gd"),
 	"crater":preload("activities/crater/crater.gd"),
