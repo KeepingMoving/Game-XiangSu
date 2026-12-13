@@ -95,6 +95,7 @@ func _start() -> void:
 	paths = Paths.new(street)
 	people = Population.new()
 	people.setup(diary,paths)
+	eye.neighbours=people.all
 	guide = Guide.new(self)
 	focus = Focus.new(eye)
 	bindings.configure(diary.state.prefs)
@@ -153,6 +154,7 @@ func _physics_process(delta: float) -> void:
 	_snapshot()
 	if diary.advance(dt): _shift(day)
 	people.step(dt,feet)
+	eye.steady=press.code!=0 or locked!=""
 	eye.track(feet,dt)
 	hud.hint = ""
 	for site in sites.values(): site.tick(dt)

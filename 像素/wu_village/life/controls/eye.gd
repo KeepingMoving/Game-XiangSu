@@ -10,6 +10,10 @@ var focus_at := Vector3.ZERO
 var in_wall := false
 var confined := false
 var _align := false
+var neighbours: Dictionary={}
+var steady := false
+var _shoulder := SHOULDER
+var _other_side := false
 
 func _ready() -> void:
 	super()
@@ -32,6 +36,37 @@ func turn(relative: Vector2) -> void:
 	yaw = wrapf(yaw-relative.x*sensitivity,-PI,PI)
 	tilt = clampf(tilt+relative.y*sensitivity,-0.94,1.22)
 
+# 只处理旅客身后的遮挡。镜头向另一侧绕，乡亲保留可见、可碰撞和可交谈状态。
+func _margin(pivot: Vector3,arm: Vector3) -> float:
+	var origin:=pivot-Vector3.UP*0.24
+	var eye_end:=pivot+arm
+	var limit:=arm.length_squared()+4.0
+	var best:=1.35
+	for actor in neighbours.values():
+		var p: Vector3=actor.p
+		if origin.distance_squared_to(p)>limit: continue
+		var head:=p+Vector3.UP*1.49
+		var nearest:=Geometry3D.get_closest_point_to_segment(head,origin,eye_end)
+		if origin.distance_squared_to(nearest)<0.20: continue
+		best=minf(best,head.distance_to(nearest))
+	return best
+
+func _offset(pivot: Vector3,back: Vector3,right: Vector3,dt: float) -> float:
+	if confined or neighbours.is_empty():
+		_other_side=false
+		_shoulder=SHOULDER
+		return 0.42 if confined else _shoulder
+	if steady and dt>0: return _shoulder
+	var main:=_margin(pivot,back+right*SHOULDER)
+	if main>1.16: _other_side=false
+	elif main<0.85 or _other_side:
+		var left:=_margin(pivot,back-right*SHOULDER)
+		if left<main-0.16: _other_side=false
+		elif left>main+0.28: _other_side=true
+	var want: float=-SHOULDER if _other_side else SHOULDER
+	_shoulder=move_toward(_shoulder,want,dt*5.4) if dt>0 else want
+	return _shoulder
+
 func track(feet: Vector3,dt: float) -> void:
 	var pivot := feet+Vector3.UP*GAZE
 	var facing := Vector3.FORWARD.rotated(Vector3.UP,yaw)
@@ -53,7 +88,7 @@ func track(feet: Vector3,dt: float) -> void:
 		if mode!="first":
 			var right := Vector3.RIGHT.rotated(Vector3.UP,yaw)
 			var length := minf(boom,2.92) if confined else boom
-			var arm := -dir*length+right*(0.42 if confined else SHOULDER)
+			var arm := -dir*length+right*_offset(pivot,-dir*length,right,dt)
 			_probe.transform = Transform3D(Basis.IDENTITY,pivot)
 			_probe.motion = arm
 			var found := get_world_3d().direct_space_state.cast_motion(_probe)[0]
