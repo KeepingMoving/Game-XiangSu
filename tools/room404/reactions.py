@@ -3,6 +3,9 @@ Run with Python, NumPy and SciPy. --check reads the committed mono PCM files.
 """
 import argparse
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from legacy_paths import BANK, separate, stage
 import wave
 from zlib import crc32
 
@@ -11,7 +14,7 @@ from scipy import signal
 
 from foley import RATE, band, loudest, rms, time, verify, write
 
-DEST = Path(__file__).resolve().parents[2] / "像素/room404/audio/voices"
+DEST = BANK / "audio" / "voices"
 
 # Vocal tract length multiplier (in frequency), aspiration, glottal roughness.
 CAST = {
@@ -233,8 +236,10 @@ def main():
     args = parser.parse_args()
     if args.output.resolve()==DEST.resolve():
         parser.error("Choose a separate legacy folder to avoid overwriting the dubbed dialogue.")
+    if args.demo:
+        args.demo = separate(args.demo)
     if not args.check:
-        args.output.mkdir(parents=True, exist_ok=True)
+        args.output = stage(args.output)
     demo = []
     expected = set()
     for key, (actor, gestures) in TAKES.items():

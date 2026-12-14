@@ -1,13 +1,16 @@
 """Master the approved mono dialogue takes. Local files only; --check never calls TTS."""
 import argparse
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from legacy_paths import BANK, PROJECT, separate, stage
 import json
 import wave
 
 import numpy as np
 from scipy import signal, ndimage
 
-ROOT = Path(__file__).resolve().parents[2] / "像素" / "room404"
+ROOT = BANK
 DIALOGUE = json.loads((ROOT/"rules/dialogue.json").read_text(encoding="utf-8"))
 DEST = ROOT / "audio" / "voices"
 RATE = 32000
@@ -95,8 +98,13 @@ def main():
     parser.add_argument("--output",type=Path,default=DEST)
     parser.add_argument("--demo",type=Path,help="Optional cast audition outside the game")
     args = parser.parse_args()
+    if args.demo:
+        args.demo = separate(args.demo)
     if args.input:
-        args.output.mkdir(parents=True,exist_ok=True)
+        args.output = stage(args.output)
+        if {x.name for x in args.output.glob("*.wav")} - {v[0]+"-"+k+".wav" for k,v in DIALOGUE.items()}:
+            parser.error("This staging folder includes unrelated audio")
+
     parts, expected = [], set()
     for key, (actor,words) in DIALOGUE.items():
         path = args.output / f"{actor}-{key}.wav"
@@ -115,6 +123,9 @@ def main():
         if data[0]!=0 or data[-1]!=0:
             raise ValueError("Missing fade "+key)
         parts.extend([data,np.zeros(int(.32*RATE))])
+    if args.check and args.output.resolve()==DEST.resolve():
+        additions = json.loads((PROJECT/"data/recordings.json").read_text(encoding="utf8"))
+        expected.update(v[0]+"-"+k+".wav" for k,v in additions.items())
     if {p.name for p in args.output.glob("*.wav")}!=expected:
         raise ValueError("Dialogue and WAV set differ")
     if args.demo:

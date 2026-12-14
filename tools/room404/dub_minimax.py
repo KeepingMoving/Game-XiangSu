@@ -9,14 +9,15 @@ import http.client
 import io
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from legacy_paths import BANK, stage
 import re
 import ssl
-import sys
 import time
 import wave
 
-ROOT = Path(__file__).resolve().parents[2]
-LINES = json.loads((ROOT/"像素/room404/rules/dialogue.json").read_text(encoding="utf-8"))
+LINES = json.loads((BANK/"rules/dialogue.json").read_text(encoding="utf-8"))
 MODELS = ("speech-2.8-hd","speech-2.8-turbo","speech-2.6-hd")
 HOST = "api.minimax.cn"
 VOICES = {
@@ -88,7 +89,7 @@ def main():
     args = parser.parse_args()
     if not sys.stdin.isatty():
         raise SystemExit("Use a local interactive terminal with echo disabled for key entry.")
-    args.output.mkdir(parents=True,exist_ok=True)
+    args.output = stage(args.output)
     token = getpass.getpass("MiniMax key (hidden): ").strip()
     if not token.isascii() or not token.isprintable() or len(token)<15:
         raise SystemExit("Missing or malformed key")

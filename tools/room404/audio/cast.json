@@ -1,0 +1,742 @@
+{
+  "tenant": {
+    "actor_id": "tenant",
+    "label": "主角",
+    "voice_id": "male-qn-badao-jingpin",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "24",
+    "direction": "二十多岁，低中音近讲，困得发懒。苦笑着算房租，听出破绽时压住笑，盘问带试探，吓到先倒一口气。",
+    "anchor": "遇熟人尾音松，陌生人面前收声。钱数清楚，“一个活人”反问收尾。",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "auto",
+      "calm",
+      "fearful",
+      "fluent",
+      "happy",
+      "sad",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "rent",
+      "realize",
+      "relief"
+    ],
+    "reference_sha256": {
+      "rent": "895bfc675af75785f8b3b29f850e85a7c1075460e97a783b54a65a81bcee9550",
+      "realize": "e156cf196d44ebe635ec6a9c8820d6f90d85b9bb3b80727584a6550ee00fc2fc",
+      "relief": "207035202bd7e99ee9cfcf107ca7b96b50d74d41a60afa8ffa2f0ecd9900e675"
+    }
+  },
+  "landlady": {
+    "actor_id": "landlady",
+    "label": "房东王大妈",
+    "voice_id": "Chinese (Mandarin)_Kind-hearted_Antie",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "55",
+    "direction": "五十多岁，明亮，少量北方口语，推销时带笑，查房时咬字短而硬",
+    "anchor": "“押金”“一千”说得特别清楚，“一个活人”平常带过",
+    "accent": "普通话，略北方",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "fluent",
+      "happy"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "promise",
+      "bill",
+      "deposit"
+    ],
+    "reference_sha256": {
+      "promise": "530a05b2ca6b00c7f3c93be9313454b3b2a4e13eb83cd59be220d005f5debc0e",
+      "bill": "28f08c2b93752f31e8f73c4880fc22d8aa37a7a7d74deb60b7623d793602b473",
+      "deposit": "6b221c9dce1bcfea326c84d45b65667d4f081497b7154bb2dd22999ae9fd1072"
+    }
+  },
+  "rider": {
+    "actor_id": "rider",
+    "label": "小张",
+    "voice_id": "Chinese (Mandarin)_Straightforward_Boy",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "21",
+    "direction": "年轻、爬楼微喘，赶单，报完门牌才反应过来",
+    "anchor": "天气和楼号读清，电话只调整气息",
+    "accent": "普通话，快口",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "fluent",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "v01_open",
+      "dv_call_1",
+      "st_close1"
+    ],
+    "reference_sha256": {
+      "v01_open": "ca53bb621703419eabf584c5ad975129c9509b1bb65b896ab06c9af8f237e638",
+      "dv_call_1": "5ac9970e83beeb5d53f9e1e5336e8773b0fdc94f387a05d99975262e7ef36b3a",
+      "st_close1": "a7d83c85bfeb98baedf7a2f65a6339e29d301ba3c182d2c169a5de65382aa9a3"
+    }
+  },
+  "elder": {
+    "actor_id": "elder",
+    "label": "陈大爷",
+    "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "68",
+    "direction": "年长、轻沙哑、略儿化，先赔笑再借东西",
+    "anchor": "提到铁核桃有点得意",
+    "accent": "普通话，儿化",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "happy",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "v02_open",
+      "dv_call_2",
+      "nuts"
+    ],
+    "reference_sha256": {
+      "v02_open": "b38ccf06f47b2d7cc5b335a40526b1864907c280c315b06f3aef8b3602bc5775",
+      "dv_call_2": "16612f0951926e8e7c1d4e54bd2bcbd7edf3f2b9475981370a444cc9a2a4c9b0",
+      "nuts": "3e1d954aa798762a2727b05645d5e23da9494a7649f87b56e6829f7ac5f2955a"
+    }
+  },
+  "meter": {
+    "actor_id": "meter",
+    "label": "老李",
+    "voice_id": "Chinese (Mandarin)_Sincere_Adult",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "47",
+    "direction": "中年，语气平直，像赶着核表下班",
+    "anchor": "数字与单双不含混",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      -1,
+      -1
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "fluent",
+      "happy",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "v03_open",
+      "dv_call_3",
+      "st_close3"
+    ],
+    "reference_sha256": {
+      "v03_open": "f72b1fabc3224e5f64b54aae9bbd38dffc6c1e28a84e4ac46085afffff199234",
+      "dv_call_3": "f6f64bdb4facadd6fae950d92cf2106dbb3e75cb990cff20f61a01d2cdd58733",
+      "st_close3": "91ad991d02937277d35650fca5598d65c591ada2612877f4befb6390529df967"
+    }
+  },
+  "aunt": {
+    "actor_id": "aunt",
+    "label": "王阿姨",
+    "voice_id": "Chinese (Mandarin)_Kind-hearted_Elder",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "57",
+    "direction": "温软、亲近、拉家常，劝人趁热吃",
+    "anchor": "轻声催促，别演成催租的王大妈",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "happy",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "v04_open",
+      "dv_call_4",
+      "bargain"
+    ],
+    "reference_sha256": {
+      "v04_open": "dde765da5f830eecd46749b4df5e42abdff0b75e8b1ca600648429557c33b9e1",
+      "dv_call_4": "50b83acc2bd00f8ddc338688d4f90c1dde45a08b42c86f86c48a4fcf44e93691",
+      "bargain": "f752079748538d4159896cfd9cc4fab87210eedd19f3e5b5547475e3e5b5226b"
+    }
+  },
+  "liu": {
+    "actor_id": "liu",
+    "label": "小刘",
+    "voice_id": "Chinese (Mandarin)_Southern_Young_Man",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "26",
+    "direction": "年轻程序员，鼻腔略干，嘴快尾音虚，急了会抢半拍",
+    "anchor": "门口、电话和 403 支援说“光猫”用同一习惯",
+    "accent": "普通话，略偏南方",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "fluent",
+      "happy",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "v05_open",
+      "dv_call_5",
+      "st_liu"
+    ],
+    "reference_sha256": {
+      "v05_open": "ff112da02158d15b1401cb5f7ce3dc60a5b8db20e48a4988bb89a02d9ab2505e",
+      "dv_call_5": "dc6da19560bd0e5cd4e26cea5c1f956b90f9c2cca76e870d11ecfafd03e15a6e",
+      "st_liu": "7dc8c081c165c2342ace523cab61aa5e7d0060e78474313ba6ca5100b6204faa"
+    }
+  },
+  "guard": {
+    "actor_id": "guard",
+    "label": "平安夜巡",
+    "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "42",
+    "direction": "门口真人沉默，以粉笔和物件回答；冒名开口压低、迟疑",
+    "anchor": "不把旧版巡逻宣告灌入真人盘问",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "rounds",
+      "v06_b1",
+      "ref_guard1"
+    ],
+    "reference_sha256": {
+      "rounds": "744e13acf23f0ab385086de56de6d8ca72e6c51373cfed9a35442bb2130da80f",
+      "v06_b1": "7d572985164c9c20f96717b3923eef4fbcecf3d8109819538dafd3d20034dc53",
+      "ref_guard1": "df8d3b9e2624a24d14214989ee300523778a926f3671b6119e09aaadb61a81c5"
+    }
+  },
+  "repair": {
+    "actor_id": "repair",
+    "label": "赵师傅",
+    "voice_id": "Chinese (Mandarin)_Stubborn_Friend",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "46",
+    "direction": "中年实干派，声音结实，专业名词顺口",
+    "anchor": "不刻意吓人",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "fluent"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "v07_open",
+      "dv_call_7",
+      "st_close7"
+    ],
+    "reference_sha256": {
+      "v07_open": "d2147841f47694b56d894b8b33222ea06413118b15f2bdd5d429d4b30bf6c7ae",
+      "dv_call_7": "df59ed047f06b61df1a8727e3196f7e70d4602a63a5acb889eb24b64ac031519",
+      "st_close7": "7b3ac7f262941b88f33152d6f8578357f9e76508f132fb4e43b56f890ca95b26"
+    }
+  },
+  "former": {
+    "actor_id": "former",
+    "label": "神秘前租客",
+    "voice_id": "male-qn-jingying-jingpin",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "42",
+    "direction": "克制，怕被楼道听见，旧事说得熟练",
+    "anchor": "不用夸张混响；身份未确认不与孙建国自动合并",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "v08_open",
+      "v08_b3",
+      "st_close8"
+    ],
+    "reference_sha256": {
+      "v08_open": "8fb8a926e2a6e60e8138cfb21211221dbf6292d7793a248db055de3c78f8bd22",
+      "v08_b3": "28b615613fce245617e330b78a964356ed732e64c7c552427aaed23b16d3c5e5",
+      "st_close8": "2336ba577c557668831554396ede0bb31bd9f368b3f61fad3c07576dde811fd1"
+    }
+  },
+  "tv": {
+    "actor_id": "tv",
+    "label": "林晓雪",
+    "voice_id": "Chinese (Mandarin)_Crisp_Girl",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "23",
+    "direction": "年轻清亮，护剧时抢话，被盯着时压低尾音",
+    "anchor": "别用幼儿腔或整段尖叫",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm",
+      "sad",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "shy",
+      "vip",
+      "st_tv"
+    ],
+    "reference_sha256": {
+      "shy": "68f131f15a402d0bb237eff88ae954c611da35399d2170c9a498c3afea382939",
+      "vip": "8876ce2f0e64a281c6b5b06dc9f93f1dfcf3b13ee6d788434385273e2991590f",
+      "st_tv": "fa43deec028642e59bfd9c6525ce24f9256c50cad9482e91c6af2e226b3536bf"
+    }
+  },
+  "mirror": {
+    "actor_id": "mirror",
+    "label": "周明",
+    "voice_id": "male-qn-qingse-jingpin",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "28",
+    "direction": "慵懒、吃饭刚咽下去，吐槽同事般自然",
+    "anchor": "嗦面是独立拟音，不遮台词",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "noodles",
+      "st_season",
+      "st_spot"
+    ],
+    "reference_sha256": {
+      "noodles": "5ecc287c11a7d1418ed16150397d82d951159118f82a98ce06337d03a6155063",
+      "st_season": "264a16632397e109c2ba0a280d84c9921065f5b59448a369cb9dbe88e2983c4c",
+      "st_spot": "a33e2136d1be662f5ca3d99b5a00ec2cb7fe7f8eb6a5be4f2033215be6b8a7a0"
+    }
+  },
+  "bed": {
+    "actor_id": "bed",
+    "label": "孙建国",
+    "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "37",
+    "direction": "成年男声，稍哑，像下铺老同事",
+    "anchor": "2005 磁带与床底为同一人，母带保持一致",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "auto",
+      "calm",
+      "fearful",
+      "fluent",
+      "happy",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "gift",
+      "hide_it",
+      "debt"
+    ],
+    "reference_sha256": {
+      "gift": "2822251494191a129b26e5d86920972ffbe5f87fe00f647acac4067c86aa8e61",
+      "hide_it": "6667842dddd9d7cd904ed0a0443af3da0754a3db6ccca3f336805a6702ec0bbb",
+      "debt": "546910f4c74c1b7c91ca2760a211b3f5fc633070a0b7131bbf7ae8e7f10e21f4"
+    }
+  },
+  "altar": {
+    "actor_id": "altar",
+    "label": "关二爷",
+    "voice_id": "male-qn-badao",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "50",
+    "direction": "厚实、端正、慢半拍，一本正经说显卡",
+    "anchor": "有威严，不唱戏，不做怪兽咆哮",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm",
+      "happy",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "ref_altar0",
+      "ref_altar1",
+      "restored"
+    ],
+    "reference_sha256": {
+      "ref_altar0": "63d9d3e90ef609d76adcff9f444d890779ec030aed1a429113a75b66f6697439",
+      "ref_altar1": "d3c304a91b0e08b862496ab59377e9c27b955d3235632661ab3614829cb0d316",
+      "restored": "01def5fb42f2df2c86133caad5c4fa54d947015c7f69ccde22ef762433d826e3"
+    }
+  },
+  "committee": {
+    "actor_id": "committee",
+    "label": "业委会值班员 / 检查人员",
+    "voice_id": "Chinese (Mandarin)_News_Anchor",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "40",
+    "direction": "成年女中音，低调平实，数字准确、句末平收。",
+    "anchor": "新闻和广播共用同一条干声，区分设备。检查人员换场景若需新演员则独立建档。",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm",
+      "fluent"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "dv_news_01",
+      "st_audit",
+      "st_fail_strip"
+    ],
+    "reference_sha256": {
+      "dv_news_01": "bf3117c00b8939638c78b294c9b4da01470f097038a906b68ae52ad90156753a",
+      "st_audit": "9d6a40a15b38f2af82566fc5da7e4f68b9caeda222c567c06b8141ce836808da",
+      "st_fail_strip": "dc9d4c0763a939b9714d8da585054d62c2d720e708d905e846321893c59ef3d4"
+    }
+  },
+  "station": {
+    "actor_id": "station",
+    "label": "地方电视台报幕员",
+    "voice_id": "Chinese (Mandarin)_Male_Announcer",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "39",
+    "direction": "中性利落，老电视播音习惯，音节均匀。",
+    "anchor": "停播也像读普通通知。",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "auto",
+      "calm",
+      "fluent"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "dv_show_0",
+      "dv_show_3",
+      "ref_station0"
+    ],
+    "reference_sha256": {
+      "dv_show_0": "bb8d71b12cfed8aa6c729e797c7e87c21d81dce1f497da5230b426730b9b6350",
+      "dv_show_3": "3326cecd2c626979e62035cfc17cc4244dd8d7d851480c6b5091540e5fbec82f",
+      "ref_station0": "41bec6a6dc871d8ad90c510c25d629244aaeaf392f634178637f7f1bbb7aee53"
+    }
+  },
+  "dramam": {
+    "actor_id": "dramam",
+    "label": "港剧男主",
+    "voice_id": "Chinese (Mandarin)_Gentleman",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "35",
+    "direction": "成年男声，国语译制剧的清楚断句，情绪由忍耐转为质问。",
+    "anchor": "钱字重一点，别主动抖包袱。",
+    "accent": "普通话，译制腔",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "angry",
+      "calm",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "ref_dramam0",
+      "dv_show_1",
+      "ref_dramam1"
+    ],
+    "reference_sha256": {
+      "ref_dramam0": "1bf1fa50299dabb68855fed97e28b6359eb61c511e8ba45d5df0d3fca813a0d2",
+      "dv_show_1": "3df9c7b20e02092a153c2cae955c3f30133e1a1df3e84ac0d1070237514cab52",
+      "ref_dramam1": "7e9c8020c09adb92df9b89401e438ff9b5b1190801df8329cfe52c2fba558631"
+    }
+  },
+  "dramaf": {
+    "actor_id": "dramaf",
+    "label": "港剧女主",
+    "voice_id": "Chinese (Mandarin)_Sweet_Lady",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "29",
+    "direction": "成年女声，认真诚恳，语速略慢，先否认再解释。",
+    "anchor": "认真否认后留出一个呼吸，再一口气解释广告。",
+    "accent": "普通话，译制腔",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "auto",
+      "calm",
+      "surprised"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "ref_dramaf0",
+      "dv_show_2",
+      "ref_dramaf1"
+    ],
+    "reference_sha256": {
+      "ref_dramaf0": "053e94903a19d0feb83f13cd5731b7004c74362e113332d1c03d7bd4387d1fc5",
+      "dv_show_2": "8cdbb9ba7ec71e7cdced1672e48081b0b0f2f61f5f3544c3e30d0e8a288c4c1a",
+      "ref_dramaf1": "872db76a4e498ab106d8572609f03ebdd8d1046050a74bb2e9a44fd29e00e750"
+    }
+  },
+  "operator": {
+    "actor_id": "operator",
+    "label": "电话总机",
+    "voice_id": "Chinese (Mandarin)_IntellectualGirl",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "31",
+    "direction": "女声，模板化、字头工整，句尾收净。",
+    "anchor": "仅线路侧处理频带。",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "dv_out_unavailable",
+      "ref_operator0",
+      "ref_operator1"
+    ],
+    "reference_sha256": {
+      "dv_out_unavailable": "bb4eaa81e50ff737320f7a5c3c9569eacef3fb77274b13713119e5f964fb5efd",
+      "ref_operator0": "45ad1a0a36640622aace082ceee5251f51d11b456664a24cebd6fb645e37a793",
+      "ref_operator1": "894e9f9cf26b7fc10be92cbc59f6be4ba032db14fa756440e666df60a706e272"
+    }
+  },
+  "hotline": {
+    "actor_id": "hotline",
+    "label": "市民热线",
+    "voice_id": "Chinese (Mandarin)_Wise_Women",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "38",
+    "direction": "工作人员，礼貌、耐心、简明。",
+    "anchor": "材料和时间慢一点，保持可信。",
+    "accent": "普通话",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "dv_out_missing",
+      "dv_out_accepted",
+      "ref_hotline0"
+    ],
+    "reference_sha256": {
+      "dv_out_missing": "3279d7c0bf0c40c2841b4ca8593c1b721201e30e380d003bed9540eef17299da",
+      "dv_out_accepted": "bcba3531493a585bb068996b18c793eb80f47c85ea0f88cd526a51e3ba03e5b2",
+      "ref_hotline0": "5b997b3a68443777cdcf99bc421e7801b457ca808dd0f98346ba8f594fac4400"
+    }
+  },
+  "group": {
+    "actor_id": "group",
+    "label": "室友群代表",
+    "voice_id": "Chinese (Mandarin)_Southern_Young_Man",
+    "source": "MiniMax 系统音色",
+    "model": "speech-2.8-hd",
+    "age": "26",
+    "direction": "宣读会议纪要，冷静认真。",
+    "anchor": "只用一名选定的室友代表，不做多人随机叠音。",
+    "accent": "普通话，由小刘代读",
+    "speed": [
+      0.9,
+      1.45
+    ],
+    "pitch": [
+      0,
+      0
+    ],
+    "emotions": [
+      "calm"
+    ],
+    "post": "dry-v1",
+    "references": [
+      "st_slides",
+      "dv_call_5",
+      "st_liu"
+    ],
+    "representative": "liu",
+    "reference_sha256": {
+      "st_slides": "1abaec11bbe9086b8a5bb501cc5283b20e140392c7bd90f3acb89b07bc575a2e",
+      "dv_call_5": "dc6da19560bd0e5cd4e26cea5c1f956b90f9c2cca76e870d11ecfafd03e15a6e",
+      "st_liu": "7dc8c081c165c2342ace523cab61aa5e7d0060e78474313ba6ca5100b6204faa"
+    }
+  }
+}

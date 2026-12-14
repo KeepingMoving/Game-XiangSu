@@ -1,0 +1,2162 @@
+{
+  "v01_open": {
+    "actor": "rider",
+    "caption": "304麻辣烫到了！哎，这门牌咋是404？",
+    "read": "三零四麻辣烫到了！哎，这门牌咋是四零四？",
+    "trigger": "开场 · 真假共用",
+    "emotion": "surprised",
+    "speed": 1.09
+  },
+  "v01_q1": {
+    "actor": "tenant",
+    "caption": "送来时外面什么天？",
+    "read": "送来时，外面什么天？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.14,
+    "performance": "送来时，外面什么天？"
+  },
+  "v01_a1_wind": {
+    "actor": "rider",
+    "caption": "外面正刮大风，电梯又坏了，跑得我一身汗。",
+    "read": "外面正刮大风，电梯又坏了，跑得我一身汗。",
+    "trigger": "第1答 · 真，或假且 variant=1 · 大风",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_a1_rain": {
+    "actor": "rider",
+    "caption": "外面下着大雨，电梯又坏了，跑得我一身汗。",
+    "read": "外面下着大雨，电梯又坏了，跑得我一身汗。",
+    "trigger": "第1答 · 真，或假且 variant=1 · 雨夜",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_a1_dry": {
+    "actor": "rider",
+    "caption": "外面没风也没雨，电梯又坏了，跑得我一身汗。",
+    "read": "外面没风也没雨，电梯又坏了，跑得我一身汗。",
+    "trigger": "第1答 · 真，或假且 variant=1 · 无风无雨",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_b1_notrain": {
+    "actor": "rider",
+    "caption": "外面没下雨，单上写的就是你家。",
+    "read": "外面没下雨，单上写的就是你家。",
+    "trigger": "第1答 · 假且 variant≠1 · 雨夜",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_b1_wet": {
+    "actor": "rider",
+    "caption": "外面在下大雨，单上写的就是你家。",
+    "read": "外面在下大雨，单上写的就是你家。",
+    "trigger": "第1答 · 假且 variant≠1 · 大风或无风无雨",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_q2": {
+    "actor": "tenant",
+    "caption": "这是五栋，你没走错？",
+    "read": "这是五栋，你没走错？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.09,
+    "performance": "这是五栋，你没走错？"
+  },
+  "v01_a2": {
+    "actor": "rider",
+    "caption": "师傅，这是四栋。我爬过头了，对吧？",
+    "read": "师傅，这是四栋。我爬过头了，对吧？",
+    "trigger": "第2答 · 真，或假且 variant=2",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_b2": {
+    "actor": "rider",
+    "caption": "五栋，五栋三〇四。你总算想起来了。",
+    "read": "五栋，五栋三零四。你总算想起来了。",
+    "trigger": "第2答 · 假且 variant≠2",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_q3": {
+    "actor": "tenant",
+    "caption": "退两步，让我认认。",
+    "read": "退两步，让我认认。",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "fluent",
+    "speed": 1.13,
+    "performance": "退两步，让我认认。"
+  },
+  "v01_a3": {
+    "actor": "rider",
+    "caption": "行，先让我喘口气，一会儿汤都要凉了。",
+    "read": "行，先让我喘口气，一会儿汤都要凉了。",
+    "trigger": "第3答 · 真",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_b3": {
+    "actor": "rider",
+    "caption": "还要退啊？你倒是把门开一条缝啊。",
+    "read": "还要退啊？你倒是把门开一条缝啊。",
+    "trigger": "第3答 · 假",
+    "emotion": "surprised",
+    "speed": 1.09
+  },
+  "v02_open": {
+    "actor": "elder",
+    "caption": "小伙子，刚掉核桃吵着了吧？借把螺丝刀。",
+    "read": "小伙子，刚掉核桃吵着了吧？借把螺丝刀。",
+    "trigger": "开场 · 真假共用",
+    "emotion": "happy",
+    "speed": 1.02
+  },
+  "v02_q1": {
+    "actor": "tenant",
+    "caption": "您住几楼，盘的什么？",
+    "read": "您住几楼？盘的什么？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.12,
+    "performance": "您住几楼？盘的什么？"
+  },
+  "v02_a1": {
+    "actor": "elder",
+    "caption": "五楼，五〇四。俩铁核桃，跟了我三十年。",
+    "read": "五楼，五零四。俩铁核桃，跟了我三十年。",
+    "trigger": "第1答 · 真",
+    "emotion": "happy",
+    "speed": 1.16
+  },
+  "v02_b1": {
+    "actor": "elder",
+    "caption": "床底下。刚捡的一对，攥着还挺热。",
+    "read": "床底下。刚捡的一对，攥着还挺热。",
+    "trigger": "第1答 · 假",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v02_q2": {
+    "actor": "tenant",
+    "caption": "五栋那儿还漏雨吗？",
+    "read": "五栋那儿还漏雨吗？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.14,
+    "performance": "五栋那儿还漏雨吗？"
+  },
+  "v02_a2": {
+    "actor": "elder",
+    "caption": "四栋漏得厉害，五栋的事儿我哪知道。",
+    "read": "四栋漏得厉害，五栋的事儿我哪知道。",
+    "trigger": "第2答 · 真，或假且 variant=2",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v02_b2": {
+    "actor": "elder",
+    "caption": "五栋漏，顺着你床板滴下来，湿透啦。",
+    "read": "五栋漏，顺着你床板滴下来，湿透啦。",
+    "trigger": "第2答 · 假且 variant≠2",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v02_q3": {
+    "actor": "tenant",
+    "caption": "借我看看您这只手。",
+    "read": "借我看看您这只手。",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "calm",
+    "speed": 1.14,
+    "performance": "借我看看您这只手。"
+  },
+  "v02_a3": {
+    "actor": "elder",
+    "caption": "磨得发亮了，老物件儿，比我这手细嫩。",
+    "read": "磨得发亮了，老物件儿，比我这手细嫩。",
+    "trigger": "第3答 · 真",
+    "emotion": "happy",
+    "speed": 1.16
+  },
+  "v02_b3": {
+    "actor": "elder",
+    "caption": "哟，还得按手印？你数数，少不了。",
+    "read": "哟，还得按手印？你数数，少不了。",
+    "trigger": "第3答 · 假",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "v03_open": {
+    "actor": "meter",
+    "caption": "物业例行防偷电，核对一下你墙上今晚电表尾数。",
+    "read": "物业例行防偷电，核对一下你墙上今晚电表尾数。",
+    "trigger": "开场 · 真假共用",
+    "emotion": "calm",
+    "speed": 0.98
+  },
+  "v03_q1": {
+    "actor": "tenant",
+    "caption": "您登记的表尾是单双？",
+    "read": "您登记的表尾，是单双？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.15,
+    "performance": "您登记的表尾，是单双？"
+  },
+  "v03_a1_even": {
+    "actor": "meter",
+    "caption": "表尾是双数，核实完我就收工。",
+    "read": "表尾是双数，核实完我就收工。",
+    "trigger": "第1答 · 真，或假且 variant=1 · 电表双数",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_a1_odd": {
+    "actor": "meter",
+    "caption": "表尾是单数，核实完我就收工。",
+    "read": "表尾是单数，核实完我就收工。",
+    "trigger": "第1答 · 真，或假且 variant=1 · 电表单数",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_b1_even": {
+    "actor": "meter",
+    "caption": "单数！少问两句，先把公摊交了。",
+    "read": "单数！少问两句，先把公摊交了。",
+    "trigger": "第1答 · 假且 variant≠1 · 电表双数",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_b1_odd": {
+    "actor": "meter",
+    "caption": "双数！少问两句，先把公摊交了。",
+    "read": "双数！少问两句，先把公摊交了。",
+    "trigger": "第1答 · 假且 variant≠1 · 电表单数",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_q2": {
+    "actor": "tenant",
+    "caption": "五栋也是盖红章吧？",
+    "read": "五栋也是盖红章吧？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.11,
+    "performance": "五栋也是盖红章吧？"
+  },
+  "v03_a2": {
+    "actor": "meter",
+    "caption": "咱四栋归业委会管，用蓝圆章。",
+    "read": "咱四栋归业委会管，用蓝圆章。",
+    "trigger": "第2答 · 真，或假且 variant=2",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_b2": {
+    "actor": "meter",
+    "caption": "五栋都盖大红章。你们门口那张够红吧？",
+    "read": "五栋都盖大红章。你们门口那张够红吧？",
+    "trigger": "第2答 · 假且 variant≠2",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_q3": {
+    "actor": "tenant",
+    "caption": "工牌抬高点儿行吗？",
+    "read": "工牌抬高点儿，行吗？",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "fluent",
+    "speed": 1.15,
+    "performance": "工牌抬高点儿，行吗？"
+  },
+  "v03_a3": {
+    "actor": "meter",
+    "caption": "看清了吧？这条挂绳我女儿给挑的。",
+    "read": "看清了吧？这条挂绳我女儿给挑的。",
+    "trigger": "第3答 · 真",
+    "emotion": "happy",
+    "speed": 1.01
+  },
+  "v03_b3": {
+    "actor": "meter",
+    "caption": "你往后站，四百八十五的单子递进来了。",
+    "read": "你往后站，四百八十五的单子递进来了。",
+    "trigger": "第3答 · 假",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v04_open": {
+    "actor": "aunt",
+    "caption": "小伙子，刚煮的韭菜鸡蛋饺子放门口凳上啦！",
+    "read": "小伙子，刚煮的韭菜鸡蛋饺子放门口凳上啦！",
+    "trigger": "开场 · 真",
+    "emotion": "happy",
+    "speed": 1.02
+  },
+  "v04_q1": {
+    "actor": "tenant",
+    "caption": "阿姨，您带手机没？",
+    "read": "阿姨，您带手机没？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.11,
+    "performance": "阿姨，您带手机没？"
+  },
+  "v04_a1": {
+    "actor": "aunt",
+    "caption": "家里充电呢。捧这么烫的碗，哪儿有手？",
+    "read": "家里充电呢。捧这么烫的碗，哪儿有手？",
+    "trigger": "第1答 · 真",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v04_b1": {
+    "actor": "aunt",
+    "caption": "带了带了，点一下，零钱咱们对半儿分。",
+    "read": "带了带了，点一下，零钱咱们对半儿分。",
+    "trigger": "第1答 · 假",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v04_q2": {
+    "actor": "tenant",
+    "caption": "您也住在五栋吧？",
+    "read": "您也住在五栋吧？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "happy",
+    "speed": 1.1,
+    "performance": "您也住在五栋吧？"
+  },
+  "v04_a2": {
+    "actor": "aunt",
+    "caption": "你是新搬来的吧？咱就在四栋啊。",
+    "read": "你是新搬来的吧？咱就在四栋啊。",
+    "trigger": "第2答 · 真，或假且 variant=2",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v04_b2": {
+    "actor": "aunt",
+    "caption": "对，五栋的。咱们是邻居，你得帮我呀。",
+    "read": "对，五栋的。咱们是邻居，你得帮我呀。",
+    "trigger": "第2答 · 假且 variant≠2",
+    "emotion": "happy",
+    "speed": 1.16
+  },
+  "v04_q3": {
+    "actor": "tenant",
+    "caption": "退一步，我看看您手里。",
+    "read": "退一步，我看看您手里。",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "fluent",
+    "speed": 1.17,
+    "performance": "退一步，我看看您手里。"
+  },
+  "v04_a3": {
+    "actor": "aunt",
+    "caption": "当心烫。门口放一会儿，趁热吃啊。",
+    "read": "当心烫。门口放一会儿，趁热吃啊。",
+    "trigger": "第3答 · 真",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v04_b3": {
+    "actor": "aunt",
+    "caption": "一只手不够？阿姨别的号也登着呢。",
+    "read": "一只手不够？阿姨别的号也登着呢。",
+    "trigger": "第3答 · 假",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "v05_open": {
+    "actor": "liu",
+    "caption": "哥们睡没？咱合用的破光猫炸了，代码推不上去。",
+    "read": "哥们睡没？咱合用的破光猫炸了，代码推不上去。",
+    "trigger": "开场 · 真假共用",
+    "emotion": "surprised",
+    "speed": 1.07
+  },
+  "v05_q1": {
+    "actor": "tenant",
+    "caption": "又是甲方改需求？",
+    "read": "又是甲方改需求？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "surprised",
+    "speed": 1.05,
+    "performance": "又是甲方改需求？"
+  },
+  "v05_a1": {
+    "actor": "liu",
+    "caption": "甲方非要五彩斑斓的黑，我在四〇三都熬俩夜了。",
+    "read": "甲方非要五彩斑斓的黑，我在四零三都熬俩夜了。",
+    "trigger": "第1答 · 真，或假且 variant=1",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v05_b1": {
+    "actor": "liu",
+    "caption": "需求？我们只需要你，来了包吃包住。",
+    "read": "需求？我们只需要你，来了包吃包住。",
+    "trigger": "第1答 · 假且 variant≠1",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v05_q2": {
+    "actor": "tenant",
+    "caption": "五栋的宽带也断了？",
+    "read": "五栋的宽带也断了？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.07,
+    "performance": "五栋的宽带也断了？"
+  },
+  "v05_a2": {
+    "actor": "liu",
+    "caption": "四栋就你我用一个光猫，跟五栋没关系。",
+    "read": "四栋就你我用一个光猫，跟五栋没关系。",
+    "trigger": "第2答 · 真，或假且 variant=2",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v05_b2": {
+    "actor": "liu",
+    "caption": "嗯，五栋也得加班。公司就是家嘛。",
+    "read": "嗯，五栋也得加班。公司就是家嘛。",
+    "trigger": "第2答 · 假且 variant≠2",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v05_q3": {
+    "actor": "tenant",
+    "caption": "手里那根线我看看。",
+    "read": "手里那根线，我看看。",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.13,
+    "performance": "手里那根线，我看看。"
+  },
+  "v05_a3": {
+    "actor": "liu",
+    "caption": "看，断成两截了。咱俩今晚还交得了活吗？",
+    "read": "看，断成两截了。咱俩今晚还交得了活吗？",
+    "trigger": "第3答 · 真",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v05_b3": {
+    "actor": "liu",
+    "caption": "这线直接连工位。签个名，明早就能上班。",
+    "read": "这线直接连工位。签个名，明早就能上班。",
+    "trigger": "第3答 · 假",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v06_q1": {
+    "actor": "tenant",
+    "caption": "今晚要拉哪几路闸？",
+    "read": "今晚要拉哪几路闸？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.13,
+    "performance": "今晚要拉哪几路闸？"
+  },
+  "v06_b1": {
+    "actor": "guard",
+    "caption": "开……门……我进去看看……",
+    "read": "开……门……我进去看看……",
+    "trigger": "第1答 · 假",
+    "emotion": "calm",
+    "speed": 0.93
+  },
+  "v06_q2": {
+    "actor": "tenant",
+    "caption": "这是五栋，您找谁？",
+    "read": "这是五栋，您找谁？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "fluent",
+    "speed": 1.12,
+    "performance": "这是五栋，您找谁？"
+  },
+  "v06_q3": {
+    "actor": "tenant",
+    "caption": "转个身，看看袖章。",
+    "read": "转个身，看看袖章。",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.12,
+    "performance": "转个身，看看袖章。"
+  },
+  "v07_open": {
+    "actor": "repair",
+    "caption": "物业派来修404老化线路的，开小缝递根新保险丝。",
+    "read": "物业派来修四零四老化线路的，开小缝递根新保险丝。",
+    "trigger": "开场 · 真假共用",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v07_q1": {
+    "actor": "tenant",
+    "caption": "今晚黄历上写了什么？",
+    "read": "今晚黄历上写了什么？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.14,
+    "performance": "今晚黄历上写了什么？"
+  },
+  "v07_a1": {
+    "actor": "repair",
+    "caption": "宜修缮电路。就给你换根保险丝，两分钟。",
+    "read": "宜修缮电路。就给你换根保险丝，两分钟。",
+    "trigger": "第1答 · 真",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v07_b1": {
+    "actor": "repair",
+    "caption": "当然是宜修缮电路，通下水道我们也做。",
+    "read": "当然是宜修缮电路，通下水道我们也做。",
+    "trigger": "第1答 · 假",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v07_q2": {
+    "actor": "tenant",
+    "caption": "五栋叫的维修吧？",
+    "read": "五栋叫的维修吧？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.12,
+    "performance": "五栋叫的维修吧？"
+  },
+  "v07_a2": {
+    "actor": "repair",
+    "caption": "四栋四〇四，派工单我还揣着呢。",
+    "read": "四栋四零四，派工单我还揣着呢。",
+    "trigger": "第2答 · 真，或假且 variant=2",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v07_b2": {
+    "actor": "repair",
+    "caption": "是啊，五栋，我在你家门上留过号码。",
+    "read": "是啊，五栋，我在你家门上留过号码。",
+    "trigger": "第2答 · 假且 variant≠2",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v07_q3": {
+    "actor": "tenant",
+    "caption": "把工具箱转过来。",
+    "read": "把工具箱转过来。",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "calm",
+    "speed": 1.08,
+    "performance": "把工具箱转过来。"
+  },
+  "v07_a3": {
+    "actor": "repair",
+    "caption": "看看这瓷管，上回烧焦的还是我换的呢。",
+    "read": "看看这瓷管，上回烧焦的还是我换的呢。",
+    "trigger": "第3答 · 真",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v07_b3": {
+    "actor": "repair",
+    "caption": "先看价目表。开锁通管，一条龙服务。",
+    "read": "先看价目表。开锁通管，一条龙服务。",
+    "trigger": "第3答 · 假",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v08_open": {
+    "actor": "former",
+    "caption": "喂……新来的，我2005年住过404，有保命话跟你说。",
+    "read": "喂……新来的，我二零零五年住过四零四，有保命话跟你说。",
+    "trigger": "开场 · 真假共用",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v08_q1": {
+    "actor": "tenant",
+    "caption": "你当年拿回押金了吗？",
+    "read": "你当年，拿回押金了吗？",
+    "trigger": "第1问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.18,
+    "performance": "你当年，拿回押金了吗？"
+  },
+  "v08_a1": {
+    "actor": "former",
+    "caption": "一毛没退。倒扣了两百块墙皮呼吸磨损费。",
+    "read": "一毛没退。倒扣了两百块墙皮呼吸磨损费。",
+    "trigger": "第1答 · 真",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v08_b1": {
+    "actor": "former",
+    "caption": "王房东挺厚道呀。对了，你屋里开几路电？",
+    "read": "王房东挺厚道呀。对了，你屋里开几路电？",
+    "trigger": "第1答 · 假",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v08_q2": {
+    "actor": "tenant",
+    "caption": "五栋的房东都这样？",
+    "read": "五栋的房东都这样？",
+    "trigger": "第2问 · 玩家主动选择，真假共用",
+    "emotion": "surprised",
+    "speed": 1.15,
+    "performance": "五栋的房东都这样？"
+  },
+  "v08_a2": {
+    "actor": "former",
+    "caption": "这是四栋。五栋好歹有张收据。",
+    "read": "这是四栋。五栋好歹有张收据。",
+    "trigger": "第2答 · 真，或假且 variant=2",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v08_b2": {
+    "actor": "former",
+    "caption": "对，五栋的王姐待人一点不差。",
+    "read": "对，五栋的王姐待人一点不差。",
+    "trigger": "第2答 · 假且 variant≠2",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v08_q3": {
+    "actor": "tenant",
+    "caption": "帽子往上抬一点。",
+    "read": "帽子，往上抬一点。",
+    "trigger": "第3问 · 玩家主动选择，真假共用",
+    "emotion": "auto",
+    "speed": 1.14,
+    "performance": "帽子，往上抬一点。"
+  },
+  "v08_a3": {
+    "actor": "former",
+    "caption": "我这身衣服，还是零五年搬家时那件。",
+    "read": "我这身衣服，还是零五年搬家时那件。",
+    "trigger": "第3答 · 真",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v08_b3": {
+    "actor": "former",
+    "caption": "我刚烫的头……你别管，先把电表拍给我。",
+    "read": "我刚烫的头……你别管，先把电表拍给我。",
+    "trigger": "第3答 · 假",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v01_out_tip_altar": {
+    "actor": "rider",
+    "caption": "谢啦！刚看了眼楼下的通知，睡前只留香炉通电。",
+    "read": "谢啦！刚看了眼楼下的通知，睡前只留香炉通电。",
+    "trigger": "处置 · 真，指路成功 · 建议为只留香炉通电",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_out_tip_off": {
+    "actor": "rider",
+    "caption": "谢啦！刚看了眼楼下的通知，睡前三路电闸全关。",
+    "read": "谢啦！刚看了眼楼下的通知，睡前三路电闸全关。",
+    "trigger": "处置 · 真，指路成功 · 建议为三路电闸全关",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v01_out_tip_fallback": {
+    "actor": "rider",
+    "caption": "谢啦！刚看了眼楼下的通知，睡前别让电表过载。",
+    "read": "谢啦！刚看了眼楼下的通知，睡前别让电表过载。",
+    "trigger": "处置 · 真，指路成功 · 建议为别让电表过载",
+    "emotion": "fluent",
+    "speed": 1.09
+  },
+  "v02_out_tip_altar": {
+    "actor": "elder",
+    "caption": "借到了。楼顶五〇四有啥事喊我，睡前只留香炉通电。",
+    "read": "借到了。楼顶五零四有啥事喊我，睡前只留香炉通电。",
+    "trigger": "处置 · 真，递出螺丝刀或烟 · 建议为只留香炉通电",
+    "emotion": "happy",
+    "speed": 1.16
+  },
+  "v02_out_tip_off": {
+    "actor": "elder",
+    "caption": "借到了。楼顶五〇四有啥事喊我，睡前三路电闸全关。",
+    "read": "借到了。楼顶五零四有啥事喊我，睡前三路电闸全关。",
+    "trigger": "处置 · 真，递出螺丝刀或烟 · 建议为三路电闸全关",
+    "emotion": "happy",
+    "speed": 1.16
+  },
+  "v02_out_tip_fallback": {
+    "actor": "elder",
+    "caption": "借到了。楼顶五〇四有啥事喊我，睡前别让电表过载。",
+    "read": "借到了。楼顶五零四有啥事喊我，睡前别让电表过载。",
+    "trigger": "处置 · 真，递出螺丝刀或烟 · 建议为别让电表过载",
+    "emotion": "happy",
+    "speed": 1.16
+  },
+  "v03_out_tip_altar": {
+    "actor": "meter",
+    "caption": "尾数对了。今晚给你批三路，睡前只留香炉通电。",
+    "read": "尾数对了。今晚给你批三路，睡前只留香炉通电。",
+    "trigger": "处置 · 真，尾数正确 · 建议为只留香炉通电",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_out_tip_off": {
+    "actor": "meter",
+    "caption": "尾数对了。今晚给你批三路，睡前三路电闸全关。",
+    "read": "尾数对了。今晚给你批三路，睡前三路电闸全关。",
+    "trigger": "处置 · 真，尾数正确 · 建议为三路电闸全关",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_out_tip_fallback": {
+    "actor": "meter",
+    "caption": "尾数对了。今晚给你批三路，睡前别让电表过载。",
+    "read": "尾数对了。今晚给你批三路，睡前别让电表过载。",
+    "trigger": "处置 · 真，尾数正确 · 建议为别让电表过载",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v05_out_tip_altar": {
+    "actor": "liu",
+    "caption": "楼门口刚贴了张纸，睡前只留香炉通电。",
+    "read": "楼门口刚贴了张纸，睡前只留香炉通电。",
+    "trigger": "处置 · 真，已被错误通知误导 · 建议为只留香炉通电",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v05_out_tip_off": {
+    "actor": "liu",
+    "caption": "楼门口刚贴了张纸，睡前三路电闸全关。",
+    "read": "楼门口刚贴了张纸，睡前三路电闸全关。",
+    "trigger": "处置 · 真，已被错误通知误导 · 建议为三路电闸全关",
+    "emotion": "fluent",
+    "speed": 1.07
+  },
+  "v02_out_empty": {
+    "actor": "elder",
+    "caption": "你两手空空，拿啥借我？我再去隔壁问问。",
+    "read": "你两手空空，拿啥借我？我再去隔壁问问。",
+    "trigger": "处置 · 真，空手应允",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v03_out_bad": {
+    "actor": "meter",
+    "caption": "表尾对不上，我把你这单退回去了。",
+    "read": "表尾对不上，我把你这单退回去了。",
+    "trigger": "处置 · 真，尾数错误",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_out_money": {
+    "actor": "meter",
+    "caption": "找不开！这么大的面额叫我上哪儿找零去？",
+    "read": "找不开！这么大的面额叫我上哪儿找零去？",
+    "trigger": "处置 · 假，隔门递冥币",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v03_out_qr": {
+    "actor": "meter",
+    "caption": "面额太大，找不开！",
+    "read": "面额太大，找不开！",
+    "trigger": "处置 · 假，用冥币处理绿码",
+    "emotion": "fluent",
+    "speed": 1.01
+  },
+  "v04_out_gift": {
+    "actor": "aunt",
+    "caption": "饺子搁门边了。趁热，别又拿泡面糊弄自己。",
+    "read": "饺子搁门边了。趁热，别又拿泡面糊弄自己。",
+    "trigger": "处置 · 真，谢收饺子",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "v05_out_online": {
+    "actor": "liu",
+    "caption": "通了！床尾、电视右边、供桌左边，关灯后看墙砖。",
+    "read": "通了！床尾、电视右边、供桌左边，关灯后看墙砖。",
+    "trigger": "处置 · 真，未受误导",
+    "emotion": "happy",
+    "speed": 1.16
+  },
+  "v07_out_done": {
+    "actor": "repair",
+    "caption": "保险丝换好了。这一晚上，关老爷绝对清清楚楚。",
+    "read": "保险丝换好了。这一晚上，关老爷绝对清清楚楚。",
+    "trigger": "处置 · 真，接受维修",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v08_out_done": {
+    "actor": "former",
+    "caption": "我的押金一毛没退。烟留着，天亮时用得着。",
+    "read": "我的押金一毛没退。烟留着，天亮时用得着。",
+    "trigger": "处置 · 真，请他说说屋里",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v01_out_reject": {
+    "actor": "rider",
+    "caption": "那不打扰了。",
+    "read": "那不打扰了。",
+    "trigger": "处置 · 真，被拒绝",
+    "emotion": "calm",
+    "speed": 1.02
+  },
+  "v01_out_angry": {
+    "actor": "rider",
+    "caption": "你有病吧？拿这个东西咒谁呢！",
+    "read": "你有病吧？拿这个东西咒谁呢！",
+    "trigger": "处置 · 真，收到冥币",
+    "emotion": "angry",
+    "speed": 1.05
+  },
+  "v01_out_return": {
+    "actor": "rider",
+    "caption": "这玩意儿我用不上。你自个儿留着吧。",
+    "read": "这玩意儿我用不上。你自个儿留着吧。",
+    "trigger": "处置 · 真，收到用不上的普通物件",
+    "emotion": "calm",
+    "speed": 1.09
+  },
+  "v02_out_reject": {
+    "actor": "elder",
+    "caption": "那不打扰了。",
+    "read": "那不打扰了。",
+    "trigger": "处置 · 真，被拒绝",
+    "emotion": "calm",
+    "speed": 1.02
+  },
+  "v02_out_angry": {
+    "actor": "elder",
+    "caption": "你有病吧？拿这个东西咒谁呢！",
+    "read": "你有病吧？拿这个东西咒谁呢！",
+    "trigger": "处置 · 真，收到冥币",
+    "emotion": "angry",
+    "speed": 1.05
+  },
+  "v02_out_return": {
+    "actor": "elder",
+    "caption": "这玩意儿我用不上。你自个儿留着吧。",
+    "read": "这玩意儿我用不上。你自个儿留着吧。",
+    "trigger": "处置 · 真，收到用不上的普通物件",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v03_out_reject": {
+    "actor": "meter",
+    "caption": "那不打扰了。",
+    "read": "那不打扰了。",
+    "trigger": "处置 · 真，被拒绝",
+    "emotion": "calm",
+    "speed": 1.02
+  },
+  "v03_out_angry": {
+    "actor": "meter",
+    "caption": "你有病吧？拿这个东西咒谁呢！",
+    "read": "你有病吧？拿这个东西咒谁呢！",
+    "trigger": "处置 · 真，收到冥币",
+    "emotion": "angry",
+    "speed": 1.05
+  },
+  "v03_out_return": {
+    "actor": "meter",
+    "caption": "这玩意儿我用不上。你自个儿留着吧。",
+    "read": "这玩意儿我用不上。你自个儿留着吧。",
+    "trigger": "处置 · 真，收到用不上的普通物件",
+    "emotion": "calm",
+    "speed": 1.01
+  },
+  "v04_out_reject": {
+    "actor": "aunt",
+    "caption": "那不打扰了。",
+    "read": "那不打扰了。",
+    "trigger": "处置 · 真，被拒绝",
+    "emotion": "calm",
+    "speed": 1.02
+  },
+  "v04_out_angry": {
+    "actor": "aunt",
+    "caption": "你有病吧？拿这个东西咒谁呢！",
+    "read": "你有病吧？拿这个东西咒谁呢！",
+    "trigger": "处置 · 真，收到冥币",
+    "emotion": "angry",
+    "speed": 1.05
+  },
+  "v04_out_return": {
+    "actor": "aunt",
+    "caption": "这玩意儿我用不上。你自个儿留着吧。",
+    "read": "这玩意儿我用不上。你自个儿留着吧。",
+    "trigger": "处置 · 真，收到用不上的普通物件",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v05_out_reject": {
+    "actor": "liu",
+    "caption": "那不打扰了。",
+    "read": "那不打扰了。",
+    "trigger": "处置 · 真，被拒绝",
+    "emotion": "calm",
+    "speed": 1.02
+  },
+  "v05_out_angry": {
+    "actor": "liu",
+    "caption": "你有病吧？拿这个东西咒谁呢！",
+    "read": "你有病吧？拿这个东西咒谁呢！",
+    "trigger": "处置 · 真，收到冥币",
+    "emotion": "angry",
+    "speed": 1.05
+  },
+  "v05_out_return": {
+    "actor": "liu",
+    "caption": "这玩意儿我用不上。你自个儿留着吧。",
+    "read": "这玩意儿我用不上。你自个儿留着吧。",
+    "trigger": "处置 · 真，收到用不上的普通物件",
+    "emotion": "calm",
+    "speed": 1.07
+  },
+  "v07_out_reject": {
+    "actor": "repair",
+    "caption": "那不打扰了。",
+    "read": "那不打扰了。",
+    "trigger": "处置 · 真，被拒绝",
+    "emotion": "calm",
+    "speed": 1.02
+  },
+  "v07_out_angry": {
+    "actor": "repair",
+    "caption": "你有病吧？拿这个东西咒谁呢！",
+    "read": "你有病吧？拿这个东西咒谁呢！",
+    "trigger": "处置 · 真，收到冥币",
+    "emotion": "angry",
+    "speed": 1.05
+  },
+  "v07_out_return": {
+    "actor": "repair",
+    "caption": "这玩意儿我用不上。你自个儿留着吧。",
+    "read": "这玩意儿我用不上。你自个儿留着吧。",
+    "trigger": "处置 · 真，收到用不上的普通物件",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "v08_out_reject": {
+    "actor": "former",
+    "caption": "那不打扰了。",
+    "read": "那不打扰了。",
+    "trigger": "处置 · 真，被拒绝",
+    "emotion": "calm",
+    "speed": 1.02
+  },
+  "v08_out_angry": {
+    "actor": "former",
+    "caption": "你有病吧？拿这个东西咒谁呢！",
+    "read": "你有病吧？拿这个东西咒谁呢！",
+    "trigger": "处置 · 真，收到冥币",
+    "emotion": "angry",
+    "speed": 1.05
+  },
+  "v08_out_return": {
+    "actor": "former",
+    "caption": "这玩意儿我用不上。你自个儿留着吧。",
+    "read": "这玩意儿我用不上。你自个儿留着吧。",
+    "trigger": "处置 · 真，收到用不上的普通物件",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "v01_out_go": {
+    "actor": "tenant",
+    "caption": "三〇四在楼下。别敲了。",
+    "read": "三零四在楼下。别敲了。",
+    "trigger": "处置 · 假小张被拒",
+    "emotion": "fluent",
+    "speed": 1.12
+  },
+  "v08_out_go": {
+    "actor": "tenant",
+    "caption": "嗯，王姐说得对。我明早还得打卡，先睡了。",
+    "read": "嗯，王姐说得对。我明早还得打卡，先睡了。",
+    "trigger": "处置 · 假前租客被拒",
+    "emotion": "auto",
+    "speed": 1.11
+  },
+  "v02_out_tape": {
+    "actor": "tenant",
+    "caption": "门外忽然就没动静了。",
+    "read": "门外忽然就没动静了。",
+    "trigger": "处置 · 假陈大爷或假夜巡，贴胶带成功",
+    "emotion": "fearful",
+    "speed": 1.12
+  },
+  "v02_out_safe": {
+    "actor": "tenant",
+    "caption": "脚步声远了。",
+    "read": "脚步声远了。",
+    "trigger": "处置 · 假陈大爷、王阿姨、小刘，避险成功",
+    "emotion": "auto",
+    "speed": 1.01
+  },
+  "dv_news_01": {
+    "actor": "committee",
+    "caption": "送餐员走错楼层。今天只有四栋的三〇四叫了麻辣烫。",
+    "read": "送餐员走错楼层。今天只有四栋的三零四叫了麻辣烫。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[1]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.32
+  },
+  "dv_news_02": {
+    "actor": "committee",
+    "caption": "有人冒充楼上邻居。请留意他的手指，别急着借工具。",
+    "read": "有人冒充楼上邻居。请留意他的手指，别急着借工具。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[2]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.32
+  },
+  "dv_news_03": {
+    "actor": "committee",
+    "caption": "今晚真抄表员挂蓝牌。扫码缴费不属业委会业务。",
+    "read": "今晚真抄表员挂蓝牌。扫码缴费不属业委会业务。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[3]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.32
+  },
+  "dv_news_04": {
+    "actor": "committee",
+    "caption": "邻居反映有人举着手机撬门。请关灯，远离门窗，躲进衣柜。",
+    "read": "邻居反映有人举着手机撬门。请关灯，远离门窗，躲进衣柜。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[4]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.38
+  },
+  "dv_news_05": {
+    "actor": "committee",
+    "caption": "四〇三的小刘不会递招聘单。遇到粉色传单，熄灯静候五秒。",
+    "read": "四零三的小刘不会递招聘单。遇到粉色传单，熄灯静候五秒。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[5]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.38
+  },
+  "dv_news_06": {
+    "actor": "committee",
+    "caption": "夜巡员袖章鲜红。没有袖章的黑影怕香炉的金光。",
+    "read": "夜巡员袖章鲜红。没有袖章的黑影怕香炉的金光。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[6]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.32
+  },
+  "dv_news_07": {
+    "actor": "committee",
+    "caption": "检修班只在黄历宜修缮电路时上门。拒收疏通广告。",
+    "read": "检修班只在黄历宜修缮电路时上门。拒收疏通广告。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[7]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.32
+  },
+  "dv_news_08": {
+    "actor": "committee",
+    "caption": "有人冒充往年租客套话。别顶嘴，随口应付两句。",
+    "read": "有人冒充往年租客套话。别顶嘴，随口应付两句。",
+    "trigger": "电视1台 / FM 98.8 · 电视 s.news 或广播 s.radio_news 取 NEWS[8]。广播在后 5 秒出现",
+    "emotion": "fluent",
+    "speed": 1.32
+  },
+  "dv_ad_altar": {
+    "actor": "landlady",
+    "caption": "王姐公寓诚聘合租！睡前只留香炉通电，另送鸡蛋两只。",
+    "read": "王姐公寓诚聘合租！睡前只留香炉通电，另送鸡蛋两只。",
+    "trigger": "电视1台 · s.advert 且 step % 3 == 1。真实规则为三路全关或默认",
+    "emotion": "fluent",
+    "speed": 1.45
+  },
+  "dv_ad_off": {
+    "actor": "landlady",
+    "caption": "王姐公寓诚聘合租！睡前三路电闸全关，另送鸡蛋两只。",
+    "read": "王姐公寓诚聘合租！睡前三路电闸全关，另送鸡蛋两只。",
+    "trigger": "电视1台 · s.advert 且 step % 3 == 1。真实规则为只留香炉",
+    "emotion": "fluent",
+    "speed": 1.45
+  },
+  "dv_show_0": {
+    "actor": "station",
+    "caption": "《街坊奇事》今晚大结局，第八百一十四集。",
+    "read": "街坊奇事，今晚大结局！第八百一十四集。",
+    "trigger": "电视2台 · step % 4 == 0，有 tv 友好标记时改播晓雪",
+    "emotion": "auto",
+    "speed": 1.05,
+    "performance": "街坊奇事，今晚大结局！第八百一十四集。"
+  },
+  "dv_show_1": {
+    "actor": "dramam",
+    "caption": "“你嫁给我是为了我的钱？”",
+    "read": "你嫁给我……是为了我的钱？！",
+    "trigger": "电视2台 · step % 4 == 1",
+    "emotion": "surprised",
+    "speed": 0.95,
+    "performance": "你嫁给我……是为了我的钱？！"
+  },
+  "dv_show_2": {
+    "actor": "dramaf",
+    "caption": "“不，你家看电视不用先看广告。”",
+    "read": "不。你家看电视，不用先看广告。",
+    "trigger": "电视2台 · step % 4 == 2，有 tv 友好标记时改播晓雪",
+    "emotion": "auto",
+    "speed": 1.03,
+    "performance": "不。<#0.28#>你家看电视，不用先看广告。"
+  },
+  "dv_show_3": {
+    "actor": "station",
+    "caption": "应版权方要求，本集暂停播出。",
+    "read": "应版权方要求，本集……暂停播出。",
+    "trigger": "电视2台 · step % 4 == 3",
+    "emotion": "fluent",
+    "speed": 1.02,
+    "performance": "应版权方要求，本集……暂停播出。"
+  },
+  "dv_xiaoxue": {
+    "actor": "tv",
+    "caption": "晓雪路过  ·  门口那张纸可别只看最上面。",
+    "read": "门口那张纸可别只看最上面。",
+    "trigger": "电视2台 · tv 位于 s.friends 且 step 为偶数，替换剧集 0、2",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "dv_rule_altar": {
+    "actor": "committee",
+    "caption": "四栋业委会广播。今晚就寝前只留香炉通电。",
+    "read": "四栋业委会广播。今晚就寝前只留香炉通电。",
+    "trigger": "FM 98.8 · 前 5 秒，Sleep.requirement(s) 为 LIGHT_OFF_TV_OFF_ALTAR_ON",
+    "emotion": "fluent",
+    "speed": 1.11
+  },
+  "dv_rule_off": {
+    "actor": "committee",
+    "caption": "四栋业委会广播。今晚就寝前三路电闸全关。",
+    "read": "四栋业委会广播。今晚就寝前三路电闸全关。",
+    "trigger": "FM 98.8 · 前 5 秒，Sleep.requirement(s) 为 ALL_OFF",
+    "emotion": "fluent",
+    "speed": 1.11
+  },
+  "dv_rule_load": {
+    "actor": "committee",
+    "caption": "四栋业委会广播。今晚就寝前别让电表过载。",
+    "read": "四栋业委会广播。今晚就寝前别让电表过载。",
+    "trigger": "FM 98.8 · 前 5 秒，Sleep.requirement(s) 为 空值或其他",
+    "emotion": "fluent",
+    "speed": 1.11
+  },
+  "dv_tape_0": {
+    "actor": "bed",
+    "caption": "二〇〇五年七月十五。四〇四，孙建国。",
+    "read": "二零零五年七月十五。四零四，孙建国。",
+    "trigger": "FM 40.4 · 主灯关闭，s.radio == 404，录音进度 0–3.65 秒",
+    "emotion": "calm",
+    "speed": 1.06
+  },
+  "dv_tape_1": {
+    "actor": "bed",
+    "caption": "房东坚持说，楼上只有个水箱。那水箱问我借过两回盐。",
+    "read": "房东坚持说，楼上只有个水箱。那水箱问我借过两回盐。",
+    "trigger": "FM 40.4 · 主灯关闭，s.radio == 404，录音进度 3.65–7.30 秒",
+    "emotion": "fluent",
+    "speed": 1.45
+  },
+  "dv_tape_2": {
+    "actor": "bed",
+    "caption": "电表箱背后是商业用电的红票。三百押金，没一笔退过。",
+    "read": "电表箱背后是商业用电的红票。三百押金，没一笔退过。",
+    "trigger": "FM 40.4 · 主灯关闭，s.radio == 404，录音进度 7.30–10.95 秒",
+    "emotion": "calm",
+    "speed": 1.4
+  },
+  "dv_tape_3": {
+    "actor": "bed",
+    "caption": "要是哪天我不在了，把黄历翻过来……我留了底。",
+    "read": "要是哪天我不在了，把黄历翻过来……我留了底。",
+    "trigger": "FM 40.4 · 主灯关闭，s.radio == 404，录音进度 10.95–14.60 秒",
+    "emotion": "calm",
+    "speed": 1.26
+  },
+  "dv_call_owner": {
+    "actor": "landlady",
+    "caption": "小伙子，今晚有什么事都听我那张红头通知啊。",
+    "read": "小伙子，今晚有什么事都听我那张红头通知啊。",
+    "trigger": "来电 · 有来电且未命中第 4 晚起的六位证人分支",
+    "emotion": "calm",
+    "speed": 1.065
+  },
+  "dv_call_1": {
+    "actor": "rider",
+    "caption": "我还在小区门卫这儿，你那份麻辣烫还没出锅呢。",
+    "read": "我还在小区门卫这儿，你那份麻辣烫还没出锅呢。",
+    "trigger": "来电 · 第 4 晚起，有来电且 wave.fake，wave.id == 1。应与门外同角色同演员",
+    "emotion": "fluent",
+    "speed": 1.065
+  },
+  "dv_call_2": {
+    "actor": "elder",
+    "caption": "我在五楼找我的核桃，没下去敲你门。",
+    "read": "我在五楼找我的核桃，没下去敲你门。",
+    "trigger": "来电 · 第 4 晚起，有来电且 wave.fake，wave.id == 2。应与门外同角色同演员",
+    "emotion": "happy",
+    "speed": 1.065
+  },
+  "dv_call_3": {
+    "actor": "meter",
+    "caption": "我今晚歇班，有人冒我名义收费？",
+    "read": "我今晚歇班，有人冒我名义收费？",
+    "trigger": "来电 · 第 4 晚起，有来电且 wave.fake，wave.id == 3。应与门外同角色同演员",
+    "emotion": "calm",
+    "speed": 1.03
+  },
+  "dv_call_4": {
+    "actor": "aunt",
+    "caption": "我在菜场买韭菜呢，哪儿来的饺子？",
+    "read": "我在菜场买韭菜呢，哪儿来的饺子？",
+    "trigger": "来电 · 第 4 晚起，有来电且 wave.fake，wave.id == 4。应与门外同角色同演员",
+    "emotion": "surprised",
+    "speed": 1.065
+  },
+  "dv_call_5": {
+    "actor": "liu",
+    "caption": "我还在公司加班，你别重启我家光猫呀！",
+    "read": "我还在公司加班，你别重启我家光猫呀！",
+    "trigger": "来电 · 第 4 晚起，有来电且 wave.fake，wave.id == 5。应与门外同角色同演员",
+    "emotion": "surprised",
+    "speed": 1.065
+  },
+  "dv_call_7": {
+    "actor": "repair",
+    "caption": "我在另一栋抢修，没派人去你屋。",
+    "read": "我在另一栋抢修，没派人去你屋。",
+    "trigger": "来电 · 第 4 晚起，有来电且 wave.fake，wave.id == 7。应与门外同角色同演员",
+    "emotion": "calm",
+    "speed": 1.065
+  },
+  "dv_out_unavailable": {
+    "actor": "operator",
+    "caption": "您拨的号码暂时无法接通。",
+    "read": "您拨的号码暂时无法接通。",
+    "trigger": "去电 · 拨出非 12345 号码",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "dv_out_missing": {
+    "actor": "hotline",
+    "caption": "您好，请补全材料后再来电。",
+    "read": "您好，请补全材料后再来电。",
+    "trigger": "去电 · 拨出 12345，未满足完整举报条件",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "dv_out_report": {
+    "actor": "tenant",
+    "caption": "我实名举报，幸福小区四栋。",
+    "read": "我实名举报，幸福小区四栋。",
+    "trigger": "去电 · 拨出 12345，第 6 晚且 s.ready，真相 T01、T08、T10 齐全。建议先播此句",
+    "emotion": "fluent",
+    "speed": 1.06
+  },
+  "dv_out_accepted": {
+    "actor": "hotline",
+    "caption": "楼顶加盖、冒用公章、克扣押金。三份材料收悉，明早六点五十五上门核查。",
+    "read": "楼顶加盖、冒用公章、克扣押金。三份材料收悉，明早六点五十五上门核查。",
+    "trigger": "去电 · 同举报成功条件，建议接在租户之后",
+    "emotion": "calm",
+    "speed": 1.0
+  },
+  "st_door": {
+    "actor": "tenant",
+    "caption": "门一响，先看猫眼。隔门多问两句，再决定怎么回。",
+    "read": "门一响，先看猫眼。隔门多问两句，再决定怎么回。",
+    "trigger": "交房录像 · 可选旁白 · 4.3 秒内 · 原为提示文字",
+    "emotion": "auto",
+    "speed": 1.28
+  },
+  "st_supper": {
+    "actor": "tenant",
+    "caption": "拿桌上的暖水瓶，给电视柜上的面倒热水。端到镜前，玻璃就起雾。",
+    "read": "拿桌上的暖水瓶，给电视柜上的面倒热水。端到镜前，玻璃就起雾。",
+    "trigger": "交房录像 · 可选旁白 · 5.0 秒内 · 原为提示文字",
+    "emotion": "auto",
+    "speed": 1.22
+  },
+  "st_desk": {
+    "actor": "tenant",
+    "caption": "书桌上能换东西，手账里夹着每天的杂活单。",
+    "read": "书桌上能换东西，手账里夹着每天的杂活单。",
+    "trigger": "交房录像 · 可选旁白 · 4.6 秒内 · 原为提示文字",
+    "emotion": "auto",
+    "speed": 1.06
+  },
+  "st_breaker": {
+    "actor": "tenant",
+    "caption": "明晚起最多同时开两路电。关了主灯，有些字才看得见。",
+    "read": "明晚起最多同时开两路电。关了主灯，有些字才看得见。",
+    "trigger": "交房录像 · 可选旁白 · 4.7 秒内 · 原为提示文字",
+    "emotion": "auto",
+    "speed": 1.17
+  },
+  "st_bed": {
+    "actor": "tenant",
+    "caption": "忙完了就睡。先扣好门链，再看一眼屋里有没有多出东西。",
+    "read": "忙完了就睡。先扣好门链，再看一眼屋里有没有多出东西。",
+    "trigger": "交房录像 · 可选旁白 · 4.2 秒内 · 原为提示文字",
+    "emotion": "auto",
+    "speed": 1.18
+  },
+  "st_season": {
+    "actor": "mirror",
+    "caption": "让我干嚼调料包？好歹给口热水啊！",
+    "read": "让我干嚼调料包？好歹给口热水啊！",
+    "trigger": "周明 · 递干面",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "st_soggy": {
+    "actor": "mirror",
+    "caption": "你这么看着我，面都泡胀了。",
+    "read": "你这么看着我，面都泡胀了。",
+    "trigger": "周明 · 盯着真镜像过久",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "st_pour": {
+    "actor": "tenant",
+    "caption": "得稳住壶嘴，慢慢往桶里倒。",
+    "read": "得稳住壶嘴，慢慢往桶里倒。",
+    "trigger": "主角 · 倒水提示",
+    "emotion": "auto",
+    "speed": 1.03
+  },
+  "st_glass": {
+    "actor": "tenant",
+    "caption": "玻璃上留着几道指印。",
+    "read": "玻璃上留着几道指印。",
+    "trigger": "主角 · 查看镜面",
+    "emotion": "auto",
+    "speed": 1.02
+  },
+  "st_strip": {
+    "actor": "tenant",
+    "caption": "老电视就接在这根线上。",
+    "read": "老电视就接在这根线上。",
+    "trigger": "主角 · 检查排插",
+    "emotion": "auto",
+    "speed": 1.06
+  },
+  "st_wet": {
+    "actor": "tenant",
+    "caption": "排插底下全是水。",
+    "read": "排插底下全是水。",
+    "trigger": "主角 · 湿地面",
+    "emotion": "surprised",
+    "speed": 1.1
+  },
+  "st_eat": {
+    "actor": "tenant",
+    "caption": "还是热的。今晚能睡个踏实觉了。",
+    "read": "还是热的。今晚能睡个踏实觉了。",
+    "trigger": "主角 · 吃饺子",
+    "emotion": "happy",
+    "speed": 1.1
+  },
+  "st_chain1": {
+    "actor": "tenant",
+    "caption": "链子扣紧了。",
+    "read": "链子扣紧了。",
+    "trigger": "主角 · 门链扣紧",
+    "emotion": "auto",
+    "speed": 1.05
+  },
+  "st_chain0": {
+    "actor": "tenant",
+    "caption": "门链松开了。",
+    "read": "门链松开了。",
+    "trigger": "主角 · 门链松开",
+    "emotion": "auto",
+    "speed": 1.06
+  },
+  "st_fee": {
+    "actor": "landlady",
+    "caption": "想拿我一千块？挑出一条毛病扣一百！",
+    "read": "想拿我一千块？挑出一条毛病扣一百！",
+    "trigger": "查房 · 进入楼道",
+    "emotion": "angry",
+    "speed": 1.04
+  },
+  "st_liu": {
+    "actor": "liu",
+    "caption": "阿姨！先帮我看看这段报错！",
+    "read": "阿姨！先帮我看看这段报错！",
+    "trigger": "协作 · 403 增援",
+    "emotion": "surprised",
+    "speed": 1.07
+  },
+  "st_tv": {
+    "actor": "tv",
+    "caption": "老太太，看广告吧你！",
+    "read": "老太太，看广告吧你！",
+    "trigger": "协作 · 电视干扰",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "st_nut": {
+    "actor": "elder",
+    "caption": "吃我一记盘了三十年的老核桃！",
+    "read": "吃我一记盘了三十年的老核桃！",
+    "trigger": "协作 · 老邻居出手",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "st_left": {
+    "actor": "bed",
+    "caption": "老弟，算盘在她左手！",
+    "read": "老弟，算盘在她左手！",
+    "trigger": "协作 · 床底提示",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "st_dumpling": {
+    "actor": "aunt",
+    "caption": "再来几个饺子？",
+    "read": "再来几个饺子？",
+    "trigger": "协作 · 王姨支援",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "st_power": {
+    "actor": "landlady",
+    "caption": "好哇！敢砸老娘的商业电表！全楼都别想安生！",
+    "read": "好哇！敢砸老娘的商业电表！全楼都别想安生！",
+    "trigger": "查房 · 阶段变化",
+    "emotion": "angry",
+    "speed": 1.27
+  },
+  "st_escape": {
+    "actor": "landlady",
+    "caption": "押金奖金放桌上了，老娘跳广场舞去了！",
+    "read": "押金、奖金放桌上了，老娘跳广场舞去了！",
+    "trigger": "撤离 · 2.5 秒演出，长句需复核",
+    "emotion": "fluent",
+    "speed": 1.45
+  },
+  "st_refund": {
+    "actor": "tenant",
+    "caption": "三百押金，一千补贴。出门右转，楼梯间。",
+    "read": "三百押金，一千补贴。出门右转，楼梯间。",
+    "trigger": "结局 02 · 到账",
+    "emotion": "happy",
+    "speed": 1.02
+  },
+  "st_audit": {
+    "actor": "committee",
+    "caption": "我们是联合检查组，先量一下您楼上那个水箱。",
+    "read": "我们是联合检查组，先量一下您楼上那个水箱。",
+    "trigger": "结局 03 · 联合检查",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "st_exchange": {
+    "actor": "tenant",
+    "caption": "钥匙拿来。欠的工资，先从拖地开始抵吧。",
+    "read": "钥匙拿来。欠的工资，先从拖地开始抵吧。",
+    "trigger": "结局 04 · 角色互换",
+    "emotion": "auto",
+    "speed": 1.1
+  },
+  "st_slides": {
+    "actor": "group",
+    "caption": "这是你这六天的表现，我们已经整理成幻灯片了。",
+    "read": "这是你这六天的表现，我们已经整理成幻灯片了。",
+    "trigger": "结局 05 · 0 秒",
+    "emotion": "calm",
+    "speed": 1.39
+  },
+  "st_spot": {
+    "actor": "mirror",
+    "caption": "人在这儿！激光笔指的地方！",
+    "read": "人在这儿！激光笔指的地方！",
+    "trigger": "结局 05 · 3 秒",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "st_bonus": {
+    "actor": "landlady",
+    "caption": "干得漂亮！一人一张举报费。至于你小子……",
+    "read": "干得漂亮！一人一张举报费。至于你小子……",
+    "trigger": "结局 05 · 6 秒",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "st_tip0": {
+    "actor": "mirror",
+    "caption": "汤真香。今晚睡前只留香炉通电，准没错。",
+    "read": "汤真香。今晚睡前只留香炉通电，准没错。",
+    "trigger": "周明 · 读取最终守则，能否触发依游戏进度",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "st_tip1": {
+    "actor": "mirror",
+    "caption": "汤真香。今晚睡前三路电闸全关，准没错。",
+    "read": "汤真香。今晚睡前三路电闸全关，准没错。",
+    "trigger": "周明 · 读取最终守则，能否触发依游戏进度",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "st_tip2": {
+    "actor": "mirror",
+    "caption": "汤真香。今晚睡前别让电表过载，准没错。",
+    "read": "汤真香。今晚睡前别让电表过载，准没错。",
+    "trigger": "周明 · 读取最终守则，能否触发依游戏进度",
+    "emotion": "calm",
+    "speed": 1.04
+  },
+  "st_close1": {
+    "actor": "rider",
+    "caption": "汤撒了，你来擦。",
+    "read": "汤撒了，你来擦。",
+    "trigger": "违约门口特写 · 2 秒窗口 · 过长保留字幕",
+    "emotion": "fluent",
+    "speed": 1.22
+  },
+  "st_close2": {
+    "actor": "elder",
+    "caption": "手借我用用。",
+    "read": "手借我用用。",
+    "trigger": "违约门口特写 · 2 秒窗口 · 过长保留字幕",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "st_close3": {
+    "actor": "meter",
+    "caption": "先把这笔公摊结了。",
+    "read": "先把这笔公摊结了。",
+    "trigger": "违约门口特写 · 2 秒窗口 · 过长保留字幕",
+    "emotion": "fluent",
+    "speed": 1.21
+  },
+  "st_close4": {
+    "actor": "aunt",
+    "caption": "还差最后一下！",
+    "read": "还差最后一下！",
+    "trigger": "违约门口特写 · 2 秒窗口 · 过长保留字幕",
+    "emotion": "happy",
+    "speed": 1.04
+  },
+  "st_close5": {
+    "actor": "liu",
+    "caption": "今晚能入职吧？",
+    "read": "今晚能入职吧？",
+    "trigger": "违约门口特写 · 2 秒窗口 · 过长保留字幕",
+    "emotion": "fluent",
+    "speed": 1.04
+  },
+  "st_close7": {
+    "actor": "repair",
+    "caption": "擦玻璃、开锁、通下水道！",
+    "read": "擦玻璃、开锁、通下水道！",
+    "trigger": "违约门口特写 · 2 秒窗口 · 过长保留字幕",
+    "emotion": "fluent",
+    "speed": 1.34
+  },
+  "st_close8": {
+    "actor": "former",
+    "caption": "押金的事，咱俩慢慢谈。",
+    "read": "押金的事，咱俩慢慢谈。",
+    "trigger": "违约门口特写 · 2 秒窗口 · 过长保留字幕",
+    "emotion": "calm",
+    "speed": 1.21
+  },
+  "st_fail_tv": {
+    "actor": "tv",
+    "caption": "你怎么还看啊！",
+    "read": "你怎么还看啊！",
+    "trigger": "违约近景 · 2 秒窗口 · 核对实际 death_tag 后启用",
+    "emotion": "surprised",
+    "speed": 1.04
+  },
+  "st_fail_bed": {
+    "actor": "bed",
+    "caption": "这回轮到你值夜班啦。",
+    "read": "这回轮到你值夜班啦。",
+    "trigger": "违约近景 · 2 秒窗口 · 核对实际 death_tag 后启用",
+    "emotion": "calm",
+    "speed": 1.21
+  },
+  "st_fail_altar": {
+    "actor": "altar",
+    "caption": "我这儿可没给你留位置。",
+    "read": "我这儿可没给你留位置。",
+    "trigger": "违约近景 · 2 秒窗口 · 核对实际 death_tag 后启用",
+    "emotion": "calm",
+    "speed": 1.21
+  },
+  "st_fail_strip": {
+    "actor": "committee",
+    "caption": "停电了？你倒是先松手啊。",
+    "read": "停电了？你倒是先松手啊。",
+    "trigger": "违约近景 · 2 秒窗口 · 核对实际 death_tag 后启用",
+    "emotion": "fluent",
+    "speed": 1.29
+  },
+  "st_fail_mirror": {
+    "actor": "mirror",
+    "caption": "今晚的活，就交给你了。",
+    "read": "今晚的活，就交给你了。",
+    "trigger": "违约近景 · 2 秒窗口 · 核对实际 death_tag 后启用",
+    "emotion": "calm",
+    "speed": 1.21
+  },
+  "st_fail_door": {
+    "actor": "tenant",
+    "caption": "楼道里那位进来了。",
+    "read": "楼道里那位进来了。",
+    "trigger": "违约近景 · 2 秒窗口 · 核对实际 death_tag 后启用",
+    "emotion": "fearful",
+    "speed": 1.25
+  },
+  "hw_ember": {
+    "actor": "tenant",
+    "caption": "得等烟头慢慢烧起来。",
+    "read": "得等烟头慢慢烧起来。",
+    "trigger": "杂活 · 检视或未满足条件",
+    "emotion": "auto",
+    "speed": 1.09
+  },
+  "hw_drawer": {
+    "actor": "tenant",
+    "caption": "下头的抽屉好像没锁。",
+    "read": "下头的抽屉好像没锁。",
+    "trigger": "杂活 · 检视或未满足条件",
+    "emotion": "auto",
+    "speed": 1.09
+  },
+  "hw_vent": {
+    "actor": "tenant",
+    "caption": "是个十字槽，指甲可拧不动。",
+    "read": "是个十字槽，指甲可拧不动。",
+    "trigger": "杂活 · 检视或未满足条件",
+    "emotion": "auto",
+    "speed": 1.09
+  },
+  "hw_mud": {
+    "actor": "tenant",
+    "caption": "泥下面像是刻了几个字。",
+    "read": "泥下面像是刻了几个字。",
+    "trigger": "杂活 · 检视或未满足条件",
+    "emotion": "auto",
+    "speed": 1.09
+  },
+  "hw_empty": {
+    "actor": "tenant",
+    "caption": "桌上没干面了。",
+    "read": "桌上没干面了。",
+    "trigger": "杂活 · 检视或未满足条件",
+    "emotion": "auto",
+    "speed": 1.09
+  },
+  "hw_curtain": {
+    "actor": "tenant",
+    "caption": "窗帘还没拉开。",
+    "read": "窗帘还没拉开。",
+    "trigger": "杂活 · 检视或未满足条件",
+    "emotion": "auto",
+    "speed": 1.09
+  },
+  "hw_unlit": {
+    "actor": "tenant",
+    "caption": "香炉没亮。",
+    "read": "香炉没亮。",
+    "trigger": "杂活 · 检视或未满足条件",
+    "emotion": "auto",
+    "speed": 1.09
+  },
+  "put_thermos": {
+    "actor": "tenant",
+    "caption": "把暖水瓶搁旁边的书桌上吧。",
+    "read": "把暖水瓶搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下暖水瓶",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_noodles": {
+    "actor": "tenant",
+    "caption": "把干泡面搁旁边的书桌上吧。",
+    "read": "把干泡面搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下干泡面",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_hot": {
+    "actor": "tenant",
+    "caption": "把热泡面搁旁边的书桌上吧。",
+    "read": "把热泡面搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下热泡面",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_mop": {
+    "actor": "tenant",
+    "caption": "把拖把搁旁边的书桌上吧。",
+    "read": "把拖把搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下拖把",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_incense": {
+    "actor": "tenant",
+    "caption": "把红线香搁旁边的书桌上吧。",
+    "read": "把红线香搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下红线香",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_white": {
+    "actor": "tenant",
+    "caption": "把白香搁旁边的书桌上吧。",
+    "read": "把白香搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下白香",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_smoke": {
+    "actor": "tenant",
+    "caption": "把华子搁旁边的书桌上吧。",
+    "read": "把华子搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下华子",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_tape": {
+    "actor": "tenant",
+    "caption": "把黑胶带搁旁边的书桌上吧。",
+    "read": "把黑胶带搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下黑胶带",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_money": {
+    "actor": "tenant",
+    "caption": "把冥币搁旁边的书桌上吧。",
+    "read": "把冥币搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下冥币",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_driver": {
+    "actor": "tenant",
+    "caption": "把螺丝刀搁旁边的书桌上吧。",
+    "read": "把螺丝刀搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下螺丝刀",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "put_dumpling": {
+    "actor": "tenant",
+    "caption": "把热饺子搁旁边的书桌上吧。",
+    "read": "把热饺子搁旁边的书桌上吧。",
+    "trigger": "满手换物 · 放下热饺子",
+    "emotion": "auto",
+    "speed": 1.13
+  },
+  "ref_guard1": {
+    "actor": "guard",
+    "caption": "等一下！",
+    "read": "等一下！",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 0.93,
+    "reference_only": true
+  },
+  "ref_altar0": {
+    "actor": "altar",
+    "caption": "香炉的烟，断了。",
+    "read": "香炉的烟，断了。",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "ref_altar1": {
+    "actor": "altar",
+    "caption": "灯下！",
+    "read": "灯下！",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "surprised",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "ref_dramam0": {
+    "actor": "dramam",
+    "caption": "我回来了。",
+    "read": "我回来了。",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "ref_dramam1": {
+    "actor": "dramam",
+    "caption": "等等！",
+    "read": "等等！",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "surprised",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "ref_dramaf0": {
+    "actor": "dramaf",
+    "caption": "门没关。",
+    "read": "门没关。",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 1.04,
+    "reference_only": true,
+    "take": 2
+  },
+  "ref_dramaf1": {
+    "actor": "dramaf",
+    "caption": "别走！",
+    "read": "别走！",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "surprised",
+    "speed": 1.04,
+    "reference_only": true,
+    "take": 2
+  },
+  "ref_station0": {
+    "actor": "station",
+    "caption": "各位晚安。",
+    "read": "各位晚安。",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "ref_operator0": {
+    "actor": "operator",
+    "caption": "请稍后再拨。",
+    "read": "请稍后再拨。",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "ref_operator1": {
+    "actor": "operator",
+    "caption": "请稍候。",
+    "read": "请稍候。",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "ref_hotline0": {
+    "actor": "hotline",
+    "caption": "您好。",
+    "read": "您好。",
+    "trigger": "仅限选角，不随包发布",
+    "emotion": "calm",
+    "speed": 1.04,
+    "reference_only": true
+  },
+  "st_fail_bill": {
+    "actor": "committee",
+    "caption": "阶梯电价账单   ¥9,800",
+    "read": "阶梯电价账单，九千八百元。",
+    "speed": 1.36,
+    "emotion": "fluent",
+    "trigger": "违约近景"
+  },
+  "st_fail_accident": {
+    "actor": "committee",
+    "caption": "线路事故，医药费从押金里扣。",
+    "read": "线路事故，医药费从押金里扣。",
+    "speed": 1.41,
+    "emotion": "fluent",
+    "trigger": "违约近景"
+  },
+  "st_fail_object": {
+    "actor": "tenant",
+    "caption": "三百块，算是白交了。",
+    "read": "三百块，算是白交了。",
+    "speed": 1.35,
+    "emotion": "auto",
+    "trigger": "违约近景"
+  },
+  "st_debit100": {
+    "actor": "landlady",
+    "caption": "扣款一百。押金还剩 100 元。",
+    "read": "扣款一百，押金还剩一百元。",
+    "speed": 1.14,
+    "emotion": "fluent",
+    "trigger": "查房，房东核算欠款"
+  },
+  "st_debit200": {
+    "actor": "landlady",
+    "caption": "扣款一百。押金还剩 200 元。",
+    "read": "扣款一百，押金还剩两百元。",
+    "speed": 1.14,
+    "emotion": "fluent",
+    "trigger": "查房，房东核算欠款"
+  },
+  "rent": {
+    "actor": "tenant",
+    "caption": "兜里就剩三百块，刚好够租这间房。",
+    "read": "兜里就剩三百块。刚好够租这间房。",
+    "trigger": "交房录像",
+    "emotion": "auto",
+    "speed": 1.01,
+    "performance": "兜里就剩三百块。<#0.17#>刚好够租这间房。"
+  },
+  "realize": {
+    "actor": "tenant",
+    "caption": "等等……她刚才说，只有一个活人？",
+    "read": "等等？她刚才说……只有一个活人？！",
+    "trigger": "交房录像",
+    "emotion": "surprised",
+    "speed": 1.13,
+    "performance": "等等？她刚才说……只有一个活人？！"
+  },
+  "relief": {
+    "actor": "tenant",
+    "caption": "净赚一千二百八十五块！",
+    "read": "净赚……一千二百八十五块！",
+    "trigger": "结局一",
+    "emotion": "happy",
+    "speed": 1.04,
+    "performance": "净赚……一千二百八十五块！"
+  },
+  "fx_coughs": {
+    "actor": "bed",
+    "caption": "",
+    "read": "",
+    "performance": "(coughs)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_clearthroat": {
+    "actor": "bed",
+    "caption": "",
+    "read": "",
+    "performance": "(clear-throat)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_sighs": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(sighs)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_breath": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(breath)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_inhale": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(inhale)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_exhale": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(exhale)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_pant": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(pant)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_gasps": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(gasps)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_sniffs": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(sniffs)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_groans": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(groans)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_chuckle": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(chuckle)",
+    "emotion": "auto",
+    "speed": 1.0,
+    "gesture": true,
+    "trigger": "非语言反应选录"
+  },
+  "fx_coughs2": {
+    "actor": "bed",
+    "caption": "",
+    "read": "",
+    "performance": "(coughs)",
+    "emotion": "auto",
+    "speed": 0.94,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 2
+  },
+  "fx_coughs3": {
+    "actor": "bed",
+    "caption": "",
+    "read": "",
+    "performance": "(coughs)",
+    "emotion": "auto",
+    "speed": 1.08,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 3
+  },
+  "fx_clearthroat2": {
+    "actor": "bed",
+    "caption": "",
+    "read": "",
+    "performance": "(clear-throat)",
+    "emotion": "auto",
+    "speed": 0.94,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 2
+  },
+  "fx_clearthroat3": {
+    "actor": "bed",
+    "caption": "",
+    "read": "",
+    "performance": "(clear-throat)",
+    "emotion": "auto",
+    "speed": 1.08,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 3
+  },
+  "fx_breath2": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(breath)",
+    "emotion": "auto",
+    "speed": 0.94,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 2
+  },
+  "fx_breath3": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(breath)",
+    "emotion": "auto",
+    "speed": 1.08,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 3
+  },
+  "fx_sighs2": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(sighs)",
+    "emotion": "auto",
+    "speed": 0.94,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 2
+  },
+  "fx_sighs3": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(sighs)",
+    "emotion": "auto",
+    "speed": 1.08,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 3
+  },
+  "fx_gasps2": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(gasps)",
+    "emotion": "auto",
+    "speed": 0.94,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 2
+  },
+  "fx_gasps3": {
+    "actor": "tenant",
+    "caption": "",
+    "read": "",
+    "performance": "(gasps)",
+    "emotion": "auto",
+    "speed": 1.08,
+    "gesture": true,
+    "trigger": "非语言反应选录",
+    "take": 3
+  }
+}
