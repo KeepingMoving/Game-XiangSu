@@ -75,7 +75,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0,0,size.x,top+66),ink)
 	draw_texture_rect(_shade,Rect2(0,top+h-290,size.x,290),false)
 	draw_rect(Rect2(0,top+h-46,size.x,size.y-top-h+46),ink)
-	if shot=="evidence" and shot_fraction<.64:
+	if shot=="evidence" and shot_fraction<.812:
 		var aim := size*.5
 		var r := lerpf(55.,20.,smoothstep(.12,.51,shot_fraction))
 		for i in 4:

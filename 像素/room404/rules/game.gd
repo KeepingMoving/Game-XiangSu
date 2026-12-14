@@ -2,6 +2,7 @@ extends RefCounted
 
 const Anomaly := preload("res://room404/rules/anomaly_base.gd")
 const Deck := preload("res://room404/rules/night_deck.gd")
+const Dialogue := preload("res://room404/rules/dialogue.gd")
 const Profile := preload("res://room404/rules/profile.gd")
 const CATALOG := "res://room404/rules/"
 const HOLD_BREATH := 5.0
@@ -255,17 +256,20 @@ func _apply(incident: Anomaly, tag: String) -> void:
 			timer = HOLD_BREATH
 		Anomaly.Effect.RECEIVE:
 			has_item = true
-			feedback = "床底老哥说，留着，周日有用。"
+			feedback = "床底老哥   " + Dialogue.words("gift")
 		Anomaly.Effect.INCENSE:
 			incense = incident.count
 			if incident.is_resolved:
-				feedback = "关二爷的显卡恢复了。"
+				feedback = "关二爷   " + Dialogue.words("restored")
 		Anomaly.Effect.KNOCK:
 			knocks = incident.count
 			if incident.is_resolved:
-				feedback = "大爷收起了核桃，说下回盘棉花。"
+				feedback = "核桃大爷   " + Dialogue.words("nuts")
 		Anomaly.Effect.COMFORT:
-			feedback = "别看我，好丢人……" if tag == "tv" else "给你留了半包调料，明天接着干。"
+			if tag == "tv":
+				feedback = "卡顿姐   " + Dialogue.words("shy")
+			else:
+				feedback = "镜中打工人   " + Dialogue.words("noodles")
 
 
 func _exit(tag: String) -> void:

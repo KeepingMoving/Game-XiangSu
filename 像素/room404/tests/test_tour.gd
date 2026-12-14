@@ -68,7 +68,7 @@ func _run() -> void:
 	await process_frame
 	_check(stage.tour==null and stage.hud.visible and stage.game.panel=="menu", "触屏跳过")
 	stage._action("replay")
-	for i in 300:
+	for i in 400:
 		if not stage.tour:
 			break
 		stage.tour.advance(.1)

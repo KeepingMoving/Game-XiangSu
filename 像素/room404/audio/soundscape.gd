@@ -6,6 +6,11 @@ const Voice := preload("res://room404/audio/reaction_voice.gd")
 const VOICES := 10
 const INTRO_MUSIC := 0.26
 const INTRO_ROOM := 0.23
+const SPEECH_ATTACK := 0.05
+const SPEECH_RELEASE := 0.30
+const SPEECH_FX := 0.40
+const SPEECH_ALERT := 0.63
+const ALERTS := ["alarm", "breath", "knock"]
 const ACCENTS := ["keys", "unlock", "sign", "stamp", "kick", "shatter", "tear", "whisper"]
 
 var _effects := {}
@@ -20,6 +25,7 @@ var _gain := 1.0
 var _ambience := 0.0
 var _screen_gain := 0.0
 var _room_gain := 1.0
+var _room_duck := 0.0
 var _duck := 1.0
 var _intro := false
 var _paused := false
@@ -30,8 +36,11 @@ var speech := Voice.new()
 
 func _ready() -> void:
 	add_child(speech)
-	if DisplayServer.get_name() == "headless":
-		return
+	if DisplayServer.get_name() != "headless":
+		_load_streams()
+
+
+func _load_streams() -> void:
 	for file: String in ResourceLoader.list_directory(FOLDER + "fx"):
 		if file.ends_with(".wav"):
 			_effects[file.get_basename()] = load(FOLDER + "fx/" + file)
@@ -127,8 +136,27 @@ func _level(voice: Variant, linear: float) -> void:
 
 
 func _room_level() -> void:
-	_rain.volume_linear = 0.46 * _gain * _room_gain
-	_level(_tv, _screen_gain * _gain * _room_gain)
+	var level := _gain * _room_gain * lerpf(1.0, SPEECH_FX, _room_duck)
+	_rain.volume_linear = 0.46 * level
+	_level(_tv, _screen_gain * level)
+
+
+func _effect_level(voice: Variant, entry: Dictionary) -> void:
+	var floor_gain := SPEECH_ALERT if entry.key in ALERTS else SPEECH_FX
+	_level(voice, entry.level * _gain * lerpf(1.0, floor_gain, entry.duck))
+
+
+func _duck_effects(delta: float, speaking: bool) -> void:
+	var target := 1.0 if speaking else 0.0
+	var step := delta / (SPEECH_ATTACK if speaking else SPEECH_RELEASE)
+	if _room_duck != target:
+		_room_duck = move_toward(_room_duck, target, step)
+		_room_level()
+	for voice: Variant in _active:
+		var entry: Dictionary = _active[voice]
+		if entry.duck != target:
+			entry.duck = move_toward(entry.duck, target, step)
+			_effect_level(voice, entry)
 
 
 func update_mix(game: Variant, settings: Dictionary) -> void:
@@ -148,7 +176,7 @@ func update_mix(game: Variant, settings: Dictionary) -> void:
 		if _gain <= 0.0 or (not entry.intro and (left_cabinet or all_clear)):
 			_stop(voice)
 		else:
-			_level(voice, entry.level * _gain)
+			_effect_level(voice, entry)
 	if _beds.has(_track) and not _beds[_track].playing:
 		_beds[_track].play()
 
@@ -160,7 +188,10 @@ func _process(delta: float) -> void:
 	if not is_equal_approx(_room_gain, room_target):
 		_room_gain = move_toward(_room_gain, room_target, delta * (6.0 if _intro else 2.4))
 		_room_level()
-	var speech_gain := .46 if not speech.actor.is_empty() and not _paused else 1.
+	var speaking := not speech.actor.is_empty()
+	if not _paused:
+		_duck_effects(delta, speaking)
+	var speech_gain := .46 if speaking and not _paused else 1.
 	var music_target := _ambience * (INTRO_MUSIC if _intro else minf(_duck,speech_gain))
 	_duck = move_toward(_duck, 1.0, delta * 1.25)
 	for key in _beds:
@@ -203,9 +234,12 @@ func cue(key: String, db := -2.0, where := Vector3.INF) -> void:
 		_stop(voice)
 	if key in ACCENTS:
 		_duck = 0.52
-	var level := db_to_linear(db)
-	_active[voice] = {"intro":_intro, "key":key, "level":level}
+	# A new transient can start under the very first syllable. Only sounds
+	# already playing need a fade down from their previous level.
+	var duck := _room_duck if speech.actor.is_empty() else 1.0
+	var entry := {"intro":_intro, "key":key, "level":db_to_linear(db), "duck":duck}
+	_active[voice] = entry
 	voice.stream = _effects[key]
-	_level(voice, level * _gain)
+	_effect_level(voice, entry)
 	voice.pitch_scale = 1.0 if _intro else randf_range(0.95, 1.05)
 	voice.play()

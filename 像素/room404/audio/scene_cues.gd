@@ -20,6 +20,15 @@ func quiet() -> void:
 	_next_line = ""
 	_sound.stop_speech()
 
+func settle(won: bool) -> void:
+	# A quick last hit can land before the elder finishes his instruction.
+	_pending.clear()
+	if won:
+		_next_line = "relief"
+		_at = _clock+.94
+	else:
+		line(.96,"deposit")
+
 func line(delay: float, key: String) -> void:
 	quiet()
 	if delay<=0.:
@@ -122,7 +131,7 @@ func boss_step(round_id: int) -> void:
 			_queue(.06,"cough","bed",-6)
 			line(.62,"hide_it")
 		3:
-			line(.38,"now")
+			line(.06,"now")
 			_sound.cue("sparkle")
 			_queue(.24,"thud","boss",0)
 			_queue(.4,"flutter","contract",-3)

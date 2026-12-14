@@ -1,6 +1,7 @@
 extends Node3D
 
 const Game := preload("res://room404/rules/game.gd")
+const Dialogue := preload("res://room404/rules/dialogue.gd")
 const Player := preload("res://room404/player.gd")
 const HUD := preload("res://room404/ui/hud.gd")
 const Lens := preload("res://room404/lens.gd")
@@ -298,8 +299,7 @@ func _sync() -> void:
 			sound.cue("cabinet")
 			player.position = Vector3(-2.31,0.01,2.68)
 		if game.panel in TERMINAL:
-			cues.reset()
-			cues.line(.54 if game.panel=="win" else .96,"relief" if game.panel=="win" else "deposit")
+			cues.settle(game.panel=="win")
 			_result_delay = 0.64 if game.panel=="fail" else 1.7
 			if game.panel=="betrayal":
 				_say("全体室友联名举报。王大妈说，你们还挺团结。")
@@ -312,14 +312,14 @@ func _sync() -> void:
 				if player.position.z>1.74:
 					player.position.z = 1.74
 				player.bump(.064)
-				_say("王大妈   灯和电视一起开？电费五百！")
-			2: _say("床底老哥   烟味露馅了！快把华子插香炉！")
+				_say("王大妈   "+Dialogue.words("bill"),3.65)
+			2: _say("床底老哥   "+Dialogue.words("hide_it"),3.65)
 			3:
-				_say("核桃大爷   趁她发懵，按住清障，把合同打碎！")
+				_say("核桃大爷   "+Dialogue.words("now")+"   按住清障")
 				lens.flash = 1.0
 	_second = ceili(game.timer)
 	if game.feedback:
-		_say(game.feedback)
+		_say(game.feedback,4.1)
 	_last = {"panel":game.panel, "night":game.night, "events":game.events.duplicate(),
 		"resolved":game.resolved.duplicate(),"power":game.power,"incense":game.incense,"knocks":game.knocks,
 		"boss":game.boss,"hits":game.hits,"mobile":game.mobile,"low":options.low}
@@ -351,7 +351,7 @@ func _sync() -> void:
 
 func _entrance() -> void:
 	if game.night==1:
-		_say("王大妈   住满七晚，退三百再奖一千。今晚先认门，绿门在背后。",5.8)
+		_say("王大妈   "+Dialogue.words("welcome"),4.65)
 	elif game.night==4:
 		_say("门上多了一张物业声明。翻开守则，仔细看看印章。",4)
 	elif game.night==6:
@@ -402,6 +402,8 @@ func _fire() -> void:
 	var before := game.resolved.size()
 	game.shoot(tag)
 	var destroyed := game.resolved.size()>before or game.panel=="fail" and game.failure==0
+	if tag=="bed" and game.resolved.size()>before and 8 in game.resolved:
+		cues.line(.24,"debt")
 	if destroyed or game.panel=="win" or tag=="contract":
 		finder.hit()
 		var count := 28 if options.low else 60

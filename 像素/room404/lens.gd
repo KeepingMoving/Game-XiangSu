@@ -3,6 +3,7 @@ extends Control
 const AUNT := preload("res://room404/assets/aunt.png")
 const GUARD := preload("res://room404/assets/guard.png")
 const TYPE := preload("res://room404/assets/sans.ttf")
+const Dialogue := preload("res://room404/rules/dialogue.gd")
 var panel := ""
 var timer := 0.0
 var visitor := false
@@ -12,6 +13,8 @@ var flash := 0.0
 var _clock := 0.0
 var _active_time := 0.0
 var _last := ""
+var _aunt_line := "慈祥阿姨    " + Dialogue.words("bargain")
+var _guard_line := "夜巡志愿者    " + Dialogue.words("rounds")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -52,11 +55,11 @@ func _draw() -> void:
 		if visitor:
 			var alert := Color("ff7970").lightened(0.21*sin(_clock*8))
 			_plate(84,476,82,alert,Color("410e10fa"),"门锁撬动中    %04.1f s" % timer,40)
-			_plate(858,796,81,Color("fff2cd"),Color("122820f7"),"慈祥阿姨    小伙子在家吗，帮阿姨点一下嘛！",34)
+			_plate(858,796,81,Color("fff2cd"),Color("122820f7"),_aunt_line,34)
 		else:
 			if timer>0:
 				_plate(84,476,82,Color("ff9886"),Color("410e10fa"),"电价超额    %04.1f s" % timer,40)
-			_plate(852,748,81,Color("ffeac8"),Color("14251ef5"),"夜巡志愿者    红袖章在岗，楼道一切正常。",33)
+			_plate(852,748,81,Color("ffeac8"),Color("14251ef5"),_guard_line,33)
 		_plate(955,720,100,Color("fff1ce"),Color("171714ed"),
 			("轻触屏幕" if touch else "[ E ]") + ("  离开猫眼，快关灯躲衣柜！" if visitor else "  离开猫眼"),34)
 		draw_set_transform(Vector2.ZERO,0,Vector2.ONE)

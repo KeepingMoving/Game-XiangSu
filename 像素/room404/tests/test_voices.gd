@@ -1,6 +1,7 @@
 extends SceneTree
 ## Exercise actual game-to-sound dispatch and the PCM driving the poses.
 const MAIN := preload("res://room404/main.tscn")
+const Dialogue := preload("res://room404/rules/dialogue.gd")
 var stage: Variant
 var failures := 0
 var heard: Array[String] = []
@@ -38,7 +39,19 @@ func _run() -> void:
 	channel.spoken.connect(func(key: String): heard.append(key))
 	_check(is_equal_approx(stage.options.voice,.85),"voice default")
 	stage._action("replay")
-	for i in 300:
+	var spoken_count := 0
+	for shot in stage.tour.SHOTS:
+		var previous_end := -.5
+		for cue in shot[3]:
+			if cue.size()!=2:
+				continue
+			var clip: AudioStreamWAV = channel._bank[cue[1]].sample
+			_check(cue[0]-previous_end>=.20,"overlapping words "+cue[1])
+			previous_end = cue[0]+clip.get_length()
+			_check(previous_end+.24<=shot[1],"line cut at shot change "+cue[1])
+			spoken_count += 1
+	_check(spoken_count==8,"intro count")
+	for i in 400:
 		if not stage.tour:
 			break
 		stage.tour.advance(.10)
@@ -52,6 +65,11 @@ func _run() -> void:
 	_check(channel.actor.is_empty() and not channel.stream_paused,"skip")
 	await _frames(45)
 	_check(heard.back()=="welcome","first night")
+	_enter(2,8)
+	stage.focus.fire = "bed"
+	stage._fire()
+	await _frames(26)
+	_check(heard.back()=="debt" and stage.game.feedback.contains(Dialogue.words("debt")),"bed bill")
 	for entry in [[3,"tv","shy",1],[5,"mirror","noodles",1],[6,"bed","gift",1],
 			[7,"ceiling","nuts",2],[4,"altar","restored",3]]:
 		_enter(2,entry[0])
@@ -59,6 +77,7 @@ func _run() -> void:
 			_use(entry[1])
 		await _frames(25)
 		_check(heard.back()==entry[2],"interaction " + str(entry))
+		_check(stage.game.feedback.contains(Dialogue.words(entry[2])),"spoken subtitle " + str(entry))
 		var count := heard.size()
 		_use(entry[1])
 		await _frames(25)
@@ -98,10 +117,11 @@ func _run() -> void:
 	var all := {}
 	for key in heard:
 		all[key] = true
-	_check(all.size()==21,"missing voice")
+	_check(all.size()==22 and all.size()==Dialogue.TABLE.data.size() and channel._bank.size()==all.size(),"missing voice")
 	for key in all:
 		stage.sound.say(key)
-		_check(not channel.actor.is_empty() and channel.stream is AudioStreamWAV,key)
+		_check(channel.actor==Dialogue.actor(key) and channel.stream is AudioStreamWAV,key)
+		_check(channel.stream.get_length()>.7 and channel.stream.mix_rate==32000,"line format "+key)
 		var curve := Array(channel.levels)
 		_check(curve.size()>10 and curve.max()>.35 and curve.min()<.05,"envelope " + key)
 		# Let the audio thread consume each replacement before the next audition.
@@ -116,5 +136,5 @@ func _run() -> void:
 		OS.delay_msec(10)
 		await process_frame
 	if failures==0:
-		print("ROOM404 VOICES PASS | 21 cues, 9 actors, PCM envelopes, pause, mute, interruptions")
+		print("ROOM404 VOICES PASS | 22 lines, 9 actors, duration, subtitles, PCM, pause, mute, interruptions")
 	quit(1 if failures else 0)

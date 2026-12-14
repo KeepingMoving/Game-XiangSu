@@ -35,7 +35,8 @@ func _run() -> void:
 		push_error("录像中断")
 		quit(1)
 		return
-	for i in 52:
+	print("INTRO_SECONDS ",frames/30.)
+	for i in 149:
 		await process_frame
 	await _capture("arrival")
 	print("ROOM404 FOOTAGE PASS ",frames)

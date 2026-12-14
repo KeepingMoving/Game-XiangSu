@@ -1,4 +1,4 @@
-"""Build the Room 404 cast's short vocal reactions, without samples or a TTS service.
+"""Rebuild only the legacy 0.2.1 vocal reactions, outside the current dialogue bank.
 Run with Python, NumPy and SciPy. --check reads the committed mono PCM files.
 """
 import argparse
@@ -227,10 +227,12 @@ def render(key, actor, gestures):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEST)
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--demo", type=Path, help="Optional isolated audition, outside the game bank")
     args = parser.parse_args()
+    if args.output.resolve()==DEST.resolve():
+        parser.error("Choose a separate legacy folder to avoid overwriting the dubbed dialogue.")
     if not args.check:
         args.output.mkdir(parents=True, exist_ok=True)
     demo = []

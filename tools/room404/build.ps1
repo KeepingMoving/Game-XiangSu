@@ -39,7 +39,7 @@ foreach ($pack in @("$out/windows/Room404.exe","$out/web/index.pck")) {
     Invoke-Room404Build "$label-tour" @("--fixed-fps","60","--main-pack",$pack,"--script","$stage/room404/tests/test_tour.gd","--quit-after","900")
     if (-not (Select-String -Path "$work/$label-tour.log" -SimpleMatch 'ROOM404 TOUR PASS')) { throw "交房演出回读未完成 $pack" }
     Invoke-Room404Build "$label-voices" @("--fixed-fps","60","--main-pack",$pack,"--script","$stage/room404/tests/test_voices.gd","--quit-after","1700")
-    if (-not (Select-String -Path "$work/$label-voices.log" -SimpleMatch 'ROOM404 VOICES PASS')) { throw "角色拟声回读未完成 $pack" }
+    if (-not (Select-String -Path "$work/$label-voices.log" -SimpleMatch 'ROOM404 VOICES PASS')) { throw "角色对白回读未完成 $pack" }
 }
 foreach ($platform in "web","windows") {
     Copy-Item "$stage/room404/assets/OFL.txt" "$out/$platform/OFL.txt"

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Game := preload("res://room404/rules/game.gd")
+const Dialogue := preload("res://room404/rules/dialogue.gd")
 var failures: int = 0
 
 
@@ -12,6 +13,7 @@ func _init() -> void:
 	_test_receipts(game)
 	_test_notices(game)
 	_test_discovery(game)
+	_test_dialogue(game)
 	_test_timers(game)
 	_test_boss(game)
 	_test_profile()
@@ -174,6 +176,32 @@ func _test_discovery(game: Game) -> void:
 	game.shoot("table")
 	game.act("green")
 	_check(game.panel == "fail" and game.failure == 3, "蓝章只改出口，不豁免上香")
+
+
+func _test_dialogue(game: Game) -> void:
+	var lines: Dictionary = Game._read("dialogue")
+	for key: String in lines:
+		_check(not Dialogue.actor(key).is_empty() and Dialogue.actor(key) == lines[key][0], "说话人 " + key)
+		_check(not Dialogue.words(key).is_empty() and Dialogue.words(key) == lines[key][1], "对白原文 " + key)
+	for row in [
+		[3, "tv", 1, "shy", "卡顿姐"],
+		[4, "altar", 3, "restored", "关二爷"],
+		[5, "mirror", 1, "noodles", "镜中打工人"],
+		[6, "bed", 1, "gift", "床底老哥"],
+		[7, "ceiling", 2, "nuts", "核桃大爷"],
+		[8, "bed", 1, "debt", "床底老哥"],
+	]:
+		game._enter(3, [row[0]], {})
+		for i in row[2] - 1:
+			game.act(row[1])
+			_check(game.feedback.is_empty(), "提前回应 " + row[3])
+		if row[0] == 8:
+			game.shoot(row[1])
+		else:
+			game.act(row[1])
+		_check(game.feedback == row[4] + "   " + lines[row[3]][1], "室友字幕 " + row[3])
+		game.act(row[1])
+		_check(game.feedback.is_empty(), "重复回应 " + row[3])
 
 
 func _test_timers(game: Game) -> void:
