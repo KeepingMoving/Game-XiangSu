@@ -3,6 +3,7 @@ extends "res://tests/audio/week.gd"
 ## gameplay action and leaves its real output in the Master recording.
 func run_case()->void:
 	match case_id:
+		"calibration":await _calibration()
 		"callers":await _callers()
 		"bulletins":await _bulletins()
 		"exchange":await _exchange()
@@ -14,6 +15,29 @@ func run_case()->void:
 		"layers":await _layers()
 		"tv_edge":await _tv_edge()
 		_:await super()
+
+func _calibration()->void:
+	# Laboratory comparison only. This is never evidence for a game trigger.
+	# Keep the same position, recording and gain. Measure before and after
+	# each real bus, separately from the real call/peek/TV/tuner routes.
+	RuleNotebook.options.sound=0.
+	RuleNotebook.options.music=0.
+	GlobalState.sync()
+	await wait(1.)
+	var speaker:=AudioStreamPlayer.new()
+	speaker.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
+	speaker.volume_db=-3.
+	add_child(speaker)
+	for key:String in ["dv_call_5","dv_out_accepted"]:
+		speaker.stream=AudioManager.speech.library.fetch(key).sample
+		for bus:String in ["404Voice","404BehindDoor","404Phone","404Television","404Radio","404Tape"]:
+			speaker.bus=bus
+			check(speaker.bus==bus,"calibration bus "+bus)
+			rec.mark("calibration",{"key":key,"bus":bus,"duration":speaker.stream.get_length()})
+			speaker.play()
+			await wait(speaker.stream.get_length()+.38)
+			check(not speaker.playing,"full calibration sequence "+bus)
+	speaker.queue_free()
 
 func _verify(key:String)->void:
 	await spoken_out(.31)

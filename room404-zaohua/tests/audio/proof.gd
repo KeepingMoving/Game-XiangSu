@@ -159,7 +159,7 @@ func _effect(kind:String,value:Variant)->void:
 
 func run_case()->void:
 	match case_id:
-		"first","control","paid","skip","legacy":await first_night()
+		"first","control","paid","skip","legacy","handover":await first_night()
 		"inspection":await inspection()
 		_:check(false,"unknown case "+case_id)
 
@@ -167,8 +167,17 @@ func first_night()->void:
 	rec.mark("sign")
 	await click("start")
 	check(s.panel=="intro","signed")
-	await wait(7.72 if case_id in ["first","control"] else .36)
-	await click("back")
+	if case_id=="handover":
+		# No skip or artificial time step. Keep this take independent of the
+		# early-exit and mute/control pair, including the first weather roll.
+		var deadline:=Time.get_ticks_msec()+55000
+		while s.panel=="intro" and Time.get_ticks_msec()<deadline:
+			await get_tree().process_frame
+		check(s.panel=="play" and s.night==1 and not s.visitor,"full handover before first chore")
+		rec.mark("handover_complete")
+	else:
+		await wait(7.72 if case_id in ["first","control"] else .36)
+		await click("back")
 	check(s.panel=="play","enter room")
 	await wait(1.35)
 	await aim("thermos",STATIONS.thermos)

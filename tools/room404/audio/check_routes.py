@@ -40,7 +40,32 @@ def verify(folder):
     def panels(name):
         return [e["t"] for e in q.all("panel") if e["panel"] == name]
 
-    if q.name == "end6":
+    if q.name == "calibration":
+        from inspect_output import line
+        probes = q.all("calibration")
+        buses = ["404Voice", "404BehindDoor", "404Phone", "404Television", "404Radio", "404Tape"]
+        expected = [(key, bus) for key in ("dv_call_5", "dv_out_accepted") for bus in buses]
+        require([(v["key"], v["bus"]) for v in probes] == expected, "same takes on six signal paths")
+        for event in probes:
+            row = line(q, dict(event, actor="liu" if event["key"] == "dv_call_5" else "hotline"))
+            require(row["supported"], "filtered signal through Master", sample=row)
+    elif q.name == "handover":
+        from inspect_output import door, line
+        lines = q.all("spoken")
+        expected = ["rent", "offer", "promise", "st_door", "st_supper", "st_desk", "vip",
+                    "st_breaker", "st_bed", "realize"]
+        require([v["key"] for v in lines[:10]] == expected and len(lines) == 18 and
+                lines[10]["key"] == "v01_open", "uninterrupted handover and three exchanges")
+        for event in lines:
+            row = line(q, event)
+            require(row["supported"], "complete speech in output", sample=row)
+        knocks = [door(q, event) for event in q.all("door_path")]
+        require([e["visitor"] for e in knocks] == [0, 1] and
+                all(len(e["hits"]) == 3 for e in knocks), "one demo, one live visit", knocks=knocks)
+        require(len(knocks) == 2 and knocks[0]["time"] < q.t("handover_complete") <
+                q.t("E.pickup") <= knocks[1]["time"] and knocks[1]["master_r"] > .65 and
+                knocks[1]["db"] > -35., "live door after the thermos")
+    elif q.name == "end6":
         start = panels("finale")[0]
         finish = panels("menu")[-1]
         quiet("404Music", start, finish-start, "no music from first frame of sixth ending through win")
