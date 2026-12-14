@@ -32,6 +32,11 @@ func _run() -> void:
 	await _stay(15, true)
 	await _stay(34, true)
 	await _stay(12, true)
+	# --fixed-fps accelerates physics, but the audio server drains in real time.
+	# Let the final contract reaction release its playback before closing Godot.
+	for i in 10:
+		OS.delay_msec(10)
+		await process_frame
 	_check(seen.size() == 15 and jumps >= 2, "事件覆盖不足，实际 %s" % str(seen.keys()))
 	if errors == 0:
 		print("ROOM404 ROUTE PASS | desktop, touch, 15 events, blackout, platform, 5 complete runs")

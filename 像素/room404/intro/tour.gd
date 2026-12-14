@@ -5,15 +5,16 @@ signal cued(key: String)
 const Lease := preload("res://room404/intro/lease.gd")
 const Captions := preload("res://room404/intro/captions.gd")
 const DESK := Vector3(18,0,0)
-# Each cue belongs to one shot. The cursor also handles frames which span two cues.
+# Each cue belongs to one shot. Two fields denote a spoken reaction,
+# a third field gives the trim in dB for a prop or environment effect.
 const SHOTS := [
-	["lease",3.85,[1],[[.03,"paper",-5],[.13,"sign",-4],[1.09,"stamp",0],[2.06,"keys",0]]],
-	["landlady",4.1,[1],[[.78,"paper",-4],[2.25,"flutter",-8]]],
-	["tv",5.05,[3],[[.01,"startup",-2],[.93,"whisper",-6],[2.12,"zap",-2],[3.07,"latch",-4]]],
-	["green",3.30,[1],[[.57,"unlock",-1],[1.22,"door",-4]]],
-	["evidence",3.70,[10],[[.06,"slide",-1],[.48,"flutter",-2],[2.23,"pulse",-4],[2.30,"fragments",-2]]],
-	["red",3.30,[1],[[.66,"latch",-3],[1.25,"door",-5],[2.91,"thud",-4]]],
-	["rules",4.25,[1],[[.08,"paper",-3],[2.49,"knock",-6],[3.15,"clock",-5]]],
+	["lease",3.85,[1],[[.03,"paper",-5],[.13,"sign",-5],[.37,"rent"],[1.09,"stamp",0],[2.06,"keys",0]]],
+	["landlady",4.1,[1],[[.32,"offer"],[.78,"paper",-6],[2.25,"flutter",-8]]],
+	["tv",5.05,[3],[[.01,"startup",-4],[.31,"promise"],[.93,"whisper",-8],[2.12,"zap",-2],[2.61,"vip"],[3.07,"latch",-7]]],
+	["green",3.30,[1],[[.19,"green"],[.57,"unlock",-1],[1.22,"door",-4]]],
+	["evidence",3.70,[10],[[.06,"slide",-1],[.48,"flutter",-4],[.71,"flyers"],[2.23,"pulse",-4],[2.30,"fragments",-2]]],
+	["red",3.30,[1],[[.24,"report"],[.66,"latch",-3],[1.25,"door",-5],[2.91,"thud",-4]]],
+	["rules",4.25,[1],[[.08,"paper",-3],[.59,"realize"],[2.49,"knock",-6],[3.15,"clock",-5]]],
 ]
 var camera := Camera3D.new()
 var overlay := Captions.new()
@@ -63,6 +64,7 @@ func begin(host: Node, review: bool) -> void:
 	advance(0.)
 
 func _next() -> void:
+	_sound.stop_speech()
 	_index += 1
 	_cue_index = 0
 	if _index >= SHOTS.size():
@@ -98,7 +100,10 @@ func advance(dt: float) -> void:
 		while _cue_index<cues.size() and _t>=cues[_cue_index][0]:
 			var cue: Array = cues[_cue_index]
 			_cue_index += 1
-			_sound.cue(cue[1],cue[2])
+			if cue.size()==2:
+				_sound.say(cue[1])
+			else:
+				_sound.cue(cue[1],cue[2])
 			cued.emit(cue[1])
 			if cue[1]=="pulse":
 				_hand.fire()

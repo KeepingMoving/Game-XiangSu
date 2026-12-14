@@ -31,7 +31,6 @@ static func landlady(p: Dictionary, t: float, leasing: bool, round_number: int) 
 		offer.rotation = Vector3(.43*(1.-lift)-.092*extend,.13*(1.-lift),-.193+.115*lift+.078*extend)
 		hand.rotation = Vector3(.39-.7*shake,.051,-.11+.28*shake)
 		hand.get_node("Key").rotation.z = .314*sin(t*32.1)*(.43+.57*shake)
-		face.get_node("Mouth").scale.y = .41+.93*absf(sin(t*22.73))*(1.-smoothstep(.71,.825,t))
 		face.get_node("Lids").visible = _beat(.292,.318,.352,t)>.25 or _beat(.691,.712,.732,t)>.18
 		surprise = .89+nod*.35
 	else:
@@ -44,7 +43,6 @@ static func landlady(p: Dictionary, t: float, leasing: bool, round_number: int) 
 		hand.rotation = Vector3(-.57*accusation+.44*sniff+.7*recoil,.355*sin(t*2.61),0)
 		face.rotation = Vector3(.176*sniff-.28*recoil,.244*sin(t*1.55),.136*sin(t*2.8)-.296*recoil)
 		face.get_node("Lids").visible = recoil>.2 or fmod(t,3.25)>3.145
-		face.get_node("Mouth").scale.y = .69+.428*absf(sin(t*8.87))+.26*recoil
 		surprise = recoil
 	coat.rotation.x = lean
 	face.position = coat.basis*HEAD

@@ -37,7 +37,7 @@ var _exit_time := 0.
 var _game_paused := false
 var _sounded_boss := 0
 var _closet_pending := false
-var options := {"mobile":false,"low":false,"music":0.62,"sound":0.84,"sensitivity":0.50}
+var options := {"mobile":false,"low":false,"music":0.62,"sound":0.84,"voice":0.85,"sensitivity":0.50}
 var focus := {"use":"","fire":"","point":Vector3.ZERO}
 var _last := {}
 var _pending := ""
@@ -292,12 +292,14 @@ func _sync() -> void:
 			lens.fade = 1
 			_entrance()
 		if game.panel=="hiding":
+			cues.quiet()
 			sound.cue("cabinet")
 		if previous=="hiding":
 			sound.cue("cabinet")
 			player.position = Vector3(-2.31,0.01,2.68)
 		if game.panel in TERMINAL:
 			cues.reset()
+			cues.line(.54 if game.panel=="win" else .96,"relief" if game.panel=="win" else "deposit")
 			_result_delay = 0.64 if game.panel=="fail" else 1.7
 			if game.panel=="betrayal":
 				_say("全体室友联名举报。王大妈说，你们还挺团结。")
@@ -324,6 +326,8 @@ func _sync() -> void:
 	room.sync(_last)
 	if new_night:
 		cues.enter(game.events)
+		if game.night==1:
+			cues.line(.47,"welcome")
 	if game.boss!=_sounded_boss:
 		cues.boss_step(game.boss)
 		_sounded_boss = game.boss
@@ -497,6 +501,7 @@ func _frame_camera() -> void:
 	overview.look_at(look_at_point)
 
 func _process(dt: float) -> void:
+	room.set_speech(sound.speech.actor,sound.speech.openness())
 	if tour:
 		return
 	_clock += dt

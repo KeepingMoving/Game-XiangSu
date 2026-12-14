@@ -22,11 +22,80 @@ func _run() -> void:
 	root.add_child(lens)
 	p=room._parts
 	await physics_frame
+	await _speech()
 	await _tour()
 	await _home()
 	await _visit()
 	print("ROOM404 MOTION / failures = ",failed)
 	quit(1 if failed else 0)
+
+
+func _speech() -> void:
+	room.sync({"panel":"tour","night":1,"events":[1]})
+	room.tour_pose("landlady",.48)
+	var owner: Node3D = p.aunt.get_node("Mouth")
+	var rest := owner.transform
+	room.tour_pose("landlady",.57)
+	_check(owner.transform.is_equal_approx(rest),"silent landlady kept mouthing words")
+	_aim(Vector3(0,1.81,.15),Vector3(0,1.87,2.85),53.)
+	await _syllables("landlady",owner)
+	room.set_speech("landlady",.74)
+	var spoken := owner.transform
+	room.tour_pose("landlady",.69)
+	_check(owner.transform.is_equal_approx(spoken),"tour pose overwrote speech")
+	room.end_tour()
+	_check(owner.transform.is_equal_approx(rest),"skip left an open mouth")
+	room.sync({"panel":"tour","night":1,"events":[3]})
+	room.tour_pose("tv",.81)
+	_aim(Vector3(.43,1.53,-.38),Vector3(.2,1.6,-3.18),48.)
+	await _syllables("tv",p.visitor.get_node("Torso/Head/Mouth"))
+	room.end_tour()
+	room.sync({"panel":"play","night":2,"events":[5]})
+	room._process(.62)
+	_aim(Vector3(2.18,1.62,-.3),Vector3(3.9,1.246,-.4),57.)
+	await _syllables("mirror",p.worker_head.get_node("Mouth"))
+	room.sync({"panel":"play","night":2,"events":[7]})
+	room._process(1.15)
+	_aim(Vector3(-.55,1.72,-.32),Vector3(-.8,3.31,-1.2),52.)
+	await _syllables("elder",p.elder.get_node("Mouth"))
+	room.sync({"panel":"play","night":7,"boss":1})
+	room.set_speech("landlady",.74)
+	room._process(.482)
+	_check(owner.transform.is_equal_approx(spoken),"inspection overwrote speech")
+	room.set_speech("tv",.46)
+	_check(owner.transform.is_equal_approx(rest),"previous speaker stayed active")
+	room.set_speech("landlady",.74)
+	room.set_speech("offscreen",1.)
+	_check(owner.transform.is_equal_approx(rest),"unknown actor did not release previous mouth")
+
+
+func _syllables(actor: String, joint: Node3D) -> void:
+	var initial := joint.transform
+	var head: Node3D = joint.get_parent()
+	var pose := head.transform
+	_check(joint.is_visible_in_tree(),actor+" invisible during line")
+	await _capture("rest_"+actor)
+	room.set_speech(actor,.35)
+	var middle := joint.scale.y
+	room.set_speech(actor,1.)
+	var open := joint.transform
+	_check(initial.basis.get_scale().y<middle and middle<joint.scale.y,actor+" nonmonotonic opening")
+	await _capture("speech_"+actor)
+	room.set_speech(actor,2.)
+	_check(joint.transform.is_equal_approx(open),actor+" exceeded full opening")
+	for i in 80:
+		room.set_speech(actor,.74)
+		room.set_speech(actor,.13)
+	room.set_speech(actor,1.)
+	_check(joint.transform.is_equal_approx(open),actor+" cumulative drift")
+	_check(head.transform.is_equal_approx(pose),actor+" voice moved the head")
+	room.set_speech("",0.)
+	_check(joint.transform.is_equal_approx(initial),actor+" stop or pause did not restore rest pose")
+	room.set_speech(actor,1.)
+	_check(joint.transform.is_equal_approx(open),actor+" resume lost active syllable")
+	for v in [NAN,INF,-1.,.0]:
+		room.set_speech(actor,v)
+		_check(joint.transform.is_equal_approx(initial),actor+" invalid or zero input left artifacts")
 
 
 func _tour() -> void:

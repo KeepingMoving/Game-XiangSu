@@ -127,7 +127,7 @@ architectures/armeabi-v7a=false
 architectures/arm64-v8a=true
 architectures/x86=false
 architectures/x86_64=false
-version/code=2
+version/code=3
 version/name="$versionName"
 package/unique_name="$package"
 package/name="月租300元凶宅合租守则"
@@ -159,7 +159,7 @@ if (Test-Path -LiteralPath $previousApk) {
     }
 }
 $badging = Invoke-RoomAndroidTool 'badging' $aapt @('dump','badging',$apk)
-foreach ($token in "package: name='$package'","versionCode='2'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'月租300元凶宅合租守则'") {
+foreach ($token in "package: name='$package'","versionCode='3'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'月租300元凶宅合租守则'") {
     if (-not $badging.Contains($token)) { throw "APK 缺少 $token" }
 }
 $readback = Join-Path $stage '.godot/readback.zip'
@@ -195,5 +195,8 @@ if (-not $run.Contains('ROOM404 ROUTE PASS')) { throw 'APK 资源包未通过集
 $tour = Invoke-RoomAndroidTool 'readback-tour' $Godot @(
     '--headless','--fixed-fps','60','--main-pack',$readback,'--script',"$stage/room404/tests/test_tour.gd",'--quit-after','900')
 if (-not $tour.Contains('ROOM404 TOUR PASS')) { throw 'APK 资源包未通过交房演出回归。' }
+$voices = Invoke-RoomAndroidTool 'readback-voices' $Godot @(
+    '--headless','--fixed-fps','60','--main-pack',$readback,'--script',"$stage/room404/tests/test_voices.gd",'--quit-after','1700')
+if (-not $voices.Contains('ROOM404 VOICES PASS')) { throw 'APK 角色拟声回归失败。' }
 Copy-Item -LiteralPath $apk -Destination "$out/Room404.apk" -Force
 Get-FileHash -Algorithm SHA256 -LiteralPath "$out/Room404.apk" | Format-List Path,Hash

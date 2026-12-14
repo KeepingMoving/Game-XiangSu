@@ -4,6 +4,8 @@ var _pending: Array[Dictionary] = []
 var _sound: Node
 var _room: Node3D
 var _clock := 0.0
+var _next_line := ""
+var _at := 0.
 
 func bind(sound: Node, room: Node3D) -> void:
 	_sound = sound
@@ -12,12 +14,28 @@ func bind(sound: Node, room: Node3D) -> void:
 func reset() -> void:
 	_clock = 0
 	_pending.clear()
+	quiet()
+
+func quiet() -> void:
+	_next_line = ""
+	_sound.stop_speech()
+
+func line(delay: float, key: String) -> void:
+	quiet()
+	if delay<=0.:
+		_sound.say(key)
+	else:
+		_next_line = key
+		_at = _clock + delay
 
 func _queue(after: float, key: String, tag: String, db := -3.) -> void:
 	_pending.append({"at":_clock+after,"key":key,"where":_room.targets.get(tag,Vector3.INF),"db":db})
 
 func advance(delta: float) -> void:
 	_clock += delta
+	if not _next_line.is_empty() and _clock >= _at:
+		_sound.say(_next_line)
+		_next_line = ""
 	for i in range(_pending.size()-1,-1,-1):
 		var event: Dictionary = _pending[i]
 		if event.at <= _clock:
@@ -63,6 +81,17 @@ func enter(events: Array[int]) -> void:
 				_queue(.39,"crack","",0)
 
 func use(tag: String, game: Variant, was_peeking: bool) -> void:
+	if was_peeking:
+		quiet()
+	elif game.panel=="peek":
+		line(0.,"bargain" if 12 in game.events else "rounds")
+	elif not game.feedback.is_empty():
+		match tag:
+			"altar": line(.38,"restored")
+			"ceiling": line(.17,"nuts")
+			"bed": line(.12,"gift")
+			"mirror": line(.09,"noodles")
+			"tv": line(.19,"shy")
 	match tag:
 		"altar":
 			_queue(.13,"tap",tag,-1)
@@ -70,7 +99,9 @@ func use(tag: String, game: Variant, was_peeking: bool) -> void:
 				_queue(.29,"spark",tag,0)
 		"ceiling": _queue(.0,"knock",tag,0)
 		"bed": _queue(.0,"paper",tag,-2)
-		"mirror": _queue(.13,"slurp",tag,-3)
+		"mirror":
+			if game.feedback.is_empty() and 5 in game.events:
+				_queue(.13,"slurp",tag,-3)
 		"tv": _queue(.11,"zap",tag,-4)
 		"breaker": _queue(.06,"switch",tag,0)
 		"green","red":
@@ -84,10 +115,14 @@ func use(tag: String, game: Variant, was_peeking: bool) -> void:
 func boss_step(round_id: int) -> void:
 	match round_id:
 		1:
+			line(.49,"bill")
 			_sound.cue("kick")
 			_queue(.38,"thud","green",0)
-		2: _queue(.44,"cough","bed",0)
+		2:
+			_queue(.06,"cough","bed",-6)
+			line(.62,"hide_it")
 		3:
+			line(.38,"now")
 			_sound.cue("sparkle")
 			_queue(.24,"thud","boss",0)
 			_queue(.4,"flutter","contract",-3)

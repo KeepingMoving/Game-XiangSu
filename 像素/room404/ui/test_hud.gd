@@ -5,7 +5,7 @@ const Game := preload("res://room404/rules/game.gd")
 const Hud := preload("res://room404/ui/hud.gd")
 var game := Game.new()
 var hud := Hud.new()
-var options := {"mobile":false,"low":false,"music":.72,"sound":.83,"sensitivity":.50}
+var options := {"mobile":false,"low":false,"music":.72,"sound":.83,"voice":.85,"sensitivity":.50}
 var actions: Array[String] = []
 var cues: Array[String] = []
 var errors := 0
@@ -38,6 +38,7 @@ func _run() -> void:
 		_mouse(point,true)
 		_mouse(point,false)
 		_expect(options.music<.4,"音乐滑杆更新")
+	_check_voice_slider(false)
 	_click("back")
 	await process_frame
 	_press_key(KEY_ENTER)
@@ -60,6 +61,8 @@ func _run() -> void:
 	_click("settings")
 	_click("toggle_mobile")
 	_expect(options.mobile,"开启触控")
+	await process_frame
+	_check_voice_slider(true)
 	_click("back")
 	_click("back")
 	await process_frame
@@ -120,8 +123,29 @@ func _run() -> void:
 	hud.queue_free()
 	await process_frame
 	if not errors:
-		print("ROOM404 HUD PASS | focus, slider, paper, pause, touch, receipts, held actions")
+		print("ROOM404 HUD PASS | focus, sliders, voice, paper, pause, touch, receipts, held actions")
 	quit(1 if errors else 0)
+
+
+func _check_voice_slider(touch: bool) -> void:
+	var voice := _control("voice") as HSlider
+	if not voice:
+		return
+	_expect(voice.accessibility_name=="角色音量","角色音量滑杆名称")
+	_expect(voice.size.y>=96 and voice.size.x>=96,"角色音量触控热区")
+	_expect(is_equal_approx(voice.value,options.voice*100),"设置切换后保留角色音量")
+	var hit := Rect2(voice.position,voice.size)
+	for id in ["music","sound","sensitivity","back"]:
+		var other := _control(id)
+		if other:
+			_expect(not hit.intersects(Rect2(other.position,other.size)),"角色音量不挡住 "+id)
+	var previous := options.duplicate()
+	var point := voice.get_global_transform_with_canvas()*(voice.size*Vector2(.96 if touch else .01,.5))
+	_mouse(point,true)
+	_mouse(point,false)
+	_expect(options.voice>.95 if touch else is_zero_approx(options.voice),"独立调高或静音角色")
+	for id in ["music","sound","sensitivity"]:
+		_expect(options[id]==previous[id],"调角色音量不改变 "+id)
 
 
 func _choice(id: String) -> void:

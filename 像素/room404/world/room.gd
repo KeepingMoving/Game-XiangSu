@@ -56,6 +56,8 @@ var _base_brightness := 1.
 var _hue := Color.WHITE
 var _ending := false
 var _motion: Motion
+var _mouths: Dictionary[String,Node3D] = {}
+var _speaker: Node3D
 
 
 func _ready() -> void:
@@ -181,6 +183,10 @@ func _characters() -> void:
 	aunt.root.scale = Vector3.ONE*1.34
 	Actors.face(aunt,"EEB28B","49293D","landlord")
 	aunt.flush()
+	_mouths["landlady"] = aunt.root.get_node("Mouth")
+	_mouths["tv"] = _parts.visitor.get_node("Torso/Head/Mouth")
+	_mouths["mirror"] = head.root.get_node("Mouth")
+	_mouths["elder"] = elder.root.get_node("Mouth")
 	Actors.winner(_model("tenant",SEAT,24))
 	Actors.elder_body(_model("elder_body",Vector3(-2.54,0,1.283),56))
 	Actors.wave(_model("wave",Vector3(.402,1.184,.035),0,"elder_body"))
@@ -189,6 +195,7 @@ func _characters() -> void:
 	var winner := _model("tenant_head",Vector3(0,1.277,.036),0,"tenant")
 	winner.root.scale = Vector3.ONE*.84
 	Actors.face(winner,"EAB78E","2D2626","worker")
+	Actors.articulate(winner.root.get_node("Mouth"),.46)
 	winner.flush()
 	Incidents.report(_model("report",TV+Vector3(0,.69,.876)))
 	Incidents.report(_model("report2",BED+Vector3(1.475,.662,0),90))
@@ -302,9 +309,23 @@ func sync(state: Dictionary) -> void:
 		_parts.gold.rotation = Vector3(0,-PI*.25,0)
 	if reset or state.get("boss",0) != _state.get("boss",0):
 		_stage = .0
+	if reset or panel != _state.get("panel",""):
+		set_speech("",0.)
 	_state = state.duplicate(true)
 	_refresh()
 	_motion.sync(_state,reset)
+
+
+## Sample the current syllable directly. This also works when processing is
+## suspended. Empty or off-screen voices release the previous speaker.
+func set_speech(actor: String, openness: float) -> void:
+	var next: Node3D = _mouths.get(actor) if is_finite(openness) and openness>0. else null
+	if _speaker!=next:
+		if _speaker:
+			Actors.articulate(_speaker,0.)
+		_speaker = next
+	if _speaker:
+		Actors.articulate(_speaker,minf(1.,openness))
 
 
 func tour_pose(shot: String, t: float) -> void:

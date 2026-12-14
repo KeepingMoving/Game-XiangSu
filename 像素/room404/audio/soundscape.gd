@@ -2,6 +2,7 @@ extends Node
 ## All streams are owned by the scene. The intro and game share the same short
 ## sounds but only the voices started by the intro are cut on a skip.
 const FOLDER := "res://room404/audio/"
+const Voice := preload("res://room404/audio/reaction_voice.gd")
 const VOICES := 10
 const INTRO_MUSIC := 0.26
 const INTRO_ROOM := 0.23
@@ -24,9 +25,11 @@ var _intro := false
 var _paused := false
 var _tv := AudioStreamPlayer3D.new()
 var _rain := AudioStreamPlayer.new()
+var speech := Voice.new()
 
 
 func _ready() -> void:
+	add_child(speech)
 	if DisplayServer.get_name() == "headless":
 		return
 	for file: String in ResourceLoader.list_directory(FOLDER + "fx"):
@@ -96,6 +99,7 @@ func _stop(voice: Variant) -> void:
 func set_intro(active: bool) -> void:
 	if _intro == active:
 		return
+	stop_speech()
 	_intro = active
 	_duck = 1.0
 	if not active:
@@ -108,6 +112,7 @@ func pause_effects(paused: bool) -> void:
 	if _paused == paused:
 		return
 	_paused = paused
+	speech.stream_paused = paused
 	_rain.stream_paused = paused
 	_tv.stream_paused = paused
 	for voice: Variant in _active:
@@ -127,6 +132,7 @@ func _room_level() -> void:
 
 
 func update_mix(game: Variant, settings: Dictionary) -> void:
+	speech.set_gain(settings.voice)
 	if _voices.is_empty():
 		return
 	_gain = clampf(settings.sound, 0.0, 1.0)
@@ -154,16 +160,26 @@ func _process(delta: float) -> void:
 	if not is_equal_approx(_room_gain, room_target):
 		_room_gain = move_toward(_room_gain, room_target, delta * (6.0 if _intro else 2.4))
 		_room_level()
-	var music_target := _ambience * (INTRO_MUSIC if _intro else _duck)
+	var speech_gain := .46 if not speech.actor.is_empty() and not _paused else 1.
+	var music_target := _ambience * (INTRO_MUSIC if _intro else minf(_duck,speech_gain))
 	_duck = move_toward(_duck, 1.0, delta * 1.25)
 	for key in _beds:
 		var player: AudioStreamPlayer = _beds[key]
 		if player.playing:
 			var to := music_target if key == _track else 0.0
-			var speed := 3.8 if to < player.volume_linear and (_intro or _duck < 1.0) else 0.58
+			var speed := 3.8 if to < player.volume_linear and (_intro or _duck < 1.0 or speech_gain < 1.) else 0.58
 			player.volume_linear = move_toward(player.volume_linear, to, delta * speed)
 			if key != _track and player.volume_linear < 0.0001:
 				player.stop()
+
+
+func say(key: String) -> void:
+	if not _paused:
+		speech.say(key)
+
+
+func stop_speech() -> void:
+	speech.cut()
 
 
 func cue(key: String, db := -2.0, where := Vector3.INF) -> void:

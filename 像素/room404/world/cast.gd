@@ -71,7 +71,11 @@ static func tv_resident(m: M) -> void:
 	m = m.joint("Head",Vector3(0,1.266,.602)) as M
 	m.b(0,1.291,.602,.262,.291,.211,"1C191D")
 	m.b(0,1.266,.673,.211,.233,.12,"E4D7C0")
-	m.b(.013,1.214,.74,.063,.025,.012,"591411")
+	var mouth := m.joint("Mouth",Vector3(.013,1.224,.74)) as M
+	mouth.b(.013,1.206,.74,.067,.036,.012,"42141B")
+	mouth.b(.013,1.187,.745,.049,.009,.008,"983837")
+	mouth.flush(false)
+	articulate(mouth.root,0.)
 	m.b(.037,1.298,.74,.035,.025,.009,"301B1D")
 	m.b(0,1.425,.625,.237,.096,.216,"15151B")
 	for i in 13:
@@ -101,6 +105,12 @@ static func vip(m: M, ending := false) -> void:
 	m.flush(false)
 
 
+## The hinge sits at the upper lip. All positions are absolute samples, so a
+## paused, repeated or skipped line cannot accumulate offsets on the head.
+static func articulate(joint: Node3D, opening: float) -> void:
+	joint.scale = Vector3(1.0-.137*opening,.22+.99*opening,1.)
+
+
 static func face(m: M, skin: String, hair: String, kind: String) -> void:
 	var aunt := kind == "landlord"
 	var elder := kind == "elder"
@@ -123,12 +133,14 @@ static func face(m: M, skin: String, hair: String, kind: String) -> void:
 			brow.flush()
 	m.b(0,-.057,.228,.071,.101,.077,"DC9B79")
 	m.b(0,-.086,.235,.115,.041,.071,"D28C71")
-	var mouth := m.joint("Mouth",Vector3(0,-.166,.219)) as M if aunt else m
-	mouth.b(0,-.166,.219,.169,.062,.026,"541824")
-	mouth.b(0,-.156,.234,.13,.024,.011,"F7E7C1")
-	mouth.b(0,-.2,.224,.129,.023,.015,"B74847")
+	var lip := -.161 if elder else -.146
+	var mouth := m.joint("Mouth",Vector3(0,lip,.219)) as M
+	mouth.b(0,lip-.032,.219,.169,.064,.026,"48151E")
+	mouth.b(0,lip-.017,.234,.13,.017,.011,"F7E7C1")
+	mouth.b(0,lip-.065,.228,.129,.017,.016,"B74847" if aunt else "94352D")
+	mouth.flush(false)
+	articulate(mouth.root,0.)
 	if aunt:
-		mouth.flush()
 		var lids := m.joint("Lids",Vector3(0,.01,.246)) as M
 		for side in [-1.,1.]:
 			lids.b(.103*side,.01,.244,.113,.062,.011,skin)

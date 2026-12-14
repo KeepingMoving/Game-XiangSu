@@ -67,15 +67,17 @@ func pause(owner: Control) -> void:
 
 
 func settings(owner: Control, values: Dictionary, on_setting: Callable) -> void:
-	var page := p.clipboard(owner,Rect2((owner.size-Vector2(953,808))*.5,Vector2(953,808)),-.6)
+	var sheet := Vector2(953,913)
+	var page := p.clipboard(owner,Rect2((owner.size-sheet)*.5,sheet),-.6)
 	p.text(page,Rect2(63,50,830,99),"404 室    /    系统设置",54,p.OXIDE,2)
 	p.flat(page,Rect2(62,154,829,5),p.OXIDE)
 	var controls := p.button(page,Rect2(66,193,393,108),"toggle_mobile","操作    %s" % ("触控" if values.mobile else "键鼠"),p.DARK,34)
 	var quality := p.button(page,Rect2(495,193,393,108),"toggle_low","画质    %s" % ("流畅" if values.low else "精细"),p.DARK,34)
 	place_slider(page,0,"music","音乐音量",values.music,on_setting)
 	place_slider(page,1,"sound","音效音量",values.sound,on_setting)
-	place_slider(page,2,"sensitivity","转向灵敏度",values.sensitivity,on_setting)
-	p.button(page,Rect2(290,656,372,110),"back","保存并返回",p.GREEN,36,"",true).grab_focus()
+	place_slider(page,2,"voice","角色音量",values.voice,on_setting)
+	place_slider(page,3,"sensitivity","转向灵敏度",values.sensitivity,on_setting)
+	p.button(page,Rect2(290,761,372,110),"back","保存并返回",p.GREEN,36,"",true).grab_focus()
 	controls.focus_neighbor_right = controls.get_path_to(quality)
 
 

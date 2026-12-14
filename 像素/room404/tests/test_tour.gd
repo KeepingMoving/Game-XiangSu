@@ -93,10 +93,12 @@ func _check_saved_viewing() -> void:
 		root.add_child(stage)
 		await process_frame
 		_check(is_equal_approx(stage.options.music,.38),"旧版音量丢失")
+		_check(is_equal_approx(stage.options.voice,.85 if launch==0 else .31),"角色音量未保存")
 		stage._action("start")
 		if launch==0:
 			_check(stage.tour!=null,"升级后初次观看")
 			_key(KEY_ENTER)
+			stage._setting("voice",.31)
 		_check(stage.tour==null and stage.game.panel=="play","跨启动跳过记录")
 		stage.queue_free()
 		await process_frame

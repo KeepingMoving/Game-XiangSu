@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for check in rules/test_game ui/test_hud world/test_showcase world/test_motion tests/test_route tests/test_tour; do
+          for check in rules/test_game ui/test_hud world/test_showcase world/test_motion tests/test_route tests/test_tour tests/test_voices; do
             "$GODOT_BIN" --headless --fixed-fps 60 --path ./像素 --script "res://room404/$check.gd" |& tee "$RUNNER_TEMP/room404.log"
             if grep -E 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/room404.log"; then exit 1; fi
           done
