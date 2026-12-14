@@ -117,6 +117,9 @@ func update_frame(s:Dictionary,dt:float)->void:
 	if not words and fight: words=s.boss.get("hint","")
 	if not words: words=s.get("hint","")
 	var who:String=s.get("speaker","")
+	if fight and s.get("corridor_line",""):
+		words=s.corridor_line
+		who={"landlady":"王大妈","elder":"陈大爷","aunt":"王阿姨","bed":"床底老哥","tv":"卡顿姐","liu":"小刘"}.get(s.audible,who)
 	if fight and not who and words:
 		var split:=words.find("：")
 		if split>0 and split<=6:

@@ -18,7 +18,7 @@ var corrupted: bool = false
 var unread: bool = false
 var betrayed: bool = false
 var watched: bool = false
-var options: Dictionary = {"mobile":false,"low":false,"music":0.60,"sound":0.82,"voice":0.92,"sensitivity":0.5}
+var options: Dictionary = {"mobile":false,"low":false,"quick":false,"music":0.60,"sound":0.82,"voice":0.92,"sensitivity":0.5}
 var save_path: String = FILE
 var checkpoint: Dictionary = {}
 

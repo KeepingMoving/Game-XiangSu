@@ -22,6 +22,7 @@ const SHOTS := [
 ]
 var s: Dictionary = {}
 var director: Director = Director.new()
+var script_book:=preload("res://room404/audio/lines.gd").new()
 var lines:Dictionary
 var door:=Door.new(self)
 var labor:=Labor.new(self)
@@ -45,7 +46,7 @@ var _review: bool = false
 var _tension: float = 0
 
 func _ready() -> void:
-	lines = JSON.parse_string(FileAccess.get_file_as_string("res://room404/rules/dialogue.json"))
+	lines=script_book.entries
 	call_deferred("initialize")
 
 func initialize() -> void:
@@ -120,6 +121,17 @@ func say(text: String, who: String="") -> void:
 	s.caption = text
 	s.speaker = who
 	_caption_end = clampf(text.length()*0.16,2.5,6.0)
+	var key:="" if s.overlay=="phone" else script_book.story(who,text)
+	if key:
+		_caption_end=maxf(_caption_end,script_book.duration(key)+.16)
+		effect.emit("voice",key)
+
+func guest_line(number:int,text:String,question:String="",closing:bool=false)->void:
+	var answer:=script_book.reply(number,text)
+	if not answer:return
+	var ask:=script_book.find("tenant",question) if question and not RuleNotebook.options.quick else ""
+	if closing:_caption_end=maxf(_caption_end,script_book.duration(answer)+.18)
+	effect.emit("interview",[ask,answer,closing])
 
 func cue(id: String) -> void:
 	effect.emit("sfx",id)
@@ -145,7 +157,7 @@ func learn(id:String)->void:
 	RuleNotebook.learn(id)
 
 func _learned(id:String)->void:
-	cue("pencil")
+	cue("truth_pencil")
 	s.note_id=id
 	s.note_flash=1.
 
@@ -157,7 +169,7 @@ func tick_stamps(dt:float)->void:
 	if s.stamp_time<=0. and not _awards.is_empty():
 		s.stamp_text=_awards.pop_front()
 		s.stamp_time=2.2
-		cue("stamp_light")
+		cue("honor_stamp")
 
 func suspense(sound:String)->void:
 	_tension=2.05
@@ -167,25 +179,25 @@ func take(item:String,amount:int=1)->void: labor.take(item,amount)
 
 func complete(key:String)->void:
 	if director.complete(s,key):
-		cue("paper_tick")
+		cue("job_mark")
 		s.ready=director.ready(s)
 		if s.ready and not _alarm:
 			_alarm=true
 			s.alarm=true
-			cue("yawn")
+			cue("ready_yawn")
 			s.hand_action="yawn"
 			effect.emit("alarm",null)
 
 func _corruption(on:bool)->void:
 	if on:
-		cue("bsod_glitch")
+		cue("altar_fault")
 		effect.emit("shake",.13)
 
 func _blessed()->void:
 	_gold=2.4
 	complete("altar")
 	befriend("altar")
-	cue("angel_choir")
+	cue("altar_restored")
 	voice("restored")
 	if s.defense=="altar": door.clear()
 
@@ -193,9 +205,11 @@ func gold_flash() -> void:
 	_gold = 1.8
 
 func _switched() -> void:
-	cue("breaker_clank")
+	if not s.get("panel","") in ["play","peek","boss"]:return
+	appliances.power_changed()
+	cue("grid_toggle")
 	if PowerGridManager.overload > 0.0:
-		cue("overload_alarm")
+		cue("grid_overload")
 
 func _tripped() -> void:
 	if s.panel=="boss":
@@ -232,6 +246,7 @@ func _next_shot() -> void:
 	s.intro_count=SHOTS.size()
 	s.intro_shot = shot[3]
 	s.intro_t = 0.
+	effect.emit("shot",shot[3])
 	s.ghosts = {"tv":"real"} if shot[3]=="tv" else {}
 	s.caption = ""
 	s.speaker = ""
@@ -239,7 +254,8 @@ func _next_shot() -> void:
 	if shot[0]!="":
 		voice(shot[0])
 	else:
-		cue("knock_normal" if shot[3]=="door" else "paper_flip")
+		cue("knock_normal" if shot[3]=="door" else "journal_flip")
+		effect.emit("voice","st_"+str(shot[3]))
 
 func _finish_intro() -> void:
 	RuleNotebook.watched = true
@@ -291,13 +307,14 @@ func open_door()->void:
 	if bag!=RuleNotebook.checkpoint:
 		RuleNotebook.checkpoint=bag
 		RuleNotebook.save()
-	cue("door_kick_boom")
 	effect.emit("shake",.48)
 	if s.report:
 		finale(3)
+		cue("door_kick_boom")
 		return
 	if friendship()==0 or friendship()<3 and s.hostile:
 		betray()
+		cue("door_kick_boom")
 		return
 	s.phase=1
 	s.selected=0
@@ -317,7 +334,7 @@ func buildup(tag: String) -> void:
 		s.mirror_done = true
 	s.builds[tag] = 2.05
 	_tension = 2.05
-	cue({"bed":"bed_creak","tv":"tv_static","mirror":"glass_scratch"}[tag])
+	cue({"bed":"bed_warning","tv":"tv_shiver","mirror":"mirror_warning"}[tag])
 
 func reveal(tag: String) -> void:
 	s.builds.erase(tag)
@@ -329,23 +346,24 @@ func reveal(tag: String) -> void:
 			_seen_tv=false
 			_fed_tv=PowerGridManager.circuits.tv
 			_safe_tv=0.
-			cue("vip_popup")
+			cue("tv_occupant")
 			voice("shy")
 		"bed":
-			cue("wechat_pay" if fake else "cough")
+			cue("bed_token" if fake else "bed_cough")
 		"mirror":
-			cue("glass_scratch" if fake else "noodle_slurp")
+			cue("mirror_empty" if fake else "mirror_meal")
 
-func _resolve(tag: String, friendly: bool) -> void:
+func _resolve(tag: String, friendly: bool, thank:bool=true) -> void:
 	s.ghosts.erase(tag)
 	s.ghost_time.erase(tag)
+	effect.emit("depart",tag)
 	if friendly:
 		befriend(tag)
 		if tag=="bed":
 			take("smoke")
 			s.bed_gift=true
 			voice("gift")
-		elif tag=="mirror":
+		elif tag=="mirror" and thank:
 			voice("noodles")
 
 	else:
@@ -378,6 +396,7 @@ func _ghost_tick(dt: float, looking: String) -> void:
 			elif s.ghost_time[key]<=0:
 				s.ghosts.erase(key)
 				s.ghost_time.erase(key)
+				effect.emit("depart",key)
 				say("你这么看着我，面都泡胀了。","周明")
 			continue
 		s.ghost_time[key] -= dt
@@ -398,7 +417,7 @@ func _read_calendar() -> void:
 	if s.flipped:
 		s.calendar = page.high if s.friends.size()>=maxi(1,index-1) else page.low
 		learn(page.truth)
-	cue("paper_flip")
+	cue("calendar_flip")
 
 func prompt(tag:String)->String: return labor.prompt(tag)
 
@@ -408,6 +427,7 @@ func interact(tag:String)->void:
 
 func lie_down()->void:
 	_panel("sleep")
+	cue("lie_down")
 	s.sleep_checked=false
 	_last_beat=-1
 
@@ -452,9 +472,15 @@ func lose(code: String, tag: String) -> void:
 	s.hiding = false
 	_panel("death")
 	effect.emit("shake",0.38)
-	cue("jumpscare_sting")
+	effect.emit("breach",[code,tag])
 	if code=="12": say("线路事故，医药费从押金里扣。" if s.accident else "阶梯电价账单   ¥9,800","物业")
-	if code=="16": voice("deposit")
+	elif code=="16": voice("deposit")
+	elif tag=="door" and not s.visitor.is_empty():
+		if s.visitor.id==6:cue("guard_board")
+		else:effect.emit("voice","st_close"+str(s.visitor.id))
+	else:
+		var failure:={"tv":"tv","bed":"bed","altar":"altar","strip":"strip","mirror":"mirror","door":"door"}
+		effect.emit("voice","st_fail_"+str(failure.get(tag,"object")))
 
 func betray()->void:
 	s.phase=0
@@ -518,7 +544,7 @@ func _sleep_tick() -> void:
 		_perfect()
 		_panel("morning")
 		s.clock = "07:00"
-		cue("alarm_clock_0700")
+		cue("morning_alarm")
 		if s.forgiven: say("幸亏吃了王阿姨的热饺子，顶住了阴气！")
 
 func frozen() -> bool:
@@ -560,13 +586,13 @@ func advance(dt: float, looking: String="", moving: bool=false) -> void:
 					s.friends=[]
 					s.selected=0
 				_panel("fail")
-				cue("stamp_slam")
+				cue("forfeit_stamp")
 		"morning":
 			if s.elapsed>=3.0: begin_night(s.night+1)
 		"betrayal":
 			if s.elapsed>=15:
 				_panel("fail")
-				cue("stamp_slam")
+				cue("forfeit_stamp")
 			elif s.elapsed>=11 and s.elapsed-dt<11:
 				voice("deposit")
 				effect.emit("shake",.6)
@@ -595,10 +621,10 @@ func _night_tick(dt:float,looking:String,moving:bool)->void:
 		if event is Dictionary: knock(event)
 		elif event=="mutation":
 			s.anomaly=director.distortion
-			suspense("thud")
+			suspense("mutation_shift")
 		elif event=="walnut":
 			s.walnut_time=4.
-			cue("walnut_bonk")
+			cue("ceiling_nut")
 			voice("nuts")
 		else: buildup(event)
 	if not PowerGridManager.circuits.light and s.look in ["T02","T03","T04","T08"] and PowerGridManager.dark_seconds>.4:
@@ -610,7 +636,7 @@ func action(id: String) -> void:
 		var i:=int(id.right(1)) if id.length()==6 else posmod(s.selected+(1 if id=="slot_next" else -1),4)
 		if Belt.select(s,i):
 			labor.cancel()
-			cue("cloth")
+			cue("belt_select")
 		sync()
 		return
 	match id:
@@ -630,6 +656,7 @@ func action(id: String) -> void:
 				_paused=s.overlay
 			elif id in ["honors","collection","controls"]: _return_to=s.overlay
 			s.overlay=id
+			if id in ["archive","honors","collection","jobs","controls"]:cue("journal_flip")
 		"resume":
 			s.overlay=_paused
 			_paused=""
@@ -641,7 +668,9 @@ func action(id: String) -> void:
 			elif s.overlay in ["honors","collection","controls"]:
 				s.overlay=_return_to
 				_return_to=""
-			elif s.overlay: s.overlay = ""
+			elif s.overlay:
+				appliances.leave()
+				s.overlay = ""
 			elif s.panel=="peek":
 				if s.giving or s.reading_meter:
 					s.giving=false
@@ -657,7 +686,7 @@ func action(id: String) -> void:
 			if s.panel in ["play","boss"] and s.overlay in ["","book","jobs"]:
 				s.overlay = "" if s.overlay else "book"
 				RuleNotebook.unread = false
-				cue("paper_flip")
+				cue("journal_flip")
 		"flip":
 			if s.overlay=="calendar":
 				s.cal_under=false
@@ -667,6 +696,7 @@ func action(id: String) -> void:
 			if s.overlay=="power":
 				var dark: float = PowerGridManager.dark_seconds
 				PowerGridManager.toggle(id.trim_prefix("switch_"))
+				if id=="switch_light" and PowerGridManager.circuits.light:cue("lamp_wake")
 				if id=="switch_light" and dark>=8 and PowerGridManager.circuits.light and s.night>=3 and s.night<7:
 					buildup("mirror")
 		_:

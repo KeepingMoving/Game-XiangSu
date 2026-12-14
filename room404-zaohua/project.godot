@@ -38,6 +38,11 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor]
+
+; Keep first imports of the two subset fonts and the large local sound bank sequential.
+import/use_multiple_threads=false
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/zaohua_platform/plugin.cfg")

@@ -56,7 +56,7 @@ func knock(wave:Dictionary)->void:
 	s.alibi=false
 	s.locked=false
 	s.defense=""
-	game.suspense("knock_heavy" if wave.id in [3,6,7] else "knock_normal")
+	game.suspense("knock_guard" if wave.id==6 else ("knock_heavy" if wave.id in [3,7] else "knock_normal"))
 	if wave.id==5 and wave.fake: s.trash="pink"
 	if wave.id==4 and wave.fake: game.cue("lock_pick")
 	if wave.get("phone",false): game.appliances.ring(wave)
@@ -64,7 +64,7 @@ func knock(wave:Dictionary)->void:
 func open()->void:
 	if s.visitor.is_empty():
 		s.locked=not s.locked
-		game.cue("latch")
+		game.cue("door_chain" if s.locked else "door_unchain")
 		game.say("链子扣紧了。" if s.locked else "门链松开了。","我")
 	elif s.defense.is_empty():
 		var first:bool=not s.visited
@@ -74,11 +74,12 @@ func open()->void:
 		game._panel("peek")
 		s.monitor=s.taped or (s.channel==3 and PowerGridManager.circuits.tv)
 		if s.taped and PowerGridManager.circuits.tv:s.monitored=true
-		if first and s.visitor.id==4 and s.visitor.fake: game.voice("bargain")
-		game.cue("latch")
+		if first:game.guest_line(s.visitor.id,s.visitor.opening)
+		game.cue("peephole_shift")
 
 func clear(message:String="",who:String="")->void:
 	if s.visitor.is_empty(): return
+	var number:int=s.visitor.id
 	var name_tag:String=s.visitor.name
 	if s.tape_saved and not s.monitored:s.tape_honest=false
 	if s.alibi and s.visitor.fake: RuleNotebook.award(11)
@@ -95,8 +96,11 @@ func clear(message:String="",who:String="")->void:
 	s.reading_meter=false
 	s.trash=""
 	if s.panel=="peek": game._panel("play")
-	game.cue("latch")
-	if message: game.say(message,who if who else name_tag)
+	game.cue("door_chain")
+	game.effect.emit("cancel_audio","threat")
+	if message:
+		game.say(message,who if who else name_tag)
+		if not who:game.guest_line(number,message,"",true)
 
 func ask(i:int)->void:
 	if i<0 or i>2:return
@@ -105,6 +109,7 @@ func ask(i:int)->void:
 		if i!=s.last_ask:
 			s.last_ask=i
 			s.visitor.answer=s.visitor.replies[i]
+			game.effect.emit("hush",null)
 			game.cue("paper_tick")
 		return
 	s.last_ask=i
@@ -115,24 +120,26 @@ func ask(i:int)->void:
 	s.giving=false
 	s.reading_meter=false
 	if i==1 and s.visitor.bait: RuleNotebook.count("bait_success_total")
-	game.effect.emit("hush",null)
-	game.cue("paper_tick" if i!=2 else "foley_step")
+	game.guest_line(s.visitor.id,s.visitor.answer,s.visitor.questions[i])
+	game.cue("paper_tick")
 
 func answer(id:String)->void:
 	var v:Dictionary=s.visitor
 	if v.is_empty() or s.panel!="peek": return
 	if id in ["ask","ask_0","ask_1","ask_2"]:
 		ask(0 if id=="ask" else int(id.right(1)))
+	elif id=="listen":
+		game.guest_line(v.id,v.answer if s.asked else v.opening)
 	elif id=="monitor" and PowerGridManager.circuits.tv and not s.taped:
 		s.monitor=not s.monitor
 		if s.monitor:
 			s.channel=3
 			s.monitored=true
-		game.cue("tv_static")
+		game.cue("cctv_relay")
 	elif id=="give":
 		s.giving=not s.giving
 		s.reading_meter=false
-		game.cue("paper_flip")
+		game.cue("journal_flip")
 	elif id=="cancel_read":
 		s.reading_meter=false
 	elif id in ["reading_0","reading_1"] and s.reading_meter and v.id==3:
@@ -153,6 +160,7 @@ func answer(id:String)->void:
 
 func _accept()->void:
 	var v:Dictionary=s.visitor
+	game.cue("door_handle")
 	match int(v.id):
 		1:
 			if game.director.coin(): game.take("noodles")
@@ -199,7 +207,7 @@ func _present(item:String)->void:
 		Belt.spend(s,item)
 		s.taped=true
 		s.monitor=PowerGridManager.circuits.tv
-		game.cue("tear")
+		game.cue("peephole_tape")
 		if v.fake and v.id in [2,6]:
 			s.tape_saved=true
 			s.monitored=true
@@ -207,6 +215,7 @@ func _present(item:String)->void:
 		return
 	if item=="money" and v.id==3 and v.fake:
 		Belt.spend(s,item)
+		game.cue("paper_offer")
 		RuleNotebook.award(7)
 		clear("找不开！这么大的面额叫我上哪儿找零去？")
 		return
@@ -247,9 +256,9 @@ func _reject()->void:
 		s.visit_time=maxf(s.visit_time,5.1)
 	if s.defense in ["ads","qr"]:
 		s.trash=s.defense
-		game.cue("ad_printer")
-	if s.defense=="still": game.cue("keyboard_mech")
-	game.cue("latch")
+		game.cue("ad_spit")
+	if s.defense=="still": game.cue("keyboard")
+	game.cue("door_chain")
 
 func tick(dt:float,moving:bool)->void:
 	if s.visitor.is_empty(): return
@@ -261,7 +270,9 @@ func tick(dt:float,moving:bool)->void:
 		_: safe=false
 	if safe:
 		s.hide_time=maxf(0.,s.hide_time-dt)
-		if s.hide_time<=.00001: clear("脚步声远了。","我")
+		if s.hide_time<=.00001:
+			clear("脚步声远了。","我")
+			game.cue("distant_gate")
 		return
 	if s.defense in ["dark","hide","still"]: s.hide_time=5.
 	s.visit_time-=dt

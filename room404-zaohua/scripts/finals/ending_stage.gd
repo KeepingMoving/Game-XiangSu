@@ -338,7 +338,7 @@ func _below()->void:
 	glow(root,Vector3(.243,.347,-.42),"accdee",.394,1.041)
 
 func _cue(t:float,at:float,key:String)->void:
-	if t<at or _used.has(at):return
+	if t<at or _used.has(at) or GlobalState.s.panel=="win":return
 	_used[at]=true
 	AudioManager.play_fx(key,Vector3.INF,-4.)
 
@@ -376,7 +376,7 @@ func frame(camera:Camera3D,s:Dictionary)->void:
 			_glass.set_shader_parameter("mist",smoothstep(4.14,6.47,t))
 			_glass.set_shader_parameter("elapsed",t)
 			_notes[0].text=NEXT_FLAT.left(floori(NEXT_FLAT.length()*smoothstep(5.72,8.24,t)))
-			_cue(t,.578,"paper_flip")
+			_cue(t,.578,"document_drop")
 			_cue(t,.729,"cash_ding")
 			for i:int in 11:_cue(t,1.401+i*.174,"step1" if i%2 else "step2")
 			_cue(t,3.68,"pour")
@@ -440,7 +440,7 @@ func frame(camera:Camera3D,s:Dictionary)->void:
 			var pan:=.86 if finish else 0.
 			_view(camera,Vector3(-pan,.96+.5*(1.-close),3.21),Vector3(.12-pan,1.39-.47*close,-1.42*close),51.+3.*close)
 			_cue(t,.0,"cash_ding")
-			_cue(t,3.6,"stamp_slam")
+			_cue(t,3.6,"seal_release")
 			_cue(t,5.28,"scrub")
 			_cue(t,8.31,"scrub")
 		5:_betrayal(t,camera)
@@ -455,8 +455,8 @@ func frame(camera:Camera3D,s:Dictionary)->void:
 			if t>11.6:hand.position.x+=.199*smoothstep(11.6,12.4,t)
 			nodes.Borrowed.position.x=-.241+.008*sin(t*1.82)
 			_cue(t,1.113,"stamp_slam")
-			_cue(t,3.22,"bed_creak")
-			for k:int in 6:_cue(t,5.15+k*.98,"pencil")
+			_cue(t,3.22,"spring_back")
+			for k:int in 6:_cue(t,5.15+k*.98,"pencil_sign")
 
 func _betrayal(t:float,camera:Camera3D)->void:
 	nodes.Volume.rotation.z=.045*sin(t*21.)
@@ -479,5 +479,6 @@ func _betrayal(t:float,camera:Camera3D)->void:
 		var kick:=smoothstep(11.,13.2,t)
 		_view(camera,Vector3(-.17,.824+.676*(1.-kick)+2.43*kick*(1.-kick),1.854-4.213*kick),Vector3(.08,1.72,3.36),65.+kick*14.)
 		camera.rotate_object_local(Vector3.BACK,TAU*kick)
-	_cue(t,7.4,"cash_ding")
-	_cue(t,11.,"kick")
+	for point:float in [.01,3.,6.,11.]:_cue(t,point,"slide_switch")
+	_cue(t,7.4,"coin_change")
+	_cue(t,11.13,"document_drop")

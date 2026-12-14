@@ -1,6 +1,7 @@
 extends Control
 ## Presentation-only state. The game owns all clock, inventory and outcome changes.
 signal action(id:String)
+signal feedback(key:String)
 signal setting(key:String,value:Variant)
 const Print := preload("res://room404/ui/print_shop.gd")
 const Leasing := preload("res://scripts/ui/tenancy.gd")
@@ -81,7 +82,7 @@ func present(s:Dictionary,dt:float)->void:
 	var stamp: Array=[view,s.get("night",0),s.get("mobile",false),s.get("safe_margins",Vector4.ZERO)]
 	match view:
 		"peek": stamp.append_array([s.visitor.get("id",0),s.visitor.get("fake",false),s.visitor.get("variant",0)])
-		"settings": stamp.append(s.options.get("low",false))
+		"settings": stamp.append_array([s.options.get("low",false),s.options.get("quick",false)])
 		"menu": stamp.append_array([s.unlocked.size(),s.get("checkpoint",false)])
 		"calendar": stamp.append_array([s.flipped,s.cal_under])
 		"honors": stamp.append_array([_honor_tab,_honor_row,s.final_ids.size(),s.ach_ids.size()])
@@ -182,7 +183,12 @@ func _outline(label:Label)->void:
 	label.add_theme_color_override("font_outline_color",Color("130D0AE8"))
 
 func _choose(id:String)->void:
+	if id in ["bill","photos","prev","more"] or id.begins_with("photo_") or id.begins_with("rule_"):
+		feedback.emit("journal_flip")
+	elif id.begins_with("honor_") or id.begins_with("toggle_"):feedback.emit("paper_tick")
+	elif id=="zoom":feedback.emit("peephole_shift")
 	match id:
+		"toggle_quick": setting.emit("quick",not bool(_last.options.get("quick",false)))
 		"toggle_mobile": setting.emit("mobile",not bool(_last.mobile))
 		"toggle_low": setting.emit("low",not bool(_last.options.low))
 		"zoom":

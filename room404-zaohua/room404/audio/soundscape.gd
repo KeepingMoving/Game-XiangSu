@@ -10,9 +10,10 @@ const SPEECH_ATTACK := 0.05
 const SPEECH_RELEASE := 0.30
 const SPEECH_FX := 0.40
 const SPEECH_ALERT := 0.63
-const ALERTS := ["alarm", "breath", "knock"]
+const ALERTS := ["alarm", "breath", "knock", "heavy"]
 const ACCENTS := ["keys", "unlock", "sign", "stamp", "kick", "shatter", "tear", "whisper"]
 
+var _legacy_layers:=true
 var _effects := {}
 var _beds := {}
 var _voices: Array[AudioStreamPlayer] = []
@@ -36,14 +37,22 @@ var speech := Voice.new()
 
 func _ready() -> void:
 	add_child(speech)
+	speech.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
 	if DisplayServer.get_name() != "headless":
 		_load_streams()
+
+
+func _attach(player: Variant) -> void:
+	# Web samples skip effects and submixes. Use the same bus graph everywhere.
+	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	add_child(player)
 
 
 func _load_streams() -> void:
 	for file: String in ResourceLoader.list_directory(FOLDER + "fx"):
 		if file.ends_with(".wav"):
-			_effects[file.get_basename()] = load(FOLDER + "fx/" + file)
+			var source:=FOLDER+"fx/"+file
+			_effects[file.get_basename()]=load(source) if _legacy_layers else null
 	for key: String in ["night", "audit", "dawn", "betrayal"]:
 		var path := FOLDER + key + ".ogg"
 		if ResourceLoader.exists(path):
@@ -52,27 +61,28 @@ func _load_streams() -> void:
 			music.loop = true
 			player.stream = music
 			player.volume_db = -70
-			add_child(player)
+			_attach(player)
 			_beds[key] = player
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		_voices.append(voice)
-		add_child(voice)
+		_attach(voice)
 		voice.finished.connect(_retire.bind(voice))
 		var emitter := AudioStreamPlayer3D.new()
 		_sources.append(emitter)
-		add_child(emitter)
+		_attach(emitter)
 		emitter.finished.connect(_retire.bind(emitter))
 		emitter.max_distance = 28.0
 		emitter.attenuation_filter_cutoff_hz = 7800
 		emitter.attenuation_filter_db = -8.0
 		emitter.panning_strength = 0.88
-	add_child(_rain)
-	add_child(_tv)
+	_attach(_rain)
+	_attach(_tv)
 	_tv.position = Vector3(0.2, 1.2, -3.0)
 	_tv.unit_size = 2.25
 	_tv.max_distance = 12.0
 	_tv.panning_strength = 0.80
+	if not _legacy_layers:return
 	for key in ["hum", "crt"]:
 		if not _effects.has(key):
 			continue
@@ -96,12 +106,15 @@ func _exit_tree() -> void:
 
 
 func _retire(voice: Node) -> void:
-	_active.erase(voice)
+	if not voice.get("playing"):
+		_active.erase(voice)
+		voice.set("stream",null)
 
 
 func _stop(voice: Variant) -> void:
 	voice.stop()
 	voice.stream_paused = false
+	voice.stream = null
 	_active.erase(voice)
 
 
@@ -121,6 +134,7 @@ func pause_effects(paused: bool) -> void:
 	if _paused == paused:
 		return
 	_paused = paused
+	speech.halted=paused
 	speech.stream_paused = paused
 	_rain.stream_paused = paused
 	_tv.stream_paused = paused
@@ -206,12 +220,17 @@ func _process(delta: float) -> void:
 
 func say(key: String) -> void:
 	if not _paused:
+		speech.cut()
 		speech.say(key)
 
 
 func stop_speech() -> void:
 	speech.cut()
 
+
+func _legacy_take(key:String)->AudioStreamWAV:
+	if _effects[key]==null:_effects[key]=load(FOLDER+"fx/"+key+".wav")
+	return _effects[key]
 
 func cue(key: String, db := -2.0, where := Vector3.INF, pitch := 0.0) -> void:
 	if _paused or _gain <= 0.0 or not _effects.has(key):
@@ -221,14 +240,35 @@ func cue(key: String, db := -2.0, where := Vector3.INF, pitch := 0.0) -> void:
 		for entry: Dictionary in _active.values():
 			if entry.key == key:
 				return
-	var voice: Variant
-	if where.is_finite():
-		_positional = (_positional + 1) % _sources.size()
+	_start_take(key,_legacy_take(key),db,where,pitch)
+
+
+func _available(pool:Array,cursor:int)->int:
+	# Idle first. When saturated, replace the quietest expendable cue.
+	var best:=posmod(cursor+1,pool.size())
+	var min_gain:=100.
+	for offset:int in pool.size():
+		var i:=posmod(cursor+1+offset,pool.size())
+		if not _active.has(pool[i]) or not pool[i].playing:return i
+		var entry:Dictionary=_active[pool[i]]
+		if entry.level<min_gain and entry.scope not in ["gesture","threat","pulse"]:
+			min_gain=entry.level
+			best=i
+	return best
+
+
+func _start_take(key:String, clip:AudioStreamWAV, db:float, where:Vector3, pitch:float,
+		reserved:Variant=null, bus:String="Master", scope:String="") -> void:
+	var voice:Variant = reserved
+	if reserved:
+		if where.is_finite():voice.global_position=where
+	elif where.is_finite():
+		_positional = _available(_sources,_positional)
 		voice = _sources[_positional]
 		voice.global_position = where
 		voice.unit_size = 6.2 if _intro else 2.9
 	else:
-		_cursor = (_cursor + 1) % _voices.size()
+		_cursor = _available(_voices,_cursor)
 		voice = _voices[_cursor]
 	if _active.has(voice):
 		_stop(voice)
@@ -237,9 +277,10 @@ func cue(key: String, db := -2.0, where := Vector3.INF, pitch := 0.0) -> void:
 	# A new transient can start under the very first syllable. Only sounds
 	# already playing need a fade down from their previous level.
 	var duck := _room_duck if speech.actor.is_empty() else 1.0
-	var entry := {"intro":_intro, "key":key, "level":db_to_linear(db), "duck":duck}
+	var entry := {"intro":_intro, "key":key, "level":db_to_linear(db), "duck":duck,"scope":scope,"bus":bus}
 	_active[voice] = entry
-	voice.stream = _effects[key]
+	voice.bus = bus
+	voice.stream = clip
 	_effect_level(voice, entry)
 	voice.pitch_scale = pitch if pitch>0 else (1.0 if _intro else randf_range(0.95, 1.05))
 	voice.play()

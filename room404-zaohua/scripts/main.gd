@@ -38,19 +38,55 @@ func _ready() -> void:
 	GlobalState.panel_changed.connect(_panel)
 	hud.action.connect(command)
 	hud.setting.connect(_settings)
-	player.stepped.connect(func(key: String)->void: AudioManager.play_fx(key,Vector3.INF,-6.))
+	hud.feedback.connect(func(key:String)->void:AudioManager.play_fx(key))
+	player.stepped.connect(_footfall)
 	player.fell.connect(_recover)
 	get_window().focus_exited.connect(_lost_focus)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_quality()
 	player.spawn(false)
+	# Godot's non-threaded Web build shares the shader compiler and mixer.
+	# Pay for the first tape material and room lighting before starting audio.
+	if OS.has_feature("web"):
+		set_physics_process(false)
+		set_process(false)
+		await _prepare_first_frame()
+		if not is_inside_tree():return
+		set_physics_process(true)
+		set_process(true)
 	_configured = true
 	_draw_frame(0.)
 	print("404 WATCH READY 0.5.0")
 	if OS.has_feature("web"):
 		await RenderingServer.frame_post_draw
+		JavaScriptBridge.eval("window.dispatchEvent(new Event('room404-ready'))",true)
 		Zaohua.game_loaded()
+
+func _prepare_first_frame()->void:
+	# Draw both camera paths under the loading page with an isolated copy.
+	# No contract, random roll, sound, save, pointer lock or clock is started.
+	var preview:=GlobalState.s.duplicate(true)
+	preview.intro_shot="room"
+	preview.audible=""
+	preview.lips=0.
+	preview.corridor_line=""
+	for panel:String in ["play","intro"]:
+		preview.panel=panel
+		hand.visible=panel=="play"
+		if hand.visible:hand.configure(preview.mobile,preview.circuits.light,false)
+		room.present(preview,0.)
+		lens.frame(preview,player.camera,room.targets,0.)
+		hud.present(preview,0.)
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():return
+
+func _footfall(key:String)->void:
+	var state:=GlobalState.s
+	if key.begins_with("step") and state.panel=="play" and state.wet and state.stain and room.targets.has("stain"):
+		var mark:Vector3=room.targets.stain
+		if player.position.distance_squared_to(mark)<.94*.94:key="wet_step"
+	AudioManager.play_fx(key,Vector3.INF,-6.)
 
 func _layout() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
@@ -64,6 +100,7 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	_configured = false
+	AudioManager.leave_game()
 	get_viewport().disable_3d = false
 	Engine.time_scale = 1.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -77,12 +114,13 @@ func _quality() -> void:
 
 func _settings(key: String, value: Variant) -> void:
 	if key not in RuleNotebook.options: return
-	if key in ["mobile","low"]:
+	if key in ["mobile","low","quick"]:
 		if not value is bool: return
 		RuleNotebook.options[key] = value
-		DeviceAdapter.select(RuleNotebook.options.mobile)
-		_release()
-		_quality()
+		if key!="quick":
+			DeviceAdapter.select(RuleNotebook.options.mobile)
+			_release()
+			_quality()
 	else:
 		RuleNotebook.options[key] = clampf(float(value),0.,1.)
 	GlobalState.sync()
@@ -123,8 +161,7 @@ func _panel(id: String) -> void:
 	# The brass lens and CCTV share their own world. The opaque door blocks
 	# the entire apartment. Physics, timers and spatial sounds still run.
 	get_viewport().disable_3d = id=="peek"
-	AudioManager.set_intro(id=="intro")
-	AudioManager.stop_speech()
+	AudioManager.scene_enter(id)
 	if id in ["win","menu","fail","betrayal","finale"] and is_instance_valid(arena):
 		arena.queue_free()
 		arena = null
@@ -165,6 +202,7 @@ func command(id: String) -> void:
 			return
 		if id in ["start","settings","archive","home","retry","resume","pause","back"]: AudioManager.play_fx("click")
 		GlobalState.action(id)
+		if id in ["start","restart"] and GlobalState.s.night==1:AudioManager.play_fx("rental_keys",Vector3.INF,-7.)
 	if not _control() or GlobalState.s.hiding:
 		_release()
 	_mouse()
@@ -180,6 +218,8 @@ func _input(event: InputEvent) -> void:
 			KEY_1,KEY_2,KEY_3,KEY_4:
 				if _control(): id="slot_"+str(event.keycode-KEY_1)
 				elif s.panel=="peek" and not s.overlay and event.keycode!=KEY_4: id="ask_"+str(event.keycode-KEY_1)
+			KEY_V:
+				if s.panel=="peek" and not s.overlay:id="listen"
 			KEY_R:
 				if _control() and s.panel=="play": id="jobs"
 			KEY_F:
@@ -239,7 +279,7 @@ func _effect(kind: String, value: Variant) -> void:
 			var point: Vector3 = room.targets.get(value,aim.point)
 			fragments.burst(point,DeviceAdapter.fragments(false),"brick" if str(value).begins_with("brick") else str(value))
 			AudioManager.play_fx("voxel_shatter",point)
-		"beat": AudioManager.play_fx("heartbeat_fast",Vector3.INF,-10.+float(value)*3.)
+		"beat": AudioManager.play_fx("sleep_pulse",Vector3.INF,-9.+float(value)*2.4)
 		"arena":
 			arena = Arena.instantiate()
 			arena.event.connect(_boss_event)
@@ -256,7 +296,7 @@ func _effect(kind: String, value: Variant) -> void:
 			if arena and arena.eat():
 				GlobalState.s.boss=arena.snapshot()
 				GlobalState.Belt.spend(GlobalState.s,"dumpling")
-				AudioManager.play_fx("eat")
+				AudioManager.play_fx("eat_dumpling")
 		"boss_offer":
 			if arena: arena.tender(value)
 		"boss_fire":
@@ -264,18 +304,30 @@ func _effect(kind: String, value: Variant) -> void:
 		"surcharge":
 			if arena and absf(player.position.x)<4 and absf(player.position.z)<4: arena.damage()
 		"shake": player.bump(float(value)*.105)
-		"hush": AudioManager.stop_speech()
+		"hush": AudioManager.end_interview()
+		"interview": AudioManager.interview(value)
+		"program": AudioManager.program(value)
+		"cancel_audio": AudioManager.cancel_cues(value)
+		"at": AudioManager.play_fx(value[0],room.targets.get(value[1],Vector3.INF))
+		"hold_audio": AudioManager.hold(value,room.targets.get(value[3],Vector3.INF))
+		"shot": AudioManager.next_shot(value)
+		"depart": AudioManager.depart(value)
 		"alarm": _alarm_delay=.81
+		"breach": AudioManager.breach(value[0],value[1])
 		"voice": AudioManager.say(value)
 		"sfx": AudioManager.play_fx(value)
 
 func _boss_event(kind: String, value: Variant) -> void:
 	match kind:
-		"win": GlobalState.shatter_contract()
+		"sound_at": AudioManager.play_fx(value[0],value[1],-3.5,"corridor")
+		"win":
+			GlobalState.shatter_contract()
+			AudioManager.play_fx("lease_tear",Vector3.INF,-6.)
 		"lose":
 			if value=="timeout" and GlobalState.s.run_truths.size()>=5: GlobalState.finale(6)
 			else: GlobalState.lose("16","boss")
 		"debit":
+			AudioManager.play_fx("abacus",GlobalState.s.boss.get("pos",Vector3.INF))
 			GlobalState.s.damage_taken=true
 			if arena:GlobalState.s.boss=arena.snapshot()
 		"transfer":
@@ -297,7 +349,7 @@ func _boss_event(kind: String, value: Variant) -> void:
 			var wall: bool = point.distance_to(Vector3(-4,1.4,.8))<.1
 			var lease: bool = point.distance_to(Vector3(7.8,1.5,-3.5))<.25
 			fragments.burst(point,80 if wall else DeviceAdapter.fragments(lease),"wall" if wall else ("contract" if lease else "boss"))
-			AudioManager.play_fx("voxel_shatter",point)
+			if not lease and not wall:AudioManager.play_fx("voxel_shatter",point)
 		_: _effect(kind,value)
 
 func _shoot() -> void:
@@ -324,7 +376,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if _alarm_delay>0:
 		_alarm_delay-=dt
-		if _alarm_delay<=0 and state.panel in ["play","peek"]: AudioManager.play_fx("bed_chime")
+		if _alarm_delay<=0 and state.panel in ["play","peek"]: AudioManager.play_fx("sleep_ready")
 	_wait = maxf(0,_wait-dt)
 	fragments.advance(dt)
 	var moving: bool = _control() and not state.hiding
@@ -401,8 +453,15 @@ func _draw_frame(dt: float) -> void:
 		state.bearing = player.bearing(room.targets[state.danger_tag])
 	room.present(state,visual)
 	state.audible=AudioManager.speech.actor
+	state.corridor_line=""
+	if state.panel=="boss" and state.audible and AudioManager.speech.scope=="corridor":
+		state.corridor_line=GlobalState.lines[AudioManager.speech.key_id][1]
+	state.door_actor=""
+	if state.panel=="peek" and AudioManager.speech.scope=="door" and state.visitor:
+		var guest:String=GlobalState.script_book.GUESTS[state.visitor.id]
+		if state.audible==guest:state.door_actor=guest
 	state.lips=AudioManager.speech.openness()
-	room.set_speech(state.audible,state.lips)
+	room.set_speech(state.audible if AudioManager.speech.scope not in ["phone","door","goodbye"] else "",state.lips)
 	player.camera.fov = lerpf(player.camera.fov,76. if state.panel=="boss" else (68. if state.mood=="eerie" else 70.),minf(1.,visual*8.))
 	lens.frame(state,player.camera,room.targets,visual)
 	if state.panel in ["win","finale","betrayal"]:film.frame(lens,state)

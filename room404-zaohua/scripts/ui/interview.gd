@@ -4,6 +4,7 @@ const Ink := preload("res://scripts/ui/ink.gd")
 const Print := preload("res://room404/ui/print_shop.gd")
 const Eye := preload("res://scripts/ui/peephole.gd")
 const Action := preload("res://scripts/ui/action_label.gd")
+const Lines:=preload("res://room404/audio/lines.gd")
 const RUST := Color("ac3925")
 const DARK := Color("20352e")
 const JADE := Color("28634f")
@@ -104,8 +105,7 @@ func build(root:Control,s:Dictionary) -> void:
 	_tray=p.layer(entry,Rect2(62,565,643,261))
 	_tray.visible=false
 	a.button(page,Rect2(w-806.,948,740,101),"back","离开猫眼","tag",Color("233a30"),38,"back")
-	_stamp=a.stamp(entry,Rect2(471,164,202,62),"已问",7.,Color("a83b2a"))
-	_stamp.hide()
+	_stamp=a.button(entry,Rect2(492,152,202,68),"listen","回听" if s.mobile else "回听   V","plain",Ink.JADE,31)
 	Ink.slide(entry,Vector2(38,17),.2)
 	Ink.slide(voice,Vector2(0,24),.28)
 	refresh(s,0.)
@@ -180,9 +180,9 @@ func refresh(s:Dictionary,dt:float) -> void:
 	var taped:bool=s.get("taped",false)
 	var channel:bool=enabled and (s.monitor or taped)
 	if eye._taped!=taped: eye.set_taped(taped)
-	_audible=s.get("audible","")=="aunt" and v.id==4 and not s.asked
+	_audible=s.get("door_actor","")==Lines.GUESTS[v.id]
 	_open=s.get("lips",0.)
-	eye.update_frame(dt,channel,float(s.get("frost",-1.)),_open if _audible else -1.)
+	eye.update_frame(dt,channel,float(s.get("frost",-1.)),_open if _audible else 0.)
 	feed.disabled=not enabled or taped
 	feed.caption=("监控中" if taped else ("收起监控" if s.monitor else "电视 3 台")) if enabled else "电视没电"
 	var time_left:float=maxf(0.,s.visit_time)
@@ -197,7 +197,7 @@ func refresh(s:Dictionary,dt:float) -> void:
 		var b:Action=picks[j]
 		b.marked=j in asked
 		b.active_line=j==ask_index
-	_stamp.visible=not asked.is_empty()
+	_stamp.visible=v.id!=6 or not asked.is_empty()
 	if asked.size()!=_count:
 		if _count>=0 and _count<asked.size():_life=.99
 		_count=asked.size()

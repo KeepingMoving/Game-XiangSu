@@ -168,5 +168,6 @@ func settings(root:Control,o:Dictionary,changed:Callable)->void:
 		slider.value_changed.connect(func(v:float)->void:
 			value.text="%d%%"%roundi(v)
 			changed.call(key,v/100.))
-	a.button(body,Rect2(346,724,533,106),"back","保存并返回","tag",Ink.JADE,37,"back")
+	a.button(body,Rect2(84,724,518,106),"toggle_quick","盘问    "+("只听回答" if o.get("quick",false) else "完整对话"),"index",Ink.BLUE,35)
+	a.button(body,Rect2(626,724,518,106),"back","保存并返回","tag",Ink.JADE,37,"back")
 	Ink.slide(body,Vector2(0,31))

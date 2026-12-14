@@ -56,6 +56,9 @@ function failure(error) {
 async function boot() {
   const missing=Engine.getMissingFeatures({threads:$GODOT_THREADS_ENABLED});
   if (missing.length) throw Error('浏览器缺少 ' + missing.join('、'));
+  const visible = new Promise(resolve => {
+    window.addEventListener('room404-ready',resolve,{once:true});
+  });
   await engine.startGame({
     onProgress(current,total) {
       if (!total || current<=0) return;
@@ -64,7 +67,8 @@ async function boot() {
       statusText.textContent=part<1?'正在搬运行李  '+Math.floor(part*100)+'%':'正在点灯，首次布置房间需要一点时间…';
     }
   });
-  // Wait for the game's first rendered frames before exposing the canvas.
+  // The engine has also compiled the tape shader behind the landing page.
+  await Promise.race([visible, new Promise(resolve => setTimeout(resolve,8000))]);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{hall.remove();document.querySelector('#canvas').focus()}));
 }
 boot().catch(failure);

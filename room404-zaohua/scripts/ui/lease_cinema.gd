@@ -176,7 +176,7 @@ func refresh(s:Dictionary,dt:float)->void:
 			return
 		"death":
 			if lens:
-				lens.update_frame(dt,false,0.)
+				lens.update_frame(dt,false,0.,float(s.get("lips",0.)))
 				lens.modulate.a=smoothstep(.12,.38,t)
 				lens.rush(t)
 			dark.color.a=maxf(.79*(1.-smoothstep(.0,.31,t)),smoothstep(1.73,2.,t))

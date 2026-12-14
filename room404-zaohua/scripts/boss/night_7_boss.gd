@@ -95,6 +95,12 @@ func begin(mobile:bool,items:Dictionary,contacts:Array=["tv","mirror","bed","alt
 	_say("四〇三门口，让她来看看我的键盘。" if "liu" in _team else "走廊里有声控灯。灯暗下来，她就看不见我了。",3.7)
 
 
+# Use the geometry of the emitting prop, including the three distinct relays.
+# Keep the encounter independent of the sound bank and its player lifecycle.
+func _audible_at(key:String,point:Vector3)->void:
+	event.emit("sound_at",[key,to_global(point)])
+
+
 func _say(message: String, seconds := 2.4) -> void:
 	_party_message = message
 	_message_time = seconds
@@ -220,14 +226,17 @@ func fire(tag: String) -> void:
 				if _shadow==0:
 					_relay=.64
 					_reflect=true
-					event.emit("sfx","glass_scratch")
+					_audible_at("seal_release",Hall.LEASE+Vector3.LEFT)
+					_audible_at("mirror_turn",Hall.LEASE+Vector3.RIGHT)
 					_say("老周推来了镜子，顺着反光打！" if "mirror" in _team else "应急镜翻了过来，反光照在右印上。")
 			else:_say("等声控灯灭了再试。")
 		elif tag=="boss_mirror" and _mirror>0:
 			if _shadow==0 and _reflect and _relay<=0.:
 				_mirror-=1
 				event.emit("burst",Hall.LEASE+Vector3.RIGHT)
-				if not _mirror:_say("楼梯口有红叉。把她引过来！")
+				if not _mirror:
+					_audible_at("seal_release",Hall.LEASE+Vector3.RIGHT)
+					_say("楼梯口有红叉。把她引过来！")
 			else:_say("镜面还没有反光。")
 		_check_seals()
 
@@ -267,6 +276,7 @@ func _hit(amount: int) -> void:
 		_special_at = 10.
 		_smashing = 0.
 		timer = 33.6 if _mobile else 28.
+		event.emit("sfx","abacus_clear")
 		_fx.final_scene(self,"mirror" in _team,"elder" in _team)
 		_boss.root.position = Vector3(7.7,0,-1.43)
 		_boss.root.rotation.y = 0.
@@ -330,7 +340,7 @@ func _light_switch(dt: float, noise: bool) -> void:
 		else:
 			_lamp_times[i] = maxf(0.,_lamp_times[i]-dt)
 		if old!=(_lamp_times[i]>0.):
-			event.emit("sfx","sfx_sound_light_click")
+			_audible_at("hall_light" if _lamp_times[i]>0. else "hall_dark",Hall.LAMPS[i])
 		if near and _lamp_times[i]>0.:
 			_light = true
 
@@ -391,23 +401,25 @@ func _neighbors() -> void:
 	if "wang" in _team and _hall.bowl.visible and _distance(_player,Hall.NEIGHBORS[1])<1.48 and deposit<300 and _active:
 		_hall.bowl.hide()
 		deposit += 100
+		_audible_at("bowl_drop",_hall.bowl.position+Vector3.UP*.58)
 		event.emit("sfx","sfx_cash_ding")
 		_say("王姨：再来几个饺子？押金 +100")
 	if phase==1:
 		if "liu" in _team and _distance(at,Hall.NEIGHBORS[0])<2.8 and _ally_times[0]<=0.:
 			_stun = maxf(_stun,3.5)
 			_ally_times[0] = 12.
-			event.emit("sfx","sfx_rgb_flashbang")
+			_audible_at("rgb_flashbang",Hall.NEIGHBORS[0]+Vector3.UP*1.38)
 			_say("小刘：阿姨！先帮我看看这段报错！")
 		elif "tv" in _team and _age>=1.64 and _distance(at,Vector3(0,0,4.38))<1.8 and _circuit.tv and _ally_times[1]<=0.:
 			_vip = 5.
 			_stun = 5.
 			_ally_times[1] = 15.
-			event.emit("sfx","sfx_vip_popup")
+			_audible_at("vip_popup",Vector3(0.,1.31,4.38))
 			_say("卡顿姐：老太太，看广告吧你！")
 	elif "guard" in _team and phase==2 and _distance(at,Hall.NEIGHBORS[2])<1.55 and _ally_times[2]<=0.:
 		_slow = 5.
 		_ally_times[2] = 10.
+		_audible_at("guard_board",Hall.NEIGHBORS[2]+Vector3.UP*1.24)
 		_say("红袖章：夜间请勿喧哗！房东减速 5 秒。")
 
 
@@ -540,8 +552,8 @@ func _check_seals() -> void:
 		return
 	_power = true
 	event.emit("gold",true)
-	if "elder" in _team: event.emit("voice","now")
 	_say("合同的三道印都开了！")
+	if "elder" in _team:event.emit("voice","now")
 
 
 func _finale(dt: float, player: Dictionary) -> void:
@@ -562,7 +574,7 @@ func _finale(dt: float, player: Dictionary) -> void:
 		if _stamp<=0.:
 			_impact = .33
 			event.emit("shake",.38)
-			event.emit("sfx","sfx_stamp_slam")
+			_audible_at("stamp_slam",_fx.warning.position+Vector3.UP*.16)
 			if player.grounded and _distance(_player,_fx.warning.position)<1.49:
 				damage()
 	elif _impact>0.:
@@ -583,7 +595,8 @@ func _finale(dt: float, player: Dictionary) -> void:
 			_stun = 8.
 			_boss.root.position = Vector3(6.48,0,.46)
 			_path_time = .0
-			event.emit("sfx","sfx_walnut_bonk")
+			_audible_at("walnut_bonk",Hall.RED_CROSS+Vector3.UP*.44)
+			_audible_at("seal_release",Hall.LEASE)
 			_check_seals()
 	if _power and not _solo:
 		_fx.gather(dt,_player+Vector3.UP*1.6,_forward)
@@ -674,7 +687,7 @@ func snapshot() -> Dictionary:
 	var at := _boss.root.position if is_instance_valid(_boss.root) else Vector3.ZERO
 	return {"phase":phase, "deposit":deposit, "shield":shield, "objective":_objective(),
 		"clause":_clause(), "timer":timer, "seals":int(_shadow==0)+int(_mirror==0)+int(_walnut),
-		"gold":_power,"pos":at,"stickers":_sticker,"guard":_guard,"ritual":_ritual,
+		"gold":_power,"clearing":_charging>0.,"pos":at,"stickers":_sticker,"guard":_guard,"ritual":_ritual,
 		"damage":_damage_count,"solo":_solo,"stun":_stun,"hint":_party_message if _message_time>0. else ""}
 
 

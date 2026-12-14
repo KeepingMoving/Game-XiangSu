@@ -45,7 +45,7 @@ func _run() -> void:
 		for cue in shot[3]:
 			if cue.size()!=2:
 				continue
-			var clip: AudioStreamWAV = channel._bank[cue[1]].sample
+			var clip: AudioStreamWAV = channel.library.fetch(cue[1]).sample
 			_check(cue[0]-previous_end>=.20,"overlapping words "+cue[1])
 			previous_end = cue[0]+clip.get_length()
 			_check(previous_end+.24<=shot[1],"line cut at shot change "+cue[1])
@@ -117,7 +117,7 @@ func _run() -> void:
 	var all := {}
 	for key in heard:
 		all[key] = true
-	_check(all.size()==22 and all.size()==Dialogue.TABLE.data.size() and channel._bank.size()==all.size(),"missing voice")
+	_check(all.size()==22 and all.size()==Dialogue.TABLE.data.size() and channel.library.files.size()==all.size()+JSON.parse_string(FileAccess.get_file_as_string("res://data/recordings.json")).size(),"missing voice")
 	for key in all:
 		stage.sound.say(key)
 		_check(channel.actor==Dialogue.actor(key) and channel.stream is AudioStreamWAV,key)
