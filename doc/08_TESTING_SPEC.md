@@ -2,7 +2,7 @@
 
 ## 404 室
 
-运行[七组独立回归](audits/ROOM404.md)，覆盖规则、界面、房间、动作、交房、角色拟声和五条七夜路线。Windows、Web、Android 构建均回读成品并运行交房、拟声与路线用例。另用带声音的引擎录像检查触发时机。在浏览器测试手势解锁、静音、单独开启角色声、完整播放和触控跳过。手机实测独立记录。
+运行[八组独立回归](audits/ROOM404.md)，覆盖规则、界面、房间、动作、交房、普通话配音、混音和五条七夜路线。Windows、Web、Android 构建均回读成品并运行交房、对白与路线用例。对照字幕试听 22 句，用带声音的引擎录像检查起音和尾字。在浏览器测试手势解锁、静音、单独开启角色声、完整播放和触控跳过。手机实测独立记录。
 
 0.9.0 另从正式入口运行 `res://wu_village/tests/test_market_route.gd`，用键鼠和 `-- --touch-preview` 走无票折返、修路牌、买通票、逛铺和持票遇封堤。区域可达面积用 `first_day/districts/test_district_area.gd` 的地面射线、游客胶囊与连通搜索复验。游客独立行动和跨启动票据分别在 `first_day/visitors/test_visitors.gd`、`profile/test_village_profile.gd` 回归。上述短路径均相对 `res://wu_village/`。成品回读应同时检查引擎日志中的脚本错误。
 
