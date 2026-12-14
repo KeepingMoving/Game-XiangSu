@@ -24,6 +24,8 @@ if ($job.StartsWith($project + [IO.Path]::DirectorySeparatorChar, [StringCompari
 }
 New-Item -ItemType Directory -Force -Path $job,"$job/local","$job/roaming","$job/temp","$job/shots" | Out-Null
 
+. "$PSScriptRoot/lease_diagnostics.ps1"
+
 function Invoke-ApartmentTest {
     param([string]$Test, [string[]]$Arguments, [string]$Marker)
     $start = [Diagnostics.ProcessStartInfo]::new($engine)
@@ -46,8 +48,8 @@ function Invoke-ApartmentTest {
         $child.WaitForExit()
         $text = $outText.Result + [Environment]::NewLine + $errText.Result
         [IO.File]::WriteAllText("$job/$Test.log", $text)
-        if ($child.ExitCode -ne 0 -or $text -match '(?m)(?:^|\s)(?:ERROR|WARNING):|Failed|OCCLUSION|MISS |UNAVAILABLE|LEAK|unclaimed string names' -or $text -notmatch $Marker) {
-            throw "检查失败 $Test  请查阅 $job/$Test.log"
+        if (Test-Room404ProcessFailure $Test $child.ExitCode $text $Marker) {
+            throw "检查失败 $Test  退出码 $($child.ExitCode)  请查阅 $job/$Test.log"
         }
         if ($Test -eq 'version' -and $outText.Result.Trim() -ne $expectedVersion) {
             throw "需要 Godot $expectedVersion"

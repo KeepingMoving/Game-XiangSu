@@ -14,10 +14,11 @@ $report = Join-Path $dst 'outputs/report'
 New-Item -ItemType Directory -Force -Path $report | Out-Null
 python -I -B -X utf8 "$tools/audit.py" --out $report
 python -I -B -X utf8 tools/room404/typeface_v5.py
+& ./tools/room404/test_lease_diagnostics.ps1
 & ./tools/room404/verify_lease.ps1 -Godot $engine -Destination $dst -Graphics
 ```
 
-[声音契约](../../../room404-zaohua/tests/audio/contracts.gd)验证录音映射、剧情分支、时长、变体轮换、导入和可解码性。无图形回归不会证明扬声器有声音。
+[声音契约](../../../room404-zaohua/tests/audio/contracts.gd)验证录音映射、剧情分支、时长、变体轮换、导入和可解码性。无图形回归不会证明扬声器有声音。首次导入时 Godot 会打印电话总机录音 `operator-dv_out_unavailable.wav`。检查器仅对完整的文件扫描和导入进度行辨认这类文件名。真实警告、错误、资源不可用、崩溃、退出码与缺失的完成标记仍会使检查失败。
 
 ## 录到真实游戏混音
 
