@@ -4,6 +4,7 @@ const Sleep := preload("res://scripts/bed_sleep_validator.gd")
 const Belt := preload("res://scripts/lease/inventory.gd")
 const DEFENSE := {2:"dark",3:"qr",4:"hide",5:"still",6:"altar",7:"ads"}
 const GOAL := {"dark":"核桃声","qr":"纸张摩擦","hide":"门锁撬动","still":"键盘敲击","altar":"玻璃结霜","ads":"纸张摩擦"}
+const METER_READING := ["双数","单数"]
 const OUTSIDE := {"大风":"正刮大风","雨夜":"下着大雨","无风无雨":"没风也没雨"}
 var game:Node
 var s:Dictionary:
@@ -28,9 +29,13 @@ static func make(state: Dictionary, wave: Dictionary, data: Array) -> Dictionary
 	var weather:String=OUTSIDE[state.weather]
 	var contrary:String="没下雨" if state.weather=="雨夜" else "在下大雨"
 	var parity:int=int(state.meter)%2
-	var truth:String=Sleep.label(Sleep.requirement(state))
+	var evidence:={
+		"weather":weather,"contrary":contrary,
+		"parity":METER_READING[parity],"wrong_parity":METER_READING[1-parity],
+		"rule":Sleep.label(Sleep.requirement(state))
+	}
 	for i:int in 3:
-		replies[i]=replies[i].format({"weather":weather,"contrary":contrary,"parity":["双数","单数"][parity],"wrong_parity":["单数","双数"][1-parity],"rule":truth})
+		replies[i]=replies[i].format(evidence)
 	v.replies=replies
 	v.answer=replies[0]
 	return v

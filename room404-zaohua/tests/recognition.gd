@@ -18,6 +18,7 @@ func _ready()->void:
 	game.new_run()
 	_mirror_clock()
 	_population()
+	_meter_testimony()
 	_work()
 	_door_play()
 	_people()
@@ -85,6 +86,19 @@ func _population()->void:
 	check(misled>possible*.23 and misled<possible*.37,"misinformation "+str(misled)+"/"+str(possible))
 	print("POPULATION • 384 six-night seeds, misleading tips ",misled," / ",possible)
 	game.director.rng.seed=42
+
+func _meter_testimony()->void:
+	var state:Dictionary=s.duplicate()
+	for digit:int in 10:
+		state.meter=7490+digit
+		for fake:bool in [false,true]:
+			for variant:int in 3:
+				var wave:={"id":3,"fake":fake,"variant":variant}
+				var visitor:Dictionary=game.Door.make(state,wave,RuleNotebook.visitors)
+				var answer:String=visitor.replies[0]
+				var honest:=not fake or variant==1
+				var reads_even:bool=(digit in [0,2,4,6,8])==honest
+				check(answer.contains("双数") == reads_even and answer.contains("单数") != reads_even, "meter last digit %d, fake=%s, variant=%d: %s"%[digit,fake,variant,answer])
 
 func _work()->void:
 	game.new_run()
