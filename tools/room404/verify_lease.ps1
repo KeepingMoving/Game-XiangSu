@@ -63,6 +63,7 @@ Write-Output "Logs  $job"
 Invoke-ApartmentTest 'version' @('--version') ([regex]::Escape($expectedVersion))
 Invoke-ApartmentTest 'import' @('--headless','--path',$project,'--import') 'Godot Engine'
 $cases = [ordered]@{
+    'tests/audio/contracts.tscn' = 'AUDIO CONTRACTS .+ 0 failures'
     'scripts/apartment/test_apartment.gd' = 'Success = true'
     'scripts/boss/tests/test_boss.gd' = 'BOSS ROUTE / failures = 0'
     'scripts/ui/tests/test_hud_v4.gd' = 'HUD v5 checks / failures = 0'

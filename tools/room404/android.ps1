@@ -194,7 +194,7 @@ try {
         foreach ($key in 'assets/scripts/main.gdc','assets/autoload/GlobalState.gdc','assets/scenes/MainMenu.tscn.remap','assets/scripts/ui/interview.gdc','assets/scripts/lease/inventory.gdc','assets/scripts/finals/ending_stage.gdc') {
             if ($key -notin $paths) { throw "APK 缺少 $key" }
         }
-        foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/voices/*.wav.import') {
+        foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/field/*.wav.import','assets/room404/audio/voices/*.wav.import','assets/room404/audio/*.ogg.import') {
             $requiredCount = (Get-ChildItem -Path (("$stage/"+$match.Substring(7)).Replace('.import','')) -File).Count
             if ($requiredCount -eq 0 -or ($paths -like $match).Count -ne $requiredCount) { throw "资源数目不符 $match" }
         }
@@ -230,10 +230,12 @@ if ($LeaseProject) {
     # No scripts are inserted into the APK itself.
     $projectProbe = [IO.Compression.ZipFile]::Open($readback,[IO.Compression.ZipArchiveMode]::Update)
     try {
-        foreach ($file in 'integration.tscn','integration.gd','scene_teardown.gd') {
+        foreach ($file in 'integration.tscn','integration.gd','scene_teardown.gd','audio/contracts.gd','audio/contracts.tscn') {
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($projectProbe,"$stage/tests/$file","tests/$file") | Out-Null
         }
     } finally { $projectProbe.Dispose() }
+    $sound = Invoke-RoomAndroidTool 'readback-audio' $Godot ($read + @('--quit-after','900','res://tests/audio/contracts.tscn'))
+    if ($sound -notmatch "AUDIO CONTRACTS .+ 0 failures") { throw 'APK 音频资源回读失败。' }
     $journey = Invoke-RoomAndroidTool 'readback-integration' $Godot ($read + @('--quit-after','2700','res://tests/integration.tscn'))
     if (-not $journey.Contains('WATCH INTEGRATION errors=0')) { throw 'APK 资源回读测试失败。' }
 } else {
