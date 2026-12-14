@@ -1,0 +1,13 @@
+.game-builder/state/
+.game-builder/artifacts/
+.godot/
+.local-export.cmd
+dist/
+dist.next/
+dist.prev/
+export_credentials.cfg
+*.log
+*.zip
+.env*
+.game-builder/covers/
+.game-builder/reference/

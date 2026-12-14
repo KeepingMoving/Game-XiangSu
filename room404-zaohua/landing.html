@@ -1,0 +1,491 @@
+<!doctype html>
+<!-- landing-diversity:
+  archetype: L2
+  title.placement: top-hero
+  title.size_class: hero
+  slice.anchor: below-title
+  slice.height_pct: 62
+  slice.motion_axis: radial
+  bg.id: BG-spotlight
+  bg.stops_or_params: #EAC8A5 at 0%, #6E8C7A at 48%, #272021 at 84%, #100F0A at 100%
+  hud.zones: under-title, bottom-strip
+  hook.combo: H-G+H-C+H-A
+-->
+<html lang="zh-CN" class="paused">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#272021">
+<title>月租300元凶宅合租守则</title>
+<style>
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --host-top: max(92px, var(--safe-top));
+  --host-bottom: max(128px, var(--safe-bottom));
+  --gold: #ffd77d;
+  --milk: #fff1ce;
+  --loop: 6800ms;
+}
+* { box-sizing:border-box; }
+html,body {
+  width:100%; height:100vh; height:100dvh; margin:0; overflow:hidden;
+  touch-action:manipulation; overscroll-behavior:none;
+  background:#272021; color:var(--milk);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+body { position:fixed; inset:0; }
+.cover {
+  position:absolute; top:var(--host-top); bottom:var(--host-bottom);
+  left:max(12px,var(--safe-left)); right:max(12px,var(--safe-right));
+  container-type:size; display:grid; grid-template-rows:31% 62% 7%;
+  isolation:isolate; text-align:center; user-select:none;
+}
+.scene { min-height:0; position:relative; grid-row:2; }
+.scene svg {
+  position:absolute; top:0; left:50%; width:100%; height:100%; overflow:visible;
+  transform:translateX(-50%); pointer-events:none; font-weight:900;
+}
+.shade {
+  position:fixed; z-index:1; inset:0; pointer-events:none;
+  background:linear-gradient(to bottom,#100f0ae6,transparent 30%,transparent 68%,#100805ad),
+    radial-gradient(ellipse 84% 76% at 50% 54%,transparent 32%,#10080527 62%,#100f0ac9 95%);
+}
+header {
+  --size:min(13vw,7vh);
+  --size:clamp(20px,min(12.6cqw,7.02cqh),76px);
+  z-index:2; grid-row:1; place-self:center; font-size:var(--size);
+  white-space:nowrap; transform:rotate(-3deg);
+}
+.address,.quote {
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; text-shadow:0 1px 3px #100805; margin:0;
+}
+.address { color:#ffe6ae; font-size:max(11px,.27em); letter-spacing:.16em; gap:.7em; }
+.address::before,.address::after {
+  content:""; height:2px; flex:1; border-block:1px solid #ffe4a78b;
+}
+h1 {
+  margin:.04em 0 .24em; font-size:1em; line-height:1;
+  letter-spacing:.035em; font-weight:900; -webkit-text-stroke:.045em;
+  text-shadow:.018em .04em #69422c,.04em .074em #69422c,.073em .127em #0f0805da;
+}
+.rent {
+  display:flex; gap:.12em; justify-content:center; align-items:baseline;
+  color:var(--gold); font-size:.89em;
+  text-shadow:.018em .04em #724118,.04em .074em #724118,.073em .127em #0f0805da;
+}
+.rent b {
+  font-family:Arial,sans-serif; font-weight:900; font-size:1.92em;
+  line-height:1; letter-spacing:-.025em; -webkit-text-stroke:.03em;
+  text-shadow:.012em .023em #914422,.025em .046em #914422,.044em .074em #0f0805da;
+}
+.stamp {
+  display:inline-block; transform:rotate(-3deg); font-size:.89em;
+  background:linear-gradient(105deg,#bc3022 37%,#a92820 41%,#bc3022 46%);
+  margin-right:.135em; padding:.074em .09em .11em .125em;
+  box-shadow:0 .085em #602215,.05em .145em .01em #0f0805da;
+  text-shadow:.02em .05em #772018;
+}
+.quote { font-size:clamp(12px,.37em,25px); letter-spacing:.09em; color:#fff1ce; }
+.quote::before,.quote::after { color:var(--gold); }
+.quote::before { content:"“"; }
+.quote::after { content:"”"; }
+footer {
+  grid-row:3; z-index:2; place-self:center; white-space:nowrap;
+  display:flex; justify-content:center; align-items:center; gap:.66em;
+  font-weight:700; line-height:1.15; font-size:clamp(12px,3.65vw,22px);
+  font-size:clamp(10.5px,min(3.9cqw,3.2cqh),23px);
+  color:var(--milk); background:#15281ef2;
+  padding:.32em .76em; border:1px solid #8f9979;
+  box-shadow:inset 0 0 0 2px #20382f,0 3px #0c0a0878;
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,100% 2px,
+    100% calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),0 calc(100% - 2px),0 2px,4px 2px);
+}
+footer strong { color:var(--gold); font-weight:900; }
+.clock { height:1.05em; width:3.43em; fill:var(--gold); }
+.goal { padding-left:.75em; border-left:1px solid #8f9979; }
+@media (max-height:720px) {
+  .address { display:none; }
+  header { --size:clamp(20px,min(13.2cqw,7.34cqh),44px); }
+}
+@media (max-height:600px) {
+  footer { padding-block:.15em; }
+  .quote { font-size:clamp(11px,.4em,14px); }
+}
+@media (max-height:520px) {
+  .cover { grid-template-rows:27% 62% 11%; }
+  header { --size:min(7.6cqw,9.4cqh); transform:rotate(-1deg); }
+  .rent { display:inline-flex; margin-right:.35em; font-size:.85em; }
+  .rent b { font-size:1.45em; }
+  .quote { font-size:min(12px,6cqh); }
+  footer { font-size:min(12px,5.05cqh); }
+}
+/* Night 4. The trapped resident struggles while the VIP counter stays frozen. */
+.cycle { animation-duration:var(--loop); animation-delay:-1700ms; animation-iteration-count:infinite; animation-timing-function:ease-in-out; }
+.paused *, .paused *::before, .paused *::after { animation-play-state:paused!important; }
+#tube { animation-name:tube; }
+#reflection { animation-name:light; }
+#snow { animation-name:jam; animation-timing-function:steps(1); }
+#resident { animation-name:reach; transform-origin:189px 218px; }
+#head { animation-name:lunge; transform-origin:189px 202px; }
+#mouth { animation-name:speak; transform-origin:193px 213px; animation-timing-function:steps(2); }
+#left-wrist { animation-name:left; transform-origin:123px 238px; }
+#right-wrist { animation-name:right; transform-origin:258px 238px; }
+#sign { animation-name:drop; transform-origin:200px 64px; }
+#neon { animation-name:neon; }
+@keyframes tube {
+  0%,100%,40%,88% { opacity:.6; }
+  6%,14%,43%,66%,92% { opacity:1; }
+  7%,12%,44%,64%,94% { opacity:.38; }
+}
+@keyframes light {
+  0%,100%,20%,45%,70%,89% { opacity:.64; }
+  9%,16%,43%,65%,95% { opacity:1; }
+}
+@keyframes jam {
+  0%,100%,10%,16%,46%,69%,96% { opacity:0; transform:translateY(0); }
+  6%,42%,65%,91% { opacity:.35; transform:translateY(-27px); }
+  8%,14%,44%,68%,94% { opacity:.65; transform:translateY(10px); }
+}
+@keyframes reach {
+  0%,2%,97%,100% { opacity:0; transform:translateY(-10px) scale(.47); }
+  4% { opacity:1; }
+  8% { transform:translateY(-4px) scale(.97); }
+  9% { transform:translateY(-8px) scale(.93); }
+  13%,32%,64%,90% { transform:scale(1); opacity:1; }
+  16%,38%,80% { transform:translateY(6px) scale(1.025); }
+  44%,75% { transform:translateY(-4px) scale(1.015); }
+  94% { opacity:1; transform:translateY(-9px) scale(.8); }
+}
+@keyframes lunge {
+  0%,4%,95%,100% { opacity:0; transform:translateY(-13px) scale(.58); }
+  6% { opacity:1; }
+  10% { transform:translateY(4px) scale(1.02); }
+  11% { transform:translateY(-4px) scale(.94); }
+  13%,27%,48%,70%,89% { opacity:1; transform:rotate(-2deg); }
+  16% { transform:translateY(6px) rotate(-12deg); }
+  20%,43%,66% { transform:translateY(2px) rotate(2deg); }
+  31%,74% { transform:translate(4px,5px) rotate(6deg); }
+  39%,81% { transform:translate(-3px,7px) rotate(-7deg); }
+}
+@keyframes speak {
+  0%,17%,24%,31%,43%,63%,70%,78%,100% { transform:scaleY(.25); }
+  20%,26%,34%,40%,66%,76% { transform:scaleY(1.18); }
+}
+@keyframes left {
+  0%,3%,96%,100% { transform:rotate(-68deg) scaleY(.68); }
+  10%,29%,45%,68%,88% { transform:rotate(-5deg); }
+  16%,42%,74% { transform:rotate(8deg); }
+  34%,71%,83% { transform:rotate(-16deg); }
+}
+@keyframes right {
+  0%,4%,96%,100% { transform:rotate(65deg) scaleY(.68); }
+  9%,32%,50%,69%,89% { transform:rotate(3deg); }
+  15%,36%,78% { transform:rotate(-8deg); }
+  40%,71%,85% { transform:rotate(14deg); }
+}
+@keyframes drop {
+  0%,12%,95%,100% { opacity:0; transform:translateY(-14px) scale(.74); }
+  13.5%,90% { opacity:1; }
+  15.5% { transform:translateY(9px) rotate(-3.4deg); }
+  17.5% { transform:translateY(-4px) rotate(1deg); }
+  19%,34%,47%,79%,91% { transform:rotate(-.5deg); }
+  39%,74% { transform:rotate(.8deg); }
+}
+@keyframes neon {
+  0%,12%,18%,41%,50%,64%,82%,100% { opacity:.35; }
+  15%,38%,44%,74%,79% { opacity:1; }
+}
+</style>
+</head>
+<body>
+<main class="cover">
+  <header>
+    <p class="address">幸福小区　/　4 栋 · 404 室</p>
+    <h1 aria-label="月租300元凶宅合租守则"><span class="rent">月租<b>300</b>元</span><span class="stamp">凶宅</span>合租守则</h1>
+    <p class="quote">别跳广告！跳了我得续费！</p>
+  </header>
+  <div class="scene">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="卡顿姐从旧电视里爬出，卡在119秒的会员广告上。">
+      <defs>
+        <radialGradient id="spot">
+          <stop stop-color="#eac8a5"/><stop offset=".48" stop-color="#6e8c7a"/>
+          <stop offset=".84" stop-color="#272021"/><stop offset="1" stop-color="#100f0a"/>
+        </radialGradient>
+        <linearGradient id="ceiling" x2="0" y2="1">
+          <stop stop-color="#100f0a"/><stop offset=".5" stop-color="#181209" stop-opacity=".89"/>
+          <stop offset=".8" stop-color="#170d05" stop-opacity=".45"/><stop offset="1" stop-color="#100805" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="tiles" x2="0" y2="1">
+          <stop stop-color="#4a433e"/><stop offset=".28" stop-color="#726c61"/><stop offset="1" stop-color="#100805"/>
+        </linearGradient>
+        <linearGradient id="glass" x2=".84" y2="1">
+          <stop stop-color="#e6dec8"/><stop offset=".25" stop-color="#89bddc"/>
+          <stop offset=".7" stop-color="#72b5e8"/><stop offset="1" stop-color="#24537a"/>
+        </linearGradient>
+        <linearGradient id="case" x2="0" y2="1">
+          <stop stop-color="#685e53"/><stop offset=".18" stop-color="#463c37"/>
+          <stop offset="1" stop-color="#251f1d"/>
+        </linearGradient>
+        <linearGradient id="shine" x2="0" y2="1">
+          <stop stop-color="#89bddc" stop-opacity=".45"/><stop offset="1" stop-color="#72b5e8" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="wood" x2="0" y2="1">
+          <stop stop-color="#ac6d44"/><stop offset=".2" stop-color="#77402a"/><stop offset="1" stop-color="#4a3028"/>
+        </linearGradient>
+        <radialGradient id="amber">
+          <stop stop-color="#ffa023" stop-opacity=".95"/><stop offset="1" stop-color="#ffa023" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="cold">
+          <stop stop-color="#89bddc"/><stop offset="1" stop-color="#72b5e8" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="alarm">
+          <stop stop-color="#ff3724"/><stop offset="1" stop-color="#ff3724" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="door-light">
+          <stop stop-color="#25db6a"/><stop offset="1" stop-color="#25db6a" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="wear" width="79" height="91" patternUnits="userSpaceOnUse">
+          <path fill="#4a433e" opacity=".2" d="M8 2h8v4h-4v6H9v-2H7zM5 16h4v2H5zM15 8h4v2h-4zM42 35h6v3h4v4h-9zM57 63h4v2h-4zM52 78h12v2H52zM23 52h5v4h-5zM71 1h2v4h-2zM28 80h2v6h-2z"/>
+          <path fill="#e6dec8" opacity=".22" d="M5 43h7v2H5zM1 53h3v1H1zM70 49h3v3h-3zM16 23h4v2h-4zM48 13h5v2h-5zM21 71h8v2h-8zM42 44h4v2h-4zM38 69h11v2H38z"/>
+        </pattern>
+        <pattern id="lines" width="5" height="4" patternUnits="userSpaceOnUse">
+          <path fill="#1c2226" opacity=".29" d="M0 3h5v1H0z"/>
+          <path fill="#fffcdd" opacity=".17" d="M0 0h5v1H0z"/>
+        </pattern>
+        <pattern id="grain" width="89" height="15" patternUnits="userSpaceOnUse">
+          <path fill="#ac6d44" d="M8 2h30v1H8zM51 4h30v2H51zM24 9h38v1H24zM3 12h28v1H3z"/>
+        </pattern>
+        <pattern id="conduit" width="78" height="14" patternUnits="userSpaceOnUse">
+          <path fill="#423d38" d="M0 3h78v3H0zM0 9h78v3H0z"/>
+          <path fill="#968571" d="M13 0h5v14h-5z"/><path fill="#41362e" d="M15 1h2v2h-2z"/>
+        </pattern>
+        <g id="gate">
+          <path fill="#152027" d="M0 0h94v244H0z"/>
+          <path fill="currentColor" d="M0 0h94v10H0zM0 0h8v244H0zM86 0h8v244h-8zM14 9h4v225h-4zM26 9h4v225h-4zM38 9h4v225h-4zM50 9h4v225h-4zM62 9h4v225h-4zM74 9h4v225h-4zM7 91h80v65H7z"/>
+          <path d="M3 3h2v238H3zM89 3h2v238h-2zM6 14h82v4H6zM6 87h82v5H6zM6 156h82v5H6zM6 232h82v4H6zM18 34h12v4H18zM42 34h12v4H42zM66 34h12v4H66zM18 214h12v4H18zM42 214h12v4H42zM66 214h12v4H66z"/>
+          <path fill="#b78c55" d="M41 61h12v11H41z"/><path fill="#161a1c" d="M44 63h7v7h-7zM17 111h10v30H17z"/>
+          <path fill="#be9a63" d="M18 114h8v9h-8zM19 126h21v5H19z"/>
+          <path fill="#d5bb95" d="M29 98h45v19H29z"/>
+          <path fill="#373e3a" d="M3 -37h88v29H3z"/><path fill="#e3d6ab" d="M5 -35h84v24H5z"/>
+        </g>
+        <g id="flower">
+          <path fill="currentColor" d="M-4 -10h8v5h6v8H6v5H2v3h-6V7h-5V3h-3v-6h4v-3h4z"/>
+          <path fill="#ffcc54" d="M-4 -4h8v8h-8z"/><path fill="#ffd77d" d="M-3 -3h3v3h-3z"/>
+        </g>
+        <g id="tape">
+          <path fill="#312628" d="M0 0h53v11H0z"/><path fill="#685e53" d="M1 0h51v2H1z"/>
+          <path fill="#d3b99d" d="M5 3h42v6H5z"/><path fill="#53332a" d="M8 5h18v2H8zM40 4h4v4h-4z"/>
+        </g>
+        <g id="dial">
+          <path fill="#685e53" d="M-12 -12h24v24h-24z"/><path fill="#998b79" d="M-12 -12h24v3h-24zM-12 -9h3v18h-3z"/>
+          <path fill="#2f2a26" d="M-9 -9H9V9H-9z"/><path fill="#dec9a6" transform="rotate(-23)" d="M-1 -7h3V6h-3z"/>
+        </g>
+        <g id="deck">
+          <path fill="#282225" d="M0 0h145v25H0z"/><path fill="#998b79" d="M4 3h137v18H4z"/>
+          <path fill="#272329" d="M19 8h72v8H19zM115 10h5v5h-5z"/>
+          <path fill="#5e4137" d="M99 10h5v6h-5zM107 10h5v6h-5z"/><path fill="#e44f2b" d="M124 10h5v6h-5z"/>
+        </g>
+        <g id="sleeve">
+          <path fill="#322418" opacity=".4" d="M157 189h23v31h-10v8h-10v11h-8v10h-26v-22h6v-13h12v-16h13z"/>
+          <path fill="#aecbcf" d="M152 183h27v31h-12v9h-9v10h-8v12h-35v-24h9v-10h8v-12h9v-9h11z"/>
+          <path fill="#dcd4c9" d="M152 183h22v23h-15v10h-9v12h-8v10h-26v-17h8v-10h8v-12h9v-9h11z"/>
+          <path fill="#f5ede0" d="M151 183h20v8h-17v9h-14v13h-8v11h-13v-3h5v-10h8v-12h9v-9h10z"/>
+        </g>
+        <g id="wrist">
+          <path fill="#1c191d" opacity=".4" d="M113 238h27v17h7v33h-6v14h-24v-19h-4z"/>
+          <path fill="#aecbcf" d="M108 226h32v17h6v34h-32v-9h-6z"/>
+          <path fill="#f1eee1" d="M108 226h24v18h4v22h-22v-7h-6z"/>
+          <path fill="#fff1ce" d="M108 226h7v24h-7zM115 250h4v9h-4z"/>
+          <path fill="#dcd4c9" d="M109 255h6v6h16v-3h6v13h-23v-7h-5z"/>
+          <path fill="#8f9979" d="M116 273h25v9h-25z"/>
+          <path fill="#dab99b" d="M117 272h23v16h-23zM137 278h7v10h-7z"/>
+          <path fill="#e6ceaf" d="M117 276h18v8h-18zM117 284h4v18h-4zM123 284h4v23h-4zM129 284h4v20h-4zM135 284h4v14h-4z"/>
+          <path fill="#fff1ce" d="M117 276h3v19h-3zM123 289h2v10h-2z"/>
+        </g>
+      </defs>
+      <!-- One entrance to 404. A crooked landlord's seal hides on the notice to the left. -->
+      <path fill="#272021" d="M-1050 -660h2500V1440h-2500z"/>
+      <ellipse cx="200" cy="175" rx="556" ry="536" fill="url(#spot)"/>
+      <path fill="#e6dec8" opacity=".45" d="M-1050 -400h2500v591h-2500z"/>
+      <path fill="#6e8c7a" d="M-1050 191h2500v164h-2500z"/>
+      <path fill="#354b3a" d="M-1050 187h2500v6h-2500z"/>
+      <path fill="url(#wear)" d="M-1050 -400h2500v746h-2500z"/>
+      <path fill="#4a433e" d="M-1050 337h2500v20h-2500z"/>
+      <path fill="#76543e" d="M-1050 337h2500v3h-2500z"/>
+      <path fill="url(#conduit)" d="M-1050 -84h2500v14h-2500zM-1050 42h2500v14h-2500z"/>
+      <path fill="#50483c" d="M74 50h4v146h-4zM81 50h3v146h-3zM320 50h3v119h-3zM325 50h3v119h-3z"/>
+      <path fill="#756753" d="M66 37h26v25H66zM309 37h27v25h-27z"/>
+      <path fill="#b8ac96" d="M68 39h22v19H68zM311 39h23v19h-23z"/>
+      <path fill="#cac3ab" d="M307 160h30v29h-30z"/><path fill="#f2e5cc" d="M315 166h13v15h-13z"/>
+      <path fill="#706456" d="M315 178h13v4h-13zM307 188h30v4h-30z"/>
+      <g transform="rotate(-4 94 144)">
+        <path fill="#61361d" d="M65 97h57v79H65z"/><path fill="#cfb793" d="M69 101h49v71H69z"/>
+        <path fill="#a1b7ae" d="M72 104h43v59H72z"/><path fill="#bd5129" d="M97 111h11v11H97z"/>
+        <path fill="#597769" d="M72 142h5v-9h6v-10h6v6h5v8h5v8h4v-4h6v-5h6v27H72z"/>
+        <path fill="#344b49" d="M72 156h7v-6h6v-8h4v-4h6v10h6v7h8v-7h6v15H72z"/>
+        <text x="94" y="170" font-size="6" fill="#392719" text-anchor="middle">山 河 安 康</text>
+      </g>
+      <path fill="#272021" opacity=".45" d="M-1050 -400h2500v757h-2500z"/>
+      <path fill="url(#ceiling)" d="M-1050 -400h2500v550h-2500z"/>
+      <g transform="translate(7 79) scale(.79 1) skewY(3)">
+        <ellipse cx="46" cy="35" rx="120" ry="90" fill="url(#alarm)" opacity=".54"/>
+        <path fill="#4a433e" d="M0 0h94v110H0z"/>
+        <path fill="#b87d4b" d="M2 2h90v104H2z"/>
+        <path fill="#9b241f" d="M5 5h84v98H5z"/>
+        <path fill="none" stroke="#d4a750" stroke-width="1.5" d="M9 9h76v90H9zM13 34h68"/>
+        <text x="47" y="28" font-size="15" text-anchor="middle" fill="#ffd27d">物业通告</text>
+        <path fill="#e6dec8" d="M16 43h62v3H16zM16 51h55v3H16zM16 59h62v3H16zM16 67h37v3H16z"/>
+        <g transform="rotate(-14 57 81)">
+          <path fill="#e6dec8" d="M32 73h50v16H32z"/>
+          <text x="57" y="85" font-size="10.5" text-anchor="middle" fill="#9b241f">房东代章</text>
+        </g>
+      </g>
+      <g transform="translate(319 115) scale(.79 1) skewY(-3)">
+        <use href="#gate" color="#365363" fill="#59727b"/>
+        <ellipse cx="46" cy="-23" rx="134" ry="96" fill="url(#door-light)" opacity=".9"/>
+        <path fill="#0b532f" d="M8 -33h78v20H8z"/>
+        <text x="47" y="-17" font-size="15" text-anchor="middle" fill="#dcffe3">幸福小区</text>
+        <text x="51" y="113" font-size="13" text-anchor="middle" fill="#4a251b">404</text>
+      </g>
+      <path fill="url(#tiles)" d="M-1050 354h2500v264h-2500z"/>
+      <path stroke="#272021" stroke-width="3" opacity=".7" d="M-1050 394h2500M-1050 456h2500M-1050 542h2500M200 354v260M117 354L-38 615M34 354l-313 260M283 354l155 261M366 354l313 260"/>
+      <ellipse cx="-22" cy="361" rx="178" ry="140" fill="url(#alarm)" opacity=".32"/>
+      <ellipse cx="418" cy="361" rx="178" ry="140" fill="url(#door-light)" opacity=".38"/>
+      <ellipse cx="200" cy="361" rx="233" ry="38" fill="#1a0a09" opacity=".79"/>
+      <ellipse cx="200" cy="451" rx="159" ry="100" fill="url(#cold)" opacity=".21"/>
+      <g id="reflection" class="cycle">
+        <ellipse cx="189" cy="210" rx="235" ry="186" fill="url(#cold)"/>
+        <path fill="url(#shine)" d="M116 223h151l108 242H20z"/>
+      </g>
+      <!-- Wood cabinet, tape deck, VCR cassettes and the enamel vase. -->
+      <path fill="#513325" d="M12 351h18v25H12zM370 351h18v25h-18z"/>
+      <path fill="#4a3028" d="M9 290h382v74H9z"/>
+      <path fill="#251f1d" d="M87 293h226v60H87z"/>
+      <use href="#deck" x="127" y="297"/><use href="#deck" x="127" y="327"/>
+      <path fill="url(#wood)" d="M4 353h392v11H4zM87 322h226v5H87zM12 293h80v64H12zM308 293h80v64h-80z"/>
+      <path fill="#653922" stroke="#ac6d44" stroke-width="2" d="M18 299h67v50H18zM315 299h67v50h-67z"/>
+      <path fill="url(#grain)" opacity=".6" d="M18 299h67v50H18zM315 299h67v50h-67z"/>
+      <path fill="#ba9663" d="M72 311h5v23h-5zM323 311h5v23h-5z"/>
+      <path fill="#4a3028" d="M0 293h400v6H0z"/>
+      <path fill="#874b2d" d="M20 257h360l20 22v15H0v-15z"/>
+      <path fill="#ac6d44" d="M0 279h400v4H0z"/>
+      <path fill="url(#grain)" opacity=".65" d="M0 284h400v8H0z"/>
+      <ellipse cx="200" cy="272" rx="185" ry="8" fill="#1a0a09" opacity=".66"/>
+      <use href="#tape" x="321" y="261"/><use href="#tape" x="328" y="249"/>
+      <use href="#tape" x="322" y="238"/><use href="#tape" x="326" y="227"/>
+      <g transform="translate(47 272)">
+        <path fill="none" stroke="#375532" stroke-width="3" d="M0 -48l-15 -60M0 -48l17 -73M0 -48l-29 -41M0 -48l25 -42M0 -48l-3 -86"/>
+        <path fill="#597038" d="M-21 -72h9v6h9v10h-8v-4h-10zM11 -94h9v10h-6v6H7v-9h4zM-12 -114h7v6h7v7h-7v-5h-7z"/>
+        <use href="#flower" x="-17" y="-109" color="#e2a43f"/><use href="#flower" x="-3" y="-129" color="#d45d47"/>
+        <use href="#flower" x="15" y="-115" color="#d98982"/><use href="#flower" x="25" y="-91" color="#cd4d3e"/>
+        <use href="#flower" x="-22" y="-88" color="#eec082"/>
+        <path fill="#afbcac" d="M-11 -69h22v15h6v7h4v36h-5v10h-32v-10h-5v-36h4v-7h6z"/>
+        <path fill="#6e8c7a" d="M-14 -53h10v6h-6v31h4v13h-10v-8h-5v-36h7z"/>
+        <path fill="#e0d7c4" d="M-14 -69h28v5h-28zM3 -49h10v5H3zM10 -44h6v18h-6zM-15 -8h30v5h-30z"/>
+      </g>
+      <!-- Stepped television case, blue picture tube and two aerials. -->
+      <path fill="none" stroke="#64574e" stroke-width="4" d="M132 62l59 52h16l58 -55"/>
+      <path fill="#332e29" d="M127 57h10v11h-10zM261 54h10v11h-10zM177 107h47v11h-47z"/>
+      <path fill="#251f1d" d="M94 265h213v9H94zM80 119h242v146H80z"/>
+      <path fill="url(#case)" d="M88 110h224v7h6v149H84V117h4z"/>
+      <path fill="#998b79" d="M89 110h223v4H89zM84 117h4v126h-4z"/>
+      <path fill="#1f1e20" d="M90 121h221v133H90z"/>
+      <path fill="#685e53" d="M95 124h177v127H95z"/>
+      <path fill="#1c2226" d="M99 128h169v119H99z"/>
+      <path fill="url(#glass)" d="M111 133h145v5h6v100h-6v5H111v-5h-7V138h7z"/>
+      <g id="tube" class="cycle">
+        <ellipse cx="183" cy="187" rx="116" ry="86" fill="url(#cold)"/>
+        <path fill="#fffcdd" opacity=".41" d="M111 138h48v5h-13v4h-19v8h-8v12h-9zM253 215h5v16h-4v5h-18v-3h12v-5h5z"/>
+      </g>
+      <path fill="url(#lines)" d="M105 137h157v102H105z"/>
+      <path id="snow" class="cycle" fill="#fff1ce" d="M105 167h105v2H105zM179 172h76v2h-76zM127 190h132v5H127zM110 201h85v2h-85zM145 215h26v2h-26zM189 216h72v5h-72z"/>
+      <use href="#dial" x="292" y="142"/><use href="#dial" x="292" y="171"/>
+      <path fill="#675951" d="M279 193h26v3h-26zM279 199h26v3h-26zM279 205h26v3h-26zM279 211h26v3h-26zM279 217h26v3h-26zM279 223h26v3h-26z"/>
+      <path fill="#ff431a" d="M295 239h7v5h-7z"/><ellipse cx="298" cy="241" rx="10" ry="9" fill="url(#alarm)"/>
+      <path fill="#ba9161" d="M170 254h60v10h-60z"/>
+      <text x="200" y="262" fill="#2c2826" font-size="9" text-anchor="middle">长　虹</text>
+      <path fill="url(#shine)" d="M101 242h164l36 49H76z" opacity=".63"/>
+      <!-- A single rig. The wrists lead the head and then fold over the bezel. -->
+      <g id="resident" class="cycle">
+        <path fill="#dcd4c9" d="M151 179h78v58h-78z"/>
+        <use href="#sleeve"/><use href="#sleeve" transform="translate(378) scale(-1 1)"/>
+        <g id="left-wrist" class="cycle"><use href="#wrist"/></g>
+        <g id="right-wrist" class="cycle"><use href="#wrist" transform="translate(378) scale(-1 1)"/></g>
+        <g id="head" class="cycle">
+          <path fill="#1c191d" d="M147 136h80v10h8v88h-10v20h-69v-18h-11z"/>
+          <path fill="#e4d7c0" d="M161 157h55v63h-7v8h-43v-9h-5z"/>
+          <path fill="#dab99b" d="M165 161h13v54h9v6h22v7h-43z"/>
+          <path fill="#301b1d" d="M195 185h10v7h-10z"/>
+          <g id="mouth" class="cycle">
+            <path fill="#42141b" d="M184 210h19v11h-19z"/><path fill="#983837" d="M188 219h13v3h-13z"/>
+          </g>
+          <path fill="#15151b" d="M146 138h8v-9h68v7h9v36h-23v-4h-28v4h-34z"/>
+          <path fill="#262733" d="M148 137h13v-5h61v5h-49v5h-25zM154 146h8v104h-8zM183 144h8v25h-8zM223 145h8v122h-8z"/>
+          <path fill="#14141a" d="M142 146h9v91h-9zM162 140h8v115h-8zM192 138h9v33h-9zM215 145h9v88h-9zM231 146h7v105h-7z"/>
+          <path fill="#1f1e26" d="M150 143h7v121h-7zM170 140h8v103h-8zM207 144h9v114h-9zM224 152h7v63h-7z"/>
+          <path fill="#181821" d="M178 138h7v34h-7zM200 141h9v32h-9zM217 160h6v108h-6z"/>
+          <path fill="#89bddc" opacity=".31" d="M142 146h4v66h-4zM146 137h8v4h-8zM154 129h22v3h-22zM234 146h4v64h-4zM156 181h2v21h-2zM226 155h3v27h-3z"/>
+        </g>
+      </g>
+      <!-- vip() in world/cast.gd. Its number is deliberately frozen. -->
+      <g id="sign" class="cycle" text-anchor="middle">
+        <ellipse id="neon" class="cycle" cx="200" cy="57" rx="185" ry="97" fill="url(#amber)"/>
+        <path fill="#180803" opacity=".66" d="M88 14h234v91H88z"/>
+        <path fill="#80561b" d="M83 4h234v94H83z"/>
+        <path fill="#f2b234" d="M86 7h228v86H86z"/>
+        <path fill="#2e1e13" d="M90 11h220v78H90z"/>
+        <path fill="#ffd678" d="M85 6h9v9h-9zM306 6h9v9h-9zM85 85h9v9h-9zM306 85h9v9h-9z"/>
+        <text x="200" y="40" fill="#ffe5a3" font-size="23" letter-spacing="2">非会员观看惊吓</text>
+        <text x="200" y="75" fill="#ffcb5c" font-size="25">需等待 <tspan font-size="31">119</tspan> 秒</text>
+        <path fill="#ffb529" d="M174 84h52v23h-52z"/>
+        <text x="200" y="102" font-size="18" fill="#402411">VIP</text>
+      </g>
+    </svg>
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <footer>
+    <strong>第4晚</strong>
+    <svg class="clock" viewBox="0 0 150 44" role="img" aria-label="02:15">
+      <path d="M3 0h20v5H3zM0 4h5v16H0zM22 4h5v16h-5zM0 24h5v16H0zM22 24h5v16h-5zM3 39h20v5H3z"/>
+      <path d="M37 0h20v5H37zM56 4h5v16h-5zM37 20h20v5H37zM34 24h5v16h-5zM37 39h20v5H37z"/>
+      <path d="M68 10h6v6h-6zM68 30h6v6h-6zM94 4h5v16h-5zM94 24h5v16h-5z"/>
+      <path d="M113 0h20v5h-20zM110 4h5v16h-5zM113 20h20v5h-20zM132 24h5v16h-5zM113 39h20v5h-20z"/>
+    </svg>
+    <span class="goal">做杂活，查猫眼，保住押金</span>
+  </footer>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  let intersecting = false;
+  let suspended = false;
+
+  // All motion is CSS. No frame callback, timer or audio remains active offscreen.
+  function setCoverPlaying(active) {
+    root.classList.toggle('paused', !active);
+  }
+  function sync() {
+    setCoverPlaying(!suspended && document.visibilityState === 'visible' && intersecting);
+  }
+  const observer = new IntersectionObserver(entries => {
+    const latest = entries[entries.length - 1];
+    intersecting = latest.isIntersecting && latest.intersectionRatio > 0;
+    sync();
+  }, {threshold: [0, 0.00001]});
+  observer.observe(root);
+  document.addEventListener('visibilitychange', sync);
+  function stop() { suspended = true; sync(); }
+  function resume() { suspended = false; sync(); }
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', resume);
+  document.addEventListener('freeze', stop);
+  document.addEventListener('resume', resume);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+[
+	{
+		"id": "ANM_01",
+		"name": "真·风平浪静",
+		"category": "A",
+		"anchor": "room",
+		"roommate_key": "",
+		"default_door": "GREEN",
+		"fail_ending_id": "#01",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_01_quiet.gd"
+	},
+	{
+		"id": "ANM_02",
+		"name": "夜巡无脸志愿者",
+		"category": "A",
+		"anchor": "green",
+		"roommate_key": "",
+		"default_door": "GREEN",
+		"fail_ending_id": "#01",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_02_patrol.gd"
+	},
+	{
+		"id": "ANM_03",
+		"name": "卡顿姐的 119 秒广告",
+		"category": "B",
+		"anchor": "tv",
+		"roommate_key": "tv_ghost",
+		"default_door": "GREEN",
+		"fail_ending_id": "#02",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_03_television.gd"
+	},
+	{
+		"id": "ANM_04",
+		"name": "关二爷省电掉帧",
+		"category": "B",
+		"anchor": "altar",
+		"roommate_key": "guanyu",
+		"default_door": "GREEN",
+		"fail_ending_id": "#03",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_04_altar.gd"
+	},
+	{
+		"id": "ANM_05",
+		"name": "镜中打工人嗦面",
+		"category": "B",
+		"anchor": "mirror",
+		"roommate_key": "mirror_me",
+		"default_door": "GREEN",
+		"fail_ending_id": "#04",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_05_noodles.gd"
+	},
+	{
+		"id": "ANM_06",
+		"name": "床底老哥递华子",
+		"category": "B",
+		"anchor": "bed",
+		"roommate_key": "bed_bro",
+		"default_door": "GREEN",
+		"fail_ending_id": "#05",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_06_gift.gd"
+	},
+	{
+		"id": "ANM_07",
+		"name": "楼上铁核桃砸顶",
+		"category": "B",
+		"anchor": "ceiling",
+		"roommate_key": "upstairs_grandpa",
+		"default_door": "GREEN",
+		"fail_ending_id": "#06",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_07_walnut.gd"
+	},
+	{
+		"id": "ANM_08",
+		"name": "床底假冒绿码催债",
+		"category": "C",
+		"anchor": "bed",
+		"roommate_key": "bed_bro",
+		"default_door": "RED",
+		"fail_ending_id": "#07",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_08_debt.gd"
+	},
+	{
+		"id": "ANM_09",
+		"name": "镜中假货歪嘴笑",
+		"category": "C",
+		"anchor": "mirror",
+		"roommate_key": "",
+		"default_door": "RED",
+		"fail_ending_id": "#08",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_09_impostor.gd"
+	},
+	{
+		"id": "ANM_10",
+		"name": "门缝狂吐小广告",
+		"category": "C",
+		"anchor": "flyer",
+		"roommate_key": "",
+		"default_door": "RED",
+		"fail_ending_id": "#09",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_10_leaflets.gd"
+	},
+	{
+		"id": "ANM_11",
+		"name": "体素违章",
+		"category": "C",
+		"anchor": "table",
+		"roommate_key": "",
+		"default_door": "RED",
+		"fail_ending_id": "#10",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_11_glitch.gd"
+	},
+	{
+		"id": "ANM_12",
+		"name": "砍一刀阿姨",
+		"category": "D",
+		"anchor": "green",
+		"roommate_key": "",
+		"default_door": "RED",
+		"fail_ending_id": "#11",
+		"base_timer": 10,
+		"script_path": "res://room404/rules/cases/anm_12_visitor.gd"
+	},
+	{
+		"id": "ANM_13",
+		"name": "阶梯电价",
+		"category": "D",
+		"anchor": "breaker",
+		"roommate_key": "",
+		"default_door": "RED",
+		"fail_ending_id": "#12",
+		"base_timer": 10,
+		"script_path": "res://room404/rules/cases/anm_13_bill.gd"
+	},
+	{
+		"id": "ANM_14",
+		"name": "粉色招聘单",
+		"category": "D",
+		"anchor": "flyer",
+		"roommate_key": "",
+		"default_door": "RED",
+		"fail_ending_id": "#13",
+		"base_timer": 10,
+		"script_path": "res://room404/rules/cases/anm_14_recruit.gd"
+	},
+	{
+		"id": "ANM_15",
+		"name": "304 砸承重墙",
+		"category": "D",
+		"anchor": "floor",
+		"roommate_key": "",
+		"default_door": "RED",
+		"fail_ending_id": "#14",
+		"base_timer": 0,
+		"script_path": "res://room404/rules/cases/anm_15_inversion.gd"
+	}
+]

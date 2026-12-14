@@ -7,6 +7,7 @@
     android_debug.apk template. Godot owns a separate debug identity under
     work/android. Neither the staging editor nor its signing tools read the
     normal user's Godot or Android configuration.
+    Pass -LeaseProject for the independent 0.5 project or omit it for 0.3.
 #>
 [CmdletBinding()]
 param(
@@ -15,6 +16,7 @@ param(
     [Parameter(Mandatory)][string]$AndroidSdk,
     [Parameter(Mandatory)][string]$Template,
     [string]$PreviousPreview,
+    [string]$LeaseProject,
     [string]$Jdk = $env:JAVA_HOME
 )
 $ErrorActionPreference = 'Stop'
@@ -89,10 +91,28 @@ function Invoke-RoomAndroidTool([string]$Name, [string]$Program, [string[]]$Argu
 
 $version = Invoke-RoomAndroidTool 'version' $Godot @('--version')
 if ($version.Trim() -ne $required) { throw "请使用 Godot $required" }
-Copy-Item -Recurse -LiteralPath "$root/像素/room404" -Destination "$stage/room404"
-Copy-Item -LiteralPath "$PSScriptRoot/project.godot.in" -Destination "$stage/project.godot"
-if (Test-Path -LiteralPath "$PSScriptRoot/CREDITS.txt") {
-    Copy-Item -LiteralPath "$PSScriptRoot/CREDITS.txt" -Destination "$stage/room404/assets/CREDITS.txt"
+$versionCode = 4
+$include = 'room404/rules/*.json,room404/assets/*.txt'
+$exclude = 'room404/tests/*,room404/*/test_*.gd'
+if ($LeaseProject) {
+    $lease = (Resolve-Path -LiteralPath $LeaseProject).Path
+    if (-not (Test-Path "$lease/scripts/lease/inventory.gd")) { throw '请选择 404 室独立工程。' }
+    foreach ($d in 'data','scripts','scenes','addons','room404','autoload','tests') {
+        Copy-Item -LiteralPath "$lease/$d" -Destination "$stage/$d" -Recurse
+    }
+    Copy-Item -LiteralPath "$lease/project.godot" -Destination "$stage/project.godot"
+    Copy-Item -LiteralPath "$lease/CREDITS.txt" -Destination "$stage/room404/assets/CREDITS.txt"
+    $presets = Get-Content -Raw -LiteralPath "$lease/export_presets.cfg" -Encoding utf8
+    $include = [regex]::Match($presets, '(?m)^include_filter="([^"]+)"').Groups[1].Value
+    $exclude = [regex]::Match($presets, '(?m)^exclude_filter="([^"]+)"').Groups[1].Value
+    if (-not ($include.Contains('data/') -and $exclude.Contains('tests/'))) { throw '缺少导出过滤规则。' }
+    $versionCode = 5
+} else {
+    Copy-Item -Recurse -LiteralPath "$root/像素/room404" -Destination "$stage/room404"
+    Copy-Item -LiteralPath "$PSScriptRoot/project.godot.in" -Destination "$stage/project.godot"
+    if (Test-Path -LiteralPath "$PSScriptRoot/CREDITS.txt") {
+        Copy-Item -LiteralPath "$PSScriptRoot/CREDITS.txt" -Destination "$stage/room404/assets/CREDITS.txt"
+    }
 }
 $versionName = (Select-String -LiteralPath "$stage/project.godot" -Pattern '^config/version="(.+)"').Matches.Groups[1].Value
 $package = 'io.keepingmoving.room404.preview'
@@ -112,8 +132,8 @@ runnable=true
 dedicated_server=false
 custom_features=""
 export_filter="all_resources"
-include_filter="room404/rules/*.json,room404/assets/*.txt"
-exclude_filter="room404/tests/*,room404/*/test_*.gd"
+include_filter="$include"
+exclude_filter="$exclude"
 export_path=""
 encrypt_pck=false
 encrypt_directory=false
@@ -127,7 +147,7 @@ architectures/armeabi-v7a=false
 architectures/arm64-v8a=true
 architectures/x86=false
 architectures/x86_64=false
-version/code=4
+version/code=$versionCode
 version/name="$versionName"
 package/unique_name="$package"
 package/name="月租300元凶宅合租守则"
@@ -159,7 +179,7 @@ if (Test-Path -LiteralPath $previousApk) {
     }
 }
 $badging = Invoke-RoomAndroidTool 'badging' $aapt @('dump','badging',$apk)
-foreach ($token in "package: name='$package'","versionCode='4'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'月租300元凶宅合租守则'") {
+foreach ($token in "package: name='$package'","versionCode='$versionCode'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'月租300元凶宅合租守则'") {
     if (-not $badging.Contains($token)) { throw "APK 缺少 $token" }
 }
 $readback = Join-Path $stage '.godot/readback.zip'
@@ -167,8 +187,22 @@ $zip = [IO.Compression.ZipFile]::OpenRead($apk)
 try {
     $paths = $zip.Entries.FullName
     $paths | Set-Content -LiteralPath "$work/contents.log"
-    foreach ($name in 'anomalies','rules','calendar','endings') {
-        if ("assets/room404/rules/$name.json" -notin $paths) { throw "APK 数据缺失 $name" }
+    if ($LeaseProject) {
+        foreach ($file in (Get-ChildItem "$stage/data" -Filter '*.json' -File)) {
+            if ("assets/data/$($file.Name)" -notin $paths) { throw "APK 数据缺失 $($file.Name)" }
+        }
+        foreach ($key in 'assets/scripts/main.gdc','assets/autoload/GlobalState.gdc','assets/scenes/MainMenu.tscn.remap','assets/scripts/ui/interview.gdc','assets/scripts/lease/inventory.gdc','assets/scripts/finals/ending_stage.gdc') {
+            if ($key -notin $paths) { throw "APK 缺少 $key" }
+        }
+        foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/voices/*.wav.import') {
+            $requiredCount = (Get-ChildItem -Path (("$stage/"+$match.Substring(7)).Replace('.import','')) -File).Count
+            if ($requiredCount -eq 0 -or ($paths -like $match).Count -ne $requiredCount) { throw "资源数目不符 $match" }
+        }
+        if ($paths -match '/tests/|/test_[^/]+\.gd|\.game-builder|/dist/') { throw 'APK 意外包含开发内容。' }
+    } else {
+        foreach ($name in 'anomalies','rules','calendar','endings') {
+            if ("assets/room404/rules/$name.json" -notin $paths) { throw "APK 数据缺失 $name" }
+        }
     }
     if ($paths -match 'wu_village|room404/tests|export_credentials|\.keystore$') { throw 'APK 含无关资源。' }
     # Mount exactly the shipped game files at res://. The Android-specific
@@ -188,15 +222,31 @@ try {
 } finally {
     $zip.Dispose()
 }
-$test = Join-Path $stage 'room404/tests/test_route.gd'
-$run = Invoke-RoomAndroidTool 'readback' $Godot @(
-    '--headless','--fixed-fps','60','--main-pack',$readback,'--script',$test,'--quit-after','9000')
-if (-not $run.Contains('ROOM404 ROUTE PASS')) { throw 'APK 资源包未通过集成回归。' }
-$tour = Invoke-RoomAndroidTool 'readback-tour' $Godot @(
-    '--headless','--fixed-fps','60','--main-pack',$readback,'--script',"$stage/room404/tests/test_tour.gd",'--quit-after','900')
-if (-not $tour.Contains('ROOM404 TOUR PASS')) { throw 'APK 资源包未通过交房演出回归。' }
-$voices = Invoke-RoomAndroidTool 'readback-voices' $Godot @(
-    '--headless','--fixed-fps','60','--main-pack',$readback,'--script',"$stage/room404/tests/test_voices.gd",'--quit-after','1700')
-if (-not $voices.Contains('ROOM404 VOICES PASS')) { throw 'APK 角色对白回归失败。' }
+if ($LeaseProject) {
+    $read = @('--headless','--resolution','1280x720','--verbose','--fixed-fps','60','--main-pack',$readback)
+    $boot = Invoke-RoomAndroidTool 'readback' $Godot ($read + @('--quit-after','30'))
+    if (-not $boot.Contains("404 WATCH READY $versionName")) { throw 'APK 未能启动正确入口。' }
+    # A verification-only ZIP mounts the shipped resources plus the smoke test.
+    # No scripts are inserted into the APK itself.
+    $projectProbe = [IO.Compression.ZipFile]::Open($readback,[IO.Compression.ZipArchiveMode]::Update)
+    try {
+        foreach ($file in 'integration.tscn','integration.gd') {
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($projectProbe,"$stage/tests/$file","tests/$file") | Out-Null
+        }
+    } finally { $projectProbe.Dispose() }
+    $journey = Invoke-RoomAndroidTool 'readback-integration' $Godot ($read + @('--quit-after','2700','res://tests/integration.tscn'))
+    if (-not $journey.Contains('WATCH INTEGRATION errors=0')) { throw 'APK 资源回读测试失败。' }
+} else {
+    $test = Join-Path $stage 'room404/tests/test_route.gd'
+    $run = Invoke-RoomAndroidTool 'readback' $Godot @(
+        '--headless','--fixed-fps','60','--main-pack',$readback,'--script',$test,'--quit-after','9000')
+    if (-not $run.Contains('ROOM404 ROUTE PASS')) { throw 'APK 资源包未通过集成回归。' }
+    $tour = Invoke-RoomAndroidTool 'readback-tour' $Godot @(
+        '--headless','--fixed-fps','60','--main-pack',$readback,'--script',"$stage/room404/tests/test_tour.gd",'--quit-after','900')
+    if (-not $tour.Contains('ROOM404 TOUR PASS')) { throw 'APK 资源包未通过交房演出回归。' }
+    $voices = Invoke-RoomAndroidTool 'readback-voices' $Godot @(
+        '--headless','--fixed-fps','60','--main-pack',$readback,'--script',"$stage/room404/tests/test_voices.gd",'--quit-after','1700')
+    if (-not $voices.Contains('ROOM404 VOICES PASS')) { throw 'APK 角色对白回归失败。' }
+}
 Copy-Item -LiteralPath $apk -Destination "$out/Room404.apk" -Force
 Get-FileHash -Algorithm SHA256 -LiteralPath "$out/Room404.apk" | Format-List Path,Hash

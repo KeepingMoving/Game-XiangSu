@@ -1,0 +1,184 @@
+[
+  {
+    "id": "ACH_01",
+    "title": "赛博蒸汽朋克",
+    "category": "EXPLORE",
+    "is_secret": false,
+    "hint": "热水壶不只是用来解渴的。",
+    "desc": "用大红暖水瓶倒开水（或端着刚泡好的热面）在穿衣镜或窗玻璃上成功熏出隐藏暗字。",
+    "icon_tag": "thermos_steam"
+  },
+  {
+    "id": "ACH_02",
+    "title": "404 室摸金校尉",
+    "category": "EXPLORE",
+    "is_secret": false,
+    "hint": "黑夜里，有些墙砖的颜色不太对劲。",
+    "desc": "单局内在未误伤普通墙面的前提下，精准轰开全部 3 处绿墙裙紫光暗格。",
+    "icon_tag": "brick"
+  },
+  {
+    "id": "ACH_03",
+    "title": "午夜电台听众",
+    "category": "EXPLORE",
+    "is_secret": false,
+    "hint": "关掉灯，听听杂音后面藏着谁的声音。",
+    "desc": "关灯后拧动床头老式收音机旋钮，精准搜到 FM 40.4 听完前任租客的完整加密录音。",
+    "icon_tag": "radio"
+  },
+  {
+    "id": "ACH_04",
+    "title": "勤劳致富",
+    "category": "EXPLORE",
+    "is_secret": false,
+    "hint": "哪怕在凶宅，也要讲究个人卫生。",
+    "desc": "在未触发任何电闸跳闸、未遗漏任何污渍/垃圾的前提下，连续 3 晚完美完成全部日常杂活。",
+    "icon_tag": "mop"
+  },
+  {
+    "id": "ACH_05",
+    "title": "撕碎谎言",
+    "category": "EXPLORE",
+    "is_secret": true,
+    "hint": "房东贴的大字报底下，好像还压着一层纸？",
+    "desc": "亲手走到墙面贴着的假红黄大字报前将其撕开，暴露出底下被遮盖的业委会蓝章真通告。",
+    "icon_tag": "notice"
+  },
+  {
+    "id": "ACH_06",
+    "title": "钓鱼执法专家",
+    "category": "VISIT",
+    "is_secret": false,
+    "hint": "真正的邻居，不会顺着你的胡说八道往下接。",
+    "desc": "在猫眼三选一盘问中，累计 3 次通过“假天气 / 假楼栋”钓鱼选项当场套出伪人的马脚。",
+    "icon_tag": "lens"
+  },
+  {
+    "id": "ACH_07",
+    "title": "魔法打败魔法",
+    "category": "VISIT",
+    "is_secret": false,
+    "hint": "既然她不要脸，你也别给真钱。",
+    "desc": "从背包切出 [一沓冥币]，成功打发门外假抄表员老李或床底冒充房东的绿色收款码。",
+    "icon_tag": "money"
+  },
+  {
+    "id": "ACH_08",
+    "title": "干啃调料包？",
+    "category": "VISIT",
+    "is_secret": true,
+    "hint": "有些好意，必须加点热水才成立。",
+    "desc": "把没用暖水瓶冲泡的 [干泡面桶] 直接递给镜中打工人周明，触发他的无语吐槽。",
+    "icon_tag": "dry"
+  },
+  {
+    "id": "ACH_09",
+    "title": "眼不见为净",
+    "category": "VISIT",
+    "is_secret": false,
+    "hint": "看不见猫眼没关系，好在电视还能切台。",
+    "desc": "使用 [黑胶带] 糊死防盗门猫眼驱走伪人后，当晚剩余时间仅靠电视 3 台监控平安度过并入睡。",
+    "icon_tag": "tape"
+  },
+  {
+    "id": "ACH_10",
+    "title": "听人劝，吃饱饭？",
+    "category": "VISIT",
+    "is_secret": true,
+    "hint": "活人不会害你，但活人也可能被假告示骗了。",
+    "desc": "识破真人类访客（如真小张）给的“好心错误误导提示”，没有照做并成功安全入睡。",
+    "icon_tag": "bulletin"
+  },
+  {
+    "id": "ACH_11",
+    "title": "致命不在场证明",
+    "category": "VISIT",
+    "is_secret": false,
+    "hint": "同一个人，不可能同时出现在两个地方。",
+    "desc": "在老式拨盘电话接听真邻居来电的同时，拆穿门外正在敲门的同款冒牌伪人。",
+    "icon_tag": "phone"
+  },
+  {
+    "id": "ACH_12",
+    "title": "礼貌的社畜",
+    "category": "RESIDENT",
+    "is_secret": false,
+    "hint": "给人留点面子，大家都是苦命运营。",
+    "desc": "遇见卡顿姐卡在 119 秒 VIP 广告时立刻移开视线或断电，整局从未对电视或广告牌开枪。",
+    "icon_tag": "vip"
+  },
+  {
+    "id": "ACH_13",
+    "title": "特供高香",
+    "category": "RESIDENT",
+    "is_secret": false,
+    "hint": "论香火，有时候华子比普通红香管用。",
+    "desc": "把床底老烟枪哥送的 [老哥的华子] 亲手插进东北角香炉，瞬间触发关二爷 4K 金光圣歌。",
+    "icon_tag": "smoke"
+  },
+  {
+    "id": "ACH_14",
+    "title": "404 室外交官",
+    "category": "RESIDENT",
+    "is_secret": false,
+    "hint": "只要懂规矩，屋里个个都是过命兄弟。",
+    "desc": "单局内同时点亮全部 5 位屋内鬼室友（卡顿姐、周明、老烟枪哥、关二爷、陈大爷）的默契值。",
+    "icon_tag": "friends"
+  },
+  {
+    "id": "ACH_15",
+    "title": "带电作业大师",
+    "category": "RESIDENT",
+    "is_secret": true,
+    "hint": "初中物理课老师应该讲过水会导电。",
+    "desc": "忘记先拉电闸，直接拿着湿拖把去擦漏电排插旁的积水被电晕一次。",
+    "icon_tag": "water"
+  },
+  {
+    "id": "ACH_16",
+    "title": "一毛不拔！",
+    "category": "HARDCORE",
+    "is_secret": false,
+    "hint": "想从我兜里扣走一分钱。",
+    "desc": "第 7 晚回字形楼道 Boss 战全程 押金满额 ¥300（零扣款无伤） 击败王大妈。",
+    "icon_tag": "coin"
+  },
+  {
+    "id": "ACH_17",
+    "title": "12345 热心市民",
+    "category": "HARDCORE",
+    "is_secret": true,
+    "hint": "面对违法房东，最强的武器其实挂在门口墙上。",
+    "desc": "集齐三证后在第 6 晚用拨盘电话拨打 12345，触发隐藏结局《锦旗换押金》。",
+    "icon_tag": "red_pennant",
+    "veiled_title": "一线之隔"
+  },
+  {
+    "id": "ACH_18",
+    "title": "新任收租真君",
+    "category": "HARDCORE",
+    "is_secret": true,
+    "hint": "合同这种东西，不一定非要打碎。",
+    "desc": "在第 7 晚阶段三对眩晕中的巨型霸王合同拍出 [一沓冥币]，触发隐藏结局《反客为主》。",
+    "icon_tag": "deed",
+    "veiled_title": "落款易主"
+  },
+  {
+    "id": "ACH_19",
+    "title": "404 室活体百科",
+    "category": "HARDCORE",
+    "is_secret": false,
+    "hint": "这间屋子里已经没有任何秘密了。",
+    "desc": "解锁全部 10 条隐藏真守则（T01–T10）与全部 18 项违约扣款图鉴。",
+    "icon_tag": "files"
+  },
+  {
+    "id": "ACH_20",
+    "title": "幸福小区传说",
+    "category": "HARDCORE",
+    "is_secret": false,
+    "hint": "住透 404 室的终极见证者。",
+    "desc": "解锁全部 6 个结局（END_01 至 END_06），荣登物业红黑榜榜首。",
+    "icon_tag": "crown"
+  }
+]

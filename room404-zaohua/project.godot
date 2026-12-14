@@ -1,0 +1,72 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="月租300元凶宅合租守则"
+config/version="0.5.0"
+run/main_scene="res://scenes/MainMenu.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Room404Watch"
+config/quit_on_go_back=false
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.071, 0.09, 0.08, 1)
+config/icon="res://room404/assets/door.svg"
+
+[autoload]
+
+DeviceAdapter="*res://autoload/DeviceAdapter.gd"
+GlobalState="*res://autoload/GlobalState.gd"
+PowerGridManager="*res://autoload/PowerGridManager.gd"
+RuleNotebook="*res://autoload/RuleNotebook.gd"
+AudioManager="*res://autoload/AudioManager.gd"
+Zaohua="*res://addons/zaohua_platform/runtime/zaohua.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/zaohua_platform/plugin.cfg")
+
+[layer_names]
+
+3d_physics/layer_1="WorldStatic"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Interactable"
+3d_physics/layer_4="DestructibleVoxel"
+3d_physics/layer_5="EnemyBoss"
+3d_physics/layer_6="Debris"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+3d/default_gravity=18.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/positional_shadow/atlas_size=2048
+lights_and_shadows/positional_shadow/atlas_size.mobile=1024
+anti_aliasing/quality/msaa_3d.mobile=0
+
+[zaohua]
+
+capabilities/game_loading=true
+capabilities/game_lifecycle=true

@@ -1,5 +1,15 @@
 # 11 · 开发交接
 
+## 2026-12-14 · 404 室租约版 0.5.0
+
+沿用分支 `feat/room404-seven-nights` 和 0.3.0 基线 `d9feb54`，继续 [add-room404-game](../openspec/changes/add-room404-game/v5-plan.md)。从 [room404-zaohua](../room404-zaohua/project.godot) 进入。原版独立入口及吴家村保持原状。双端输入和六结局回归详见[租约版记录](audits/ROOM404_LEASE.md)。PowerShell 7 的 [verify_lease.ps1](../tools/room404/verify_lease.ps1) 可在隔离存档运行。Android 使用 [android.ps1](../tools/room404/android.ps1) 的 -LeaseProject 参数。先前的 build.ps1 仍然构建 0.3 系列。
+
+用户限定本地准备，不登录、上传或推送。安装包为调试签名，不包含签名材料。下一步为低端手机带热运行、异形屏安全区、多扬声器混音和真人盲玩。新问答尚未制作整套录音。发行复核完成前保持 In Progress。
+
+## 2026-12-14 · 404 室值守版 0.4.0
+
+在分支 `feat/room404-seven-nights` 的 0.3.0 基线 `d9feb54` 上继续 [add-room404-game](../openspec/changes/add-room404-game/v4-plan.md)。新版从 [room404-zaohua](../room404-zaohua/project.godot) 启动，使用自己的存档目录。旧的 tools/room404/build.ps1 仍构建 0.3 系列。新版本复建、验证与待办见[验收记录](audits/ROOM404_WATCH.md)。按用户的本地准备范围，本轮不推送或上传。
+
 ## 2026-12-14 · 404 室普通话配音 0.3.0
 
 分支 `feat/room404-seven-nights`，提交 `c2f7773`，对应 [add-room404-game 第五组任务](../openspec/changes/add-room404-game/tasks.md)。主菜单“重看交房”可试听租客、王大妈和卡顿姐。完整配音使用 MiniMax 系统音色，按[配音制作与验证](audits/ROOM404.md)从台词表维护。仓库保留游戏实际使用的 WAV，外部交付包另含未处理音频。离线验证与打包都不需要密钥。录制和独立 EXE 并行时使用分开的用户配置与缓存目录。下一步在目标手机上检验人声与警报的可辨度，发布前复核素材与语音使用范围。

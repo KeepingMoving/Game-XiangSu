@@ -1,0 +1,32 @@
+{
+  "tv": {
+    "id": "GHOST_TV",
+    "name": "林晓雪",
+    "timeout": 10,
+    "warning": 5
+  },
+  "mirror": {
+    "id": "GHOST_MIRROR",
+    "name": "周明",
+    "timeout": 10,
+    "warning": 5
+  },
+  "bed": {
+    "id": "GHOST_BED",
+    "name": "孙建国",
+    "timeout": 10,
+    "warning": 5
+  },
+  "altar": {
+    "id": "GHOST_ALTAR",
+    "name": "关二爷",
+    "timeout": 25,
+    "warning": 5
+  },
+  "env": {
+    "id": "GHOST_ENV",
+    "name": "304 拆墙与电价恶灵",
+    "timeout": 4,
+    "warning": 5
+  }
+}
