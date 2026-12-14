@@ -1,5 +1,6 @@
 extends Node
 ## Exercise the production scene, autoloads, actual focus rays and UI controls.
+const Teardown:=preload("res://tests/scene_teardown.gd")
 const Main := preload("res://scenes/MainMenu.tscn")
 var game: Node
 var errors: int = 0
@@ -157,14 +158,8 @@ func _ready() -> void:
 	game.command("home")
 	await frames()
 	check(GlobalState.s.panel=="menu" and not game.arena,"back home")
-	# Fixed-step headless playback can advance the entire payout inside one mixer buffer.
-	# Tear down the real scene first and let the audio driver retire its pending voice.
 	check(not AudioManager.speech.playing and AudioManager.speech.stream==null,"voice released on home")
-	game.queue_free()
-	await get_tree().process_frame
-	var barrier:=Time.get_ticks_usec()+maxi(90000,roundi(4.e6*AudioServer.get_time_to_next_mix()))
-	while Time.get_ticks_usec()<barrier:
-		OS.delay_usec(1500)
-		await get_tree().process_frame
+	await Teardown.release(game)
+	check(not is_instance_valid(game),"game unloaded before exit")
 	print("WATCH INTEGRATION errors=",errors)
 	get_tree().quit(1 if errors else 0)

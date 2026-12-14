@@ -1,6 +1,7 @@
 extends Node
 ## Check the combat->story boundary with real meshes, aim tags, economy, and the production arena.
 ## Freeze only the scene's automatic clock. The encounter below steps with real intervals between actions.
+const Teardown:=preload("res://tests/scene_teardown.gd")
 const Scene:=preload("res://scenes/MainMenu.tscn")
 const Belt:=preload("res://scripts/lease/inventory.gd")
 var host:Node
@@ -41,6 +42,14 @@ func _ready()->void:
 			await get_tree().process_frame
 			await get_tree().physics_frame
 		check(RuleNotebook.roll.ending_ids.size()==6 and "ACH_20" in RuleNotebook.roll.ids,"all six exits")
+	# Reproduce the two rapid exits even if this host is fast enough to miss the race.
+	for key:String in ["deposit","relief"]:
+		gs.voice(key)
+		check(AudioManager.speech.stream!=null,"checkout voice started: "+key)
+		gs.home()
+		check(not AudioManager.speech.playing and AudioManager.speech.stream==null,"checkout voice stopped: "+key)
+	await Teardown.release(host)
+	check(not is_instance_valid(host),"checkout scene unloaded before exit")
 	print("SHOWDOWN • ",checks," assertions • failures=",failures," • ends ",RuleNotebook.roll.ending_ids)
 	get_tree().quit(1 if failures else 0)
 

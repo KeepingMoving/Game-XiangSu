@@ -4,7 +4,7 @@
 
 `feat/room404-lease-v5` 基于 `feat/room404-seven-nights` 的 0.3.0 提交 `d9feb54`，主要功能为 `ca63e9d`，抄表员口供修正为 `0b8c226`，继续 [add-room404-game](../openspec/changes/add-room404-game/v5-plan.md)。从 [room404-zaohua](../room404-zaohua/project.godot) 进入。原版独立入口及吴家村保持原状。双端输入和六结局回归详见[租约版记录](audits/ROOM404_LEASE.md)。PowerShell 7 的 [verify_lease.ps1](../tools/room404/verify_lease.ps1) 可在隔离存档运行。Android 使用 [android.ps1](../tools/room404/android.ps1) 的 -LeaseProject 参数。先前的 build.ps1 仍然构建 0.3 系列。
 
-[分支首页](../README.md)提供实拍和首次运行方法，[独立工程说明](../room404-zaohua/README.md)提供构建和回归入口。用户要求公开 GitHub 功能分支。造化继续只做本地准备，保留本机绑定。安装包为调试签名，不包含签名材料。下一步为低端手机带热运行、异形屏安全区、多扬声器混音和真人盲玩。新问答尚未制作整套录音。发行复核完成前保持 In Progress。
+[分支首页](../README.md)提供实拍和首次运行方法，[独立工程说明](../room404-zaohua/README.md)提供构建和回归入口。[公开分支 feat/room404-lease-v5](https://github.com/KeepingMoving/Game-XiangSu/tree/feat/room404-lease-v5) 的图文说明提交为 `c86d75b`。已用未登录访问验证 README、四张实拍和下载源码。后续回归加入混音释放检查，详见验收记录。造化继续只做本地准备，保留本机绑定。安装包为调试签名，不包含签名材料。下一步为低端手机带热运行、异形屏安全区、多扬声器混音和真人盲玩。新问答尚未制作整套录音。发行复核完成前保持 In Progress。
 
 ## 2026-12-14 · 404 室值守版 0.4.0
 

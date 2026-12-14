@@ -83,7 +83,7 @@ function Invoke-RoomAndroidTool([string]$Name, [string]$Program, [string[]]$Argu
     $lines = $stdout.Result + "`n" + $stderr.Result
     [IO.File]::WriteAllText($log, $lines)
     if ($child.ExitCode -ne 0 -or $lines -match 'ERROR:|SCRIPT ERROR|Parse Error|Failed loading') {
-        throw "$Name 失败，请检查 $log"
+        throw "$Name 失败，进程退出码为 $($child.ExitCode)，请检查 $log"
     }
     Write-Host "$Name OK"
     return $stdout.Result
@@ -230,7 +230,7 @@ if ($LeaseProject) {
     # No scripts are inserted into the APK itself.
     $projectProbe = [IO.Compression.ZipFile]::Open($readback,[IO.Compression.ZipArchiveMode]::Update)
     try {
-        foreach ($file in 'integration.tscn','integration.gd') {
+        foreach ($file in 'integration.tscn','integration.gd','scene_teardown.gd') {
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($projectProbe,"$stage/tests/$file","tests/$file") | Out-Null
         }
     } finally { $projectProbe.Dispose() }
