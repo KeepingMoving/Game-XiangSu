@@ -71,15 +71,33 @@ func _prepare_first_frame()->void:
 	preview.audible=""
 	preview.lips=0.
 	preview.corridor_line=""
-	for panel:String in ["play","intro"]:
-		preview.panel=panel
-		hand.visible=panel=="play"
-		if hand.visible:hand.configure(preview.mobile,preview.circuits.light,false)
-		room.present(preview,0.)
-		lens.frame(preview,player.camera,room.targets,0.)
-		hud.present(preview,0.)
-		await RenderingServer.frame_post_draw
-		if not is_inside_tree():return
+	# WebGL creates new programs when these subviewports first become
+	# visible. Compile them before any timed dialogue starts. The hallway
+	# preview is visual only. It never enters the real visitor state.
+	var portrait:=preload("res://scripts/ui/peephole.gd").new()
+	$Canvas.add_child(portrait)
+	portrait.size=Vector2(196,196)
+	portrait.setup(1,false,true)
+	preview.panel="play"
+	room.present(preview,0.)
+	lens.frame(preview,player.camera,room.targets,0.)
+	hud.present(preview,0.)
+	hand.visible=true
+	hand.configure(preview.mobile,preview.circuits.light,false)
+	for item:String in ["tool","thermos"]:
+		hand.equip(item,1,preview.circuits.light,0.)
+		hand.animate(0.,false,false)
+		# UPDATE_WHEN_VISIBLE needs a drawn parent before its own first pass.
+		for frame:int in 2:
+			await RenderingServer.frame_post_draw
+			if not is_inside_tree():return
+	portrait.queue_free()
+	hand.visible=false
+	preview.panel="intro"
+	room.present(preview,0.)
+	lens.frame(preview,player.camera,room.targets,0.)
+	hud.present(preview,0.)
+	await RenderingServer.frame_post_draw
 
 func _footfall(key:String)->void:
 	var state:=GlobalState.s
