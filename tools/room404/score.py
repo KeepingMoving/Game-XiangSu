@@ -2,13 +2,16 @@
 Python + numpy + scipy. Pass the path to an FFmpeg build with libvorbis.
 """
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from legacy_paths import stage
 import argparse
 import subprocess
 import numpy as np
 from scipy.signal import butter, sosfilt
 
 RATE = 32000
-DEST = Path(__file__).resolve().parents[2] / "像素/room404/audio"
+DEST = None
 PI = np.pi
 
 
@@ -173,9 +176,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--ffmpeg",default="ffmpeg")
     parser.add_argument("--watch",action="store_true",help="Render the separate 0.4 build")
+    parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    DEST = stage(args.output)
     if args.watch:
-        DEST = Path(__file__).resolve().parents[2]/"room404-zaohua/room404/audio"
         night(args.ffmpeg,85)
         audit(args.ffmpeg,142)
         betrayal(args.ffmpeg)

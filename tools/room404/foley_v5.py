@@ -1,10 +1,14 @@
 """Rebuild the 404 apartment's non-musical Foley. No external samples or network."""
 import wave
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from legacy_paths import stage
+import argparse
 import numpy as np
 
 SR = 24000
-DEST = Path(__file__).resolve().parents[2] / "room404-zaohua/room404/audio/fx"
+DEST = None
 rng = np.random.default_rng(404005)
 
 
@@ -142,6 +146,9 @@ def hardware():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    DEST = stage(parser.parse_args().output)
     paper()
     household()
     hardware()

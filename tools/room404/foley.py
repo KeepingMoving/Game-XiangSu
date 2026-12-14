@@ -1,12 +1,15 @@
 """Rebuild Room 404's mono effects with NumPy and SciPy. No sample library.
 
-    python tools/room404/foley.py [--output DIRECTORY] [--check]
+    python tools/room404/foley.py --output EXTERNAL_DIRECTORY [--check]
 
 Times are seconds. Modal frequencies model individual props. Each cue gets a
 stable seed so that an edit to one surface never changes an unrelated sound.
 """
 import argparse
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from legacy_paths import BANK as BANK_DIR, stage
 from struct import pack
 import wave
 from zlib import crc32
@@ -15,7 +18,7 @@ import numpy as np
 from scipy import signal
 
 RATE = 32_000
-DEST = Path(__file__).resolve().parents[2] / "像素" / "room404" / "audio" / "fx"
+DEST = BANK_DIR / "audio" / "fx"
 LOOPS = {"hum": 8.0, "crt": 3.0}
 # Duration, loudest 100 ms RMS in dBFS, early-reflection level.
 CUES = {
@@ -592,12 +595,11 @@ def verify(path, seconds, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEST)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--check", action="store_true", help="Inspect existing WAVs only")
     args = parser.parse_args()
     assert sorted(CUES) == sorted(name for names in BANK.values() for name in names)
-    if not args.check:
-        args.output.mkdir(parents=True, exist_ok=True)
+    args.output = (args.output or DEST) if args.check else stage(args.output)
     for build, names in BANK.items():
         for name in names:
             duration, level, wet = CUES[name]

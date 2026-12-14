@@ -1,0 +1,1301 @@
+{
+  "abacus": {
+    "seconds": 0.63,
+    "count": 4,
+    "at": "near",
+    "level": -2.0,
+    "loop": false,
+    "use": "算盘扣款"
+  },
+  "abacus_clear": {
+    "seconds": 0.36,
+    "count": 3,
+    "at": "near",
+    "level": -2.0,
+    "loop": false,
+    "use": "清算盘"
+  },
+  "ad_jam": {
+    "seconds": 0.37,
+    "count": 4,
+    "at": "tv",
+    "level": -6.0,
+    "loop": false,
+    "use": "插播广告"
+  },
+  "ad_spit": {
+    "seconds": 0.83,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "门缝传单"
+  },
+  "altar_cut": {
+    "seconds": 0.42,
+    "count": 2,
+    "at": "altar",
+    "level": 0.0,
+    "loop": false,
+    "use": "白香误供"
+  },
+  "altar_fault": {
+    "seconds": 0.65,
+    "count": 3,
+    "at": "altar",
+    "level": 0.0,
+    "loop": false,
+    "use": "关二爷退化"
+  },
+  "altar_pull": {
+    "seconds": 0.4,
+    "count": 3,
+    "at": "altar",
+    "level": 0.0,
+    "loop": false,
+    "use": "拔掉异常白香"
+  },
+  "altar_restored": {
+    "seconds": 0.68,
+    "count": 3,
+    "at": "altar",
+    "level": 0.0,
+    "loop": false,
+    "use": "关二爷恢复"
+  },
+  "altar_slide": {
+    "seconds": 0.78,
+    "count": 4,
+    "at": "altar",
+    "level": 0.0,
+    "loop": false,
+    "use": "拉供桌抽屉"
+  },
+  "altar_tap": {
+    "seconds": 0.38,
+    "count": 4,
+    "at": "altar",
+    "level": 0.0,
+    "loop": false,
+    "use": "红香入炉"
+  },
+  "answer_leaf": {
+    "seconds": 0.17,
+    "count": 5,
+    "at": "near",
+    "level": -9.0,
+    "loop": false,
+    "use": "盘问翻纸"
+  },
+  "audit_entry": {
+    "seconds": 0.95,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "查房铁门撞框"
+  },
+  "bag_out": {
+    "seconds": 0.89,
+    "count": 3,
+    "at": "bin",
+    "level": 0.0,
+    "loop": false,
+    "use": "倒垃圾"
+  },
+  "bed_cough": {
+    "seconds": 0.79,
+    "count": 4,
+    "at": "bed",
+    "level": -1.0,
+    "loop": false,
+    "use": "孙建国轻咳"
+  },
+  "bed_token": {
+    "seconds": 0.41,
+    "count": 3,
+    "at": "bed",
+    "level": 0.0,
+    "loop": false,
+    "use": "床底冒出绿码"
+  },
+  "bed_warning": {
+    "seconds": 1.0,
+    "count": 4,
+    "at": "bed",
+    "level": 0.0,
+    "loop": false,
+    "use": "床底预兆"
+  },
+  "belt_select": {
+    "seconds": 0.24,
+    "count": 4,
+    "at": "near",
+    "level": -6.0,
+    "loop": false,
+    "use": "切换手持物"
+  },
+  "bowl_drop": {
+    "seconds": 0.61,
+    "count": 3,
+    "at": "wang",
+    "level": -4.0,
+    "loop": false,
+    "use": "楼道放下饺子碗"
+  },
+  "breach_crack": {
+    "seconds": 0.52,
+    "count": 4,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "违约近景重压"
+  },
+  "brick_chip": {
+    "seconds": 0.54,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "暗砖露出"
+  },
+  "busy_line": {
+    "seconds": 1.14,
+    "count": 1,
+    "at": "near",
+    "level": -20.0,
+    "loop": false,
+    "use": "无法接通"
+  },
+  "cabinet_slide": {
+    "seconds": 0.79,
+    "count": 3,
+    "at": "cabinet",
+    "level": 0.0,
+    "loop": false,
+    "use": "拉柜子"
+  },
+  "calendar_flip": {
+    "seconds": 0.56,
+    "count": 4,
+    "at": "table",
+    "level": 0.0,
+    "loop": false,
+    "use": "翻老黄历"
+  },
+  "calendar_glass": {
+    "seconds": 0.26,
+    "count": 3,
+    "at": "table",
+    "level": 0.0,
+    "loop": false,
+    "use": "黄历下方玻璃"
+  },
+  "cctv_relay": {
+    "seconds": 0.29,
+    "count": 4,
+    "at": "tv",
+    "level": -2.0,
+    "loop": false,
+    "use": "监控接通"
+  },
+  "ceiling_nut": {
+    "seconds": 0.84,
+    "count": 4,
+    "at": "ceiling",
+    "level": 0.0,
+    "loop": false,
+    "use": "楼上掉核桃"
+  },
+  "channel_cut": {
+    "seconds": 0.32,
+    "count": 4,
+    "at": "tv",
+    "level": -3.0,
+    "loop": false,
+    "use": "切台与失锁"
+  },
+  "chips": {
+    "seconds": 0.39,
+    "count": 5,
+    "at": "near",
+    "level": -4.0,
+    "loop": false,
+    "use": "近处碎片"
+  },
+  "clock_tick": {
+    "seconds": 0.16,
+    "count": 2,
+    "at": "clock",
+    "level": -15.0,
+    "loop": false,
+    "use": "挂钟"
+  },
+  "closet_move": {
+    "seconds": 0.78,
+    "count": 4,
+    "at": "wardrobe",
+    "level": 0.0,
+    "loop": false,
+    "use": "进出衣柜"
+  },
+  "clothes": {
+    "seconds": 0.43,
+    "count": 4,
+    "at": "near",
+    "level": -10.0,
+    "loop": false,
+    "use": "肩袖摩擦"
+  },
+  "coin_change": {
+    "seconds": 0.87,
+    "count": 3,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "找零"
+  },
+  "contract_open": {
+    "seconds": 0.92,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "租约抻开"
+  },
+  "corridor_step": {
+    "seconds": 0.49,
+    "count": 5,
+    "at": "near",
+    "level": -4.0,
+    "loop": false,
+    "use": "楼道鞋跟"
+  },
+  "cup_filled": {
+    "seconds": 0.54,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "热面泡好"
+  },
+  "curtain_pull": {
+    "seconds": 0.86,
+    "count": 4,
+    "at": "window",
+    "level": -3.0,
+    "loop": false,
+    "use": "窗帘开合"
+  },
+  "danger_pulse": {
+    "seconds": 0.25,
+    "count": 4,
+    "at": "near",
+    "level": -1.0,
+    "loop": false,
+    "use": "临近时限心跳"
+  },
+  "debit": {
+    "seconds": 0.43,
+    "count": 4,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "扣款触点"
+  },
+  "desk_bowl": {
+    "seconds": 0.35,
+    "count": 3,
+    "at": "desk",
+    "level": -0.8,
+    "loop": false,
+    "use": "瓷碗放回书桌"
+  },
+  "desk_flask": {
+    "seconds": 0.36,
+    "count": 3,
+    "at": "desk",
+    "level": -0.8,
+    "loop": false,
+    "use": "玻璃内胆轻响"
+  },
+  "desk_iron": {
+    "seconds": 0.31,
+    "count": 3,
+    "at": "desk",
+    "level": -1.0,
+    "loop": false,
+    "use": "金属工具落桌"
+  },
+  "desk_plastic": {
+    "seconds": 0.31,
+    "count": 3,
+    "at": "desk",
+    "level": 0.0,
+    "loop": false,
+    "use": "塑料壳放回书桌"
+  },
+  "desk_setdown": {
+    "seconds": 0.31,
+    "count": 4,
+    "at": "desk",
+    "level": 0.0,
+    "loop": false,
+    "use": "纸包放回书桌"
+  },
+  "desk_wood": {
+    "seconds": 0.34,
+    "count": 3,
+    "at": "desk",
+    "level": 0.0,
+    "loop": false,
+    "use": "木柄与线香碰桌"
+  },
+  "dial_contact": {
+    "seconds": 0.107,
+    "count": 4,
+    "at": "near",
+    "level": -8.0,
+    "loop": false,
+    "use": "拨盘触点"
+  },
+  "dial_return": {
+    "seconds": 0.51,
+    "count": 4,
+    "at": "near",
+    "level": -6.0,
+    "loop": false,
+    "use": "拨盘回弹"
+  },
+  "dial_tone": {
+    "seconds": 0.74,
+    "count": 1,
+    "at": "near",
+    "level": -23.0,
+    "loop": false,
+    "use": "拨号音"
+  },
+  "disconnect": {
+    "seconds": 0.23,
+    "count": 3,
+    "at": "near",
+    "level": -7.0,
+    "loop": false,
+    "use": "线路断开"
+  },
+  "distant_gate": {
+    "seconds": 1.29,
+    "count": 2,
+    "at": "outside",
+    "level": -13.0,
+    "loop": false,
+    "use": "楼下防盗门"
+  },
+  "document_drop": {
+    "seconds": 0.56,
+    "count": 3,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "退租清点落桌"
+  },
+  "door_chain": {
+    "seconds": 0.52,
+    "count": 4,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "扣紧门链"
+  },
+  "door_handle": {
+    "seconds": 0.56,
+    "count": 4,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "门把手回弹"
+  },
+  "door_unchain": {
+    "seconds": 0.52,
+    "count": 4,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "松开门链"
+  },
+  "dry_refused": {
+    "seconds": 0.34,
+    "count": 2,
+    "at": "mirror",
+    "level": 0.0,
+    "loop": false,
+    "use": "递干面被拒"
+  },
+  "eat_dumpling": {
+    "seconds": 0.86,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "吃饺子"
+  },
+  "flash_relay": {
+    "seconds": 0.66,
+    "count": 3,
+    "at": "liu",
+    "level": 1.0,
+    "loop": false,
+    "use": "键盘与闪光"
+  },
+  "fog_bead": {
+    "seconds": 0.29,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "镜面或窗上显字"
+  },
+  "fog_glass": {
+    "seconds": 0.62,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "热碗熏玻璃"
+  },
+  "forfeit_stamp": {
+    "seconds": 0.51,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "违约收据"
+  },
+  "furniture_split": {
+    "seconds": 0.56,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "异常家具消失"
+  },
+  "gasp": {
+    "seconds": 0.77,
+    "count": 3,
+    "at": "near",
+    "level": -5.0,
+    "loop": false,
+    "use": "主角倒吸一口气"
+  },
+  "glass_stress": {
+    "seconds": 0.79,
+    "count": 4,
+    "at": "mirror",
+    "level": -1.0,
+    "loop": false,
+    "use": "镜面裂纹"
+  },
+  "grid_overload": {
+    "seconds": 0.9,
+    "count": 2,
+    "at": "grid",
+    "level": -2.0,
+    "loop": false,
+    "use": "过载"
+  },
+  "grid_panel": {
+    "seconds": 0.43,
+    "count": 3,
+    "at": "grid",
+    "level": 0.0,
+    "loop": false,
+    "use": "拉开电表箱"
+  },
+  "grid_toggle": {
+    "seconds": 0.25,
+    "count": 4,
+    "at": "grid",
+    "level": -3.0,
+    "loop": false,
+    "use": "三路闸柄切换"
+  },
+  "guard_board": {
+    "seconds": 0.51,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "举黑板"
+  },
+  "guard_chalk": {
+    "seconds": 1.38,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "粉笔写规则"
+  },
+  "guard_erase": {
+    "seconds": 1.02,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "擦五写四"
+  },
+  "guard_lamp": {
+    "seconds": 1.09,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "灯管与水珠"
+  },
+  "guard_rail": {
+    "seconds": 1.18,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "灭火器磕楼梯扶手"
+  },
+  "guard_scratch": {
+    "seconds": 1.26,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "指甲划门"
+  },
+  "hall_dark": {
+    "seconds": 0.29,
+    "count": 3,
+    "at": "bulb",
+    "level": -2.0,
+    "loop": false,
+    "use": "楼道灯熄灭回弹"
+  },
+  "hall_light": {
+    "seconds": 0.3,
+    "count": 4,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "楼道灯继电器"
+  },
+  "hang": {
+    "seconds": 0.45,
+    "count": 4,
+    "at": "phone",
+    "level": -1.0,
+    "loop": false,
+    "use": "挂机"
+  },
+  "hide_breath": {
+    "seconds": 1.47,
+    "count": 4,
+    "at": "near",
+    "level": -6.0,
+    "loop": false,
+    "use": "屏息"
+  },
+  "honor_stamp": {
+    "seconds": 0.29,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "荣誉印章"
+  },
+  "job_mark": {
+    "seconds": 0.19,
+    "count": 4,
+    "at": "near",
+    "level": -6.0,
+    "loop": false,
+    "use": "杂活打勾"
+  },
+  "journal_flip": {
+    "seconds": 0.49,
+    "count": 4,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "手账开合与杂活单"
+  },
+  "jump_land": {
+    "seconds": 0.48,
+    "count": 4,
+    "at": "near",
+    "level": -1.0,
+    "loop": false,
+    "use": "落地"
+  },
+  "jump_push": {
+    "seconds": 0.24,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "起跳"
+  },
+  "keyboard": {
+    "seconds": 1.34,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "隔门机械键盘"
+  },
+  "kitchen_sink": {
+    "seconds": 1.88,
+    "count": 2,
+    "at": "kitchen",
+    "level": -12.0,
+    "loop": false,
+    "use": "邻家碗碟"
+  },
+  "knock_guard": {
+    "seconds": 1.63,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "同一来访限一次，完整三敲",
+    "durations": [
+      1.63,
+      1.63,
+      1.63
+    ]
+  },
+  "knock_heavy": {
+    "seconds": 1.732,
+    "count": 5,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "同一来访限一次，完整三敲",
+    "durations": [
+      1.576,
+      1.504,
+      1.66,
+      1.732,
+      1.43
+    ]
+  },
+  "knock_normal": {
+    "seconds": 1.349,
+    "count": 5,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "同一来访限一次，完整三敲",
+    "durations": [
+      1.232,
+      1.263,
+      1.113,
+      1.349,
+      1.292
+    ]
+  },
+  "lamp_wake": {
+    "seconds": 0.57,
+    "count": 3,
+    "at": "lamp",
+    "level": -6.0,
+    "loop": false,
+    "use": "主灯通电"
+  },
+  "lease_tear": {
+    "seconds": 1.12,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "合同裂开"
+  },
+  "lie_down": {
+    "seconds": 0.69,
+    "count": 3,
+    "at": "bed",
+    "level": 0.0,
+    "loop": false,
+    "use": "躺下"
+  },
+  "lift": {
+    "seconds": 0.56,
+    "count": 4,
+    "at": "phone",
+    "level": -3.0,
+    "loop": false,
+    "use": "摘机"
+  },
+  "lift_pillow": {
+    "seconds": 0.68,
+    "count": 3,
+    "at": "bed",
+    "level": 0.0,
+    "loop": false,
+    "use": "掀枕头"
+  },
+  "line_air": {
+    "seconds": 5.0,
+    "count": 1,
+    "at": "near",
+    "level": -30.0,
+    "loop": true,
+    "use": "听筒底噪"
+  },
+  "lock_pick": {
+    "seconds": 0.76,
+    "count": 4,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "门锁受力"
+  },
+  "menu_clasp": {
+    "seconds": 0.17,
+    "count": 5,
+    "at": "near",
+    "level": -10.0,
+    "loop": false,
+    "use": "菜单钥匙扣"
+  },
+  "mirror_empty": {
+    "seconds": 0.48,
+    "count": 3,
+    "at": "mirror",
+    "level": 0.0,
+    "loop": false,
+    "use": "空碗镜像"
+  },
+  "mirror_meal": {
+    "seconds": 0.81,
+    "count": 4,
+    "at": "mirror",
+    "level": 0.0,
+    "loop": false,
+    "use": "周明嗦面"
+  },
+  "mirror_turn": {
+    "seconds": 0.69,
+    "count": 3,
+    "at": "lease",
+    "level": 1.5,
+    "loop": false,
+    "use": "应急镜翻转与轴销"
+  },
+  "mirror_warning": {
+    "seconds": 0.81,
+    "count": 4,
+    "at": "mirror",
+    "level": 0.0,
+    "loop": false,
+    "use": "镜子预兆"
+  },
+  "mop_lift": {
+    "seconds": 0.39,
+    "count": 3,
+    "at": "strip",
+    "level": 0.0,
+    "loop": false,
+    "use": "拖净收尾"
+  },
+  "mop_stain": {
+    "seconds": 1.32,
+    "count": 4,
+    "at": "strip",
+    "level": 0.0,
+    "loop": false,
+    "use": "拖黑脚印"
+  },
+  "morning_alarm": {
+    "seconds": 1.25,
+    "count": 2,
+    "at": "near",
+    "level": -4.0,
+    "loop": false,
+    "use": "成功醒来"
+  },
+  "mutation_shift": {
+    "seconds": 0.58,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "物件悄悄变了"
+  },
+  "notice_peel": {
+    "seconds": 0.77,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "掀下歪章通知"
+  },
+  "notice_read": {
+    "seconds": 0.46,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "翻门边通知或旧票据"
+  },
+  "offer_rub": {
+    "seconds": 1.0,
+    "count": 3,
+    "at": "altar",
+    "level": -3.0,
+    "loop": false,
+    "use": "供上烟盒物品"
+  },
+  "paper_offer": {
+    "seconds": 0.46,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "用纸钞处理异常"
+  },
+  "peephole_shift": {
+    "seconds": 0.28,
+    "count": 4,
+    "at": "door",
+    "level": -6.0,
+    "loop": false,
+    "use": "贴近猫眼"
+  },
+  "peephole_tape": {
+    "seconds": 0.66,
+    "count": 3,
+    "at": "door",
+    "level": 0.0,
+    "loop": false,
+    "use": "黑胶带封猫眼"
+  },
+  "pencil_sign": {
+    "seconds": 0.65,
+    "count": 6,
+    "at": "near",
+    "level": -6.0,
+    "loop": false,
+    "use": "结局六落笔"
+  },
+  "pipe_drain": {
+    "seconds": 2.62,
+    "count": 2,
+    "at": "pipe",
+    "level": -10.0,
+    "loop": false,
+    "use": "下水管走水"
+  },
+  "pour_flask": {
+    "seconds": 1.15,
+    "count": 4,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "暖水瓶倒水"
+  },
+  "radio_air": {
+    "seconds": 6.0,
+    "count": 1,
+    "at": "radio",
+    "level": -28.0,
+    "loop": true,
+    "use": "收音机锁定"
+  },
+  "radio_click": {
+    "seconds": 0.22,
+    "count": 4,
+    "at": "radio",
+    "level": -2.0,
+    "loop": false,
+    "use": "开关收音机"
+  },
+  "ready_yawn": {
+    "seconds": 1.03,
+    "count": 3,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "主角困倦叹气"
+  },
+  "refund": {
+    "seconds": 0.69,
+    "count": 4,
+    "at": "near",
+    "level": -2.0,
+    "loop": false,
+    "use": "退还纸钞"
+  },
+  "rental_keys": {
+    "seconds": 0.72,
+    "count": 3,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "签约钥匙串"
+  },
+  "room_hum": {
+    "seconds": 22.0,
+    "count": 2,
+    "at": "near",
+    "level": -25.0,
+    "loop": true,
+    "use": "夜间底声"
+  },
+  "seal_release": {
+    "seconds": 0.44,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "印泥脱落"
+  },
+  "search_bin": {
+    "seconds": 0.83,
+    "count": 4,
+    "at": "bin",
+    "level": 0.0,
+    "loop": false,
+    "use": "翻垃圾桶"
+  },
+  "search_coat": {
+    "seconds": 0.77,
+    "count": 4,
+    "at": "coat",
+    "level": 0.0,
+    "loop": false,
+    "use": "摸风衣口袋"
+  },
+  "search_desk": {
+    "seconds": 0.67,
+    "count": 4,
+    "at": "desk",
+    "level": 0.0,
+    "loop": false,
+    "use": "翻书桌"
+  },
+  "serve_hot": {
+    "seconds": 0.46,
+    "count": 3,
+    "at": "mirror",
+    "level": 0.0,
+    "loop": false,
+    "use": "递热面"
+  },
+  "show_room": {
+    "seconds": 0.85,
+    "count": 2,
+    "at": "tv",
+    "level": -11.0,
+    "loop": false,
+    "use": "港剧室内杯座声"
+  },
+  "signal_drop": {
+    "seconds": 0.57,
+    "count": 3,
+    "at": "tv",
+    "level": -4.0,
+    "loop": false,
+    "use": "图像断裂"
+  },
+  "sleep_pulse": {
+    "seconds": 0.34,
+    "count": 4,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "闭眼心跳"
+  },
+  "sleep_ready": {
+    "seconds": 0.61,
+    "count": 2,
+    "at": "bed",
+    "level": 0.0,
+    "loop": false,
+    "use": "床头提醒"
+  },
+  "slide_switch": {
+    "seconds": 0.31,
+    "count": 3,
+    "at": "near",
+    "level": -3.0,
+    "loop": false,
+    "use": "倒戈换幻灯片"
+  },
+  "snow_floor": {
+    "seconds": 6.0,
+    "count": 1,
+    "at": "tv",
+    "level": -17.0,
+    "loop": true,
+    "use": "四台雪花"
+  },
+  "spring_back": {
+    "seconds": 0.81,
+    "count": 3,
+    "at": "bed",
+    "level": 0.0,
+    "loop": false,
+    "use": "铁床回弹"
+  },
+  "strip_fault": {
+    "seconds": 0.34,
+    "count": 3,
+    "at": "strip",
+    "level": 0.0,
+    "loop": false,
+    "use": "潮湿排插事故"
+  },
+  "take_bowl": {
+    "seconds": 0.43,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "捧起热饺子"
+  },
+  "take_carton": {
+    "seconds": 0.36,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "拿起烟盒"
+  },
+  "take_driver": {
+    "seconds": 0.33,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "拾取螺丝刀"
+  },
+  "take_flask": {
+    "seconds": 0.45,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "拿暖水瓶"
+  },
+  "take_incense": {
+    "seconds": 0.29,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "拾取红香或白香"
+  },
+  "take_mop": {
+    "seconds": 0.52,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "拿拖把"
+  },
+  "take_noodles": {
+    "seconds": 0.4,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "拿干泡面"
+  },
+  "take_paper_money": {
+    "seconds": 0.41,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "取出冥币"
+  },
+  "take_tape": {
+    "seconds": 0.28,
+    "count": 2,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "黑胶带入手"
+  },
+  "tape_bed": {
+    "seconds": 8.0,
+    "count": 1,
+    "at": "radio",
+    "level": -23.0,
+    "loop": true,
+    "use": "磁带底声"
+  },
+  "tape_end": {
+    "seconds": 0.75,
+    "count": 2,
+    "at": "radio",
+    "level": -1.0,
+    "loop": false,
+    "use": "带尾卷空"
+  },
+  "terrazzo_step": {
+    "seconds": 0.42,
+    "count": 6,
+    "at": "near",
+    "level": -4.0,
+    "loop": false,
+    "use": "水磨石脚步"
+  },
+  "truth_pencil": {
+    "seconds": 0.36,
+    "count": 4,
+    "at": "near",
+    "level": -6.0,
+    "loop": false,
+    "use": "发现真相"
+  },
+  "tube_idle": {
+    "seconds": 7.0,
+    "count": 1,
+    "at": "tv",
+    "level": -26.0,
+    "loop": true,
+    "use": "电视机壳"
+  },
+  "tube_snap": {
+    "seconds": 0.21,
+    "count": 4,
+    "at": "tv",
+    "level": -8.0,
+    "loop": false,
+    "use": "异常电弧"
+  },
+  "tuner": {
+    "seconds": 0.46,
+    "count": 4,
+    "at": "radio",
+    "level": -4.0,
+    "loop": false,
+    "use": "调频"
+  },
+  "tuner_lock": {
+    "seconds": 0.19,
+    "count": 4,
+    "at": "radio",
+    "level": -3.0,
+    "loop": false,
+    "use": "锁台"
+  },
+  "tuner_search": {
+    "seconds": 7.0,
+    "count": 1,
+    "at": "radio",
+    "level": -20.0,
+    "loop": true,
+    "use": "空台搜索"
+  },
+  "tv_occupant": {
+    "seconds": 0.35,
+    "count": 3,
+    "at": "tv",
+    "level": -3.0,
+    "loop": false,
+    "use": "显像管异动"
+  },
+  "tv_off": {
+    "seconds": 0.58,
+    "count": 2,
+    "at": "tv",
+    "level": -1.0,
+    "loop": false,
+    "use": "电视断电"
+  },
+  "tv_on": {
+    "seconds": 0.62,
+    "count": 2,
+    "at": "tv",
+    "level": -1.0,
+    "loop": false,
+    "use": "电视通电"
+  },
+  "tv_shiver": {
+    "seconds": 0.48,
+    "count": 3,
+    "at": "tv",
+    "level": -3.0,
+    "loop": false,
+    "use": "电视前兆"
+  },
+  "upstairs_chair": {
+    "seconds": 1.1,
+    "count": 3,
+    "at": "ceiling",
+    "level": -9.0,
+    "loop": false,
+    "use": "楼上拖椅"
+  },
+  "vent_release": {
+    "seconds": 0.47,
+    "count": 3,
+    "at": "vent",
+    "level": 0.0,
+    "loop": false,
+    "use": "通风盖松开"
+  },
+  "vent_turn": {
+    "seconds": 0.72,
+    "count": 4,
+    "at": "vent",
+    "level": 0.0,
+    "loop": false,
+    "use": "开通风口"
+  },
+  "wall_collapse": {
+    "seconds": 1.35,
+    "count": 3,
+    "at": "west",
+    "level": 0.0,
+    "loop": false,
+    "use": "西墙碎落"
+  },
+  "wall_ring": {
+    "seconds": 1.19,
+    "count": 4,
+    "at": "phone",
+    "level": 0.0,
+    "loop": false,
+    "use": "机械双铃"
+  },
+  "walnut_roll": {
+    "seconds": 0.86,
+    "count": 3,
+    "at": "near",
+    "level": 0.0,
+    "loop": false,
+    "use": "核桃磕过水泥地"
+  },
+  "wet_step": {
+    "seconds": 0.47,
+    "count": 5,
+    "at": "near",
+    "level": -3.6,
+    "loop": false,
+    "use": "水迹上的鞋底与溅水声"
+  },
+  "window_rain": {
+    "seconds": 18.0,
+    "count": 2,
+    "at": "window",
+    "level": -15.0,
+    "loop": true,
+    "use": "开窗帘听雨"
+  },
+  "window_wind": {
+    "seconds": 18.0,
+    "count": 2,
+    "at": "window",
+    "level": -16.0,
+    "loop": true,
+    "use": "开窗帘听风"
+  }
+}
