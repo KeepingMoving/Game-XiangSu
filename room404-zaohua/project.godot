@@ -40,7 +40,6 @@ window/stretch/aspect="expand"
 
 [editor]
 
-; Keep first imports of the two subset fonts and the large local sound bank sequential.
 import/use_multiple_threads=false
 
 [editor_plugins]
