@@ -1,6 +1,6 @@
-# 月租300元凶宅合租守则 · 0.2.0 交房录像
+# 月租300元凶宅合租守则 · 0.2.1 角色拟声
 
-2026-12-14。七夜主线 `0b49aac`，交房演出和音效 `a0c2f03`。变更 [add-room404-game](../../openspec/changes/add-room404-game/proposal.md) 处于 [In Progress](../../openspec/changes/add-room404-game/tasks.md)。试玩可从办理入住一直走到结算。商用发布仍需目标设备验证及素材复核。
+2026-12-14。七夜主线 `0b49aac`，交房演出和音效 `a0c2f03`，角色拟声 `c01db06`。变更 [add-room404-game](../../openspec/changes/add-room404-game/proposal.md) 处于 [In Progress](../../openspec/changes/add-room404-game/tasks.md)。试玩可从办理入住一直走到结算。商用发布仍需目标设备验证及素材复核。
 
 ## 开始玩
 
@@ -19,7 +19,7 @@ Windows 解压后运行 Room404.exe。网页版将压缩包根目录交给支持
 
 第一次点“办理入住”会自动播放交房录像。空格或 P 暂停，Esc 或回车跳过，触屏点右上角。切到别的应用会暂停，手机竖屏时提示横握。键鼠 Web 版播完后点画面进入第一晚，以便浏览器捕获鼠标。升级后没有观看记录的玩家也会看到一次，跳过或看完后不再自动播放。主菜单“重看交房”结束后回封面，不会开新局。
 
-[时间轴](../../像素/room404/intro/tour.gd) 总长 27.55 秒，复用房间和演员，独立镜头与字幕于片尾释放。演示期间规则保留在菜单，不抽签，不消耗道具，不增加违约记录。角色对白由字幕呈现，未录制配音。桌面和触控的操作提示随设置变化。
+[时间轴](../../像素/room404/intro/tour.gd) 总长 27.55 秒，复用房间和演员，独立镜头与字幕于片尾释放。演示期间规则保留在菜单，不抽签，不消耗道具，不增加违约记录。完整台词由字幕呈现，人物用短拟声表达情绪。桌面和触控的操作提示随设置变化。
 
 | 开始时间 | 镜头和信息 |
 |---|---|
@@ -48,6 +48,14 @@ Windows 解压后运行 Room404.exe。网页版将压缩包根目录交给支持
 - [配乐渲染](../../tools/room404/score.py) 从 [Erik Satie《第一号裸体舞曲》1888 年谱](https://imslp.org/wiki/Gymnopedie_no._1_%28Satie%2C_Erik_Alfred_Leslie%29) 与 [Edvard Grieg《培尔·金特》第一组曲 1888 年 Peters 版](https://imslp.org/wiki/Peer_Gynt_Suite_No.1_Op.46_%28Grieg%2C_Edvard%29) 第一及第四乐章的主题重新配器。日常 42.99 秒、查房 25.26 秒、结算 16.74 秒。查房用合成双簧哨音及鼓点，结算用芯片音色。没有引入现代录音。运行 `python -B tools/room404/score.py --ffmpeg <可执行文件>` 重建。
 - [音效工具](../../tools/room404/foley.py) 输出 42 个 32 kHz 单声道 WAV。本版新增签字、钥匙、解锁、锁舌、电视通电、电流、吸面、滑纸、撕裂、楼体震动、耳语、风声、火星和碎镜。运行 `python -B tools/room404/foley.py --check` 复验。两个声音工具均需 NumPy 和 SciPy，配乐另需带 libvorbis 的 FFmpeg。[随包说明](../../tools/room404/CREDITS.txt)
 
+## 角色音量和声音重建
+
+系统设置的“角色音量”默认 85%，可单独调低或静音。交房有八次拟声，其余用于第一晚、室友回应、猫眼访客、三轮查房和结算。全部由代码合成，无真人录音或逐字朗读。门外阿姨与志愿者带有门板滤波，电视室友带有失真与短反射，镜中室友与床底老哥的声音分别模拟镜面与床下空间。
+
+[合成器](../../tools/room404/reactions.py) 的 CAST 控制共振、气声和声带不规则振动，TAKES 记录音节起止、元音和语调。需要 NumPy 和 SciPy。在仓库根运行 `python -B tools/room404/reactions.py --check` 验证已提交资源。去掉 `--check` 可重建。加 `--demo <外部试听路径.wav>` 导出无配乐的顺序试听。增加新文件时命名为 `角色-情境.wav`，使用英文短名，情境不能重复。在 Godot 导入设置选未压缩单声道 PCM16，关闭循环。
+
+[角色声道](../../像素/room404/audio/reaction_voice.gd) 启动时以 20 毫秒窗口计算每段声音的响度包络，播放时由音频位置驱动王大妈、卡顿姐、镜中打工人和核桃大爷的嘴部。每次只播一位说话人，保留环境和物件声。日常音乐在说话时降低，片头沿用专用混音。切镜和换夜清除待播台词。
+
 ## 构建和回归
 
 用 PowerShell 7。将 `$destination` 指向专属任务目录，脚本会建立独立的 work 与 outputs。桌面和 Web 需事先装好固定版本对应的模板。Android 使用本地 SDK、JDK 及同版本 android_debug.apk，保留 work/android 中的调试身份以便覆盖安装。
@@ -55,7 +63,7 @@ Windows 解压后运行 Room404.exe。网页版将压缩包根目录交给支持
 ```powershell
 ./tools/room404/build.ps1 -Godot $env:GODOT_BIN -Destination $destination
 ./tools/room404/android.ps1 -Godot $env:GODOT_BIN -Destination $destination -AndroidSdk $sdk -Template $debugTemplate
-foreach ($test in 'rules/test_game','ui/test_hud','world/test_showcase','world/test_motion','tests/test_route','tests/test_tour') {
+foreach ($test in 'rules/test_game','ui/test_hud','world/test_showcase','world/test_motion','tests/test_route','tests/test_tour','tests/test_voices') {
     & $env:GODOT_BIN --headless --fixed-fps 60 --path ./像素 --script "res://room404/$test.gd"
     if ($LASTEXITCODE -ne 0) { throw $test }
 }
@@ -65,18 +73,20 @@ foreach ($test in 'rules/test_game','ui/test_hud','world/test_showcase','world/t
 
 构建脚本只复制 404 室的资源目录，套用[专用入口](../../tools/room404/project.godot.in)。吴家村四个预设反向排除 room404。Windows EXE 和 Web PCK 通过 Godot 挂载回读，APK 校验 v2/v3 签名、包名、平台和内容后，用宿主机引擎挂载 APK 里的 assets 执行相同回归。
 
-需要延续旧包的调试身份时，向 Android 脚本传入 `-PreviousPreview` 和旧版构建根目录。脚本会核对新旧证书摘要。本次生成的版本号为 0.2.0，版本代码为 2，已核对 0.1.0 证书。实际覆盖安装仍需设备验证。录像命令中的 `$moviePath` 为外部 .avi 路径，截图库目录需存在，可在末尾附加 `--touch` 录制触控版。
+需要延续旧包的调试身份时，向 Android 脚本传入 `-PreviousPreview` 和最初生成调试身份的构建根目录。脚本会核对新旧证书摘要。本次生成的版本号为 0.2.1，版本代码为 3，已核对 0.1.0 与 0.2.0 证书。实际覆盖安装仍需设备验证。录像命令中的 `$moviePath` 为外部 .avi 路径，截图库目录需存在，可在末尾附加 `--touch` 录制触控版。
 
 | 检查范围 | 本次证据 |
 |---|---|
 | 领域逻辑 | 256 个固定种子、15 个事件、4 条公告、17 张收据、双结局、超时、重试和损坏档案恢复通过。 |
 | 实际交互 | 源码及三种成品资源各跑 5 条七夜路线。自动设置部分站位和视角，真实射线、键鼠和触控事件参与判定。实走断电到衣柜、倒置跳台、误伤重试和长按清合同。 |
 | 交房与动作 | 三种成品回读首播、失焦、跳过、重播、升级设置和视角交接。另从图形进程录制 1080p 30 fps 交房与场内反馈，逐镜检查。场内示例由脚本指定夜次、事件和站位，展示多次游玩的片段。 |
-| 声音 | 42 项资源格式及循环检查通过。引擎内采样约 96.7 万帧，模拟大厅、交房、室友、查房与结算，峰值 −6.63 dBFS，捕获丢帧 0。镜面在右时右声道高 2.08 dB，床铺在左时左声道高 1.79 dB。此结果不代表手机扬声器效果。 |
+| 角色声音 | 0.2.1 检查全部 63 个 WAV。三端资源回读覆盖 21 次拟声。桌面 Godot Dummy 内部采样的 47 项检查通过，17 个采样段最大峰值 −9.07 dBFS，捕获丢帧 0。调节 85% 至 42.5% 实测下降 6.02 dB。检查暂停、切换、静音、跳过和入柜，逐帧检查开场口型。 |
+| 浏览器声音 | 0.2.1 的 Edge 159 桌面与触控模拟均通过重播、跳过、角色滑杆和静音检查。Web Audio 采样全静音峰值为 0，仅开角色的房东片段峰值为 0.398 和 0.393。冷加载约 24.75 秒和 20.80 秒。 |
+| 0.2.0 环境声基线 | 引擎内采样约 96.7 万帧，模拟大厅、交房、室友、查房与结算，峰值 −6.63 dBFS，捕获丢帧 0。镜面在右时右声道高 2.08 dB，床铺在左时左声道高 1.79 dB。此结果不代表手机扬声器效果。 |
 | 边界 | 复现并修正失焦未停表、紧急事件被黄历遮挡、清掉收款码后击中正常床未处罚。复合夜猫眼补上电价计时。广告已经消失的重复命中不会再扣款。 |
 | 桌面 | Windows 独立 EXE 启动成功。图形进程从成品截取 14 张画面。吴家村原入口回归 103 项断言通过。 |
 | 浏览器 | 本机 Edge 159、WebGL 2、ANGLE D3D11。1280×720 键鼠与 844×390 触控模拟均能入住、查看守则、转向和推绿门进入第二晚。触屏模拟还做了上下滑动、误拆、结算与续租。 |
-| Web 首次播放 | 无头 Edge 的网页冷启动到菜单约 20.7–23.9 秒。交房合约镜头改为复用菜单材质和灯光类型，首次播放首镜的最大帧间隔从桌面 5.27 秒、模拟触屏 5.43 秒降到 630 毫秒和 61 毫秒。每端各取一次冷启动样本，记录浏览器 requestAnimationFrame 回调间隔。 |
+| 0.2.0 Web 首次播放 | 无头 Edge 的网页冷启动到菜单约 20.7–23.9 秒。交房合约镜头改为复用菜单材质和灯光类型，首次播放首镜的最大帧间隔从桌面 5.27 秒、模拟触屏 5.43 秒降到 630 毫秒和 61 毫秒。每端各取一次冷启动样本，记录浏览器 requestAnimationFrame 回调间隔。 |
 | 0.1.0 桌面基线 | RTX 4060 Laptop，1920×1080、Compatibility、关闭垂直同步。成品回读每场景预热 45 帧后采样 240 个过程帧间隔，菜单、电视、合同碎块 P95 分别 2.94、3.52、3.10 毫秒，合同最大 105.46 毫秒。仅一次短样本。 |
 | 待验收 | 继续优化 Web 首次加载和着色器编译。没有手机实机、Safari、微信浏览器、持续整局发热、扬声器听感或陌生玩家通关时长结论。 |
 
