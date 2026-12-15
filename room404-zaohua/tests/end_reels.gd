@@ -3,6 +3,11 @@ extends Node
 ## With no arguments this is a deterministic seek and teardown test, including headless.
 const PATH := "res://scripts/story/cinema/final_reels.gd"
 const LENGTHS := [15., 16., 15., 14., 15., 14., 10., 10., 10.]
+const CONTACTS := {
+	0:[10.89,11.32,11.69,12.22,12.72],
+	1:[2.38,6.06,6.1,6.19,6.24,8.13],
+	3:[6.54,7.18,7.58,7.92,8.02],
+}
 const STILLS := [
 	[.8, 2.65, 4.15, 5.4, 7.5, 9.95, 11.7, 13.9],
 	[.8, 2.8, 4.4, 6.6, 8.6, 10.9, 12.8, 14.8],
@@ -35,6 +40,94 @@ func _sample(reel: Node3D, index: int, at: float, low: bool) -> Array:
 func _cue(reel: Node3D, index: int, t: float, low: bool) -> void:
 	reel.frame(camera, index + 1 if index < 6 else 3, maxi(0,index - 5), t, LENGTHS[index], low)
 
+func _door_swing(reel: Node3D, scene: Node3D, low: bool) -> void:
+	# Compare the moving actor's rendered voxel bounds to the actual slab in
+	# hinge space. The two closing poses alone miss the middle of the sweep.
+	var graphics := DisplayServer.get_name() != "headless"
+	var pieces: Array[Node] = []
+	if graphics:
+		pieces = scene.chen.root.find_children("*","MultiMeshInstance3D",true,false)
+	var panel: MultiMeshInstance3D = scene.door.get_child(0)
+	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	# The dummy renderer returns identity for MultiMesh instance transforms.
+	# Check an independent torso envelope there and every voxel on real GL.
+	var slab := AABB(Vector3(.002,-.003,-.041),Vector3(1.036,2.19,.082))
+	if graphics:
+		slab = panel.multimesh.get_instance_transform(0) * unit
+	var torso := AABB(Vector3(-.188,-.024,-.124),Vector3(.376,.462,.248))
+	var hits := 0
+	for frame in range(1050,1241):
+		_cue(reel,0,frame*.01,low)
+		var inverse: Transform3D = scene.door.global_transform.affine_inverse()
+		if slab.intersects(inverse * scene.chen.hip.global_transform * torso):
+			hits += 1
+		if frame == 1132:
+			var chest: Vector3 = inverse * scene.chen.hip.to_global(Vector3(0,.207,0))
+			if OS.get_cmdline_user_args().has("contacts"):
+				print("Door-local chest, 11.32 s ",chest)
+			check(not slab.has_point(chest),"Chen inside door at 11.32 s, local %s" % chest)
+		for part: MultiMeshInstance3D in pieces:
+			var relative := inverse * part.global_transform
+			for i in part.multimesh.instance_count:
+				var bounds := relative * part.multimesh.get_instance_transform(i) * unit
+				if slab.intersects(bounds):
+					hits += 1
+					break
+	check(hits == 0,"Chen's pose sweeps through the door in %d body samples" % hits)
+
+func _steps(reel: Node3D, scene: Node3D, low: bool) -> void:
+	# The front corners of each step and the heel/toe of each sole are
+	# sufficient for a flat sole pitched toes-down above a stepped surface.
+	var worst := 0.
+	var when := .0
+	var under := Vector3.ZERO
+	for sample in range(50,901):
+		_cue(reel,1,sample*.01,low)
+		for left: bool in [true,false]:
+			var shoe: MultiMeshInstance3D = scene.hero.foot(left).get_child(0)
+			var tread := Transform3D(Basis.from_scale(Vector3(.124,.024,.259)),Vector3(0,.012,.033))
+			if DisplayServer.get_name() != "headless":
+				tread = shoe.multimesh.get_instance_transform(0)
+			var bottom := shoe.global_transform * tread
+			for side: float in [-.5,.5]:
+				var heel := bottom * Vector3(side,-.5,-.5)
+				var toe := bottom * Vector3(side,-.5,.5)
+				var drop := minf(.0,toe.y)
+				for step in range(1,13):
+					var edge := -.288*step+.163
+					if heel.z > edge:
+						break
+					var contact := minf(1.,inverse_lerp(heel.z,toe.z,edge))
+					drop = minf(drop,lerpf(heel.y,toe.y,contact)-.162*step)
+				if sample == 610 and not left and side < .0:
+					if OS.get_cmdline_user_args().has("contacts"):
+						print("Swing heel, 6.10 s ",scene.to_local(heel))
+					check(drop >= -.0001, "6.10 s sole goes below the step at %s" % heel)
+				if drop < worst:
+					worst = drop
+					when = sample*.01
+					under = heel
+	check(worst >= -.0001, "Sole %.4f m at %.2f s, heel at %s" % [worst,when,under])
+
+func _carbon_reach(reel: Node3D, scene: Node3D, low: bool) -> void:
+	var farthest := .0
+	var clearance := .0
+	for sample in range(530,880):
+		_cue(reel,3,sample*.01,low)
+		var wrist: Node3D = scene.hero.hand(true)
+		var shoulder: Vector3 = scene.hero.hip.to_global(Vector3(.214,.468,0))
+		var length := shoulder.distance_to(wrist.global_position)
+		farthest = maxf(farthest,length)
+		if sample == 758:
+			check(length <= .592,"7.58 s shoulder to wrist %.4f m" % length)
+		if sample >= 654 and sample <= 757:
+			var finger: Vector3 = scene.carbon.to_local(wrist.to_global(Vector3(.0,-.032,.094)))
+			clearance = maxf(clearance,maxf(absf(finger.y),absf(finger.z-.106)))
+	if OS.get_cmdline_user_args().has("contacts"):
+		print("Maximum left reach %.4f m, fingertip clearance %.4f m" % [farthest,clearance])
+	check(farthest <= .592,"Maximum shoulder to wrist %.4f m" % farthest)
+	check(clearance < .018,"Fingertips missed the sliding edge by %.4f m" % clearance)
+
 func _business(reel: Node3D, index: int, low: bool) -> void:
 	# Check the story action itself. A travelling lens or airborne dust
 	# should not be enough to count a static prop as a successful shot.
@@ -51,6 +144,7 @@ func _business(reel: Node3D, index: int, low: bool) -> void:
 				if glyph.is_visible_in_tree():
 					restored += glyph.text
 			check(scene.crossed.visible and restored == "504陈福来", "Restore Chen's name by hand")
+			_door_swing(reel,scene,low)
 		1:
 			for i in 12:
 				_cue(reel,index,1.2+i*.63+.005,low)
@@ -59,6 +153,7 @@ func _business(reel: Node3D, index: int, low: bool) -> void:
 			_cue(reel,index,15.5,low)
 			var eye: Vector3 = scene.to_local(camera.global_position)
 			check(eye.y > .162*roundf(-eye.z/.288)+.37, "Pullback must remain above the last treads")
+			_steps(reel,scene,low)
 		2:
 			_cue(reel,index,1.29,low)
 			var start: float = scene.tape.scale.x
@@ -73,6 +168,7 @@ func _business(reel: Node3D, index: int, low: bool) -> void:
 			var start: float = scene.carbon.position.z
 			_cue(reel,index,7.59,low)
 			check(is_equal_approx(scene.carbon.position.z-start,.036), "Shift the carbon by exactly one line")
+			_carbon_reach(reel,scene,low)
 		4:
 			_cue(reel,index,7.31,low)
 			check(scene.coins.size() == 6 and scene.palm.is_visible_in_tree(), "Two yuan and four jiao")
@@ -146,6 +242,8 @@ func _ready() -> void:
 		folders.append(reel.get_child(0).name)
 		_business(reel,index,low)
 		var frames: Array = STILLS[index].duplicate()
+		if args.has("contacts") and index in CONTACTS:
+			frames.append_array(CONTACTS[index])
 		if args.has("motion"):
 			frames.clear()
 			for i: int in int(12 * LENGTHS[index]):

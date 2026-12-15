@@ -63,15 +63,17 @@ func direct() -> void:
 	var hand_down := beat(2.46,3.36)
 	var steal := beat(6.54,7.57)
 	var glance := beat(7.46,8.73)
-	var pull := beat(5.35,6.33)-beat(7.61,8.74)
-	hero.pose(time,.193+.17*pull-.201*glance,-.243+.49*pull+.36*glance,voice(8.1,2.53),.063+.14*pull)
+	# Bring the shoulder over the desk. The fingertips still track the
+	# front edge of the copy while both arm segments stay within reach.
+	var pull := beat(5.35,6.33)-beat(7.61,8.28)
+	hero.pose(time,.193-.346*pull-.201*glance,-.243+.49*pull+.36*glance,voice(8.1,2.53),.063+.77*pull)
 	hero.reach(false,Vector3(-.124,1.331-.106*drop+.043*take-.251*hand_down,.435-.267*hand_down), Vector3(.08+.213*hand_down,.11,.16))
 	ring.visible = time < 3.1
 	ring.rotation = Vector3(.12*sin(7.*time),.159*sin(4.3*time),-.15+.058*sin(time*4.3))
 	for i in keys.size():
 		var sway := sin((9.+i*.72)*time+i)*(.057+.47*(drop-beat(1.15,2.07))+.21*(take-hand_down))
 		keys[i].rotation = Vector3(.063*i-.19,.163*i,-.71+.25*i+sway)
-	var arm := Vector3(.263,.877,.201).lerp(Vector3(.269,.865,.784+.037*steal),pull)
+	var arm := Vector3(.263,.877,.201).lerp(Vector3(.269,.87,.784+.036*steal),pull)
 	hero.reach(true,arm,Vector3(.17,-.517,-.09))
 	carbon.position.z = .054+.036*steal
 	flyer.visible = time >= 3.1 and time < 5.91

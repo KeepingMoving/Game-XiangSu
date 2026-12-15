@@ -139,11 +139,18 @@ func direct() -> void:
 	hero.reach(true,Vector3(.195+.052*listen,1.071-.207*turn,.286+.062*sin(PI*tick)-.145*turn),Vector3(.3+.52*turn,-.26,.59))
 	for j in 2:
 		var fixed := (base+j)%2 == 0
-		var leg := _foot(base) if fixed else _foot(base-1).lerp(_foot(base+1),smoothstep(.03,.971,p))
+		var leg := _foot(base)
+		if not fixed:
+			# Lead with the knee. The heel passes the nosing before the
+			# sole comes down, including the short first and last strides.
+			var previous := _foot(base-1)
+			var next := _foot(base+1)
+			leg.z = lerpf(previous.z,next.z,smoothstep(.03,.78,p))
+			leg.y = lerpf(previous.y,next.y,smoothstep(.12,.985,p))
 		var lift := 0. if fixed else sin(PI*p)
-		leg.y += lift*.117
+		leg.y += lift*.14
 		var sole := leg-move + Vector3(.107*(1.-2.*j),.023*pow(sin(PI*p),2.),.082*(2.*j-1.)*land)
-		hero.step(j==0,sole,lift*.213)
+		hero.step(j==0,sole,lift*.15)
 	pool.position = _foot(base)+Vector3(0,.003,.192*land)
 	var v := hero.root.position
 	if time < 3.22:

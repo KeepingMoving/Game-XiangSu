@@ -146,7 +146,11 @@ func direct() -> void:
 		correction[i].visible = time > 8.603+.286*i
 	var open := beat(10.66,11.93)
 	door.rotation.y = 1.372*open
-	chen.root.position.z = -.659+.49*beat(10.83,12.03)
+	# The sash opens inwards. Step back around its free edge before
+	# approaching the threshold, then lean out under the new plaque.
+	var retreat := beat(10.57,11.211)
+	var enter := beat(11.673,12.712)
+	chen.root.position = FLAT+Vector3(.049+.165*(retreat-enter),.0,-.659-.629*retreat+1.119*enter)
 	chen.pose(time,.09-.17*beat(11.28,12.62),.11-.26*open,.0,.089)
 	chen.reach(false,Vector3(-.387,1.185,.198),Vector3(.33,-1.1,0))
 	if time < 1.59:
