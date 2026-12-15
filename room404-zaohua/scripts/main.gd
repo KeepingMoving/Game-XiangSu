@@ -253,7 +253,7 @@ func _input(event: InputEvent) -> void:
 			KEY_F:
 				if s.panel=="peek" and not s.overlay: id="monitor"
 			KEY_TAB:
-				if s.panel in ["play","boss"]:id="book"
+				if s.panel in ["play","boss"] and (s.overlay in ["","book"] or s.overlay=="jobs" and not s.bedside_list):id="book"
 			KEY_SPACE:
 				if s.panel=="intro": id = "resume" if s.overlay=="pause" else "pause"
 				elif _control(): id="jump"
@@ -333,7 +333,9 @@ func _effect(kind: String, value: Variant) -> void:
 		"surcharge":
 			if arena and absf(player.position.x)<4 and absf(player.position.z)<4: arena.damage()
 		"shake": player.bump(float(value)*.105)
-		"freeze_frame": hud.capture_frame(value)
+		"freeze_frame":
+			_alarm_delay=-1.
+			hud.capture_frame(value)
 		"interrupt":
 			_release()
 			AudioManager.scene_enter("interrupt")

@@ -17,6 +17,17 @@ func _ready() -> void:
 func may_assist(direct: String, candidate: String) -> bool:
 	return direct in ["","wall","floor","ceiling"] and candidate not in ["","boss_ally"]
 
+## Use the closest raw physical hit, before the mobile assist sweep can move
+## it onto a nearby object. Glass coordinates live on the television model.
+func _on_glass(hit:Dictionary)->bool:
+	if not hit:return false
+	var body:Node3D=hit.collider
+	if not body.has_meta("crt_glass") or body.global_basis.z.dot(hit.normal)<.99:return false
+	var point:Vector3=body.get_parent_node_3d().to_local(hit.position)
+	for pane:Rect2 in body.get_meta("crt_glass"):
+		if pane.has_point(Vector2(point.x,point.y)):return true
+	return false
+
 func scan(points: Dictionary, mobile: bool) -> Dictionary:
 	var eye: Vector3 = camera.global_position
 	var forward: Vector3 = -camera.global_basis.z
@@ -63,6 +74,7 @@ func scan(points: Dictionary, mobile: bool) -> Dictionary:
 		fire_distance = along
 		fire_tag = key
 		at = points[key]
+	if mark=="tv" and not _on_glass(hit):mark="tv_surround"
 	if tag.begins_with("T") and (tag.length()==3):
 		fire_tag = "wall"
 	var item:String=tag if depth<=REACH_V4 else ""

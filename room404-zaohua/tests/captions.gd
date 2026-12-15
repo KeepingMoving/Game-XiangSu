@@ -2,6 +2,7 @@ extends Node
 ## Shape the real lines using the bundled CJK fonts. Check high pressure answer swaps,
 ## both visitor states, evidence variations, and touch insets without saving a game.
 const HUD:=preload("res://scripts/ui/hud.gd")
+const Type:=preload("res://scripts/ui/camera_type.gd")
 var hud:=HUD.new()
 var checks:=0
 var failures:=0
@@ -74,6 +75,14 @@ func _ready()->void:
 						measure(panel.reply,s.visitor.replies[i],128.)
 						measure(panel._context,"我问  "+s.visitor.questions[i],66.)
 						check(panel.reply.get_meta("rest_position")==base,"rapid questions accumulate an offset")
+					for page:String in ["respond","questioning"]:
+						gs.action(page)
+						show()
+						for row:Button in panel.picks:
+							var px:int=row._body_px
+							check(px==panel.picks[0]._body_px and px>=27,"Different option font on "+page+" "+str(extent))
+							check(Type.SERIF.get_string_size(row.words,0,-1,px).x<=row.size.x-64.,"Option overflow "+row.words)
+							check(not row.exposed and not row._mist and not "禁忌" in row.accessibility_name,"Spoiler on "+page)
 					gs.action("monitor")
 					show()
 					if s.monitor:

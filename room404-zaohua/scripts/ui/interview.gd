@@ -50,6 +50,8 @@ var _tick:Control
 var _mobile:=false
 var _dial:Control
 var _rows:Control
+var _reply_px:int
+var _question_px:int
 
 func _init(printer:Print)->void:
 	p=printer
@@ -104,6 +106,9 @@ func build(root:Control,s:Dictionary)->void:
 	_listen=_link(_tabs,Rect2(width-182,-6,182,94),"listen","回听" if s.mobile else "回听  V","tab")
 	p.flat(_tabs,Rect2(0,77,width,1),Color("dbbc8736"))
 	_rows=p.layer(side,Rect2(0,272,width,538))
+	var words:=Door.responses(v.id).map(func(row:Dictionary)->String:return row.text)
+	_reply_px=Choice.common_size(words,width,_mobile)
+	_question_px=Choice.common_size(v.get("questions",[]),width,_mobile)
 	for i:int in 3:
 		var row:=Choice.new()
 		row.setup("ask_"+str(i),"row","",_choose,i+1,s.mobile)
@@ -278,9 +283,9 @@ func refresh(s:Dictionary,dt:float)->void:
 		var id:=("response_" if _responding else "ask_")+str(j)
 		if b.name!=id:b.name=id
 		if _responding:
-			b.set_line(rows[j].title,rows[j].text,false,false)
+			b.set_line(rows[j].title,rows[j].text,_reply_px,false,false)
 		else:
-			b.set_line(TITLES[v.id][j],str(questions[j]),j in asked,j==idx)
+			b.set_line(TITLES[v.id][j],str(questions[j]),_question_px,j in asked,j==idx)
 	if asked.size()!=_count:
 		if _count>=0 and _count<asked.size():_life=.99
 		_count=asked.size()

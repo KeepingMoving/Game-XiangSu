@@ -28,6 +28,12 @@ func _ready()->void:
 	print("CCTV INPUT • checks=",count," failures=",errors," touch=",touch)
 	get_tree().quit(int(errors>0))
 
+func _simulate_blur()->void:
+	# Bind the production handler only around the injected OS event. External
+	# focus changes during screenshot capture must not drive this test.
+	get_window().focus_exited.connect(game._lost_focus,CONNECT_ONE_SHOT)
+	get_window().focus_exited.emit()
+
 func _guest(number:int,night:int)->void:
 	GlobalState.director.rng.seed=404
 	GlobalState.new_run()
@@ -42,6 +48,13 @@ func _guest(number:int,night:int)->void:
 
 func _interview()->void:
 	await _guest(2,4)
+	var remaining:float=s.visit_time
+	_simulate_blur()
+	await frames(4)
+	check(s.overlay=="pause" and is_equal_approx(remaining,s.visit_time),"A normal focus loss must pause the visit")
+	if errors:return
+	await key(KEY_ESCAPE)
+	check(not s.overlay and s.panel=="peek","No return to the visit")
 	await snap("01_questions")
 	var eye:RefCounted=game.hud._interview
 	check(eye.feed.accessibility_name=="监控","Missing monitor at top left")
@@ -81,10 +94,13 @@ func _interview()->void:
 		if not b:return
 		check(not "禁忌" in b.accessibility_name+b.tooltip_text,"Accessible name leak")
 		rows.append(b)
+		check(b._body_px==rows[0]._body_px,"Response font disclosed row "+str(i)+": "+str(b._body_px)+" vs "+str(rows[0]._body_px))
 		check(b.size.is_equal_approx(rows[0].size) and b.modulate==rows[0].modulate,"Unequal choice layout")
 	check(is_equal_approx(rows[2].position.y-rows[1].position.y,rows[1].position.y-rows[0].position.y),"Inconsistent option spacing")
 	await frames(180)
 	# Align the physical case time, not the caption or the screenshot.
+	GlobalState.effect.emit("alarm",null)
+	await frames(24)
 	GlobalState.director.elapsed=1746.
 	s.visit_time=2.36
 	await frames(14)
@@ -99,7 +115,7 @@ func _interview()->void:
 	var locked:float=s.visit_time
 	check(absf(deadline-locked)<.06,"Missed the final click")
 	await key(KEY_ESCAPE)
-	get_window().focus_exited.emit()
+	_simulate_blur()
 	await frames(8)
 	check(s.panel=="peek" and not s.overlay and is_equal_approx(s.visit_time,locked),"Input or blur escaped freeze")
 	check(eye.percent.text=="100%" and eye.picks[2].exposed,"No visible red verdict")
@@ -130,6 +146,7 @@ func _interview()->void:
 			diff+=absf(value-before.get_pixel(ix,iy).v)
 			high=maxf(high,value)
 	check(diff/168.<.08 and high>.22,"Wrong frame or blank image")
+	check("sleep_ready" not in sounds,"A pending alarm rang after the verdict")
 	check(sounds.count("signal_drop")==1 and sounds.count("breach_crack")==1 and sounds.count("forfeit_stamp")==1,"Cue count "+str(sounds))
 	game.hud._resize()
 	await frames(8)
@@ -161,6 +178,14 @@ func _check_case(id:String,tag:String)->void:
 		check(Rect2(Vector2.ZERO,game.hud.size).encloses(b.get_global_rect()),"Button outside safe area")
 	await snap(tag)
 
+func _tab_moves(sheet:String)->void:
+	if touch:return
+	var original:=get_viewport().gui_get_focus_owner()
+	check(original and original.name=="back","No neutral keyboard focus on "+sheet)
+	await key(KEY_TAB)
+	var after:=get_viewport().gui_get_focus_owner()
+	check(s.overlay==sheet and after and after!=original,"Tab swallowed on "+sheet+" from "+str(original)+" to "+str(after))
+
 func _paths()->void:
 	await _guest(1,1)
 	await click("respond")
@@ -191,6 +216,7 @@ func _paths()->void:
 	await frames()
 	await aim("bed",STATIONS.bed)
 	await use()
+	await _tab_moves("jobs")
 	await click("skip_cleaning")
 	await frames(80)
 	await _check_case("ending_chore_neglect","12_jobs")
@@ -202,6 +228,7 @@ func _paths()->void:
 	await use()
 	await click("supplement")
 	await frames(17)
+	await _tab_moves("supplement")
 	await snap("13_contract")
 	await click("sign_extension")
 	await frames(80)
@@ -212,6 +239,7 @@ func _paths()->void:
 	await frames()
 	await aim("phone",STATIONS.phone)
 	await use()
+	await _tab_moves("phone")
 	for extension:int in range(1,9):
 		if errors:return
 		for digit:String in "40"+str(extension):await click("dial_"+digit)

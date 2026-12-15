@@ -203,7 +203,9 @@ func verify_call(dt:float)->void:
 	if not _pending_extension or not s.at_phone or not s.off_hook:return
 	_verification_left-=dt
 	if _verification_left>0.:return
-	if _pending_extension not in s.verified_calls:s.verified_calls.append(_pending_extension)
+	if _pending_extension not in s.verified_calls:
+		s.verified_calls.append(_pending_extension)
+		game.save_callbacks()
 	_pending_extension=0
 	if s.verified_calls.size()==8:
 		_cradle(false)

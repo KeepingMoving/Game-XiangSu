@@ -36,6 +36,7 @@ func _ready()->void:
 		_test_tv()
 		_test_chores()
 		_test_seventh()
+		_test_resume()
 		_test_save()
 	print("CCTV RULES • ",checks," checks • failures=",errors)
 	get_tree().quit(int(errors>0))
@@ -206,6 +207,35 @@ func _test_seventh()->void:
 	game.advance(2.4)
 	check(s.verified_calls.size()==8 and s.ending_id==IDS[5] and s.ending_time=="06:00","Complete verification must close the lease")
 	check(RuleNotebook.checkpoint.is_empty(),"Stale boss checkpoint")
+
+func _test_resume()->void:
+	RuleNotebook.save_path="user://test-landing-"+str(Time.get_ticks_usec())+".json"
+	game.new_run()
+	game.begin_night(7)
+	game.home()
+	game.action("start")
+	check(s.night==7 and s.panel=="play" and s.clock=="05:59","Continue forced a door before inspection")
+	game.new_run()
+	game.befriend("bed")
+	game.begin_night(7)
+	game.interact("phone")
+	_call(401)
+	game.advance(6.)
+	game.action("hang_up")
+	_call(402)
+	game.advance(.18)
+	game.home()
+	RuleNotebook.checkpoint={}
+	RuleNotebook.read_profile()
+	game.action("start")
+	check(s.panel=="play" and s.verified_calls==[1] and not s.off_hook,"Completed call lost or interrupted call credited on disk resume")
+	game.open_door()
+	game.home()
+	RuleNotebook.checkpoint={}
+	RuleNotebook.read_profile()
+	game.action("start")
+	check(s.panel=="boss" and s.night==7,"A corridor save no longer retries the corridor")
+	RuleNotebook.save_path=""
 
 func _test_save()->void:
 	RuleNotebook.save_path="user://test-cctv-"+str(Time.get_ticks_usec())+".json"

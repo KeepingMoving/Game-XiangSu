@@ -111,6 +111,16 @@ static func migrate(cp:Variant,legacy:bool=false)->Dictionary:
 			result[k].append(value)
 	for k:String in ["report","hostile","bed_gift","tv_peace","tv_shot"]:
 		result[k]=cp.get(k)==true
+	# Optional pre-inspection ledger. Old 0.4/0.5 saves resume the corridor.
+	if cp.has("verified_calls"):
+		if not cp.verified_calls is Array or cp.verified_calls.size()>=8:return {}
+		var numbers:Array[int]=[]
+		for digit:Variant in cp.verified_calls:
+			if typeof(digit) not in [TYPE_INT,TYPE_FLOAT] or digit!=int(digit):return {}
+			var index:=int(digit)
+			if index<1 or index>8 or index in numbers:return {}
+			numbers.append(index)
+		result.verified_calls=numbers
 	return result
 
 static func contents(state:Dictionary)->Array:

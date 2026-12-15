@@ -280,6 +280,9 @@ func new_run() -> void:
 func begin_night(n:int)->void:
 	var bag:=Belt.pack(s)
 	if n!=1: Belt.next_night(bag,n)
+	_enter_night(n,bag,false)
+
+func _enter_night(n:int,bag:Dictionary,resuming:bool)->void:
 	s=_blank()
 	if n!=1: s.merge(bag,true)
 	s.night=n
@@ -288,21 +291,30 @@ func begin_night(n:int)->void:
 	PowerGridManager.reset(n)
 	if n==7:
 		s.solo=friendship() in [1,2] and not s.hostile
-		RuleNotebook.checkpoint=Belt.pack(s)
-		RuleNotebook.save()
+		if not resuming:save_callbacks()
 	_panel("play")
 	effect.emit("spawn",n)
 	sync()
 
-func retry_boss()->void:
+## Only a checkpoint inside the flat includes the (possibly empty) phone
+## ledger. Crossing the door commits the original corridor-only payload.
+func save_callbacks()->void:
+	if s.night!=7 or s.verified_calls.size()>=8 or s.ending_id:return
+	var waiting:=Belt.pack(s)
+	waiting.verified_calls=s.verified_calls.duplicate()
+	RuleNotebook.checkpoint=waiting
+	RuleNotebook.save()
+
+func _continue_seventh(force_corridor:bool)->void:
 	var cp:=RuleNotebook.checkpoint
 	if cp.is_empty():
 		new_run()
 		return
-	s=_blank()
-	s.merge(cp.duplicate(true),true)
-	begin_night(7)
-	open_door()
+	_enter_night(7,cp.duplicate(true),true)
+	if force_corridor or not cp.has("verified_calls"):open_door()
+
+func retry_boss()->void:
+	_continue_seventh(true)
 
 func open_door()->void:
 	if s.panel!="play": return
@@ -665,7 +677,9 @@ func _night_tick(dt:float,looking:String,moving:bool)->void:
 	if s.panel=="death": return
 	s.look="tv" if s.overlay=="tv" else (looking if not s.overlay and s.panel=="play" and not s.hiding else "")
 	if appliances.watched_snow(dt):return
-	_ghost_tick(pressure,s.look)
+	# The TV resident still notices peripheral attention. Only the new
+	# fourth-channel condition requires looking at the actual picture.
+	_ghost_tick(pressure,"tv" if s.look=="tv_surround" else s.look)
 	if s.panel=="death": return
 	labor.tick(step)
 	appliances.tick(step)
@@ -714,7 +728,7 @@ func action(id: String) -> void:
 	match id:
 		"home": home()
 		"start":
-			if not RuleNotebook.checkpoint.is_empty(): retry_boss()
+			if not RuleNotebook.checkpoint.is_empty(): _continue_seventh(false)
 			elif RuleNotebook.watched: new_run()
 			else: start_intro(false)
 		"restart": new_run()

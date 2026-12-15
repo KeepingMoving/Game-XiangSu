@@ -38,8 +38,13 @@ static func television(m: M) -> void:
 	m.b(0,1.196,.3,1.055,.755,.031,"1F1E20")
 	m.b(-.064,1.205,.319,.857,.654,.025,"685E53")
 	m.b(-.064,1.205,.338,.825,.622,.025,"1C2226")
-	m.b(-.064,1.205,.347,.756,.577,.026,"86BAD7",M.CRT)
-	m.b(-.064,1.205,.358,.794,.515,.027,"89BDDC",M.CRT)
+	# Retain the same two stepped rectangles for the visible glass and
+	# sight tests. The shelf and tuning knobs share only the broad use tag.
+	var center:=Vector2(-.064,1.205)
+	var tall:=Vector2(.756,.577)
+	var wide:=Vector2(.794,.515)
+	m.b(center.x,center.y,.347,tall.x,tall.y,.026,"86BAD7",M.CRT)
+	m.b(center.x,center.y,.358,wide.x,wide.y,.027,"89BDDC",M.CRT)
 	for y in [1.453,1.325]:
 		m.b(.433,y,.333,.123,.122,.075,"686057",M.STEEL)
 		m.b(.433,y,.368,.093,.094,.038,"2F2A26")
@@ -56,7 +61,8 @@ static func television(m: M) -> void:
 		m.b(.309*side,2.034,-.167,.036,.046,.038,"332E29")
 	m.b(0,1.65,-.022,.181,.058,.124,"2B2826")
 	m.collider("tv",0,.351,0,1.915,.702,.726)
-	m.collider("tv",0,1.17,.034,1.112,.889,.658)
+	var casing:=m.collider("tv",0,1.17,.034,1.112,.889,.658)
+	casing.set_meta("crt_glass",[Rect2(center-tall*.5,tall),Rect2(center-wide*.5,wide)])
 	m.pool(Vector3(0,.009,.041),Vector2(3.91,1.78),"1A0A09",.75)
 	m.flush()
 

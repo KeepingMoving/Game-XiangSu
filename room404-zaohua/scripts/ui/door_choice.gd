@@ -42,12 +42,20 @@ func _submit(fn:Callable)->void:
 	_armed=&""
 	fn.call(str(name))
 
-func set_line(heading:String,phrase:String,done:bool,reading:bool)->void:
-	if title==heading and words==phrase and marked==done and active==reading:return
+## Measure a page once, using the longest line for every row. Individual
+## fitting can silently mark one choice by shrinking its type.
+static func common_size(lines:Array,width:float,touch:bool)->int:
+	var px:=38 if touch else 34
+	for line:String in lines:
+		px=Type.fit(Type.SERIF,line,width-64.,px,27)
+	return px
+
+func set_line(heading:String,phrase:String,px:int,done:bool,reading:bool)->void:
+	if title==heading and words==phrase and _body_px==px and marked==done and active==reading:return
 	if heading!=title or phrase!=words:_armed=&""
 	title=heading
 	words=phrase
-	_body_px=Type.fit(Type.SERIF,words,size.x-64.,38 if _touch else 34,27)
+	_body_px=px
 	accessibility_name=title+"。"+words+("，已问" if done else "")
 	marked=done
 	active=reading

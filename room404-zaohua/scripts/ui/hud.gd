@@ -220,6 +220,11 @@ func _build(s:Dictionary,changed:bool)->void:
 		"intro","death","morning","sleep","betrayal","escape":
 			_movie=Cinema.new(_p)
 			_movie.build(_stage,s)
+	# Give keyboard traversal a neutral, visible starting point. Never put
+	# Enter on a signature or a refusal when a sheet first opens.
+	if not s.mobile and (_view in ["supplement","drawer","phone"] or _view=="jobs" and s.get("bedside_list",false)):
+		var leave:=_stage.find_child("back",true,false) as Button
+		if leave and leave.is_visible_in_tree():leave.grab_focus()
 	if _view in ["book","calendar","power","drawer","supplement","phone","radio","tv","notice","jobs","honors"]:
 		_timer=_p.centered(_stage,Rect2(_stage.size.x*.5-675,_stage.size.y*.5+473,1350,62),"",34,_p.GOLD)
 		_outline(_timer)

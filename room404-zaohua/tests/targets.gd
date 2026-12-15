@@ -33,6 +33,7 @@ func _ready()->void:
 		await settle()
 		for tag:String in STATIONS:
 			await aim(tag,STATIONS[tag])
+		await _picture_glass()
 		for i:int in 3:
 			GlobalState.s.stain=true
 			GlobalState.s.dirt=i
@@ -40,6 +41,34 @@ func _ready()->void:
 			await aim("stain",[Vector3(-1.435,0,.09),Vector3(2.072,0,1.507),Vector3(-.766,0,-1.115)][i])
 	print("REAL RAYS · ",count," checks · ",errors," failures")
 	get_tree().quit(int(errors>0))
+
+func _picture_glass()->void:
+	var player:Node=game.player
+	var state:Dictionary=GlobalState.s
+	if not PowerGridManager.circuits.tv:PowerGridManager.toggle("tv")
+	GlobalState.director.waves.clear()
+	GlobalState.director.elapsed=1080.
+	state.channel=4
+	player.position=Vector3(.136,.018,-.92)
+	player.velocity=Vector3.ZERO
+	await settle()
+	# These are physical sight lines, independent of interaction aim assist.
+	for test:Array in [
+		["cabinet",Vector3(.15,.35,-3.19),false],
+		["bezel",Vector3(.633,1.32,-3.19),false],
+		["wall",Vector3(.136,1.86,-3.55),false],
+		["CRT",Vector3(.136,1.205,-3.19),true],
+		["wall after CRT",Vector3(.136,1.86,-3.55),false]]:
+		var delta:Vector3=test[1]-player.camera.global_position
+		player.yaw=atan2(-delta.x,-delta.z)
+		player.pitch=asin(delta.normalized().y)
+		player.look(Vector2.ZERO,1.)
+		await settle()
+		count+=1
+		if (state.snow_exposure>.0)!=test[2]:
+			print("MISS screen on ",test[0]," time=",state.snow_exposure," hit=",game.aim)
+			errors+=1
+	state.channel=1
 
 func aim(tag:String,at:Vector3)->void:
 	count+=1
