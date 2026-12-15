@@ -10,13 +10,13 @@
 
 [下载这个分支的源码 ZIP](https://github.com/KeepingMoving/Game-XiangSu/archive/refs/heads/feat/room404-lease-v5.zip)　·　[进入 404 工程](room404-zaohua)　·　[运行、打包与排错](room404-zaohua/README.md)　·　[制作与声音来源](room404-zaohua/CREDITS.txt)
 
-![签约时的零四号。男主和身后的出租屋由 Godot 实时绘制](doc/audits/room404-story/tenant.png)
+![贴着招租告示的主菜单，右侧是实时绘制的房间与零四号](doc/audits/room404-story/menu.png)
 
 ## 住进 404
 
 1. 下载上面的源码 ZIP 并解压，或在终端执行下面的克隆命令。
 2. 用 [Godot 4.7.2 标准版](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) 导入 [room404-zaohua/project.godot](room404-zaohua/project.godot)，等首次资源导入结束。
-3. 按 **F5**。主菜单里穿深青夹克的青年就是你。选 **签约入住**。主菜单还保留 0.5 版的 **旧版租约**，两份租约分开存档。
+3. 按 **F5**。点绿色钥匙牌 **签约入住** 或继续已有进度。右上角可以先看交房录像，不会改动租约。右下角的 **翻阅旧版租约** 进入 0.5 的规则和存档。
 
 ```sh
 git clone --depth 1 --single-branch --branch feat/room404-lease-v5 https://github.com/KeepingMoving/Game-XiangSu.git
@@ -32,6 +32,18 @@ cd Game-XiangSu
 听见敲门，转身看猫眼。等对方说完再答。你可以核对他说的楼层、手里的东西和屋里的痕迹。做完杂活，确认门链和用电，再到铁床边睡觉。
 
 ![房间里的第一夜](doc/audits/room404-story/room.png)
+
+## 抽屉、手账和家电
+
+靠近物件按 **E**，或点手机右侧的交互键。电视柜下层的木门能打开。点图或点名称都能拿取，书桌则可以分别寄存和取回。四个随身格里，第一格固定放清障工具。墙上的公用电话前四夜贴着维修单，第五夜才恢复通话。
+
+| 电视柜的杂物门 | 装订手账 |
+| --- | --- |
+| ![三张带小图的拿取卡片](doc/audits/room404-story/drawer.png) | ![手账的租约、随身物和索引](doc/audits/room404-story/book.png) |
+| **显像管电视** | **四栋公用电话** |
+| ![二台的港剧，屏幕右侧可以换台](doc/audits/room404-story/tv.png) | ![点拨盘上的数字，右侧有退格和拨出](doc/audits/room404-story/phone.png) |
+| **床头收音机** | **分路电表** |
+| ![业委会广播和收听进度](doc/audits/room404-story/radio.png) | ![三路电闸和当天的留言](doc/audits/room404-story/grid.png) |
 
 ## 先听完他怎么说
 
@@ -56,9 +68,9 @@ cd Game-XiangSu
 
 ## 存档与制作
 
-- 周日清晨可以留在房间整理底单。完成查房后，已解锁的结局可在 **住户档案** 回看。六条结局和二十项成就跨周目保留。
+- 周日清晨可以留在房间整理底单。完成查房后，已解锁的结局可从主菜单 **违约档案 → 退租记录** 回看。六条结局和二十项成就跨周目保留。
 - [工程指南](room404-zaohua/README.md)介绍模块、存档、复测和构建。[蓝色复写纸验收记录](doc/audits/ROOM404_STORY.md)含剧透。
-- 主角的脸是分面三维网格，头发、五官、表情、外套和持物都能从侧面看到。住户档案肖像、雨巷与片尾插画用二维美术。有关配音、旧乐谱改编和字体，见[制作与许可](room404-zaohua/CREDITS.txt)。
+- 主角的脸是分面三维网格。可以看[交房近景](doc/audits/room404-story/tenant.png)、[全身站姿](doc/audits/room404-story/full.png)和[侧面近景](doc/audits/room404-story/side.png)，也可以进屋对着穿衣镜转头、换物。住户档案肖像、雨巷与片尾插画用二维美术。有关配音、旧乐谱改编和字体，见[制作与许可](room404-zaohua/CREDITS.txt)。
 - [变更记录](CHANGELOG.md)　·　[0.5 监控档案](doc/audits/ROOM404_CCTV.md)　·　[旧租约](doc/audits/ROOM404_LEASE.md)　·　[声音制作](tools/room404/audio/README.md)　·　[0.3 红绿门](doc/audits/ROOM404.md)
 
 ---

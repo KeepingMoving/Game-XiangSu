@@ -2,7 +2,9 @@
 
 ## 2026-12-15 · 404 室蓝色复写纸
 
-[第十组计划](../openspec/changes/add-room404-game/story-plan.md)和[验收记录](audits/ROOM404_STORY.md)对应 [0.6 独立工程](../room404-zaohua/project.godot)及 feat/room404-lease-v5。零四号模型 8356f26、492fd92、919bd15、b5c8d39。音库 9690848，七夜规则 79cf16b，场景 490ffaa，首轮回归 6e1ea4f。APK 清单 c59f734，网页声画及回放验证 796ad06。
+[第十组计划](../openspec/changes/add-room404-game/story-plan.md)和[验收记录](audits/ROOM404_STORY.md)对应 [0.6 独立工程](../room404-zaohua/project.godot)及 feat/room404-lease-v5。零四号模型 8356f26、492fd92、919bd15、b5c8d39。音库 9690848，七夜规则 79cf16b，场景 490ffaa，首轮回归 6e1ea4f。APK 清单 c59f734，网页声画及回放验证 796ad06。颈肩、站姿及缝扣镜头 e31c9b7。复查修复和第六夜分轨回录 e048fed。后续改版时从同一角色模型读取缝线位置，保留镜面手腕和肩膀避让的边界验证。
+
+第十一组恢复默认入口的实物界面。设备面板见 `0c8eb6d`，招租剖面、手账、取物和触控见 `abb2d46`，签约和滑杆复验见 `d9d7078`，单次输入与换台取消见 `e74e51b`，旧版鼠标轨迹复验见 7201cfb，七类 Web 实物界面预绘见 1c454e9。新增二级页先在 [实物界面入口](../room404-zaohua/scripts/story/physical_surfaces.gd) 核对归属。保持剧情判定在会话中，并在 [界面回归](../room404-zaohua/tests/physical_ui.gd) 从正式入口验证坐标、按键和返回。父类已处理系统返回，新版不要再接一次。
 
 以后修改默认剧情从 [Story](../room404-zaohua/scenes/Story.tscn) 进入。更换台词同时核对故事索引、设备声部和实际时长。分机不再直接结束游戏，旧逻辑只属于旧租约。请保留两份独立存档。实机验收还需核对 Android 热机、不同手机安全区及外放。造化保持本地准备，未授权登录上传。
 
