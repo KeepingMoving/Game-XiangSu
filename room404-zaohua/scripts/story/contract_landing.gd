@@ -4,6 +4,7 @@ const M:=preload("res://scripts/apartment/palette_model.gd")
 const FONT:=preload("res://room404/assets/archive_semibold.otf")
 const Motion:=preload("res://room404/world/resident_motion.gd")
 const C:=preload("res://room404/world/cast.gd")
+const Supper:=preload("res://scripts/story/supper.gd")
 const INK:="26332b"
 const PAPER:="e1d4aa"
 const GREEN:="4e7861"
@@ -31,6 +32,7 @@ var last_board:=-1
 var help:Node3D
 var ad_set:Node3D
 var ad_label:Label3D
+var ad_title:Label3D
 var witness:Node3D
 var _glyphs:Node3D
 var _clockwise:=0.
@@ -274,7 +276,7 @@ func _assist()->void:
 	set_top.b(-.074,0,.206,.95,.38,.02,"1c343d",M.ENAMEL)
 	for z:float in [-.08,.08]:
 		set_top.b(.492,z,.225,.086,.082,.048,"af8c64",M.BRASS,32.)
-	set_top.label("跳过扣九百",-.075,.063,.225,.134,"ffe3af",true)
+	ad_title=set_top.label("",-.075,.063,.225,.134,"ffe3af",true)
 	ad_label=set_top.label("",-.076,-.087,.225,.116,"eec882",true)
 	set_top.flush()
 	var hand:=obj("保管员的手",Vector3(-1.4,.27,1.04))
@@ -295,8 +297,9 @@ func _assist_frame(s:Dictionary)->void:
 	ad_set.visible=active and s.ad_left>0.
 	if ad_set.visible:
 		var left:float=s.ad_left
+		ad_title.text="这集我请" if s.f.get("fed_tv",false) else "跳过扣九百"
 		ad_label.text="还剩 %d 秒"%ceili(left)
-		var t:=smoothstep(.0,.51,119.-left)
+		var t:=smoothstep(.0,.51,Supper.LIMIT-left)
 		ad_set.position.y=lerpf(3.467,2.582,t)+.018*sin(5.*film_time)
 		ad_set.rotation.z=.074*sin(8.*film_time)*(1.-t)+.037
 	witness.visible=active and "bed" in s.friends

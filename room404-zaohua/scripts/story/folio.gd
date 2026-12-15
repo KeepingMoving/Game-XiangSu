@@ -28,7 +28,7 @@ static func act(g,id:String)->void:
 				var task:Array=B.TASKS[key]
 				names.append(("已办　" if key in s.done else "待办　")+task[0]+"\n"+task[1])
 			if s.night==7:names.append("排一排圆桌上的六道裁口，去书桌读补签协议，墙上电话可拨四楼分机。准备好后再靠近防盗门。")
-			g.show("jobs","床沿杂活单","\n\n".join(names),[["book","翻到手账"],["close","收起"]],"第%d夜　/　"%s.night+g.Room.goal(s))
+			g.show("jobs","床沿杂活单","\n\n".join(names),[["book","翻到手账"],["close","收起"]],"第%d夜"%s.night)
 		"book":
 			rows=[["jobs","床沿杂活单"],["papers","收据夹　%d 份"%s.proof.size()],["journal","台历原稿"],["history","问答摘记"],["awards","成就簿"],["close","收起"]]
 			if g.has("handover"):rows.insert(1,["contract","短住交接联"])

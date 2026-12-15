@@ -53,7 +53,8 @@ static func arrive(g)->void:
 			g.note("玄关里面",words,"tenant")
 	elif id=="liu":s.trash="ads"
 	elif id=="copy":s.taps=0
-	g.hint("有人敲门。回头，靠近防盗门查看猫眼。")
+	# Keep an acoustic caption for silent play and leave the choice to the tenant.
+	if s.options.get("sound",1.)<=.001:g.hint("〔门外传来敲门声〕",1.9)
 
 static func open(g)->void:
 	var s:Dictionary=g.s
@@ -120,7 +121,6 @@ static func leave(g)->void:
 	g.speak("","","stop")
 	g.mode("room")
 	g.fx("peephole_shift","door")
-	g.hint("门外的人还在。靠近门再按一次交互。")
 
 static func tick(g,dt:float)->void:
 	var s:Dictionary=g.s

@@ -4,10 +4,11 @@ const PATH:="user://room404_carbon_v1.json"
 const Book:=preload("res://scripts/story/almanac.gd")
 const Door:=preload("res://scripts/story/visitors.gd")
 const Inventory:=preload("res://scripts/lease/inventory.gd")
+const Supper:=preload("res://scripts/story/supper.gd")
 const RETAIN:=["night","f","proof","friends","opened","selected","slots","items","vigilance","echoes","balance","deposit","seal","log"]
 const SAVE_ON_EXIT:=["jobs","done","clock","event","event_index","visited","visitor","turn","visit_time","dialogue","reply","alarm","since",
 	"ghosts","dirt","stain","wet","wiped","taps","ink_floor","hiding","locked","taped","veil","cover","incense","altar_level",
-	"stock","offering","bagged","notice","notice_text","ad_left","away","ad_on_air","tv_after","channel","radio","ringing","fines",
+	"stock","offering","bagged","notice","notice_text","ad_left","hunger_wait","hunger_line","ad_on_air","tv_after","channel","radio","ringing","fines",
 	"fifth","moved","anomaly","altar_last","circuits","ready","trash","curtain","spared","confirmed","vent_open","mutter","speaker","caption"]
 var path:=PATH
 var pending:Dictionary={}
@@ -84,6 +85,16 @@ func _valid_resume(r:Variant,cp:Dictionary,dialogs:Dictionary)->bool:
 	if not r.get("event_index") is int or r.event_index<0 or r.event_index>rows.size():return false
 	if not r.get("event") is String:return false
 	if r.event and (r.event_index>=rows.size() or r.event!=rows[r.event_index][0]):return false
+	if r.night==2:
+		var cleared:bool=r.f.get("fed_tv")==true or r.f.get("ad_watched")==true
+		if cleared!=(r.event_index==rows.size()) or r.get("ready")==true and not cleared:return false
+		if r.event!="drama" and (r.get("ad_on_air")==true or "tv" in r.ghosts or r.get("ad_left",0.)!=0.):return false
+	if r.event=="drama":
+		if not r.get("ad_left") is float or not is_finite(r.ad_left) or r.ad_left<0. or r.ad_left>Supper.LIMIT:return false
+		if r.get("ad_on_air")!=true or r.ghosts.get("tv")!="real" or not r.circuits.tv or r.get("channel")!=2:return false
+		if r.get("ready")!=false:return false
+		if "hunger_line" in r and (not r.hunger_line is int or r.hunger_line not in range(Supper.HUNGER.size())):return false
+		if "hunger_wait" in r and (not r.hunger_wait is float or not is_finite(r.hunger_wait) or r.hunger_wait<0.):return false
 	if r.event in ["","drama","sun"]:return r.visitor.is_empty()
 	if not r.visitor.get("name") is String or not r.visitor.get("id") is int or not r.visitor.get("fake") is bool:return false
 	return r.visitor==Door.identity(dialogs,r.event) and r.get("turn")==0 and r.get("visited")==false
@@ -135,7 +146,19 @@ func resume(game)->void:
 	s.report=game.has("report")
 	s.tape_heard=game.has("tape")
 	s.hiding=false
-	game.hint("接着上次的进度。"+game.Room.goal(s))
+	# The spatial voice stopped on exit. Preserve the interval before her
+	# next request, without replaying an orphaned subtitle from this or an older lease.
+	if s.night==2 and s.speaker in ["林晓雪","电视二台"]:
+		s.caption=""
+		s.mutter=0.
+	if s.event=="drama":
+		Supper.provisions(s)
+		# A pre-update save could be waiting with zero seconds left.
+		if s.ad_left<=0.:
+			Supper.fail(game,false)
+			game.sync()
+			return
+	s.toast_left=0.
 	game.sync()
 
 func save(game)->bool:

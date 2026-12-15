@@ -382,7 +382,11 @@ func command(id:String)->void:
 		story.close()
 	elif id=="skip":story.skip()
 	elif id=="dismiss" and s.mode=="room":story.dismiss()
-	elif id=="use" and _control():story.interact(aim.use)
+	elif id=="use" and _control():
+		# Aim can change between a touch-down and its release. Never let an
+		# earlier prompt deliver the bowl through the TV cabinet or at range.
+		if s.event=="drama":aim=_current_aim()
+		story.interact(aim.use)
 	elif id=="jump" and _control() and not s.hiding:player.jump()
 	elif id=="fire_down" and _control() and not s.hiding:
 		_holding=true
@@ -540,6 +544,10 @@ func _pointer(pos:Vector2,down:bool,pointer:int,touchscreen:bool)->bool:
 	command(id)
 	return true
 
+func _current_aim()->Dictionary:
+	var point:=player.scan(room.targets,story.s.mobile)
+	return story.Room.focus(story.s,point,player.camera.global_position,player.REACH_V4)
+
 func _physics_process(dt:float)->void:
 	if not _configured or _is_portrait or _exit_requested:return
 	var s:=story.s
@@ -548,7 +556,7 @@ func _physics_process(dt:float)->void:
 	var active:bool=_control() and not s.hiding
 	if active:
 		player.advance(dt,_sensitivity())
-		aim=player.scan(room.targets,s.mobile)
+		aim=_current_aim()
 		if s.night==7:
 			if player.position.z<2.84 or absf(player.position.x)>1.32:_ready_to_inspect=true
 			if _ready_to_inspect and player.position.z>3.22 and absf(player.position.x)<.93:
@@ -692,6 +700,7 @@ func _draw_frame(dt:float)->void:
 	if s.mode!="breach":
 		hand.visible=_control() and not s.hiding
 		pad.visible=hand.visible and s.mobile
+		if s.get("supper_left",0.)>0.:hand.visible=false
 	if hand.visible:
 		var payload:=[s.mobile,s.circuits.light,false]
 		if _last_loadout!=payload:

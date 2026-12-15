@@ -95,6 +95,45 @@ def caught_tape(x):
                            resample_poly(frag, 11, 9)*.58, np.zeros(1900)))
 
 
+def glass_voice(dry, cue):
+    """Preserve the actor up front. Before the handoff, a lower reflection
+    drifts behind her consonants and a reversed, filtered room swells ahead
+    of them. The room impulse is generated from noise, not another voice.
+    """
+    import numpy as np
+    from scipy import signal
+    from master import RATE
+    danger = cue in ("cc_denied", "cc_starved")
+    k = 1.16 if danger else 1.
+    rng = np.random.default_rng(int(digest(cue.encode())[:8], 16))
+
+    def band(x, lo, hi):
+        return signal.sosfilt(signal.butter(2, [lo, hi], "bandpass", fs=RATE, output="sos"), x)
+
+    def air(x, seconds, falloff):
+        t = np.arange(round(seconds*RATE))/RATE
+        impulse = band(rng.normal(size=len(t)), 220, 4700)*np.exp(-falloff*t)
+        impulse[:220] *= np.linspace(0., 1., 220)
+        return signal.fftconvolve(x, impulse/np.linalg.norm(impulse))
+
+    # Horizon in seconds. Keep the entire dry syllable and dissolve the
+    # reflected vowels into a tail, then let clean() measure the whole take.
+    lead = round(.157*RATE)
+    mix = np.pad(dry, (lead, round(.63*RATE)))
+    t = np.arange(len(mix))/RATE
+    offset = t - lead/RATE
+    ticks = np.arange(len(dry))/RATE
+    flutter = .0037*np.sin(t*8.2)+.0012*np.sin(t*14.1)
+    shade = np.interp((offset-.058)*(.90 if danger else .935)+flutter, ticks, dry, left=0, right=0)
+    trace = np.interp((offset-.161)*1.018-flutter, ticks, dry, left=0, right=0)
+    mix += k*.41*band(shade, 117, 1860)+.145*band(trace, 550, 3800)
+    wet = air(mix, .64, 7.8)[:len(mix)]
+    pre = air(mix[::-1], .33, 13.)[:len(mix)][::-1]
+    mix += k*(.245*wet+.215*pre)
+    mix[-4800:] *= np.cos(np.linspace(0., np.pi/2, 4800))**2
+    return mix
+
+
 def master(folder, deliver):
     from master import read, write_json, fit, save, check_wav, clean
     directory = DEST if deliver else folder / "masters"
@@ -120,6 +159,8 @@ def master(folder, deliver):
         if ratio is None:
             issues.append(row["id"])
             print("Timing", row["id"], round(len(y)/32000, 3), row["limit"])
+        if actor == "tv" and (row["id"].startswith("cc_empty") or row["id"] in ("cc_denied", "cc_starved")):
+            y = glass_voice(y, row["id"])
         data = clean(y, actor)
         output = directory / (actor + "-" + row["id"] + ".wav")
         save(output, data)

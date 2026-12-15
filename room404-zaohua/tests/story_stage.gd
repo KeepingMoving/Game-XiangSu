@@ -375,7 +375,7 @@ func scenes()->void:
 		await press("forward")
 		await wait_frames(55)
 		await shot("reunion"+str(i))
-		check(not stage.props.hero.person.visible and not stage.props._portrait_light.visible,"illustrated epilogue hides portrait "+str(i))
+		check(not stage.props.hero.person.visible and not stage.props._portrait_light.visible,"real-time epilogue hides portrait "+str(i))
 	check(3 in game.history.awards,"three-act unlock")
 	for n:int in [1,2,4,6]:
 		game.night(7)
@@ -398,7 +398,7 @@ func scenes()->void:
 	await wait_frames(61)
 	check(game.s.mode=="film" and game.s.full and game.s.replay,"reopen complete film")
 	for i:int in 3:
-		game.advance(9.02-game.s.age)
+		game.advance(game.s.end_duration+.02-game.s.age)
 		await wait_frames(37)
 		check(game.s.ep==i+1,"archived automatic transition "+str(i))
 	await shot("screening")

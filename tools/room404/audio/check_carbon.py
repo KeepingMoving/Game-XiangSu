@@ -32,7 +32,17 @@ def check_cast():
     require(len({role["voice_id"] for role in cast.values()}) == len(cast) == 26, "role colors")
     audible = {i for lines in book["lines"].values() for ids in lines.values() for i in ids}
     require(audible == set(masters) == set(book["voices"]), "dangling subtitle or master")
-    require(len(masters) == len(plan["takes"]) >= 270, "delivery count")
+    require(len(masters) == len(plan["takes"]) >= 280, "delivery count")
+    cries = ["我好饿……", "我好饿……我好饿……", "还没好吗？水都凉了……", "我好饿……你听见没有？"]
+    variants = [book["lines"]["tv"][line][0] for line in cries]
+    require(len({masters[k]["source"] for k in variants}) == len(cries), "four distinct hunger takes")
+    for line in cries + ["真烫……谢谢。最后十秒，我替你看。", "你这刘海，左长右短。别回头。",
+                          "谁让你按的？我还没吃呢！", "那我……吃你吧。", "你请我吃了碗面。这回，换我请你看大结局。",
+                          "到！面钱付过了，大结局也看完了！"]:
+        take, = book["lines"]["tv"][line]
+        require(masters[take]["actor"] == "tv", line)
+    require("cc_meal" not in masters and not any("给她一碗热面" in line
+            for line in book["lines"]["station"]), "no spoken instruction on the second channel")
     for role, profile in cast.items():
         require(role == profile["actor_id"] and profile["model"] == plan["model"], role)
         require(masters[profile["reference"]]["actor"] == role, role)

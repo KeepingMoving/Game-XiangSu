@@ -31,7 +31,7 @@ var _stock:=""
 var _revealed:=0.
 var _was_covered:=true
 var _portrait_light:OmniLight3D
-var _vip:Label3D
+var supper:=preload("res://scripts/story/supper_scene.gd").new()
 var _steam:Dictionary={}
 var _writing:Label3D
 var _last_layer:=-1
@@ -56,8 +56,7 @@ func build(room)->void:
 	inserts.build(room)
 	for l:Label3D in p.boss.find_children("*","Label3D",true,false):
 		if l.text.contains("1000"):l.text="押金 900 元"
-	for l:Label3D in p.vip.find_children("*","Label3D",true,false):
-		if l.text.contains("119"):_vip=l
+	supper.build(room)
 	_writing=p.writing.find_children("*","Label3D",true,false)[0]
 	for key:String in ["mirror","window"]:_steam[key]=room.fixtures.steam_spots[key][2]
 	for key:String in ["flyer","pink"]:
@@ -264,7 +263,9 @@ func present(s:Dictionary,dt:float)->void:
 	var words:String=["","民生快讯\n四栋晚报","第 102 集\n大结局","三台 · 监控","试播" if s.night==3 else ("样张" if s.night==4 else "无信号")][s.channel]
 	if s.night==6 and s.channel==1:words="周明　林晓雪\n陆明　　▏"
 	if a.fixtures.panel.text!=words:a.fixtures.panel.text=words
-	if _vip and s.event=="drama":_vip.text="需等待 %d 秒"%ceili(s.ad_left)
+	# The old lease owns the overhead VIP placard and its interaction body.
+	if p.vip.visible:a._show("vip",false)
+	supper.present(s)
 	ticket.visible=s.page=="read" and s.title.contains("两联")
 	var offset:=inserts.ROW_GAP
 	if opening:offset=inserts.ROW_GAP*smoothstep(34.5,35.99,s.age)

@@ -160,10 +160,16 @@ func television()->void:
 	hit("ch2")
 	await show_panel("drama")
 	check(g.s.channel==2 and "channel_cut" in sounds,"channel selection")
-	g.s.event="drama"
-	g.s.ad_left=119.
-	g.Media.tv(g)
+	hit("close")
+	g.s.done=g.s.jobs.duplicate()
+	g.s.event_index=1
+	g.advance(3.)
+	check(g.s.page=="tv" and g.option("turn")==0 and g.option("skip_ad")>0,"open the ad with a safe default")
+	if g.s.page!="tv":return
 	await show_panel("ad")
+	check(not "ch1" in keys and not "toggle_tv" in keys and "我好饿" in shell.subtitle.text,"the guest interrupts the four channels")
+	for clue:String in ["热面","暖水瓶","干面","冲泡","别按","递给","加餐"]:
+		check(not clue in shell.voice.text+shell.source.text+shell.subtitle.text,"the CRT does not reveal "+clue)
 	var start:String=shell.small_clock.text
 	g.advance(5.)
 	shell.tick(g,5.)
@@ -171,9 +177,19 @@ func television()->void:
 	await snap("ad_running")
 	hit("turn")
 	check(g.exploring(),"turn away from the ad")
-	# A restored interruption can have no power. Only the channel keys remain in its list.
-	g.s.circuits.tv=false
 	g.interact("tv")
+	check(g.exploring() and g.s.ad_left==114.,"an empty-handed visit cannot reopen the CRT")
+	g.interact("breaker")
+	await show_panel()
+	hit("power_tv")
+	g.advance(1.)
+	await show_panel("stuck")
+	check(g.s.circuits.tv and shell.warning.text and g.s.ad_left==113.,"power cannot bypass the deadline")
+	hit("close")
+	# Compatibility with an older interrupted device panel. It must
+	# remain dismissible even if presented without a live picture.
+	g.s.circuits.tv=false
+	g.Media.tv(g)
 	await show_panel()
 	check(keys.has("dismiss") and not shell.picture,"a powerless interruption can be put away")
 	for n:int in [3,4,5]:

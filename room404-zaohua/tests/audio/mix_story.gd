@@ -243,8 +243,8 @@ func later()->void:
 	g.mark("sent")
 	g.mark("testimony")
 	g.Court.end(g,3)
-	await wait_for(28.2)
-	check(g.s.ep==3 and "cc_yes" in lines and "cc_together" in lines,"all accounted for")
+	await wait_for(43.35)
+	check(g.s.ep==3 and "cc_yes" in lines and "cc_together" in lines and "cc_dumplings" in lines,"all accounted for")
 
 func library()->void:
 	g.start(false)

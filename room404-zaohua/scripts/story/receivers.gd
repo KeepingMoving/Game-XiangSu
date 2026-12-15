@@ -191,8 +191,8 @@ static func tv(g,channel:int=0)->void:
 	if not s.circuits.tv:text="电视没电。右墙电表箱里有单独的电视闸。"
 	elif s.event=="drama":
 		ch=2
-		text="第一〇二集　·　大结局\n非会员观看惊吓，需等待 119 秒。\n屏幕边上的手正一点点伸出来。"
-		rows=[["skip_ad","跳过广告"],["turn","移开视线"]]
+		text="《楼上的人家》　第一〇二集\n\n幸福小区　四栋四〇四室\n限住一人　月租三百\n本室收视人数　贰"
+		rows=[["turn","移开视线"],["skip_ad","跳过广告"]]
 	elif ch==1:
 		text=B.NEWS[s.night]
 		if s.night<6:g.speak("station" if s.night in [1,3] else "landlady",text,"tv")
@@ -238,8 +238,8 @@ static func act(g,id:String)->void:
 			"toggle_tv":
 				g.Room.toggle(g,"tv")
 				if s.mode=="room":tv(g)
-			"skip_ad":g.fail("尊贵的大冤种","替别人跳过广告，须自行承担会员费。","“我追了一百零二集，就差这十秒！”林晓雪把续费单塞进门缝。")
-			"turn":g.dismiss();g.hint("我听见了刘海被拨开的沙沙声。转过身去。")
+			"skip_ad":g.Supper.fail(g,true)
+			"turn":g.dismiss()
 
 static func listen(g,dt:float)->void:
 	var s:Dictionary=g.s
@@ -269,19 +269,6 @@ static func tick(g,dt:float,target:String)->void:
 			g.fx("tape_end","radio")
 			g.proof("tape","十四秒的磁带",B.TAPE)
 			if "aligned" in s.proof:g.award(12)
-	if s.event=="drama":
-		s.ad_left=maxf(0.,s.ad_left-dt)
-		if s.page=="" and target not in ["tv","tv_surround"]:s.away+=dt
-		else:s.away=0.
-		if s.ad_left<=0. and s.away>=1.8:
-			s.ad_on_air=false
-			g.bond("tv")
-			g.mark("fringe")
-			g.mark("ad_watched")
-			g.finish_event()
-			g.note("林晓雪","你这刘海自己剪的吧？左长右短。别回头，最后十秒我替你看。","tv",8.)
-			g.fx("tv_occupant","tv")
-			g.Diary.teatime(g)
 	if s.tv_after and s.circuits.tv and s.channel==4 and (s.page=="tv" or (not s.page and target=="tv")):
 		s.snow_exposure+=dt
 		if s.snow_exposure>=3.-.00001:

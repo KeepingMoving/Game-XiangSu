@@ -9,6 +9,7 @@ const Book := preload("res://scripts/story/almanac.gd")
 const Belt := preload("res://scripts/lease/inventory.gd")
 const Room := preload("res://scripts/story/household.gd")
 const Media := preload("res://scripts/story/receivers.gd")
+const Supper := preload("res://scripts/story/supper.gd")
 const Door := preload("res://scripts/story/visitors.gd")
 const Court := preload("res://scripts/story/contract.gd")
 const Diary := preload("res://scripts/story/folio.gd")
@@ -17,6 +18,7 @@ const Intro := preload("res://scripts/story/prologue.gd")
 const FILE := "res://data/story_book.json"
 const VISITS := "res://data/story_visits.json"
 const KEEP := ["items","slots","selected","f","proof","friends","opened","vigilance","echoes","balance","deposit","log","seal"]
+const FILM_SECONDS := [0.,15.,16.,15.,14.,15.,14.]
 var book:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(FILE))
 var dialogs:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(VISITS))
 var sheet:=Sheet.new()
@@ -109,7 +111,6 @@ func skip()->void:
 	s.intro_shot=""
 	mode("room")
 	respawn.emit()
-	hint("圆桌玻璃下压着一张交接联。")
 	committed.emit()
 
 func night(n:int,carry:Dictionary={})->void:
@@ -121,7 +122,8 @@ func night(n:int,carry:Dictionary={})->void:
 		"cover":n<=3,"calendar":"宜"+row[1]+"　忌"+row[2],"meter":2188,"vigilance":32,
 		"weather":"雨夜" if n in [4,5] else ("大风" if n==6 else "无风无雨"),
 		"event_index":0,"since":0.,"echoes":[],"channel":1,"radio":0,"tape_left":0.,
-		"ad_left":0.,"away":0.,"station":"","program":"","off_hook":false,"ringing":0.,"dial":"",
+		"ad_left":0.,"ad_on_air":false,"supper_left":0.,"hunger_wait":0.,"hunger_line":0,"fringe_wait":0.,
+		"station":"","program":"","off_hook":false,"ringing":0.,"dial":"",
 		"busy":0.,"pending":"","duration":0.,"confirmed":[],"trial":0,"seal":0,"roll":0,"ep":0,
 		"fifth":n==5,"anomaly":"stool" if n==5 else "","moved":false,"altar_last":false,
 		"bricks":[] if n<4 or n==7 else (["brick1"] if n==4 else ["brick1","brick2","brick3"]),
@@ -133,7 +135,7 @@ func night(n:int,carry:Dictionary={})->void:
 		"circuits":{"light":true,"altar":n>=4,"tv":n<=2},"turn":0,"picked":-1,"ready":false,
 		"aid_time":0.,"mirror_fake":n==5,"show_tips":false,"spared":false,"ear":"","alarm":0.,
 		"history_page":0,"taps":0,"adverted":false,"danger_tag":"","progress":0.,"pulse":0.,"mutter":0.,
-		"goal":"","has_floor":false,"torn":false,"tv_after":false,"warning":"","waiting":0.},true)
+		"has_floor":false,"torn":false,"tv_after":false,"warning":"","waiting":0.},true)
 	s.item_names.tool="清障工具"
 	for key:String in KEEP:
 		if carry.has(key):
@@ -142,12 +144,9 @@ func night(n:int,carry:Dictionary={})->void:
 	s.broken=s.opened.duplicate()
 	s.vent_open=has("vent")
 	s.tape_heard=has("tape")
-	s.stock.thermos=s.items.thermos==0
+	Supper.provisions(s)
 	s.stock.mop=s.items.mop==0
-	s.stock.packet=s.items.noodles==0 and s.items.hot==0
 	if n==3 and has("loan"):hint("门底有把缠着花布的螺丝刀。我把它放回了电视柜。")
-	if n==7:hint("天快亮了。圆桌上的台历，每张都有一道裁口。")
-	if n==1:hint("圆桌玻璃下压着一张交接联。")
 	checkpoint={"night":n,"carry":pack()}
 	respawn.emit()
 	sync()
@@ -218,7 +217,7 @@ func speak(actor:String,words:String,scope:String="room")->void:
 	if s.mode=="room" and scope=="phone" and s.page=="call" and length>0.:
 		s.busy=length+Sheet.PHONE_LATENCY+.17
 		s.duration=s.busy
-	if s.mode=="film":s.end_duration=maxf(9.,length+1.2)
+	if s.mode=="film":s.end_duration=maxf(FILM_SECONDS[s.end_no] if s.ep==0 else 10.,length+1.2)
 	line.emit(actor,words,scope)
 	s.ask=""
 
@@ -273,7 +272,8 @@ func read_note(title:String,text:String,tag:String="收据夹",back:String="clos
 
 func dismiss()->void:
 	if s.off_hook:fx("hang","phone")
-	if s.page in ["radio","phone","tv","call","operator","read","message"]:speak("","","stop")
+	if s.page in ["radio","phone","tv","call","operator","read","message"] and not (s.page=="tv" and s.event=="drama"):
+		speak("","","stop")
 	if s.page=="radio":s.radio=0
 	if s.tape_left>0.:fx("tape_end","radio")
 	clear()
@@ -340,7 +340,6 @@ func select(index:int)->void:
 	if Belt.select(s,index):
 		s.hand=Belt.hand(s)
 		fx("belt_select")
-		if s.hand:hint(s.item_names[s.hand],1.1)
 
 func take(name:String,count:int=1)->void:
 	var slot:=-1
@@ -350,7 +349,7 @@ func take(name:String,count:int=1)->void:
 		if s.slots[slot]==other:slot=slot%3+1
 	var swap:=Belt.take(s,name,count,slot)
 	s.hand=Belt.hand(s)
-	hint("拿起"+s.item_names[name]+("　"+s.item_names[swap]+"已放到书桌" if swap else ""))
+	if swap or s.event!="drama":hint("拿起"+s.item_names[name]+("　"+s.item_names[swap]+"已放到书桌" if swap else ""))
 	fx(Room.PICKUP.get(name,"desk_setdown"))
 	if name in s.stock:s.stock[name]=false
 	if name=="noodles":s.stock.packet=false
@@ -407,8 +406,8 @@ func _schedule(dt:float)->void:
 	if s.event_index>=entries.size():
 		if s.done.size()==s.jobs.size() and not s.ready:
 			s.ready=true
-			fx("ready_yawn")
-			hint("杂活做完了。核对睡前用电和门链，再回床边。",5.)
+			# The guest is already speaking as she takes the bowl.
+			if s.supper_left<=0.:fx("ready_yawn")
 		return
 	var row:Array=entries[s.event_index]
 	if row[2]>s.done.size():return
@@ -419,14 +418,7 @@ func _schedule(dt:float)->void:
 	s.since=0.
 	s.alarm=0.
 	if s.event=="drama":
-		s.channel=2
-		s.circuits.tv=true
-		s.ad_left=119.
-		s.ghosts.tv="real"
-		s.ad_on_air=true
-		fx("ad_jam","tv")
-		note("电视二台","第一〇二集只剩最后十秒，画面却卡在一百一十九秒。")
-		speak("station","非会员观看惊吓，需等待 119 秒。","tv")
+		Supper.start(self)
 	elif s.event=="sun":
 		s.ghosts.bed="real"
 		fx("bed_warning","bed")
@@ -467,7 +459,8 @@ func fail(title:String,reason:String,words:String,taboo:bool=false)->void:
 			if s.event=="nurse":speak("nurse","轮到你值夜了。","door")
 		"终身入职":speak("liu","正式工，不用下班了。","door")
 		"门房代答已收":speak("tenant","到。","door")
-		"尊贵的大冤种":speak("tv","我追了一百零二集，就差这十秒！")
+		Supper.SKIP:speak("tv",Supper.REBUKE,"tv")
+		Supper.LATE:speak("tv",Supper.HUNGRY,"tv")
 	revision+=1
 	if not (gets and first):committed.emit()
 
@@ -504,6 +497,11 @@ func advance(dt:float,mark_id:String="",moving:bool=false)->void:
 			fx(pulse[1],pulse[2])
 			_scheduled.erase(pulse)
 	if s.mode in ["room","peek"]:Media.listen(self,dt)
+	if s.mode=="room" and s.night==2:
+		Supper.tick(self,dt)
+		if s.mode=="breach":
+			sync()
+			return
 	if s.delay>0.:
 		Door.wait_for(self,dt,moving)
 		sync()

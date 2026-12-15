@@ -2,6 +2,7 @@ extends RefCounted
 ## Physical verbs. Evidence never consumes a belt slot.
 const B:=preload("res://scripts/story/almanac.gd")
 const Bag:=preload("res://scripts/lease/inventory.gd")
+const Supper:=preload("res://scripts/story/supper.gd")
 const PICKUP:={"thermos":"take_flask","noodles":"take_noodles","mop":"take_mop","driver":"take_driver",
 	"tape":"take_tape","money":"take_paper_money","smoke":"take_carton","incense":"take_incense","white":"take_incense","dumpling":"take_bowl"}
 const VERBS:={"door":"查看防盗门","table":"圆桌 · 老黄历与玻璃板","cup":"轻敲搪瓷杯","shoes":"查看拖鞋",
@@ -13,7 +14,16 @@ const VERBS:={"door":"查看防盗门","table":"圆桌 · 老黄历与玻璃板"
 	"phone":"拿起听筒","stain":"查看脚印","offering":"拾起热饺子","trash":"看门垫","mat":"检查门垫",
 	"brick1":"松动的墙砖","brick2":"焦黑的墙砖","brick3":"空心的墙砖","receipt":"掀开玻璃板",
 	"T02":"读衣柜刻字","T03":"读屋顶字迹","T04":"读电视旁的字","T08":"读门链背板"}
-const GLOW:={"T02":[4,"电表双数，五指接烟。认准红白盒。"],"T03":[3,"关爷的脸看不清时，手账会多一行。"],"T04":[2,"别替她跳广告，转过身。"],"T08":[1,"门外问名字，别替人答。看破了，也别叫它知道。"]}
+const GLOW:={"T02":[4,"电表双数，五指接烟。认准红白盒。"],"T03":[3,"关爷的脸看不清时，手账会多一行。"],"T04":[2,"屏里少了十秒，屏外多了双手。"],"T08":[1,"门外问名字，别替人答。看破了，也别叫它知道。"]}
+
+# The general appliance target includes the bezel and accepts aim assist.
+# For supper only the first physical contact with the guest can be served.
+static func focus(s:Dictionary,aim:Dictionary,eye:Vector3,reach:float)->Dictionary:
+	if aim.mark=="tv_guest":
+		aim.item="tv_guest"
+		aim.use="tv" if eye.distance_to(aim.point)<=minf(reach,Supper.REACH) and Supper.can_feed(s) else ""
+	elif s.event=="drama" and aim.use=="tv":aim.use=""
+	return aim
 
 static func prompt(s:Dictionary,tag:String)->String:
 	if tag not in VERBS:return ""
@@ -24,6 +34,9 @@ static func prompt(s:Dictionary,tag:String)->String:
 		if s.night==7:return "回到圆桌查房"
 		if s.visitor:return "查看猫眼"
 	if tag=="bed" and s.event=="sun":return "看向床底"
+	if tag=="tv":
+		if s.get("supper_left",0.)>0.:return ""
+		if s.event=="drama":return "递热面" if Supper.can_feed(s) else ""
 	if tag=="altar" and s.cover:return "看蒙布的供桌"
 	if tag=="altar_drawer" and s.cover:return ""
 	if tag=="trash" and s.offering:return "拾起热饺子"
@@ -45,6 +58,7 @@ static func foley(item:String)->String:
 	return {"mop":"mop_stain","driver":"vent_turn","incense":"offer_rub","hot":"fog_glass"}.get(item,"pour_flask")
 
 static func item_hint(s:Dictionary,tag:String)->String:
+	if tag=="tv_guest":return ""
 	if s.hand=="mop" and tag=="stain":return "长按拖干"
 	if s.hand=="driver" and tag=="vent":return "长按拧开"
 	if s.hand in ["thermos","hot"] and tag in ["mirror","window"]:return "长按熏玻璃"
@@ -61,9 +75,7 @@ static func interact(g,tag:String)->void:
 		s.hiding=false
 		g.fx("closet_move","wardrobe")
 		return
-	if prompt(s,tag)=="":
-		g.hint("靠近一点，把准星对准物件。",1.8)
-		return
+	if prompt(s,tag)=="":return
 	match tag:
 		"door":
 			if n==7:g.Court.begin(g)
@@ -86,9 +98,8 @@ static func interact(g,tag:String)->void:
 			else:g.hint("四个凳脚，四个灰圈。"+("凳子已经挪到门边。" if s.moved else ""))
 		"thermos","packet","mop":
 			g.take("noodles" if tag=="packet" else tag)
-			if Bag.has(s,"thermos") and Bag.has(s,"noodles"):g.hint("暖水瓶和面都在手边。按住使用键冲泡。")
 		"cabinet","coat","altar_drawer","desk":drawer(g,tag)
-		"stain":g.hint(B.FLOOR[s.dirt]+"的污渍。拿拖把，对准脚印长按使用。")
+		"stain":g.hint("黑脚印还没干。")
 		"strip":
 			var info:="排插边是湿的。电线泡在水里。" if s.wet else "排插已干。靠墙有双脚印，到电视柜就断了。"
 			g.show("strip","老式排插",info,[["plug","按下试电开关"],["close","不碰它"]])
@@ -114,7 +125,9 @@ static func interact(g,tag:String)->void:
 			g.fx("curtain_pull","window")
 			g.hint(("雨棚上还在滴水。雨已经停了。" if n==1 else s.weather+"。窗外四层楼，屋顶还有一盏灯。") if s.curtain else "拉上窗帘。")
 		"radio":g.Media.radio(g,s.radio if s.radio!=404 else 0)
-		"tv":g.Media.tv(g)
+		"tv":
+			if s.event=="drama":Supper.feed(g)
+			else:g.Media.tv(g)
 		"phone":g.Media.phone(g)
 		"wardrobe":
 			g.fx("closet_move","wardrobe")
@@ -137,7 +150,7 @@ static func interact(g,tag:String)->void:
 		"vent":
 			if s.vent_open:g.read_note("通风口","只剩两枚锈螺钉，裁纸的毛边还粘在铁皮上。")
 			elif n<4:g.hint("通风口的百叶上积了一层灰。")
-			else:g.hint("四角螺钉松了。用电视柜里的螺丝刀，按住使用。")
+			else:g.hint("四角的螺钉松了，缝里夹着纸屑。")
 		"brick1","brick2","brick3":brick(g,tag)
 		"offering","mat","trash":mat(g)
 		_:if tag in GLOW:g.hint(GLOW[tag][1])
@@ -227,21 +240,7 @@ static func bed(g)->void:
 	else:
 		var rows:Array=[["jobs","展开床沿杂活单"],["sleep","拉被躺下","",s.ready],["close","起身"]]
 		var clue:="床栏刻字　双数，五指，红白盒。"
-		if not s.ready:clue+="\n"+goal(s)
-		else:clue+="\n睡前留心用电、门链和多出来的东西。"
 		g.show("sleep","铁架床",clue,rows,"床沿　/　"+s.clock)
-
-static func goal(s:Dictionary)->String:
-	if s.event=="sun":return "床底有什么伸了出来。"
-	if s.event=="drama":return "二台卡住了。让它自己播完，别盯着看。"
-	if s.visitor:return "有人在敲门。到防盗门查看猫眼。"
-	if s.ready:return "回床边就寝"
-	if s.night==7:return "查台历、书桌和墙机。准备好后靠近防盗门。"
-	for k:String in s.jobs:
-		if k not in s.done:
-			if k=="floor":return "拖干地面　·　"+B.FLOOR[s.dirt]
-			return B.TASKS[k][0]
-	return "门外似乎有动静。"
 
 static func grid(g)->void:
 	var s:Dictionary=g.s
@@ -261,6 +260,10 @@ static func toggle(g,key:String,manual_click:bool=true)->void:
 	if not key in s.circuits or key=="altar" and s.cover:return
 	s.warning=""
 	var c:Dictionary=s.circuits
+	if key=="tv" and s.event=="drama":
+		s.warning="闸柄自己弹了回来。"
+		g.fx("tv_shiver","tv")
+		return
 	if not c[key] and c.values().count(true)>=s.grid_limit:
 		g.fx("grid_overload","grid")
 		g.tension(10)
@@ -275,10 +278,6 @@ static func toggle(g,key:String,manual_click:bool=true)->void:
 		s.snow_exposure=0.
 		if not c.tv:
 			g.speak("","","stop")
-			if s.event=="drama":
-				s.warning="二台的广告没有走完，关不掉。"
-				c.tv=true
-				g.fx("tv_shiver","tv")
 	if key=="altar" and not c.altar and s.night in [3,4,6] and s.incense>0:
 		s.veil=true
 		s.altar_level=2
@@ -345,16 +344,19 @@ static func brick(g,tag:String)->void:
 static func apply(g,tag:String)->void:
 	var s:Dictionary=g.s
 	var item:String=Bag.hand(s)
+	# Only the interaction control hands it over. A generic "wrong item"
+	# response to the use button would contradict the actual offer.
+	if s.event=="drama" and item=="hot" and tag in ["tv","tv_guest"]:return
 	if item=="thermos" and tag in ["mirror","window"]:
 		s.steam=tag
 		s.steam_left=5.
-		g.hint("雾里浮出一行字。还差一碗热面。" if tag=="mirror" else "窗台上留着两瓶牛奶的圆印。")
+		g.hint("雾里浮出一行字。" if tag=="mirror" else "窗台上留着两瓶牛奶的圆印。")
 	elif item in ["thermos","noodles"] and Bag.has(s,"noodles") and Bag.has(s,"thermos"):
 		var pos:=Bag.index_of(s,"noodles")
 		Bag.spend(s,"noodles")
 		Bag.take(s,"hot",1,pos)
 		g.fx("cup_filled")
-		g.hint("趁热到右墙，长按熏镜。")
+		s.toast_left=0.
 	elif item=="mop" and tag=="stain" and s.stain:
 		g.hint(B.INK[s.dirt],5.)
 		s.ink_floor=B.INK[s.dirt]
@@ -377,11 +379,11 @@ static func apply(g,tag:String)->void:
 			if s.night in [3,5] and not s.spared:
 				s.ghosts.mirror="real" if s.night==3 else "fake"
 				g.fx("mirror_turn" if s.night==3 else "mirror_empty","mirror")
-				g.hint("雾里多了一张脸。靠近穿衣镜看看。")
+				g.hint("雾里多了一张脸。")
 			else:g.hint("镜框浮出几个字。有人吃面，别打扰。")
 		else:g.hint("雾里露出两只奶瓶的印子。窗台上刻着一个孙字。")
 	elif item in ["incense","white"] and tag in ["altar","altar_drawer"] and not s.cover:
-		if not s.circuits.altar:g.hint("香炉没有通电，先到右墙电表箱。");return
+		if not s.circuits.altar:g.hint("香炉没有通电。");return
 		if item=="white":
 			Bag.spend(s,item)
 			s.circuits={"light":false,"tv":false,"altar":false}
@@ -502,7 +504,7 @@ static func act(g,id:String)->void:
 		"hide":
 			s.hiding=true
 			g.dismiss()
-			g.hint("柜门合上了。再按交互出来。")
+			g.hint("柜门合上了。")
 		"peel_leg":
 			s.fifth=false
 			s.anomaly=""

@@ -307,11 +307,11 @@
       "model": "speech-2.8-hd",
       "age": 23,
       "accent": "普通话",
-      "direction": "追剧入迷，说人刘海的时候忍笑。",
+      "direction": "饿到说不动时把重音留给“饿”，越急越近。接过热面，才恢复追剧时拿人刘海打趣的轻快。",
       "pronunciation": "港剧读轻，喊“到”的尾音放开。",
       "reference": "cc_flattv",
       "speed_range": [
-        1.03,
+        0.82,
         1.09
       ],
       "pitch_range": [
@@ -320,13 +320,17 @@
       ],
       "emotions": [
         "angry",
-        "happy"
+        "happy",
+        "sad",
+        "auto",
+        "calm"
       ],
       "post": {
         "highpass_hz": 79,
         "target_mono_lufs": -16.5,
         "peak_ceiling_linear": 0.766,
-        "filtering": "master.py clean / story_mix.gd"
+        "filtering": "master.py clean / story_mix.gd",
+        "meal": "carbon.py glass_voice / 喊饿与两次违约有倒灌和低倍影声，接过面后还原人声。"
       }
     },
     "mirror": {
@@ -2848,6 +2852,85 @@
       "read": "收款联上是我的名字。底下一行，也是我的名字。",
       "speed": 0.98,
       "emotion": "calm"
+    },
+    {
+      "id": "cc_empty1",
+      "actor": "tv",
+      "read": "我……好饿。",
+      "speed": 0.86,
+      "emotion": "sad",
+      "performance": "(breath)我……<#0.21#>好饿。"
+    },
+    {
+      "id": "cc_empty2",
+      "actor": "tv",
+      "read": "我好饿……我好饿。",
+      "speed": 0.82,
+      "emotion": "sad",
+      "performance": "我好饿……<#0.45#>(inhale)我好饿。"
+    },
+    {
+      "id": "cc_empty3",
+      "actor": "tv",
+      "read": "还没好吗？水都凉了……",
+      "speed": 0.89,
+      "emotion": "sad",
+      "performance": "还没好吗？<#0.41#>水都凉了……"
+    },
+    {
+      "id": "cc_empty4",
+      "actor": "tv",
+      "read": "我好饿……你听见没有？",
+      "speed": 0.91,
+      "emotion": "auto",
+      "performance": "我好饿……<#0.29#>你听见没有？"
+    },
+    {
+      "id": "cc_warm",
+      "actor": "tv",
+      "read": "真烫……谢谢。最后十秒，我替你看。",
+      "speed": 1.03,
+      "emotion": "happy",
+      "performance": "真烫……(exhale)<#0.14#>谢谢。<#0.27#>最后十秒，我替你看。"
+    },
+    {
+      "id": "cc_fringe",
+      "actor": "tv",
+      "read": "你这刘海，左长右短。别回头。",
+      "speed": 1.04,
+      "emotion": "happy",
+      "performance": "你这刘海，左长右短。<#0.15#>别回头。"
+    },
+    {
+      "id": "cc_denied",
+      "actor": "tv",
+      "read": "谁让你按的？我还没吃呢！",
+      "speed": 1.08,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_starved",
+      "actor": "tv",
+      "read": "那我……吃你吧。",
+      "speed": 0.91,
+      "emotion": "calm",
+      "performance": "那我……<#0.32#>吃你吧。"
+    },
+    {
+      "id": "cc_finale",
+      "actor": "tv",
+      "read": "你请我吃了碗面。这回，换我请你看大结局。",
+      "speed": 1.05,
+      "emotion": "happy",
+      "performance": "你请我吃了碗面。<#0.22#>这回，换我请你看大结局。"
+    },
+    {
+      "id": "cc_paid",
+      "actor": "tv",
+      "read": "到！面钱付过了，大结局也看完了！",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "到！<#0.16#>面钱付过了，大结局也看完了！"
     }
   ],
   "lines": {
@@ -3701,6 +3784,36 @@
       ],
       "我追了一百零二集，就差这十秒！": [
         "cc_renew"
+      ],
+      "我好饿……": [
+        "cc_empty1"
+      ],
+      "我好饿……我好饿……": [
+        "cc_empty2"
+      ],
+      "还没好吗？水都凉了……": [
+        "cc_empty3"
+      ],
+      "我好饿……你听见没有？": [
+        "cc_empty4"
+      ],
+      "真烫……谢谢。最后十秒，我替你看。": [
+        "cc_warm"
+      ],
+      "你这刘海，左长右短。别回头。": [
+        "cc_fringe"
+      ],
+      "谁让你按的？我还没吃呢！": [
+        "cc_denied"
+      ],
+      "那我……吃你吧。": [
+        "cc_starved"
+      ],
+      "你请我吃了碗面。这回，换我请你看大结局。": [
+        "cc_finale"
+      ],
+      "到！面钱付过了，大结局也看完了！": [
+        "cc_paid"
       ]
     },
     "mirror": {

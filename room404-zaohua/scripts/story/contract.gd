@@ -15,7 +15,7 @@ const NAMES:={"liu":"小刘","mirror":"周明","elder":"陈福来","wang":"王�
 const SLOT:=["左","中","右"]
 
 static func witnesses(g)->Array:
-	# A household favour (e.g. a completed TV ad) can help but is not a signed statement.
+	# Household favours such as supper grant aid without counting as a signed statement.
 	var list:Array=[]
 	for key:String in g.s.friends:
 		if key in NAMES and (key!="elder" or not g.has("lost")):list.append(NAMES[key])
@@ -94,11 +94,14 @@ static func hands(g)->void:
 	s.board=2
 	var detail:="三只左手，只认蓝圆凹章和错开的两行字。"
 	if "bed" in s.friends:detail+="\n孙建国从地板缝里指向"+SLOT[s.left_slot]+"边。"
-	if g.has("ad_watched") and s.ad_left>0.:detail+="\n林晓雪按下暂停。“跳过扣九百！两位，先看完广告。”"
+	if s.ad_left>0.:detail+="\n林晓雪按下暂停。“"+_tv_reply(g)+"”"
 	var rows:Array=[]
 	for i:int in 3:
 		if i not in s.fake_boxes:rows.append(["hand"+str(i),"查看"+SLOT[i]+"侧","看掌印下的票据。"])
 	g.show("hands","三只左手",detail,rows,"合约楼道　/　第二联")
+
+static func _tv_reply(g)->String:
+	return g.Supper.RESCUE if g.has("fed_tv") else "跳过扣九百！两位，先看完广告。"
 
 static func inspect(g,index:int)->void:
 	var s:Dictionary=g.s
@@ -173,14 +176,16 @@ static func choose(g,id:String)->void:
 		"residential":
 			g.fx("seal_release")
 			s.scan=-1
-			if g.has("ad_watched"):
+			# Leases saved before the handover rule retain their earned favour.
+			var assisted:bool=g.has("fed_tv") or g.has("ad_watched")
+			if assisted:
 				g.award(16)
-				s.ad_left=119.
+				s.ad_left=g.Supper.LIMIT
 				g.fx("ad_jam")
-				g.speak("tv","跳过扣九百！两位，先看完广告。")
+				g.speak("tv",_tv_reply(g),"tv")
 			if "wang" in s.friends:
 				s.vigilance=floori(s.vigilance*.5)
-				g.note("王阿姨","没豁口的碗，放心吃。","aunt" if not g.has("ad_watched") else "")
+				g.note("王阿姨","没豁口的碗，放心吃。","aunt" if not assisted else "")
 				g.fx("bowl_drop")
 			hands(g)
 		"again":s.scan=-1;hands(g)
@@ -222,9 +227,10 @@ static func choose(g,id:String)->void:
 				if int(id.right(1))!=s.roll:slip(g);return
 				var pair:Array=g.book.roll[s.roll]
 				g.fx("answer_leaf")
-				g.show("named",pair[1],"“"+pair[2]+"”",[["next_name","下一位"]],"已到　/　"+pair[0])
+				var words:String=g.Supper.PRESENT if s.roll==0 and g.has("fed_tv") else pair[2]
+				g.show("named",pair[1],"“"+words+"”",[["next_name","下一位"]],"已到　/　"+pair[0])
 				s.ask=pair[1]
-				g.speak(SPEAKERS[s.roll],pair[2])
+				g.speak(SPEAKERS[s.roll],words)
 
 static func end(g,num:int)->void:
 	var s:Dictionary=g.s

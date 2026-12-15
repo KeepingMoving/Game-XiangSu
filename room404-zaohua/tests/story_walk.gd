@@ -79,7 +79,9 @@ func chores()->void:
 	await operate("mop")
 	for i:int in 3:
 		await apply_item("stain",82,STAINS[i])
-		if not errors:check(game.s.dirt==i+1,"stain "+str(i))
+		if not errors:
+			check(game.s.dirt==i+1,"stain %d, night %d, hand %s, contact %s, mouse %d, focus %s"%[
+				i,game.s.night,game.s.hand,stage.aim.item,Input.mouse_mode,str(get_window().has_focus())])
 
 func supper()->void:
 	await operate("packet")
@@ -154,12 +156,23 @@ func act_night(n:int)->void:
 			await radio()
 			if errors:return
 			game.advance(2.9)
-			await operate("tv")
+			await wait_frames(4)
+			check(game.s.page=="tv" and game.s.event=="drama","the CRT interrupts after the second chore")
 			if errors:return
 			await shot("ad")
 			await press("turn")
-			await aim_at("bed")
-			game.advance(119.2,"bed")
+			await operate("packet")
+			await operate("thermos")
+			await apply_item("table",68)
+			check(game.s.event=="drama" and game.s.hand=="hot" and not game.s.ready,"a hot bowl is still ours")
+			await aim_at("tv")
+			check(game.s.event=="drama" and "热面" in game.s.prompt,"wait for the tenant to offer it")
+			await shot("offer")
+			await use_verb()
+			check(game.has("fed_tv") and game.s.items.hot==0 and not game.s.event,"the TV guest took one bowl")
+			await wait_frames(52)
+			await shot("sip")
+			await wait_frames(112)
 			await toggle("light tv")
 		3:
 			await chores()

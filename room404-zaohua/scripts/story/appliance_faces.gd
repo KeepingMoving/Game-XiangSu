@@ -1,6 +1,7 @@
 extends "res://scripts/ui/electrics.gd"
 ## Seven-night controls share the old appliance hardware. Only Session owns the
 ## commands, their side effects, and the intervals that count as a complete listen.
+const Supper:=preload("res://scripts/story/supper.gd")
 var _rows:Dictionary={}
 var _progress:ColorRect
 var _span:=0.
@@ -145,8 +146,8 @@ func _television()->void:
 	if ad_break:
 		small_clock=a.label(surround,Rect2(29,213,327,114),"",43,IVORY,true,1)
 		_track(surround,Rect2(47,338,291,9),RED)
-		_button(surround,Rect2(31,391,323,99),"skip_ad","index",Ink.RED,36)
-		_button(surround,Rect2(31,507,323,99),"turn")
+		_button(surround,Rect2(31,391,323,99),"turn")
+		_button(surround,Rect2(31,507,323,99),"skip_ad","index",Ink.RED,36)
 	else:
 		for i:int in 4:
 			var id:="ch"+str(i+1)
@@ -186,8 +187,7 @@ func _television()->void:
 	signal_lamp.color=GREEN if ch else Color("8f2118")
 	if ch==4:_track(face,Rect2(170,742,774,9),RED)
 	if ad_break:
-		source.text="二台　/　连续包月会员专享"
-		subtitle.text="《楼上的人家》"
+		source.text="二台　/　插播广告"
 	elif ch:
 		source.text="第 %d 台    /    "%ch+["","小区晚间播报","午夜连续剧","四楼监控","试播"][ch]
 		subtitle.text="幸福小区　/　四栋" if ch==1 and _s.night<6 else ""
@@ -201,7 +201,8 @@ func _transmit(s:Dictionary,dt:float)->void:
 	else:_copy(voice,s.body,45)
 	if small_clock:
 		small_clock.text="还剩 %03d 秒"%ceili(s.ad_left)
-		_fill(1.-s.ad_left/119.)
+		_fill(s.ad_left/Supper.LIMIT)
+		subtitle.text=s.caption if s.speaker=="林晓雪" else ""
 	elif _progress:
 		var amount:float=s.snow_exposure/3.
 		_fill(amount)
