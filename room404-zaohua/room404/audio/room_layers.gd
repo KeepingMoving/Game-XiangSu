@@ -14,6 +14,8 @@ var _clock:=0.
 var _pulse:=0.
 var _paused:=false
 var _hiding:=false
+var _compressed:=false
+var _variations:Dictionary={}
 
 func build(owner:Node,bank:Bank,positions:Dictionary)->void:
 	_field=bank
@@ -59,6 +61,14 @@ func clear(keep_room:bool=false)->void:
 		if not keep_room or label not in ["air","weather"]:_stop(channels[label])
 	restart()
 
+func _stream(key:String)->AudioStream:
+	if not _compressed:return _field.pick(key)
+	var count:int=_field.groups[key].count
+	var i:int=(_variations.get(key,_rng.randi_range(0,count-1))+1)%count
+	_variations[key]=i
+	var ogg:AudioStreamOggVorbis=load("res://room404/audio/air/%s_%02d.ogg"%[key,i+1])
+	return ogg
+
 func _loop(label:String,key:String,volume:float,dt:float)->void:
 	var data:Dictionary=channels[label]
 	var fade:=label in ["air","weather"]
@@ -69,7 +79,7 @@ func _loop(label:String,key:String,volume:float,dt:float)->void:
 		else:
 			_stop(data)
 			if not key or volume<=0.:return
-			source.stream=_field.pick(key)
+			source.stream=_stream(key)
 			data.key=key
 			source.volume_db=-80.
 			source.play()
@@ -83,6 +93,9 @@ func _loop(label:String,key:String,volume:float,dt:float)->void:
 
 func update(s:Dictionary,dt:float,host:Node)->void:
 	if s.get("ending_id",""):return
+	if _compressed!=s.get("story",false):
+		clear()
+		_compressed=s.get("story",false)
 	var inside:bool=s.panel in ["play","peek","sleep"]
 	var watch:bool=s.panel in ["play","peek"] and s.night<7
 	var tv:bool=watch and s.circuits.tv
@@ -94,6 +107,13 @@ func update(s:Dictionary,dt:float,host:Node)->void:
 		dial="tuner_search"
 		if s.radio==988:dial="radio_air"
 		elif s.radio==404 and not s.circuits.light:dial="tape_bed"
+	# A pressure cut removes ambient emitters too. Muting a bus leaves the
+	# TV shell and line hiss in the device bus, and the dry source pre-fader.
+	if _compressed and s.void_audio:
+		for channel:Dictionary in channels.values():
+			if channel.key:_stop(channel)
+		_rhythm(s,dt,host,watch)
+		return
 	var volume:float=gain*(1. if inside else (.55 if s.panel=="boss" else .29))
 	if s.panel in ["win","fail","death","finale","betrayal","escape"]:volume=0.
 	_loop("air","room_hum" if volume>0. else "",volume,dt)
@@ -118,7 +138,7 @@ func _rhythm(s:Dictionary,dt:float,host:Node,watch:bool)->void:
 		_pulse=.35+.09*s.remaining
 		host.play_fx("danger_pulse",Vector3.INF,-4.-s.remaining*1.4,"pulse")
 
-	if not watch:return
+	if not watch or (_compressed and s.void_audio):return
 	_clock-=dt
 	if _clock<=0.:
 		_clock+=1.

@@ -1,0 +1,3718 @@
+{
+  "model": "speech-2.8-hd",
+  "cast": {
+    "tenant": {
+      "label": "零四号",
+      "voice_id": "male-qn-badao-jingpin",
+      "pitch": 0,
+      "actor_id": "tenant",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 24,
+      "accent": "普通话",
+      "direction": "压低声音说家常话，问人时留半拍，叫住门外的人时把尾音放开。",
+      "pronunciation": "零四按编号读，提到两块四时咬清“四”。",
+      "reference": "cc_keys",
+      "speed_range": [
+        0.91,
+        1.18
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "calm",
+        "happy",
+        "sad",
+        "surprised"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "landlady": {
+      "label": "王桂兰",
+      "voice_id": "Chinese (Mandarin)_Kind-hearted_Antie",
+      "pitch": 0,
+      "actor_id": "landlady",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 55,
+      "accent": "普通话",
+      "direction": "先拿家常套近乎，算钱很快，承认旧账时突然平静。",
+      "pronunciation": "“七个晚上”一气说完，九百落重音。",
+      "reference": "cc_price",
+      "speed_range": [
+        0.89,
+        1.29
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "calm",
+        "fearful",
+        "happy",
+        "sad"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "rider": {
+      "label": "张强",
+      "voice_id": "Chinese (Mandarin)_Straightforward_Boy",
+      "pitch": 0,
+      "actor_id": "rider",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 26,
+      "accent": "普通话",
+      "direction": "刚爬完楼，边喘边解释，谈到家时有些委屈。",
+      "pronunciation": "小张是自称，尾号逐字念。",
+      "reference": "cc_zhang0",
+      "speed_range": [
+        1.08,
+        1.11
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "happy",
+        "surprised"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "elder": {
+      "label": "陈福来",
+      "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+      "pitch": 0,
+      "actor_id": "elder",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 68,
+      "accent": "普通话",
+      "direction": "带笑、气息稍短。冒名时仍沿用相同音域与速度。",
+      "pronunciation": "五〇四分读，陈福来不连成房号。",
+      "reference": "cc_chen0",
+      "speed_range": [
+        0.98,
+        1.09
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "angry",
+        "auto",
+        "calm",
+        "happy",
+        "sad",
+        "surprised"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "meter": {
+      "label": "老李",
+      "voice_id": "Chinese (Mandarin)_Sincere_Adult",
+      "pitch": -1,
+      "actor_id": "meter",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 47,
+      "accent": "普通话",
+      "direction": "夜班忙乱，喊邻居用胸声。",
+      "pronunciation": "两只表号分别读，别吞末位。",
+      "reference": "cc_crowd0",
+      "speed_range": [
+        1.04,
+        1.08
+      ],
+      "pitch_range": [
+        -1,
+        -1
+      ],
+      "emotions": [
+        "angry",
+        "auto"
+      ],
+      "post": {
+        "highpass_hz": 65,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "aunt": {
+      "label": "王阿姨",
+      "voice_id": "Chinese (Mandarin)_Kind-hearted_Elder",
+      "pitch": 0,
+      "actor_id": "aunt",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 57,
+      "accent": "普通话",
+      "direction": "爽朗的长辈，常常在说起吃食时笑出声。",
+      "pronunciation": "饺子数量比称呼更用力。",
+      "reference": "cc_crowd1",
+      "speed_range": [
+        1.04,
+        1.07
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "angry",
+        "auto",
+        "happy"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "liu": {
+      "label": "小刘",
+      "voice_id": "Chinese (Mandarin)_Southern_Young_Man",
+      "pitch": 0,
+      "actor_id": "liu",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 25,
+      "accent": "普通话，南方口音",
+      "direction": "带南方口音的年轻人，熟人间挤出一点笑。电话、门外和冒名者同底声。",
+      "pronunciation": "四零三逐字念，别把纸念成钱。",
+      "reference": "cc_liu0",
+      "speed_range": [
+        0.95,
+        1.14
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "calm",
+        "fearful",
+        "happy",
+        "sad",
+        "surprised"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "repair": {
+      "label": "赵师傅",
+      "voice_id": "Chinese (Mandarin)_Stubborn_Friend",
+      "pitch": 0,
+      "actor_id": "repair",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 46,
+      "accent": "普通话",
+      "direction": "只交代活计，忙着赶下一个单元。",
+      "pronunciation": "“西十七”连读，工单与门号分开。",
+      "reference": "cc_neighbor2",
+      "speed_range": [
+        1.05,
+        1.05
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "former": {
+      "label": "陆明",
+      "voice_id": "male-qn-jingying-jingpin",
+      "pitch": 0,
+      "actor_id": "former",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 26,
+      "accent": "普通话",
+      "direction": "话没说完先停下，结尾才真的敢大声说话。",
+      "pronunciation": "陆读路，零三是编号。",
+      "reference": "cc_anslu00",
+      "speed_range": [
+        0.91,
+        1.05
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "angry",
+        "auto",
+        "calm",
+        "happy",
+        "sad"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "tv": {
+      "label": "林晓雪",
+      "voice_id": "Chinese (Mandarin)_Crisp_Girl",
+      "pitch": 0,
+      "actor_id": "tv",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 23,
+      "accent": "普通话",
+      "direction": "追剧入迷，说人刘海的时候忍笑。",
+      "pronunciation": "港剧读轻，喊“到”的尾音放开。",
+      "reference": "cc_flattv",
+      "speed_range": [
+        1.03,
+        1.09
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "angry",
+        "happy"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "mirror": {
+      "label": "周明",
+      "voice_id": "male-qn-qingse-jingpin",
+      "pitch": 0,
+      "actor_id": "mirror",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 28,
+      "accent": "普通话",
+      "direction": "面试练习时有点刻意，自嘲时卸下劲。",
+      "pronunciation": "周明两个字念清。",
+      "reference": "cc_flatmirror",
+      "speed_range": [
+        1.02,
+        1.05
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "happy"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "bed": {
+      "label": "孙建国",
+      "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+      "pitch": 0,
+      "actor_id": "bed",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 37,
+      "accent": "普通话",
+      "direction": "像怕吵醒女儿，把话凑到录音机跟前说。",
+      "pronunciation": "小满、爸之间停顿。磁带和现场同声。",
+      "reference": "cc_tape",
+      "speed_range": [
+        0.93,
+        1.05
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "sad"
+      ],
+      "post": {
+        "highpass_hz": 65,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "altar": {
+      "label": "关二爷",
+      "voice_id": "male-qn-badao",
+      "pitch": 0,
+      "actor_id": "altar",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 50,
+      "accent": "普通话",
+      "direction": "老派、讲排场，最后说起工钱时转为家常。",
+      "pronunciation": "应卯读 yìng mǎo。",
+      "reference": "cc_flataltar",
+      "speed_range": [
+        1.03,
+        1.05
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto"
+      ],
+      "post": {
+        "highpass_hz": 65,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "committee": {
+      "label": "业委会值班员 / 检查人员",
+      "voice_id": "Chinese (Mandarin)_News_Anchor",
+      "pitch": 0,
+      "actor_id": "committee",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 40,
+      "accent": "普通话",
+      "direction": "刚开始很正式，最后被楼里人打断。",
+      "pronunciation": "通知编号和电表号逐字念。",
+      "reference": "cc_notice20",
+      "speed_range": [
+        0.98,
+        1.08
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "calm",
+        "surprised"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "station": {
+      "label": "地方电视台报幕员",
+      "voice_id": "Chinese (Mandarin)_Male_Announcer",
+      "pitch": 0,
+      "actor_id": "station",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 39,
+      "accent": "普通话",
+      "direction": "电视报幕与旧新闻均平稳直接。",
+      "pronunciation": "年份逐位读，分开念街道与门号。",
+      "reference": "cc_news2005",
+      "speed_range": [
+        1.04,
+        1.1
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "calm",
+        "happy"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "dramaf": {
+      "label": "港剧女主",
+      "voice_id": "Chinese (Mandarin)_Sweet_Lady",
+      "pitch": 0,
+      "actor_id": "dramaf",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 29,
+      "accent": "普通话",
+      "direction": "失望过后忍不住反问，越往后声音越低。",
+      "pronunciation": "重音在“给谁”，不念动作。",
+      "reference": "cc_milk",
+      "speed_range": [
+        1.02,
+        1.02
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "surprised"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "operator": {
+      "label": "门卫老钱",
+      "voice_id": "male-qn-jingying",
+      "pitch": -3,
+      "actor_id": "operator",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 52,
+      "accent": "普通话",
+      "direction": "夜班接线，话短，知道有事就压低声音。",
+      "pronunciation": "转接按键分读，房间号一位一位报。",
+      "reference": "cc_anszhang01",
+      "speed_range": [
+        1.0,
+        1.08
+      ],
+      "pitch_range": [
+        -3,
+        -3
+      ],
+      "emotions": [
+        "auto",
+        "calm",
+        "surprised"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "hotline": {
+      "label": "市民热线",
+      "voice_id": "Chinese (Mandarin)_Wise_Women",
+      "pitch": 0,
+      "actor_id": "hotline",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 35,
+      "accent": "普通话",
+      "direction": "先确认来意，登记后复述最关键的一句。",
+      "pronunciation": "服务热线按数字连续念。",
+      "reference": "cc_phone10086",
+      "speed_range": [
+        1.03,
+        1.1
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto",
+        "calm"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "nurse": {
+      "label": "孙小满",
+      "voice_id": "Chinese (Mandarin)_Gentle_Senior",
+      "pitch": 0,
+      "actor_id": "nurse",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 27,
+      "accent": "普通话",
+      "direction": "走廊里偏轻，提到父亲时放慢。假护士同音色。",
+      "pronunciation": "小满名字连读，不夸张拖长。",
+      "reference": "cc_nurse0",
+      "speed_range": [
+        0.88,
+        1.07
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "angry",
+        "auto",
+        "calm",
+        "sad"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "qing": {
+      "label": "许青",
+      "voice_id": "Chinese (Mandarin)_Warm_Bestie",
+      "pitch": 0,
+      "actor_id": "qing",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 29,
+      "accent": "普通话",
+      "direction": "说话不远不近，递东西后才松口气。",
+      "pronunciation": "许青读 xǔ qīng。",
+      "reference": "cc_neighbor3",
+      "speed_range": [
+        1.03,
+        1.05
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "auto"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "child": {
+      "label": "童年小满",
+      "voice_id": "lovely_girl",
+      "pitch": 0,
+      "actor_id": "child",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 7,
+      "accent": "普通话",
+      "direction": "童年回忆，隔着人群喊住点名的人。",
+      "pronunciation": "重音放在“少”，和开场青年呼喊互文。",
+      "reference": "cc_child",
+      "speed_range": [
+        1.07,
+        1.07
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "sad"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "announcer": {
+      "label": "扩音器",
+      "voice_id": "Chinese (Mandarin)_Radio_Host",
+      "pitch": -1,
+      "actor_id": "announcer",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 40,
+      "accent": "普通话",
+      "direction": "用老扩音器迅速催下一批住户。",
+      "pronunciation": "楼层收短。",
+      "reference": "cc_announce",
+      "speed_range": [
+        1.12,
+        1.12
+      ],
+      "pitch_range": [
+        -1,
+        -1
+      ],
+      "emotions": [
+        "calm"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "luo": {
+      "label": "罗大勇",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "pitch": -2,
+      "actor_id": "luo",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 44,
+      "accent": "普通话",
+      "direction": "憋了好多年，报出下一页码才痛快。",
+      "pronunciation": "十三、十四分别咬字。",
+      "reference": "cc_ext405",
+      "speed_range": [
+        1.0,
+        1.07
+      ],
+      "pitch_range": [
+        -2,
+        -2
+      ],
+      "emotions": [
+        "angry",
+        "auto",
+        "sad"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "mother": {
+      "label": "陆母",
+      "voice_id": "Chinese (Mandarin)_Mature_Woman",
+      "pitch": -3,
+      "actor_id": "mother",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 62,
+      "accent": "普通话",
+      "direction": "像把饭盒交给儿子，叮嘱中藏着不安。",
+      "pronunciation": "小明是爱称，尾音松。",
+      "reference": "cc_wall5",
+      "speed_range": [
+        0.98,
+        1.03
+      ],
+      "pitch_range": [
+        -3,
+        -3
+      ],
+      "emotions": [
+        "auto",
+        "calm"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "wife": {
+      "label": "李婶",
+      "voice_id": "female-yujie-jingpin",
+      "pitch": -2,
+      "actor_id": "wife",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 52,
+      "accent": "普通话",
+      "direction": "一边忙家务一边扯着嗓子和老李说话。",
+      "pronunciation": "表号逐字念，两组分开。",
+      "reference": "cc_ext402",
+      "speed_range": [
+        1.04,
+        1.08
+      ],
+      "pitch_range": [
+        -2,
+        -2
+      ],
+      "emotions": [
+        "angry",
+        "auto"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    },
+    "rich": {
+      "label": "港剧老板娘",
+      "voice_id": "female-yujie",
+      "pitch": 0,
+      "actor_id": "rich",
+      "source": "MiniMax 系统音色",
+      "model": "speech-2.8-hd",
+      "age": 43,
+      "accent": "普通话",
+      "direction": "不想再讨论，这一句像关门。",
+      "pronunciation": "重心在“没”。",
+      "reference": "cc_rich",
+      "speed_range": [
+        0.96,
+        0.96
+      ],
+      "pitch_range": [
+        0,
+        0
+      ],
+      "emotions": [
+        "calm"
+      ],
+      "post": {
+        "highpass_hz": 79,
+        "target_mono_lufs": -16.5,
+        "peak_ceiling_linear": 0.766,
+        "filtering": "master.py clean / story_mix.gd"
+      }
+    }
+  },
+  "takes": [
+    {
+      "id": "cc_keys",
+      "actor": "tenant",
+      "read": "阿姨！还少一把钥匙！",
+      "speed": 1.03,
+      "emotion": "surprised",
+      "performance": "阿姨！<#0.15#>还少一把钥匙！",
+      "limit": 2.8
+    },
+    {
+      "id": "cc_echo",
+      "actor": "tenant",
+      "read": "等一下。还少一个。",
+      "speed": 0.91,
+      "emotion": "calm",
+      "performance": "等一下。<#0.38#>还少一个。",
+      "limit": 3.53
+    },
+    {
+      "id": "cc_price",
+      "actor": "landlady",
+      "read": "月租三百全城最低！可老房子家电金贵，得押三个月，九百块。",
+      "speed": 1.2,
+      "emotion": "happy",
+      "performance": "月租三百全城最低！<#0.11#>可老房子家电金贵，得押三个月，<#0.18#>九百块。",
+      "limit": 6.63
+    },
+    {
+      "id": "cc_child",
+      "actor": "child",
+      "read": "等一下！还少一个！",
+      "speed": 1.07,
+      "emotion": "sad",
+      "performance": "等一下！<#0.12#>还少一个！",
+      "limit": 2.86
+    },
+    {
+      "id": "cc_announce",
+      "actor": "announcer",
+      "read": "四楼齐了。下一个单元。",
+      "speed": 1.12,
+      "emotion": "calm",
+      "limit": 2.07
+    },
+    {
+      "id": "cc_week",
+      "actor": "landlady",
+      "read": "试住七晚，半步别跨出这扇门，周日六点五十五验好房，九百块一分不少退你。",
+      "speed": 1.29,
+      "emotion": "auto",
+      "performance": "试住七晚，半步别跨出这扇门，<#0.13#>周日六点五十五验好房，九百块一分不少退你。",
+      "limit": 7.04
+    },
+    {
+      "id": "cc_received",
+      "actor": "landlady",
+      "read": "收押金，九百。",
+      "speed": 1.1,
+      "emotion": "calm",
+      "performance": "收押金，九百。",
+      "limit": 1.6
+    },
+    {
+      "id": "cc_worry",
+      "actor": "tenant",
+      "read": "要是磕坏了什么，或者我中途反悔呢？",
+      "speed": 1.18,
+      "emotion": "surprised",
+      "performance": "要是磕坏了什么，或者我中途反悔呢？",
+      "limit": 2.96
+    },
+    {
+      "id": "cc_default",
+      "actor": "landlady",
+      "read": "那叫违约。押金不够赔的，缺什么，留什么。",
+      "speed": 1.06,
+      "emotion": "calm",
+      "performance": "那叫违约。押金不够赔的，<#0.22#>缺什么，留什么。",
+      "limit": 4.27
+    },
+    {
+      "id": "cc_previous",
+      "actor": "landlady",
+      "read": "上一个赶着走，就留在这儿了。",
+      "speed": 1.1,
+      "emotion": "calm",
+      "performance": "上一个赶着走，就留在这儿了。",
+      "limit": 2.8
+    },
+    {
+      "id": "cc_coat",
+      "actor": "landlady",
+      "read": "我说衣裳！瞧把你吓的。",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "我说衣裳！(chuckle)瞧把你吓的。",
+      "limit": 3.35
+    },
+    {
+      "id": "cc_liu0",
+      "actor": "liu",
+      "read": "哥们儿，睡了吗？我是隔壁四零三的小刘。刚才看门缝底下透着光……这屋，确实搬来新租客了吧？",
+      "speed": 1.1,
+      "emotion": "surprised",
+      "performance": "(inhale)哥们儿，睡了吗？我是隔壁四零三的小刘。刚才看门缝底下透着光……这屋，确实搬来新租客了吧？"
+    },
+    {
+      "id": "cc_askliu00",
+      "actor": "tenant",
+      "read": "刚搬来，被王姨收走九百押金，正肉疼得睡不着呢。",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "(chuckle)刚搬来，被王姨收走九百押金，正肉疼得睡不着呢。"
+    },
+    {
+      "id": "cc_ansliu00",
+      "actor": "liu",
+      "read": "哎哟那就没找错人！我上礼拜转完九百也在楼梯口蹲了十分钟。",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "哎哟那就没找错人！我上礼拜转完九百也在楼梯口蹲了十分钟。"
+    },
+    {
+      "id": "cc_askliu01",
+      "actor": "tenant",
+      "read": "五栋四零三，你是不是走错单元了？",
+      "speed": 1.09,
+      "emotion": "surprised",
+      "performance": "五栋四零三，你是不是走错单元了？"
+    },
+    {
+      "id": "cc_ansliu01",
+      "actor": "liu",
+      "read": "四栋！你先别急着开门，咱隔着门说就行，我也挺虚的。",
+      "speed": 1.08,
+      "emotion": "surprised",
+      "performance": "四栋！你先别急着开门，咱隔着门说就行，我也挺虚的。"
+    },
+    {
+      "id": "cc_askliu02",
+      "actor": "tenant",
+      "read": "大半夜站我门口背什么词呢？",
+      "speed": 1.09,
+      "emotion": "surprised",
+      "performance": "大半夜站我门口背什么词呢？"
+    },
+    {
+      "id": "cc_ansliu02",
+      "actor": "liu",
+      "read": "明早转正答辩。外头都说你这间周六就空了，刚听见里头有动静，我心里直打鼓。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "明早转正答辩。外头都说你这间周六就空了，刚听见里头有动静，我心里直打鼓。"
+    },
+    {
+      "id": "cc_liu1",
+      "actor": "liu",
+      "read": "上周跟住这屋的陆师傅借了半卷纸，买了卷新的挂你把手上……前两天来还的时候里头怪渗人的，今晚见亮灯才敢过来。",
+      "speed": 1.1,
+      "emotion": "auto",
+      "performance": "上周跟住这屋的陆师傅借了半卷纸，买了卷新的挂你把手上……前两天来还的时候里头怪渗人的，今晚见亮灯才敢过来。"
+    },
+    {
+      "id": "cc_askliu10",
+      "actor": "tenant",
+      "read": "外头还下雨吗？我窗边晾着衬衫呢。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "外头还下雨吗？我窗边晾着衬衫呢。"
+    },
+    {
+      "id": "cc_ansliu10",
+      "actor": "liu",
+      "read": "十一点前就停了，楼下电瓶车报警器倒是多响了半小时。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "十一点前就停了，楼下电瓶车报警器倒是多响了半小时。"
+    },
+    {
+      "id": "cc_askliu11",
+      "actor": "tenant",
+      "read": "把袋子转过来，我瞧瞧今晚超市小票。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "把袋子转过来，我瞧瞧今晚超市小票。"
+    },
+    {
+      "id": "cc_ansliu11",
+      "actor": "liu",
+      "read": "十一点二十刚打的票！我要不是活人收银员早报警了。",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "十一点二十刚打的票！我要不是活人收银员早报警了。"
+    },
+    {
+      "id": "cc_askliu12",
+      "actor": "tenant",
+      "read": "卡里就剩两块四，你这卷纸可算救了急。",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "卡里就剩两块四，你这卷纸可算救了急。"
+    },
+    {
+      "id": "cc_ansliu12",
+      "actor": "liu",
+      "read": "咱俩凑出五块八！明早找王阿姨蹭饺子汤，千万别说不饿不然她直接下八个！",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "咱俩凑出五块八！明早找王阿姨蹭饺子汤，千万别说不饿不然她直接下八个！"
+    },
+    {
+      "id": "cc_liu2",
+      "actor": "liu",
+      "read": "对了，刚才有个送外卖的往你门底塞了张单子，可别乱签。住这屋……还习惯吧？",
+      "speed": 1.1,
+      "emotion": "auto",
+      "performance": "对了，刚才有个送外卖的往你门底塞了张单子，可别乱签。住这屋……还习惯吧？"
+    },
+    {
+      "id": "cc_askliu20",
+      "actor": "tenant",
+      "read": "谢了兄弟，明早我请你吃楼下糖包！",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "谢了兄弟，明早我请你吃楼下糖包！"
+    },
+    {
+      "id": "cc_ansliu20",
+      "actor": "liu",
+      "read": "说定了！微信多少？想加好友找半天没找着话。",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "说定了！微信多少？想加好友找半天没找着话。"
+    },
+    {
+      "id": "cc_askliu21",
+      "actor": "tenant",
+      "read": "习惯得很，听见你关门我再拿纸。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "习惯得很，听见你关门我再拿纸。"
+    },
+    {
+      "id": "cc_ansliu21",
+      "actor": "liu",
+      "read": "行，听响啊。我关了。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "行，听响啊。我关了。"
+    },
+    {
+      "id": "cc_askliu22",
+      "actor": "tenant",
+      "read": "你说的陆师傅，搬走前跟你说什么了？",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "你说的陆师傅，搬走前跟你说什么了？"
+    },
+    {
+      "id": "cc_what",
+      "actor": "tenant",
+      "read": "说什么了？",
+      "speed": 0.98,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_weekend",
+      "actor": "liu",
+      "read": "周六我来还纸，门里头就这么学我说话！",
+      "speed": 1.14,
+      "emotion": "fearful"
+    },
+    {
+      "id": "cc_chen0",
+      "actor": "elder",
+      "read": "小伙子，刚才咚那一声吵着你了吧？五零四陈福来，下来借把螺丝刀！",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "小伙子，刚才咚那一声吵着你了吧？五零四陈福来，下来借把螺丝刀！"
+    },
+    {
+      "id": "cc_askchen00",
+      "actor": "tenant",
+      "read": "交接联说本栋四层，楼上是水箱。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "交接联说本栋四层，楼上是水箱。"
+    },
+    {
+      "id": "cc_anschen00",
+      "actor": "elder",
+      "read": "放屁！你给水箱念一声陈福来，看它答不答应！",
+      "speed": 1.08,
+      "emotion": "angry",
+      "performance": "放屁！你给水箱念一声陈福来，看它答不答应！"
+    },
+    {
+      "id": "cc_askchen01",
+      "actor": "tenant",
+      "read": "大爷把两只手摊开我瞧瞧。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "大爷把两只手摊开我瞧瞧。"
+    },
+    {
+      "id": "cc_anschen01",
+      "actor": "elder",
+      "read": "五根都在！小指头这道亮印盘三十年铁核桃盘出来的。",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "五根都在！小指头这道亮印盘三十年铁核桃盘出来的。"
+    },
+    {
+      "id": "cc_chen1",
+      "actor": "elder",
+      "read": "借把起子给你打借条！……哎，你这破圆珠笔漏油，给你算一毛钱！",
+      "speed": 1.08,
+      "emotion": "surprised",
+      "performance": "借把起子给你打借条！……哎，你这破圆珠笔漏油，给你算一毛钱！"
+    },
+    {
+      "id": "cc_askchen10",
+      "actor": "tenant",
+      "read": "那您拿自己的笔写啊！",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "(chuckle)那您拿自己的笔写啊！"
+    },
+    {
+      "id": "cc_anschen10",
+      "actor": "elder",
+      "read": "我的也漏！黑的贵！明早我拿砂轮机给你廉价螺丝刀免费开刃，抵你两毛笔钱！",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "(chuckle)我的也漏！黑的贵！明早我拿砂轮机给你廉价螺丝刀免费开刃，抵你两毛笔钱！"
+    },
+    {
+      "id": "cc_askchen11",
+      "actor": "tenant",
+      "read": "借条上您把房号写清楚。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "借条上您把房号写清楚。"
+    },
+    {
+      "id": "cc_anschen11",
+      "actor": "elder",
+      "read": "写水箱我还不认呢！五零四，陈福来。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "写水箱我还不认呢！五零四，陈福来。"
+    },
+    {
+      "id": "cc_chen2",
+      "actor": "elder",
+      "read": "签好了，把螺丝刀递过来吧。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "签好了，把螺丝刀递过来吧。"
+    },
+    {
+      "id": "cc_anschen20",
+      "actor": "elder",
+      "read": "我要不响，楼下谁知道我还住着？一毛不收了！",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "我要不响，楼下谁知道我还住着？一毛不收了！"
+    },
+    {
+      "id": "cc_askchen22",
+      "actor": "tenant",
+      "read": "手头不便，您另找一家吧。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "手头不便，您另找一家吧。"
+    },
+    {
+      "id": "cc_anschen22",
+      "actor": "elder",
+      "read": "成，以后拿搪瓷杯敲两下，我回你。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "成，以后拿搪瓷杯敲两下，我回你。"
+    },
+    {
+      "id": "cc_nurse0",
+      "actor": "nurse",
+      "read": "室友开下门，我是仁爱医院孙小满，今晚提前交班，工作牌落你桌上了。",
+      "speed": 1.07,
+      "emotion": "auto",
+      "performance": "室友开下门，我是仁爱医院孙小满，今晚提前交班，工作牌落你桌上了。"
+    },
+    {
+      "id": "cc_asknurse00",
+      "actor": "tenant",
+      "read": "医院今晚不是封闭值守吗，怎么提前放人了？",
+      "speed": 1.09,
+      "emotion": "surprised",
+      "performance": "医院今晚不是封闭值守吗，怎么提前放人了？"
+    },
+    {
+      "id": "cc_ansnurse00",
+      "actor": "nurse",
+      "read": "全院都放了，就我最后走的。",
+      "speed": 1.0,
+      "emotion": "auto",
+      "performance": "全院都放了，就我最后走的。"
+    },
+    {
+      "id": "cc_asknurse01",
+      "actor": "tenant",
+      "read": "你低头看看自己胸前别着什么？",
+      "speed": 1.09,
+      "emotion": "surprised",
+      "performance": "你低头看看自己胸前别着什么？"
+    },
+    {
+      "id": "cc_ansnurse01",
+      "actor": "nurse",
+      "read": "没别呀。",
+      "speed": 1.0,
+      "emotion": "auto",
+      "performance": "没别呀。"
+    },
+    {
+      "id": "cc_nurse1",
+      "actor": "nurse",
+      "read": "就扔在圆桌上！赶紧拿回去，省得明天护士长扣我五十块钱。",
+      "speed": 1.07,
+      "emotion": "angry",
+      "performance": "就扔在圆桌上！赶紧拿回去，省得明天护士长扣我五十块钱。"
+    },
+    {
+      "id": "cc_asknurse10",
+      "actor": "tenant",
+      "read": "那你报一下上个月咱们平摊的公摊电费是多少钱？",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "那你报一下上个月咱们平摊的公摊电费是多少钱？"
+    },
+    {
+      "id": "cc_ansnurse10",
+      "actor": "nurse",
+      "read": "……五十块。",
+      "speed": 1.0,
+      "emotion": "calm",
+      "performance": "……五十块。"
+    },
+    {
+      "id": "cc_nurse2",
+      "actor": "nurse",
+      "read": "不用开大，挂着门链留条窄缝，我自己伸手就够了。",
+      "speed": 1.07,
+      "emotion": "auto",
+      "performance": "不用开大，挂着门链留条窄缝，我自己伸手就够了。"
+    },
+    {
+      "id": "cc_asknurse20",
+      "actor": "tenant",
+      "read": "真不巧，王姨下午查水电把柜子锁死了，明早再拿吧。",
+      "speed": 1.09,
+      "emotion": "calm",
+      "performance": "真不巧，王姨下午查水电把柜子锁死了，明早再拿吧。"
+    },
+    {
+      "id": "cc_asknurse21",
+      "actor": "tenant",
+      "read": "电台还在念你封闭值守的名呢，再不走我打幺幺零核实了！",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "电台还在念你封闭值守的名呢，再不走我打幺幺零核实了！"
+    },
+    {
+      "id": "cc_ansnurse21",
+      "actor": "nurse",
+      "read": "在，在……",
+      "speed": 1.0,
+      "emotion": "calm",
+      "performance": "在，在……"
+    },
+    {
+      "id": "cc_copy0",
+      "actor": "elder",
+      "read": "小伙子，刚才咚那一声吵着你了吧？五楼五零四，借把起子。",
+      "speed": 1.05,
+      "emotion": "auto",
+      "performance": "小伙子，刚才咚那一声吵着你了吧？五楼五零四，借把起子。"
+    },
+    {
+      "id": "cc_askcopy00",
+      "actor": "tenant",
+      "read": "大爷您老腿脚慢，楼梯又陡又黑，先歇会儿。",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "大爷您老腿脚慢，楼梯又陡又黑，先歇会儿。"
+    },
+    {
+      "id": "cc_anscopy00",
+      "actor": "elder",
+      "read": "这点台阶算什么，想当年我进厂……",
+      "speed": 1.0,
+      "emotion": "auto",
+      "performance": "这点台阶算什么，想当年我进厂……"
+    },
+    {
+      "id": "cc_askcopy01",
+      "actor": "tenant",
+      "read": "前天您还我的起子，柄上缠的什么布？",
+      "speed": 1.09,
+      "emotion": "surprised",
+      "performance": "前天您还我的起子，柄上缠的什么布？"
+    },
+    {
+      "id": "cc_anscopy01",
+      "actor": "elder",
+      "read": "还？我借过？",
+      "speed": 1.0,
+      "emotion": "surprised",
+      "performance": "还？我借过？"
+    },
+    {
+      "id": "cc_copy1",
+      "actor": "elder",
+      "read": "不催不催，铁核桃盘了三十年，包浆深着呢。",
+      "speed": 1.05,
+      "emotion": "happy",
+      "performance": "不催不催，铁核桃盘了三十年，包浆深着呢。"
+    },
+    {
+      "id": "cc_askcopy10",
+      "actor": "tenant",
+      "read": "当年厂里评的几级钳工？",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "当年厂里评的几级钳工？"
+    },
+    {
+      "id": "cc_anscopy10",
+      "actor": "elder",
+      "read": "八级！露一手！",
+      "speed": 1.0,
+      "emotion": "happy",
+      "performance": "八级！露一手！"
+    },
+    {
+      "id": "cc_copy2",
+      "actor": "elder",
+      "read": "上一个娃子瘦得像豆芽菜，姓什么来着？你替他报一声。",
+      "speed": 1.05,
+      "emotion": "calm",
+      "performance": "上一个娃子瘦得像豆芽菜，姓什么来着？你替他报一声。"
+    },
+    {
+      "id": "cc_askcopy20",
+      "actor": "tenant",
+      "read": "刚搬来哪认识什么前任，我就认您这位老邻居。",
+      "speed": 1.09,
+      "emotion": "calm",
+      "performance": "刚搬来哪认识什么前任，我就认您这位老邻居。"
+    },
+    {
+      "id": "cc_anscopy20",
+      "actor": "elder",
+      "read": "算你机灵。",
+      "speed": 1.0,
+      "emotion": "auto",
+      "performance": "算你机灵。"
+    },
+    {
+      "id": "cc_copy3",
+      "actor": "elder",
+      "read": "广播说我没了，你帮大爷做个见证签个字，我就走。",
+      "speed": 1.05,
+      "emotion": "sad",
+      "performance": "广播说我没了，你帮大爷做个见证签个字，我就走。"
+    },
+    {
+      "id": "cc_askcopy30",
+      "actor": "tenant",
+      "read": "您自己手里不就攥着红柄起子吗？大爷慢走！",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "您自己手里不就攥着红柄起子吗？大爷慢走！"
+    },
+    {
+      "id": "cc_askcopy31",
+      "actor": "tenant",
+      "read": "没亲眼见着，做不了证。",
+      "speed": 1.09,
+      "emotion": "calm",
+      "performance": "没亲眼见着，做不了证。"
+    },
+    {
+      "id": "cc_zhang0",
+      "actor": "rider",
+      "read": "哥们儿，小张，送餐的！借条干毛巾呗，雨水全流眼睛里了！",
+      "speed": 1.11,
+      "emotion": "surprised",
+      "performance": "(inhale)哥们儿，小张，送餐的！借条干毛巾呗，雨水全流眼睛里了！"
+    },
+    {
+      "id": "cc_askzhang00",
+      "actor": "tenant",
+      "read": "外卖呢？举起来我看看。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "外卖呢？举起来我看看。"
+    },
+    {
+      "id": "cc_anszhang00",
+      "actor": "rider",
+      "read": "还好，送完才摔的——白摔！",
+      "speed": 1.08,
+      "emotion": "surprised",
+      "performance": "(exhale)还好，送完才摔的——白摔！"
+    },
+    {
+      "id": "cc_askzhang01",
+      "actor": "tenant",
+      "read": "别动，我拨零查一下值班室。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "别动，我拨零查一下值班室。"
+    },
+    {
+      "id": "cc_anszhang01",
+      "actor": "operator",
+      "read": "四栋三零四，尾号七一六二。西沟摔的，伤了左腿。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "四栋三零四，尾号七一六二。西沟摔的，伤了左腿。"
+    },
+    {
+      "id": "cc_zhang1",
+      "actor": "rider",
+      "read": "三楼吃着呢，一单才挣四块哪敢洒汤。",
+      "speed": 1.11,
+      "emotion": "auto",
+      "performance": "三楼吃着呢，一单才挣四块哪敢洒汤。"
+    },
+    {
+      "id": "cc_askzhang10",
+      "actor": "tenant",
+      "read": "三楼哪一单？念一下手机尾号。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "三楼哪一单？念一下手机尾号。"
+    },
+    {
+      "id": "cc_anszhang10",
+      "actor": "rider",
+      "read": "七一六二！我记得，客人还让我把汤单放。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "七一六二！我记得，客人还让我把汤单放。"
+    },
+    {
+      "id": "cc_zhang2",
+      "actor": "rider",
+      "read": "你退点儿，一身泥别蹭脏你刚拖的地。",
+      "speed": 1.11,
+      "emotion": "auto",
+      "performance": "你退点儿，一身泥别蹭脏你刚拖的地。"
+    },
+    {
+      "id": "cc_anszhang20",
+      "actor": "rider",
+      "read": "王房东刚问我签收单底下能不能垫蓝复写纸！退房签字前千万翻过来看！",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "王房东刚问我签收单底下能不能垫蓝复写纸！退房签字前千万翻过来看！"
+    },
+    {
+      "id": "cc_askzhang21",
+      "actor": "tenant",
+      "read": "守则不准开链，我叫老钱上来。",
+      "speed": 1.09,
+      "emotion": "calm",
+      "performance": "守则不准开链，我叫老钱上来。"
+    },
+    {
+      "id": "cc_anszhang21",
+      "actor": "rider",
+      "read": "那我去门卫室洗把脸。别跟客人说我摔了啊。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "那我去门卫室洗把脸。别跟客人说我摔了啊。"
+    },
+    {
+      "id": "cc_zhang3",
+      "actor": "rider",
+      "read": "看你屋里挂着白衬衫，周日要出门办正事吧？",
+      "speed": 1.11,
+      "emotion": "happy",
+      "performance": "看你屋里挂着白衬衫，周日要出门办正事吧？"
+    },
+    {
+      "id": "cc_askzhang30",
+      "actor": "tenant",
+      "read": "垫纸的时候，她哪只手在动？",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "垫纸的时候，她哪只手在动？"
+    },
+    {
+      "id": "cc_anszhang30",
+      "actor": "rider",
+      "read": "左手！右手给你递笔，左手贴着桌沿往下抹。",
+      "speed": 1.08,
+      "emotion": "auto",
+      "performance": "左手！右手给你递笔，左手贴着桌沿往下抹。"
+    },
+    {
+      "id": "cc_askzhang31",
+      "actor": "tenant",
+      "read": "周日面试。你慢点骑，别再摔了。",
+      "speed": 1.09,
+      "emotion": "happy",
+      "performance": "周日面试。你慢点骑，别再摔了。"
+    },
+    {
+      "id": "cc_anszhang31",
+      "actor": "rider",
+      "read": "那就祝你顺利！等你开张，我当头一个顾客。",
+      "speed": 1.08,
+      "emotion": "happy",
+      "performance": "那就祝你顺利！等你开张，我当头一个顾客。"
+    },
+    {
+      "id": "cc_net",
+      "actor": "liu",
+      "read": "哥，开门啊，我家光猫炸了！",
+      "speed": 1.12,
+      "emotion": "surprised"
+    },
+    {
+      "id": "cc_office",
+      "actor": "liu",
+      "read": "我在公司加班，睡了就别回。",
+      "speed": 1.06,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_askdouble00",
+      "actor": "tenant",
+      "read": "小刘，明早的糖包还算不算？",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "小刘，明早的糖包还算不算？"
+    },
+    {
+      "id": "cc_ansdouble00",
+      "actor": "liu",
+      "read": "算啊！哎，粉单上写的月薪过万，双休吗？……哥，你可别拿！",
+      "speed": 0.97,
+      "emotion": "surprised",
+      "performance": "算啊！哎，粉单上写的月薪过万，双休吗？……哥，你可别拿！"
+    },
+    {
+      "id": "cc_breakfast",
+      "actor": "liu",
+      "read": "说好的早饭别赖账啊。",
+      "speed": 1.07,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_double1",
+      "actor": "liu",
+      "read": "哥，帮忙签一下转正单。你拿起来我就能转正了。",
+      "speed": 1.06,
+      "emotion": "sad",
+      "performance": "哥，帮忙签一下转正单。你拿起来我就能转正了。"
+    },
+    {
+      "id": "cc_lu0",
+      "actor": "landlady",
+      "read": "小伙子，电表冒烟啦！我是王姨，快把门打开！",
+      "speed": 1.0,
+      "emotion": "fearful",
+      "performance": "小伙子，电表冒烟啦！我是王姨，快把门打开！"
+    },
+    {
+      "id": "cc_asklu00",
+      "actor": "tenant",
+      "read": "王姨，报一下派工单号。",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "王姨，报一下派工单号。"
+    },
+    {
+      "id": "cc_anslu00",
+      "actor": "former",
+      "read": "我……我没工单。",
+      "speed": 0.97,
+      "emotion": "sad",
+      "performance": "我……我没工单。"
+    },
+    {
+      "id": "cc_norepair",
+      "actor": "operator",
+      "read": "四栋没有抢修。",
+      "speed": 1.0,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_doubt",
+      "actor": "former",
+      "read": "别信我。",
+      "speed": 0.91,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_lu1",
+      "actor": "former",
+      "read": "我妈喘不上气了！帮我扶她一把，就一下，行不行？",
+      "speed": 1.0,
+      "emotion": "sad",
+      "performance": "(inhale)我妈喘不上气了！帮我扶她一把，就一下，行不行？"
+    },
+    {
+      "id": "cc_asklu10",
+      "actor": "tenant",
+      "read": "你妈见你，头一句总说什么？",
+      "speed": 1.09,
+      "emotion": "auto",
+      "performance": "(breath)你妈见你，头一句总说什么？"
+    },
+    {
+      "id": "cc_anslu10",
+      "actor": "former",
+      "read": "吃饭没……不对。她会先骂我，怎么又瘦了。",
+      "speed": 0.97,
+      "emotion": "sad",
+      "performance": "吃饭没……不对。她会先骂我，怎么又瘦了。"
+    },
+    {
+      "id": "cc_asklu11",
+      "actor": "tenant",
+      "read": "陆师傅，铅笔画的裁切线偏了几分？",
+      "speed": 1.09,
+      "emotion": "surprised",
+      "performance": "陆师傅，铅笔画的裁切线偏了几分？"
+    },
+    {
+      "id": "cc_anslu11",
+      "actor": "former",
+      "read": "不是线偏了。纸……被她往下挪了一行。",
+      "speed": 0.97,
+      "emotion": "sad",
+      "performance": "不是线偏了。纸……被她往下挪了一行。"
+    },
+    {
+      "id": "cc_crowd0",
+      "actor": "meter",
+      "read": "零四！",
+      "speed": 1.04,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_crowd1",
+      "actor": "aunt",
+      "read": "零四！",
+      "speed": 1.04,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_crowd2",
+      "actor": "former",
+      "read": "出来答到！",
+      "speed": 1.04,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_lu3",
+      "actor": "former",
+      "read": "回一下头吧。就看我一眼。",
+      "speed": 1.0,
+      "emotion": "calm",
+      "performance": "回一下头吧。就看我一眼。"
+    },
+    {
+      "id": "cc_anslu30",
+      "actor": "former",
+      "read": "我叫陆明。",
+      "speed": 0.97,
+      "emotion": "calm",
+      "performance": "(inhale)我叫陆明。"
+    },
+    {
+      "id": "cc_lu4",
+      "actor": "former",
+      "read": "兄弟，我不进来。给我妈留把椅子坐，她站不了太久。",
+      "speed": 1.0,
+      "emotion": "sad",
+      "performance": "(breath)兄弟，我不进来。给我妈留把椅子坐，她站不了太久。"
+    },
+    {
+      "id": "cc_anslu40",
+      "actor": "former",
+      "read": "妈，明早五点四十，有人给你留了座。我叫陆明，零三号。这一回，我自己作证。",
+      "speed": 0.97,
+      "emotion": "sad",
+      "performance": "(breath)妈，明早五点四十，有人给你留了座。我叫陆明，零三号。这一回，我自己作证。"
+    },
+    {
+      "id": "cc_anslu41",
+      "actor": "former",
+      "read": "单子没留下来。门外的人也没留下名字。",
+      "speed": 0.97,
+      "emotion": "auto",
+      "performance": "单子没留下来。门外的人也没留下名字。"
+    },
+    {
+      "id": "cc_anslu42",
+      "actor": "former",
+      "read": "急件做好了。",
+      "speed": 0.97,
+      "emotion": "calm",
+      "performance": "急件做好了。"
+    },
+    {
+      "id": "cc_neighbor0",
+      "actor": "meter",
+      "read": "民四零四，二一八八。商五零四，八零三一。两张单又钉一块儿了，帮我瞅一眼！",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_neighborans0",
+      "actor": "meter",
+      "read": "对喽！给你一张底单。别看我老，数字我记得清。",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_neighbor1",
+      "actor": "aunt",
+      "read": "八个，不带韭菜。碗搁门垫上，别开门。说了收摊价，八毛就是八毛。",
+      "speed": 1.05,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_neighborans1",
+      "actor": "aunt",
+      "read": "吃完把碗搁回门垫。底下那张小纸别沾了汤。",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_neighbor2",
+      "actor": "repair",
+      "read": "电路检修，西十七。配件袋放门口了。下水的活儿可别算我头上。",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_neighborans2",
+      "actor": "repair",
+      "read": "黄历上写了吧，宜修缮电路。修完了，今晚最后关香炉。",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_neighbor3",
+      "actor": "qing",
+      "read": "风衣袖口还藏着另一截。两边合得上，我就把东西给你。",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_neighborans3",
+      "actor": "qing",
+      "read": "断面合上了。你把录音听完，到墙机给我留一句，我替你捎给小满。",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_thanks0",
+      "actor": "tenant",
+      "read": "我屋里是民用表，商用那张另记。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_thanks1",
+      "actor": "tenant",
+      "read": "底单请您自己收好。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_thanks2",
+      "actor": "tenant",
+      "read": "谢谢姨，我等您下楼了再拿。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_thanks3",
+      "actor": "tenant",
+      "read": "我吃过啦，给楼下留着吧。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_thanks4",
+      "actor": "tenant",
+      "read": "东西先搁在值班室。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_thanks5",
+      "actor": "tenant",
+      "read": "我回衣柜翻一下风衣。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_thanks6",
+      "actor": "tenant",
+      "read": "请把东西带回去。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_ext401",
+      "actor": "aunt",
+      "read": "碗是我收的，地我亲眼看他拖的。你下来吃八个，给你留着！",
+      "speed": 1.04,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_ext402",
+      "actor": "wife",
+      "read": "老李揣着二一八八、八零三一两张底单，蹲一楼给你作证去了。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_ext403",
+      "actor": "liu",
+      "read": "糖包小票留底了！王姨来催就敲墙，我假装甲方打来问电脑死机。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_ext404",
+      "actor": "tenant",
+      "read": "带好九百块，别回头。",
+      "speed": 1.04,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_ext405",
+      "actor": "luo",
+      "read": "别只看第十三页，翻到十四！",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_ext407",
+      "actor": "operator",
+      "read": "业委会蓝章底档在我手上。缺谁报谁，别拿家具充数。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_ext408",
+      "actor": "elder",
+      "read": "线是我自己从四楼拉上来的！待会儿点名大声点儿，五楼听不清！",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_exchange",
+      "actor": "operator",
+      "read": "四栋值班室！查送餐按一，查检修按二，转护士站按三，补查旧档按四，查五楼按五——四栋哪来的五楼？",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_phone01",
+      "actor": "operator",
+      "read": "四栋三零四，尾号七一六二。张强在西沟摔的，伤了左腿。给他条毛巾吧。",
+      "speed": 1.06,
+      "emotion": "auto",
+      "performance": "四栋三零四，尾号七一六二。张强在西沟摔的，伤了左腿。给他条毛巾吧。"
+    },
+    {
+      "id": "cc_phone02",
+      "actor": "operator",
+      "read": "赵师傅，工单西十七。只修电路，不疏通下水。",
+      "speed": 1.06,
+      "emotion": "auto",
+      "performance": "赵师傅，工单西十七。只修电路，不疏通下水。"
+    },
+    {
+      "id": "cc_phone03",
+      "actor": "nurse",
+      "read": "仁爱医院护士站，我是孙小满。周三晚全院封闭值守无人离院，门外那个绝不是我！……上礼拜我爸来挂号还客客气气叫我孙老师呢。",
+      "speed": 1.06,
+      "emotion": "auto",
+      "performance": "仁爱医院护士站，我是孙小满。周三晚全院封闭值守无人离院，门外那个绝不是我！……<#0.29#>上礼拜我爸来挂号还客客气气叫我孙老师呢。"
+    },
+    {
+      "id": "cc_phone04",
+      "actor": "operator",
+      "read": "周四四零七号底档，蓝色圆印，只留香炉。我从门底把另一联给你塞进来。",
+      "speed": 1.06,
+      "emotion": "auto",
+      "performance": "周四四零七号底档，蓝色圆印，只留香炉。我从门底把另一联给你塞进来。"
+    },
+    {
+      "id": "cc_parcel",
+      "actor": "operator",
+      "read": "陈福来！你水箱那户的快递！",
+      "speed": 1.07,
+      "emotion": "surprised"
+    },
+    {
+      "id": "cc_tank",
+      "actor": "elder",
+      "read": "写我名字，别写水箱！",
+      "speed": 1.09,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_phone114",
+      "actor": "operator",
+      "read": "四栋的内线，打不出去。你查我？我也在查你！",
+      "speed": 1.06,
+      "emotion": "auto",
+      "performance": "四栋的内线，打不出去。你查我？我也在查你！"
+    },
+    {
+      "id": "cc_phone504",
+      "actor": "elder",
+      "read": "这是商用座机，一分钟两毛！有事敲管子！",
+      "speed": 1.06,
+      "emotion": "angry",
+      "performance": "这是商用座机，一分钟两毛！有事敲管子！"
+    },
+    {
+      "id": "cc_phone403",
+      "actor": "liu",
+      "read": "甲方您好！……哥，快骂我摸鱼，领导在旁边。大声点儿！",
+      "speed": 1.06,
+      "emotion": "surprised",
+      "performance": "甲方您好！……哥，快骂我摸鱼，领导在旁边。大声点儿！"
+    },
+    {
+      "id": "cc_phone10086",
+      "actor": "hotline",
+      "read": "您好。账户余额二元四角。欠费停机不影响敲门。",
+      "speed": 1.06,
+      "emotion": "calm",
+      "performance": "您好。账户余额二元四角。欠费停机不影响敲门。"
+    },
+    {
+      "id": "cc_phone404",
+      "actor": "tenant",
+      "read": "你不就在这儿吗？",
+      "speed": 0.97,
+      "emotion": "calm",
+      "performance": "(chuckle)你不就在这儿吗？"
+    },
+    {
+      "id": "cc_wall0",
+      "actor": "hotline",
+      "read": "四栋四零四室，你的举报已受理。周日六点五十五，请在屋里等。",
+      "speed": 1.03,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_wall1",
+      "actor": "hotline",
+      "read": "请在周六值班时携带原件报案。",
+      "speed": 1.03,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_wall3",
+      "actor": "hotline",
+      "read": "三件原件齐全。四栋四零四，举报正式受理。周日六点五十五，我们上门点名。",
+      "speed": 1.03,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_wall4",
+      "actor": "liu",
+      "read": "哥们儿，我在公司加班，睡了就别回。你门口怎么会有人？",
+      "speed": 1.03,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_wall5",
+      "actor": "mother",
+      "read": "小明，上礼拜你说汤漏了。我套了两层袋，热的，快吃。",
+      "speed": 1.03,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_wall6",
+      "actor": "mother",
+      "read": "他那个陆是大写的六。找不着没事，明早五点四十我再来。",
+      "speed": 1.03,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_wall7",
+      "actor": "qing",
+      "read": "我替你告诉小满。见着她爸，先叫他数鞋。放心，我一个字都不改。",
+      "speed": 1.03,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_wall8",
+      "actor": "operator",
+      "read": "您拨的号码未接通。",
+      "speed": 1.03,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_lack1",
+      "actor": "hotline",
+      "read": "还差五零四的楼层草图或借条。要原件，有人替你抄过的那份不作数。",
+      "speed": 1.1,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_lack2",
+      "actor": "hotline",
+      "read": "还差四零七号蓝章双联通告。要原件，有人替你抄过的那份不作数。",
+      "speed": 1.1,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_lack3",
+      "actor": "hotline",
+      "read": "还差五零四的楼层草图或借条、四零七号蓝章双联通告。要原件，有人替你抄过的那份不作数。",
+      "speed": 1.1,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_lack4",
+      "actor": "hotline",
+      "read": "还差与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。",
+      "speed": 1.1,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_lack5",
+      "actor": "hotline",
+      "read": "还差五零四的楼层草图或借条、与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。",
+      "speed": 1.1,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_lack6",
+      "actor": "hotline",
+      "read": "还差四零七号蓝章双联通告、与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。",
+      "speed": 1.1,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_lack7",
+      "actor": "hotline",
+      "read": "还差五零四的楼层草图或借条、四零七号蓝章双联通告、与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。",
+      "speed": 1.1,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_notice20",
+      "actor": "committee",
+      "read": "业委会通知。夜间同时用电以两路为限。就寝前请关闭主灯、电视。公用水箱不收奶瓶。",
+      "speed": 1.08,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_notice21",
+      "actor": "meter",
+      "read": "哎，陈叔，你那两瓶还搁老地方啊！",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_notice22",
+      "actor": "wife",
+      "read": "老李，麦没关。",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_notice30",
+      "actor": "committee",
+      "read": "今晚只留电子香炉。",
+      "speed": 1.08,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_notice31",
+      "actor": "meter",
+      "read": "四零四民用二一八八，五零四商用八零三一，怎么又钉一块儿了？",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_notice32",
+      "actor": "wife",
+      "read": "老李，念到话筒里去了！",
+      "speed": 1.08,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_notice40",
+      "actor": "committee",
+      "read": "业委会四零七号。就寝只留香炉，以蓝圆凹章为准。",
+      "speed": 1.08,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_notice41",
+      "actor": "wife",
+      "read": "老李！你拿我擀面杖敲什么管子？",
+      "speed": 1.08,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_notice42",
+      "actor": "meter",
+      "read": "你先把话筒给我关喽！",
+      "speed": 1.08,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_notice50",
+      "actor": "committee",
+      "read": "今日检修线路。临睡须三路全关，香炉最后关。夜巡员不说话，请认红袖章和黑板。",
+      "speed": 1.08,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_notice60",
+      "actor": "committee",
+      "read": "业委会六一七号。只留电子香炉。住户本人未到，一律暂缓点名。遗失票据可拨零，按四补查。",
+      "speed": 1.08,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_notice70",
+      "actor": "committee",
+      "read": "四栋各户留意。六点五十五，带好你们的底单。",
+      "speed": 1.08,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_news2005",
+      "actor": "station",
+      "read": "二零零五年十二月，幸福小区四栋失火。初步消息，屋顶五零四住户陈某遇难……",
+      "speed": 1.05,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_correction",
+      "actor": "station",
+      "read": "更正本台早间消息：陈某由邻栋天桥平安送抵安置点，四栋全员平安！感谢用牛奶瓶敲暖气管帮我们找到楼梯的小朋友！",
+      "speed": 1.07,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_roster",
+      "actor": "station",
+      "read": "仁爱医院今夜零时至六时全院封闭值守，无人离院！当班护士：孙小满、曹燕。孙护士捎话：爸，窗台那两瓶我收到了。",
+      "speed": 1.04,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_tape",
+      "actor": "bed",
+      "read": "小满，爸。牛奶搁窗台了。钱退了，她把蓝纸往下挪了。上面领钱，底下留人。爸要是不认得你……叫我数鞋。",
+      "speed": 0.94,
+      "emotion": "sad",
+      "performance": "小满，爸。<#0.42#>牛奶搁窗台了。<#0.24#>钱退了，她把蓝纸往下挪了。上面领钱，底下留人。<#0.27#>(breath)爸要是不认得你……<#0.32#>叫我数鞋。",
+      "limit": 13.9
+    },
+    {
+      "id": "cc_news10",
+      "actor": "station",
+      "read": "昨晚二十三点本区降水彻底结束，雨棚尚有积水。四栋三楼外卖尚未派出。",
+      "speed": 1.1,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_news11",
+      "actor": "landlady",
+      "read": "月租三百押九百，您人到了，钱就齐了。",
+      "speed": 1.1,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_news20",
+      "actor": "landlady",
+      "read": "本栋绝无五楼，半夜听见老头咳嗽系公用水箱老龄化哮喘。",
+      "speed": 1.1,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_news30",
+      "actor": "station",
+      "read": "仁爱医院今夜封闭值守。失物认领请于次日上午九时办理。",
+      "speed": 1.1,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_news40",
+      "actor": "landlady",
+      "read": "好消息！只要三路全断，明早到王姐这里领鸡蛋！",
+      "speed": 1.1,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_news50",
+      "actor": "landlady",
+      "read": "检修、疏通，两样一起办。签一份，抵两份。来人可代签。",
+      "speed": 1.1,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_rich",
+      "actor": "rich",
+      "read": "顶楼没住人。",
+      "speed": 0.96,
+      "emotion": "calm",
+      "performance": "顶楼<#0.16#>没住人。"
+    },
+    {
+      "id": "cc_milk",
+      "actor": "dramaf",
+      "read": "那我每天多爬十二级台阶，给谁送奶？",
+      "speed": 1.02,
+      "emotion": "surprised",
+      "performance": "那我每天多爬十二级台阶，<#0.23#>给谁送奶？"
+    },
+    {
+      "id": "cc_ad",
+      "actor": "station",
+      "read": "非会员观看惊吓，需等待一百一十九秒。",
+      "speed": 1.09,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_luo0",
+      "actor": "luo",
+      "read": "纸盒展平能卖两毛！谁又把汤倒纸上了？",
+      "speed": 1.07,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_luo1",
+      "actor": "luo",
+      "read": "二零一二年十一月九号。我媳妇来了三趟，她说非本人不退。那九百块，我叫罗大勇，记我名下。",
+      "speed": 1.0,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_flattenant",
+      "actor": "tenant",
+      "read": "拖把勾住了旧红布。布底下，站着一位没点香的关二爷。",
+      "speed": 1.03,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_flataltar",
+      "actor": "altar",
+      "read": "小兄弟，替关某打听打听。欠薪二十年，劳动仲裁还管不管用？",
+      "speed": 1.03,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_flatbed",
+      "actor": "bed",
+      "read": "老弟，给你。见着我闺女，让她慢点下楼。",
+      "speed": 1.03,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_flattv",
+      "actor": "tv",
+      "read": "你这刘海自己剪的吧？左长右短。别回头，最后十秒我替你看。",
+      "speed": 1.03,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_flatmirror",
+      "actor": "mirror",
+      "read": "人事说，周明，你的上半身很适合我们公司。我一高兴，站起来拿充电器，忘了关摄像头。她说，下半身那两条鱼，也挺有活力。",
+      "speed": 1.05,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_court0",
+      "actor": "landlady",
+      "read": "小陆不吃韭菜，你也不吃？趁热吃。我把你碗里破皮的挑过来。",
+      "speed": 1.05,
+      "emotion": "happy",
+      "performance": "小陆不吃韭菜，你也不吃？趁热吃。我把你碗里破皮的挑过来。"
+    },
+    {
+      "id": "cc_court1",
+      "actor": "landlady",
+      "read": "白线六寸三毛，猫眼蹭掉漆八块，敲杯投诉三十，白天空置七十。你嫌我算得细？那年火灾后，追债的堵在楼道。我儿子蹲楼梯上写作业，声控灯灭了都不敢跺脚。",
+      "speed": 1.06,
+      "emotion": "auto",
+      "performance": "白线六寸三毛，猫眼蹭掉漆八块，敲杯投诉三十，白天空置七十。你嫌我算得细？<#0.29#>那年火灾后，追债的堵在楼道。<#0.14#>我儿子蹲楼梯上写作业，声控灯灭了都不敢跺脚。"
+    },
+    {
+      "id": "cc_court2",
+      "actor": "landlady",
+      "read": "今天能搬，带九百。给下一个人回句话，你别多心。",
+      "speed": 1.04,
+      "emotion": "auto",
+      "performance": "今天能搬，带九百。<#0.31#>给下一个人回句话，你别多心。"
+    },
+    {
+      "id": "cc_court3",
+      "actor": "landlady",
+      "read": "我不是不知道这屋子会出事。可这世道，穷人出事了还能再招——我的钱，不能出事。",
+      "speed": 0.95,
+      "emotion": "calm",
+      "performance": "我不是不知道这屋子会出事。<#0.41#>可这世道，穷人出事了还能再招——<#0.33#>我的钱，不能出事。"
+    },
+    {
+      "id": "cc_court4",
+      "actor": "landlady",
+      "read": "上面写着本人已领回押金九百元。按在这儿，签了字，九百就归你。",
+      "speed": 1.01,
+      "emotion": "auto",
+      "performance": "上面写着本人已领回押金九百元。按在这儿，签了字，九百就归你。"
+    },
+    {
+      "id": "cc_tablesurname",
+      "actor": "tenant",
+      "read": "我没说过自己姓陆。谁给您写的字？",
+      "speed": 1.04,
+      "emotion": "surprised"
+    },
+    {
+      "id": "cc_tablebowl",
+      "actor": "tenant",
+      "read": "饺子留给陆师傅。先退押金。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablefirst",
+      "actor": "tenant",
+      "read": "老李二十，陈叔四十。以前您也给人免过租。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablebutton",
+      "actor": "tenant",
+      "read": "您替我缝扣子那会儿，也算好了价钱？",
+      "speed": 1.04,
+      "emotion": "surprised"
+    },
+    {
+      "id": "cc_tableaccount",
+      "actor": "tenant",
+      "read": "我没住人的白天，您把这屋又租给谁了？",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablephone",
+      "actor": "tenant",
+      "read": "钥匙还在我手里，下一家就能搬了？",
+      "speed": 1.04,
+      "emotion": "surprised"
+    },
+    {
+      "id": "cc_tableobject",
+      "actor": "tenant",
+      "read": "您账上怎么把人写成了家具？",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablewarning",
+      "actor": "tenant",
+      "read": "您的左手，在替谁挪纸？",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablecarbon",
+      "actor": "tenant",
+      "read": "玻璃下面硌着什么？",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablereverse",
+      "actor": "tenant",
+      "read": "签收以前，让我看看背面。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablehotline",
+      "actor": "tenant",
+      "read": "三件原件都交了。六点五十五，等他们来。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tablehalf",
+      "actor": "tenant",
+      "read": "陆明留下的半张，刚好拼上。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_tableseal",
+      "actor": "tenant",
+      "read": "把原件退回经手人。",
+      "speed": 1.04,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_courtans0",
+      "actor": "landlady",
+      "read": "陆明。快印店出来的，字正。替我打了四个字，本人自愿。给了八毛，没少他的。",
+      "speed": 1.035,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_courtans1",
+      "actor": "landlady",
+      "read": "小陆那一碗，早就记在账上了。",
+      "speed": 1.035,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_courtans2",
+      "actor": "landlady",
+      "read": "那时候人家也帮过我。我儿子写作业，陈叔就拿核桃敲暖气管，把灯震亮。",
+      "speed": 1.035,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_courtans3",
+      "actor": "landlady",
+      "read": "我就剩六寸线头，也得收起来。那三万罚款滚成了六万八。",
+      "speed": 1.035,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_courtans4",
+      "actor": "landlady",
+      "read": "人不在，屋也没闲着。它替你守着东西，总得吃饭。",
+      "speed": 1.035,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_courtans5",
+      "actor": "tenant",
+      "read": "二零一二年十一月八日债清，九号吞了罗家九百。上周五，陆明还没出事，您就把下一张招租纸贴出去了。",
+      "speed": 1.035,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_courtans6",
+      "actor": "landlady",
+      "read": "电话一挂，招租纸就该贴了。空一天，少收一天的钱。",
+      "speed": 1.035,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_courtans7",
+      "actor": "landlady",
+      "read": "单间只住一个人。剩下的，都算物件，抵扣违约金。",
+      "speed": 1.035,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_courtans8",
+      "actor": "tenant",
+      "read": "她递笔的右手没动，左手却把蓝复写纸往下挪了一行。上面领钱，底下留人。",
+      "speed": 1.035,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_item0",
+      "actor": "landlady",
+      "read": "旧电视",
+      "speed": 0.93,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_name0",
+      "actor": "tenant",
+      "read": "林晓雪！",
+      "speed": 1.0,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_here0",
+      "actor": "tv",
+      "read": "到！港剧大结局看完了，不续费！",
+      "speed": 1.05,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_item1",
+      "actor": "landlady",
+      "read": "穿衣镜",
+      "speed": 0.93,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_name1",
+      "actor": "tenant",
+      "read": "周明！",
+      "speed": 1.0,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_here1",
+      "actor": "mirror",
+      "read": "到！今天不练假笑了，我面试过了！",
+      "speed": 1.05,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_item2",
+      "actor": "landlady",
+      "read": "床底保管",
+      "speed": 0.93,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_name2",
+      "actor": "tenant",
+      "read": "孙建国！",
+      "speed": 1.0,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_here2",
+      "actor": "bed",
+      "read": "孙建国，到。叫我闺女慢点下楼。",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_item3",
+      "actor": "landlady",
+      "read": "垃圾桶废纸",
+      "speed": 0.93,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_name3",
+      "actor": "tenant",
+      "read": "罗大勇！",
+      "speed": 1.0,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_here3",
+      "actor": "luo",
+      "read": "到！二零一二年十一月九号那九百块今儿该退了！",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_item4",
+      "actor": "landlady",
+      "read": "值守像",
+      "speed": 0.93,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_name4",
+      "actor": "tenant",
+      "read": "关二爷！",
+      "speed": 1.0,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_here4",
+      "actor": "altar",
+      "read": "关某应卯！诸位押金与二十年工钱一并结清！",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_item5",
+      "actor": "landlady",
+      "read": "屋顶水箱",
+      "speed": 0.93,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_name5",
+      "actor": "tenant",
+      "read": "五零四，陈福来！",
+      "speed": 1.0,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_here5",
+      "actor": "elder",
+      "read": "水箱不会到庭，我会！",
+      "speed": 1.05,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_item6",
+      "actor": "landlady",
+      "read": "门外三秒",
+      "speed": 0.93,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_name6",
+      "actor": "tenant",
+      "read": "零三，陆明！",
+      "speed": 1.0,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_here6",
+      "actor": "former",
+      "read": "我今天不替人点名！",
+      "speed": 1.05,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_agent",
+      "actor": "tenant",
+      "read": "经手人，王桂兰！",
+      "speed": 0.97,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_stop",
+      "actor": "landlady",
+      "read": "头一年我也只打算住七天。",
+      "speed": 0.92,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_lie",
+      "actor": "tenant",
+      "read": "可每回招租纸都是您自己贴的。",
+      "speed": 0.96,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_answer",
+      "actor": "landlady",
+      "read": "到。",
+      "speed": 0.89,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_healer",
+      "actor": "mirror",
+      "read": "二一八八，看清了吗？",
+      "speed": 1.02,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_goodbowl",
+      "actor": "aunt",
+      "read": "没豁口的碗，放心吃。",
+      "speed": 1.07,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_clip",
+      "actor": "tv",
+      "read": "跳过扣九百！两位，先看完广告。",
+      "speed": 1.09,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_resign",
+      "actor": "landlady",
+      "read": "两张单钉在一起，哪有分开的道理。",
+      "speed": 1.05,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_dad",
+      "actor": "nurse",
+      "read": "爸。",
+      "speed": 0.88,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_yes",
+      "actor": "bed",
+      "read": "到。",
+      "speed": 0.93,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_together",
+      "actor": "nurse",
+      "read": "四栋，点完了，一个都不少。",
+      "speed": 0.96,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_dumplings",
+      "actor": "former",
+      "read": "姨！八个！",
+      "speed": 1.01,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_who",
+      "actor": "liu",
+      "read": "刚才递笔给你的是谁？！",
+      "speed": 1.08,
+      "emotion": "fearful"
+    },
+    {
+      "id": "cc_badge",
+      "actor": "nurse",
+      "read": "轮到你值夜了。",
+      "speed": 0.94,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_newhire",
+      "actor": "liu",
+      "read": "正式工，不用下班了。",
+      "speed": 0.95,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_lostanswer",
+      "actor": "tenant",
+      "read": "到。",
+      "speed": 0.99,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_renew",
+      "actor": "tv",
+      "read": "我追了一百零二集，就差这十秒！",
+      "speed": 1.05,
+      "emotion": "angry"
+    },
+    {
+      "id": "cc_end10",
+      "actor": "tenant",
+      "read": "我上楼挨家退单，先在第一行划掉公用水箱，写上，五零四，陈福来。",
+      "speed": 0.98,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_end20",
+      "actor": "mother",
+      "read": "地方还住得下吗？",
+      "speed": 0.98,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_end21",
+      "actor": "tenant",
+      "read": "住得下。",
+      "speed": 0.98,
+      "emotion": "auto"
+    },
+    {
+      "id": "cc_end22",
+      "actor": "tenant",
+      "read": "住不下这么多人。",
+      "speed": 0.98,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_end30",
+      "actor": "committee",
+      "read": "这水箱多高？",
+      "speed": 0.98,
+      "emotion": "surprised"
+    },
+    {
+      "id": "cc_end31",
+      "actor": "elder",
+      "read": "身高一米六八，八级钳工！",
+      "speed": 0.98,
+      "emotion": "happy"
+    },
+    {
+      "id": "cc_end40",
+      "actor": "tenant",
+      "read": "家电金贵，押三个月，九百。",
+      "speed": 0.98,
+      "emotion": "calm"
+    },
+    {
+      "id": "cc_end50",
+      "actor": "tenant",
+      "read": "二块四。楼下白面馒头八毛一个，还买得起三个。",
+      "speed": 0.98,
+      "emotion": "sad"
+    },
+    {
+      "id": "cc_end60",
+      "actor": "tenant",
+      "read": "收款联上是我的名字。底下一行，也是我的名字。",
+      "speed": 0.98,
+      "emotion": "calm"
+    }
+  ],
+  "lines": {
+    "tenant": {
+      "阿姨，还少一把钥匙！": [
+        "cc_keys"
+      ],
+      "等一下。还少一个。": [
+        "cc_echo"
+      ],
+      "要是磕坏了什么，或者我中途反悔呢？": [
+        "cc_worry"
+      ],
+      "刚搬来，被王姨收走九百押金，正肉疼得睡不着呢。": [
+        "cc_askliu00"
+      ],
+      "五栋四〇三，你是不是走错单元了？": [
+        "cc_askliu01"
+      ],
+      "大半夜站我门口背什么词呢？": [
+        "cc_askliu02"
+      ],
+      "外头还下雨吗？我窗边晾着衬衫呢。": [
+        "cc_askliu10"
+      ],
+      "把袋子转过来，我瞧瞧今晚超市小票。": [
+        "cc_askliu11"
+      ],
+      "卡里就剩两块四，你这卷纸可算救了急。": [
+        "cc_askliu12"
+      ],
+      "谢了兄弟，明早我请你吃楼下糖包！": [
+        "cc_askliu20"
+      ],
+      "习惯得很，听见你关门我再拿纸。": [
+        "cc_askliu21"
+      ],
+      "你说的陆师傅，搬走前跟你说什么了？": [
+        "cc_askliu22"
+      ],
+      "说什么了？": [
+        "cc_what"
+      ],
+      "交接联说本栋四层，楼上是水箱。": [
+        "cc_askchen00"
+      ],
+      "大爷把两只手摊开我瞧瞧。": [
+        "cc_askchen01"
+      ],
+      "那您拿自己的笔写啊！": [
+        "cc_askchen10"
+      ],
+      "借条上您把房号写清楚。": [
+        "cc_askchen11"
+      ],
+      "手头不便，您另找一家吧。": [
+        "cc_askchen22"
+      ],
+      "医院今晚不是封闭值守吗，怎么提前放人了？": [
+        "cc_asknurse00"
+      ],
+      "你低头看看自己胸前别着什么？": [
+        "cc_asknurse01"
+      ],
+      "那你报一下上个月咱们平摊的公摊电费是多少钱？": [
+        "cc_asknurse10"
+      ],
+      "真不巧，王姨下午查水电把柜子锁死了，明早再拿吧。": [
+        "cc_asknurse20"
+      ],
+      "电台还在念你封闭值守的名呢，再不走我打 110 核实了！": [
+        "cc_asknurse21"
+      ],
+      "大爷您老腿脚慢，楼梯又陡又黑，先歇会儿。": [
+        "cc_askcopy00"
+      ],
+      "前天您还我的起子，柄上缠的什么布？": [
+        "cc_askcopy01"
+      ],
+      "当年厂里评的几级钳工？": [
+        "cc_askcopy10"
+      ],
+      "刚搬来哪认识什么前任，我就认您这位老邻居。": [
+        "cc_askcopy20"
+      ],
+      "您自己手里不就攥着红柄起子吗？大爷慢走！": [
+        "cc_askcopy30"
+      ],
+      "没亲眼见着，做不了证。": [
+        "cc_askcopy31"
+      ],
+      "外卖呢？举起来我看看。": [
+        "cc_askzhang00"
+      ],
+      "别动，我拨 0 查一下值班室。": [
+        "cc_askzhang01"
+      ],
+      "三楼哪一单？念一下手机尾号。": [
+        "cc_askzhang10"
+      ],
+      "守则不准开链，我叫老钱上来。": [
+        "cc_askzhang21"
+      ],
+      "垫纸的时候，她哪只手在动？": [
+        "cc_askzhang30"
+      ],
+      "周日面试。你慢点骑，别再摔了。": [
+        "cc_askzhang31"
+      ],
+      "小刘，明早的糖包还算不算？": [
+        "cc_askdouble00"
+      ],
+      "王姨，报一下派工单号。": [
+        "cc_asklu00"
+      ],
+      "你妈见你，头一句总说什么？": [
+        "cc_asklu10"
+      ],
+      "陆师傅，铅笔画的裁切线偏了几分？": [
+        "cc_asklu11"
+      ],
+      "我屋里是民用表，商用那张另记。": [
+        "cc_thanks0"
+      ],
+      "底单请您自己收好。": [
+        "cc_thanks1"
+      ],
+      "谢谢姨，我等您下楼了再拿。": [
+        "cc_thanks2"
+      ],
+      "我吃过啦，给楼下留着吧。": [
+        "cc_thanks3"
+      ],
+      "东西先搁在值班室。": [
+        "cc_thanks4"
+      ],
+      "我回衣柜翻一下风衣。": [
+        "cc_thanks5"
+      ],
+      "请把东西带回去。": [
+        "cc_thanks6"
+      ],
+      "听筒里是我的声音。带好九百块，别回头。": [
+        "cc_ext404"
+      ],
+      "听筒里传来自己的一声轻笑。“你不就在这儿吗？”": [
+        "cc_phone404"
+      ],
+      "拖把勾住了旧红布。布底下，站着一位没点香的关二爷。": [
+        "cc_flattenant"
+      ],
+      "我没说过自己姓陆。谁给您写的字？": [
+        "cc_tablesurname"
+      ],
+      "饺子留给陆师傅。先退押金。": [
+        "cc_tablebowl"
+      ],
+      "老李二十，陈叔四十。以前您也给人免过租。": [
+        "cc_tablefirst"
+      ],
+      "您替我缝扣子那会儿，也算好了价钱？": [
+        "cc_tablebutton"
+      ],
+      "我没住人的白天，您把这屋又租给谁了？": [
+        "cc_tableaccount"
+      ],
+      "钥匙还在我手里，下一家就能搬了？": [
+        "cc_tablephone"
+      ],
+      "您账上怎么把人写成了家具？": [
+        "cc_tableobject"
+      ],
+      "您的左手，在替谁挪纸？": [
+        "cc_tablewarning"
+      ],
+      "玻璃下面硌着什么？": [
+        "cc_tablecarbon"
+      ],
+      "签收以前，让我看看背面。": [
+        "cc_tablereverse"
+      ],
+      "三件原件都交了。六点五十五，等他们来。": [
+        "cc_tablehotline"
+      ],
+      "陆明留下的半张，刚好拼上。": [
+        "cc_tablehalf"
+      ],
+      "把原件退回经手人。": [
+        "cc_tableseal"
+      ],
+      "二〇一二年十一月八日债清，九号吞了罗家九百。上周五，陆明还没出事，您就把下一张招租纸贴出去了。": [
+        "cc_courtans5"
+      ],
+      "她递笔的右手没动，左手却把蓝复写纸往下挪了一行。上面领钱，底下留人。": [
+        "cc_courtans8"
+      ],
+      "林晓雪": [
+        "cc_name0"
+      ],
+      "周明": [
+        "cc_name1"
+      ],
+      "孙建国": [
+        "cc_name2"
+      ],
+      "罗大勇": [
+        "cc_name3"
+      ],
+      "关二爷": [
+        "cc_name4"
+      ],
+      "陈福来（五〇四）": [
+        "cc_name5"
+      ],
+      "零三，陆明": [
+        "cc_name6"
+      ],
+      "经手人，王桂兰！": [
+        "cc_agent"
+      ],
+      "可每回招租纸都是您自己贴的。": [
+        "cc_lie"
+      ],
+      "到。": [
+        "cc_lostanswer"
+      ],
+      "王桂兰把九百块一张一张点给我。老关把账簿往我怀里一推。\n我上楼挨家退单，先在第一行划掉“公用水箱”，写上“五〇四，陈福来”。": [
+        "cc_end10"
+      ],
+      "妈问：“地方还住得下吗？”我攥着九百块下楼，回了句“住得下”。\n走完十二级台阶，我把后半句说完了。“住不下这么多人。”": [
+        "cc_end20",
+        "cc_end21",
+        "cc_end22"
+      ],
+      "检查组在天台拉开卷尺。“这水箱多高？”\n陈叔把脑袋探出窗外。“身高一米六八，八级钳工！”": [
+        "cc_end30",
+        "cc_end31"
+      ],
+      "钥匙串坠在手里。新租客问，招租纸上明明写着月租三百。\n我把桌下那张蓝色复写纸往下挪了一行。“家电金贵，押三个月，九百。”": [
+        "cc_end40"
+      ],
+      "押金一栏被划了道红线。楼道没人开门，王桂兰又贴起了招租纸。\n我摸摸口袋，二块四。楼下白面馒头八毛一个，还买得起三个。": [
+        "cc_end50"
+      ],
+      "收款联上是我的名字。底下一行，也是我的名字。\n门边多了第六双旧鞋。新来的小伙子弯下腰，似乎听见有人对他说话。": [
+        "cc_end60"
+      ]
+    },
+    "landlady": {
+      "月租三百全城最低！可老房子家电金贵，得押三个月，九百块。": [
+        "cc_price"
+      ],
+      "试住七晚，半步别跨出这扇门，周日六点五十五验好房，九百块一分不少退你。": [
+        "cc_week"
+      ],
+      "收押金，玖佰。": [
+        "cc_received"
+      ],
+      "那叫违约。押金不够赔的，缺什么，留什么。": [
+        "cc_default"
+      ],
+      "上一个赶着走，就留在这儿了。": [
+        "cc_previous"
+      ],
+      "我说衣裳！瞧把你吓的。": [
+        "cc_coat"
+      ],
+      "小伙子，电表冒烟啦！我是王姨，快把门打开！": [
+        "cc_lu0"
+      ],
+      "【房东插播】本栋绝无五楼，半夜听见老头咳嗽系公用水箱老龄化哮喘。": [
+        "cc_news20"
+      ],
+      "【房东插播】好消息！只要三路全断，明早到王姐这里领鸡蛋！": [
+        "cc_news40"
+      ],
+      "【房东插播】检修、疏通，两样一起办。签一份，抵两份。来人可代签。": [
+        "cc_news50"
+      ],
+      "小陆不吃韭菜，你也不吃？趁热吃。我把你碗里破皮的挑过来。": [
+        "cc_court0"
+      ],
+      "白线六寸三毛，猫眼蹭掉漆八块，敲杯投诉三十，白天空置七十。你嫌我算得细？那年火灾后，追债的堵在楼道。我儿子蹲楼梯上写作业，声控灯灭了都不敢跺脚。": [
+        "cc_court1"
+      ],
+      "今天能搬，带九百。……给下一个人回句话，你别多心。": [
+        "cc_court2"
+      ],
+      "我不是不知道这屋子会出事。可这世道，穷人出事了还能再招——我的钱，不能出事。": [
+        "cc_court3"
+      ],
+      "上面写着“本人已领回押金玖佰元”。按在这儿，签了字，九百就归你。": [
+        "cc_court4"
+      ],
+      "陆明。快印店出来的，字正。替我打了四个字，“本人自愿”。给了八毛，没少他的。": [
+        "cc_courtans0"
+      ],
+      "小陆那一碗，早就记在账上了。": [
+        "cc_courtans1"
+      ],
+      "那时候人家也帮过我。我儿子写作业，陈叔就拿核桃敲暖气管，把灯震亮。": [
+        "cc_courtans2"
+      ],
+      "我就剩六寸线头，也得收起来。那三万罚款滚成了六万八。": [
+        "cc_courtans3"
+      ],
+      "人不在，屋也没闲着。它替你守着东西，总得吃饭。": [
+        "cc_courtans4"
+      ],
+      "电话一挂，招租纸就该贴了。空一天，少收一天的钱。": [
+        "cc_courtans6"
+      ],
+      "单间只住一个人。剩下的，都算物件，抵扣违约金。": [
+        "cc_courtans7"
+      ],
+      "旧电视": [
+        "cc_item0"
+      ],
+      "穿衣镜": [
+        "cc_item1"
+      ],
+      "床底保管": [
+        "cc_item2"
+      ],
+      "垃圾桶废纸": [
+        "cc_item3"
+      ],
+      "值守像": [
+        "cc_item4"
+      ],
+      "屋顶水箱": [
+        "cc_item5"
+      ],
+      "门外三秒": [
+        "cc_item6"
+      ],
+      "头一年我也只打算住七天。": [
+        "cc_stop"
+      ],
+      "到。": [
+        "cc_answer"
+      ],
+      "两张单钉在一起，哪有分开的道理。": [
+        "cc_resign"
+      ]
+    },
+    "child": {
+      "等一下！还少一个！": [
+        "cc_child"
+      ]
+    },
+    "announcer": {
+      "四楼齐了。下一个单元。": [
+        "cc_announce"
+      ]
+    },
+    "liu": {
+      "哥们儿，睡了吗？我是隔壁四〇三的小刘。刚才看门缝底下透着光……这屋，确实搬来新租客了吧？": [
+        "cc_liu0"
+      ],
+      "哎哟那就没找错人！我上礼拜转完九百也在楼梯口蹲了十分钟。": [
+        "cc_ansliu00"
+      ],
+      "四栋！你先别急着开门，咱隔着门说就行，我也挺虚的。": [
+        "cc_ansliu01"
+      ],
+      "明早转正答辩。外头都说你这间周六就空了，刚听见里头有动静，我心里直打鼓。": [
+        "cc_ansliu02"
+      ],
+      "上周跟住这屋的陆师傅借了半卷纸，买了卷新的挂你把手上……前两天来还的时候里头怪渗人的，今晚见亮灯才敢过来。": [
+        "cc_liu1"
+      ],
+      "十一点前就停了，楼下电瓶车报警器倒是多响了半小时。": [
+        "cc_ansliu10"
+      ],
+      "十一点二十刚打的票！我要不是活人收银员早报警了。": [
+        "cc_ansliu11"
+      ],
+      "咱俩凑出五块八！明早找王阿姨蹭饺子汤，千万别说不饿不然她直接下八个！": [
+        "cc_ansliu12"
+      ],
+      "对了，刚才有个送外卖的往你门底塞了张单子，可别乱签。住这屋……还习惯吧？": [
+        "cc_liu2"
+      ],
+      "说定了！微信多少？想加好友找半天没找着话。": [
+        "cc_ansliu20"
+      ],
+      "行，听响啊。我关了。": [
+        "cc_ansliu21"
+      ],
+      "周六我来还纸，门里头就这么学我说话！": [
+        "cc_weekend"
+      ],
+      "屋里先答了一句“说什么了？”小刘脸色煞白。\n“周六我来还纸，门里头就这么学我说话！”": [
+        "cc_what",
+        "cc_weekend"
+      ],
+      "我在公司加班，睡了就别回。": [
+        "cc_office"
+      ],
+      "门外说光猫炸了。听筒里却说，“我在公司加班，睡了就别回。”": [
+        "cc_net",
+        "cc_office"
+      ],
+      "算啊！哎，粉单上写的月薪过万，双休吗？……哥，你可别拿！": [
+        "cc_ansdouble00"
+      ],
+      "说好的早饭别赖账啊。": [
+        "cc_breakfast"
+      ],
+      "算啊！哎，粉单上写的月薪过万，双休吗？……哥，你可别拿！ 说好的早饭别赖账啊。": [
+        "cc_ansdouble00",
+        "cc_breakfast"
+      ],
+      "哥，帮忙签一下转正单。你拿起来我就能转正了。": [
+        "cc_double1"
+      ],
+      "小刘　糖包小票留底了！王姨来催就敲墙，我假装甲方打来问电脑死机。": [
+        "cc_ext403"
+      ],
+      "小刘　甲方您好！……哥，快骂我摸鱼，领导在旁边。大声点儿！": [
+        "cc_phone403"
+      ],
+      "哥们儿，我在公司加班，睡了就别回。你门口怎么会有人？": [
+        "cc_wall4"
+      ],
+      "刚才递笔给你的是谁？！": [
+        "cc_who"
+      ],
+      "正式工，不用下班了。": [
+        "cc_newhire"
+      ]
+    },
+    "elder": {
+      "小伙子，刚才咚那一声吵着你了吧？五〇四陈福来，下来借把螺丝刀！": [
+        "cc_chen0"
+      ],
+      "放屁！你给水箱念一声陈福来，看它答不答应！": [
+        "cc_anschen00"
+      ],
+      "五根都在！小指头这道亮印盘三十年铁核桃盘出来的。": [
+        "cc_anschen01"
+      ],
+      "借把起子给你打借条！……哎，你这破圆珠笔漏油，给你算一毛钱！": [
+        "cc_chen1"
+      ],
+      "我的也漏！黑的贵！明早我拿砂轮机给你廉价螺丝刀免费开刃，抵你两毛笔钱！": [
+        "cc_anschen10"
+      ],
+      "写水箱我还不认呢！五〇四，陈福来。": [
+        "cc_anschen11"
+      ],
+      "签好了，把螺丝刀递过来吧。": [
+        "cc_chen2"
+      ],
+      "我要不响，楼下谁知道我还住着？一毛不收了！": [
+        "cc_anschen20"
+      ],
+      "成，以后拿搪瓷杯敲两下，我回你。": [
+        "cc_anschen22"
+      ],
+      "小伙子，刚才咚那一声吵着你了吧？五楼五〇四，借把起子。": [
+        "cc_copy0"
+      ],
+      "这点台阶算什么，想当年我进厂……": [
+        "cc_anscopy00"
+      ],
+      "还？我借过？": [
+        "cc_anscopy01"
+      ],
+      "不催不催，铁核桃盘了三十年，包浆深着呢。": [
+        "cc_copy1"
+      ],
+      "八级！露一手！": [
+        "cc_anscopy10"
+      ],
+      "上一个娃子瘦得像豆芽菜，姓什么来着？你替他报一声。": [
+        "cc_copy2"
+      ],
+      "算你机灵。": [
+        "cc_anscopy20"
+      ],
+      "广播说我没了，你帮大爷做个见证签个字，我就走。": [
+        "cc_copy3"
+      ],
+      "陈福来　线是我自己从四楼拉上来的！待会儿点名大声点儿，五楼听不清！": [
+        "cc_ext408"
+      ],
+      "写我名字，别写水箱！": [
+        "cc_tank"
+      ],
+      "陈福来　这是商用座机，一分钟两毛！有事敲管子！": [
+        "cc_phone504"
+      ],
+      "水箱不会到庭，我会！": [
+        "cc_here5"
+      ]
+    },
+    "nurse": {
+      "室友开下门，我是仁爱医院孙小满，今晚提前交班，工作牌落你桌上了。": [
+        "cc_nurse0"
+      ],
+      "全院都放了，就我最后走的。": [
+        "cc_ansnurse00"
+      ],
+      "没别呀。": [
+        "cc_ansnurse01"
+      ],
+      "就扔在圆桌上！赶紧拿回去，省得明天护士长扣我五十块钱。": [
+        "cc_nurse1"
+      ],
+      "……五十块。": [
+        "cc_ansnurse10"
+      ],
+      "不用开大，挂着门链留条窄缝，我自己伸手就够了。": [
+        "cc_nurse2"
+      ],
+      "空白胸牌里答了两声“在，在……”。她倒退着下了楼。": [
+        "cc_ansnurse21"
+      ],
+      "仁爱医院护士站，我是孙小满。周三晚全院封闭值守无人离院，门外那个绝不是我！……上礼拜我爸来挂号还客客气气叫我孙老师呢。": [
+        "cc_phone03"
+      ],
+      "爸。": [
+        "cc_dad",
+        "cc_yes"
+      ],
+      "四栋，点完了，一个都不少。": [
+        "cc_together"
+      ],
+      "轮到你值夜了。": [
+        "cc_badge"
+      ]
+    },
+    "rider": {
+      "哥们儿，小张，送餐的！借条干毛巾呗，雨水全流眼睛里了！": [
+        "cc_zhang0"
+      ],
+      "还好，送完才摔的——白摔！": [
+        "cc_anszhang00"
+      ],
+      "老钱翻了翻登记本。“四栋三〇四，尾号七一六二。西沟摔的，伤了左腿。”": [
+        "cc_anszhang01"
+      ],
+      "三楼吃着呢，一单才挣四块哪敢洒汤。": [
+        "cc_zhang1"
+      ],
+      "七一六二！我记得，客人还让我把汤单放。": [
+        "cc_anszhang10"
+      ],
+      "你退点儿，一身泥别蹭脏你刚拖的地。": [
+        "cc_zhang2"
+      ],
+      "王房东刚问我签收单底下能不能垫蓝复写纸！退房签字前千万翻过来看！": [
+        "cc_anszhang20"
+      ],
+      "那我去门卫室洗把脸。别跟客人说我摔了啊。": [
+        "cc_anszhang21"
+      ],
+      "看你屋里挂着白衬衫，周日要出门办正事吧？": [
+        "cc_zhang3"
+      ],
+      "左手！右手给你递笔，左手贴着桌沿往下抹。": [
+        "cc_anszhang30"
+      ],
+      "那就祝你顺利！等你开张，我当头一个顾客。": [
+        "cc_anszhang31"
+      ]
+    },
+    "operator": {
+      "老钱翻了翻登记本。“四栋三〇四，尾号七一六二。西沟摔的，伤了左腿。”": [
+        "cc_anszhang01"
+      ],
+      "四栋没有抢修。": [
+        "cc_norepair"
+      ],
+      "老钱　业委会蓝章底档在我手上。缺谁报谁，别拿家具充数。": [
+        "cc_ext407"
+      ],
+      "四栋值班室！查送餐按 1，查检修按 2，转护士站按 3，补查旧档按 4，查五楼按 5——四栋哪来的五楼？": [
+        "cc_exchange"
+      ],
+      "老钱　四栋三〇四，尾号 7162。张强在西沟摔的，伤了左腿。给他条毛巾吧。": [
+        "cc_phone01"
+      ],
+      "老钱　赵师傅，工单 C-17。只修电路，不疏通下水。": [
+        "cc_phone02"
+      ],
+      "老钱　周四四〇七号底档，蓝色圆印，只留香炉。我从门底把另一联给你塞进来。": [
+        "cc_phone04"
+      ],
+      "陈福来！你水箱那户的快递！": [
+        "cc_parcel"
+      ],
+      "老钱拿开听筒喊：“陈福来！你水箱那户的快递！”\n远处有人骂：“写我名字，别写水箱！”": [
+        "cc_parcel",
+        "cc_tank"
+      ],
+      "老钱　四栋的内线，打不出去。你查我？我也在查你！": [
+        "cc_phone114"
+      ],
+      "您拨的号码未接通。": [
+        "cc_wall8"
+      ]
+    },
+    "former": {
+      "王姨的尾音卡了一下。一道年轻的男声从里面沉了下来。“我……我没工单。”": [
+        "cc_anslu00"
+      ],
+      "别信我。": [
+        "cc_doubt"
+      ],
+      "“四栋没有抢修。”门外那个男人小声说，“别信我。”": [
+        "cc_norepair",
+        "cc_doubt"
+      ],
+      "我妈喘不上气了！帮我扶她一把，就一下，行不行？": [
+        "cc_lu1"
+      ],
+      "“吃饭没……不对。她会先骂我，怎么又瘦了。”": [
+        "cc_anslu10"
+      ],
+      "不是线偏了。纸……被她往下挪了一行。": [
+        "cc_anslu11"
+      ],
+      "零四！零四！出来答到！": [
+        "cc_crowd0",
+        "cc_crowd1",
+        "cc_crowd2"
+      ],
+      "回一下头吧。就看我一眼。": [
+        "cc_lu3"
+      ],
+      "雪花声散了。他狠狠吸了一口气。“我叫陆明。”": [
+        "cc_anslu30"
+      ],
+      "兄弟，我不进来。给我妈留把椅子坐，她站不了太久。": [
+        "cc_lu4"
+      ],
+      "妈，明早五点四十，有人给你留了座。我叫陆明，零三号。这一回，我自己作证。": [
+        "cc_anslu40"
+      ],
+      "单子没留下来。门外的人也没留下名字。": [
+        "cc_anslu41"
+      ],
+      "“急件做好了。”他把纸叠好，放回上衣口袋。": [
+        "cc_anslu42"
+      ],
+      "我今天不替人点名！": [
+        "cc_here6"
+      ],
+      "姨！八个！": [
+        "cc_dumplings"
+      ]
+    },
+    "meter": {
+      "民四〇四，二一八八。商五〇四，八〇三一。两张单又钉一块儿了，帮我瞅一眼！": [
+        "cc_neighbor0"
+      ],
+      "对喽！给你一张底单。别看我老，数字我记得清。": [
+        "cc_neighborans0"
+      ]
+    },
+    "aunt": {
+      "八个，不带韭菜。碗搁门垫上，别开门。说了收摊价，八毛就是八毛。": [
+        "cc_neighbor1"
+      ],
+      "吃完把碗搁回门垫。底下那张小纸别沾了汤。": [
+        "cc_neighborans1"
+      ],
+      "王阿姨　碗是我收的，地我亲眼看他拖的。你下来吃八个，给你留着！": [
+        "cc_ext401"
+      ],
+      "没豁口的碗，放心吃。": [
+        "cc_goodbowl"
+      ]
+    },
+    "repair": {
+      "电路检修，C-17。配件袋放门口了。下水的活儿可别算我头上。": [
+        "cc_neighbor2"
+      ],
+      "黄历上写了吧，宜修缮电路。修完了，今晚最后关香炉。": [
+        "cc_neighborans2"
+      ]
+    },
+    "qing": {
+      "风衣袖口还藏着另一截。两边合得上，我就把东西给你。": [
+        "cc_neighbor3"
+      ],
+      "断面合上了。你把录音听完，到墙机给我留一句，我替你捎给小满。": [
+        "cc_neighborans3"
+      ],
+      "我替你告诉小满。见着她爸，先叫他数鞋。放心，我一个字都不改。": [
+        "cc_wall7"
+      ]
+    },
+    "wife": {
+      "李婶　老李揣着二一八八、八〇三一两张底单，蹲一楼给你作证去了。": [
+        "cc_ext402"
+      ]
+    },
+    "luo": {
+      "铁皮响了一长三短。罗师傅说，别只看第十三页，翻到十四！": [
+        "cc_ext405"
+      ],
+      "纸盒展平能卖两毛！谁又把汤倒纸上了？": [
+        "cc_luo0"
+      ],
+      "二〇一二年十一月九号。我媳妇来了三趟，她说非本人不退。那九百块，我叫罗大勇，记我名下。": [
+        "cc_luo1"
+      ],
+      "到！2012 年 11 月 9 号那九百块今儿该退了！": [
+        "cc_here3"
+      ]
+    },
+    "hotline": {
+      "您好。账户余额二元四角。欠费停机不影响敲门。": [
+        "cc_phone10086"
+      ],
+      "四栋四〇四室，你的举报已受理。周日六点五十五，请在屋里等。": [
+        "cc_wall0"
+      ],
+      "请在周六值班时携带原件报案。": [
+        "cc_wall1"
+      ],
+      "三件原件齐全。四栋四〇四，举报正式受理。周日六点五十五，我们上门点名。": [
+        "cc_wall3"
+      ],
+      "还差五〇四的楼层草图或借条。要原件，有人替你抄过的那份不作数。": [
+        "cc_lack1"
+      ],
+      "还差四〇七号蓝章双联通告。要原件，有人替你抄过的那份不作数。": [
+        "cc_lack2"
+      ],
+      "还差五〇四的楼层草图或借条、四〇七号蓝章双联通告。要原件，有人替你抄过的那份不作数。": [
+        "cc_lack3"
+      ],
+      "还差与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。": [
+        "cc_lack4"
+      ],
+      "还差五〇四的楼层草图或借条、与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。": [
+        "cc_lack5"
+      ],
+      "还差四〇七号蓝章双联通告、与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。": [
+        "cc_lack6"
+      ],
+      "还差五〇四的楼层草图或借条、四〇七号蓝章双联通告、与押联叠齐的孙建国错行红票。要原件，有人替你抄过的那份不作数。": [
+        "cc_lack7"
+      ]
+    },
+    "mother": {
+      "小明，上礼拜你说汤漏了。我套了两层袋，热的，快吃。": [
+        "cc_wall5"
+      ],
+      "他那个陆是大写的六。找不着没事，明早五点四十我再来。": [
+        "cc_wall6"
+      ]
+    },
+    "committee": {
+      "业委会通知。夜间同时用电以两路为限。就寝前请关闭主灯、电视。公用水箱不收奶瓶。\n“哎，陈叔，你那两瓶还搁老地方啊！”　“老李，麦没关。”": [
+        "cc_notice20",
+        "cc_notice21",
+        "cc_notice22"
+      ],
+      "今晚只留电子香炉。四〇四民用 2188，五〇四商用 8031，怎么又钉一块儿了？——老李，念到话筒里去了！": [
+        "cc_notice30",
+        "cc_notice31",
+        "cc_notice32"
+      ],
+      "业委会四〇七号。就寝只留香炉，以蓝圆凹章为准。\n“老李！你拿我擀面杖敲什么管子？”　“你先把话筒给我关喽！”": [
+        "cc_notice40",
+        "cc_notice41",
+        "cc_notice42"
+      ],
+      "今日检修线路。临睡须三路全关，香炉最后关。夜巡员不说话，请认红袖章和黑板。": [
+        "cc_notice50"
+      ],
+      "业委会六一七号。只留电子香炉。住户本人未到，一律暂缓点名。遗失票据可拨零，按四补查。": [
+        "cc_notice60"
+      ],
+      "四栋各户留意。六点五十五，带好你们的底单。": [
+        "cc_notice70"
+      ]
+    },
+    "station": {
+      "二〇〇五年十二月，幸福小区四栋失火。初步消息，屋顶五〇四住户陈某遇难……\n难……难……": [
+        "cc_news2005"
+      ],
+      "更正本台早间消息：陈某由邻栋天桥平安送抵安置点，四栋全员平安！感谢用牛奶瓶敲暖气管帮我们找到楼梯的小朋友！": [
+        "cc_correction"
+      ],
+      "仁爱医院今夜 0 时至 6 时全院封闭值守，无人离院！当班护士：孙小满、曹燕。孙护士捎话：爸，窗台那两瓶我收到了。": [
+        "cc_roster"
+      ],
+      "【民生】昨晚 23:00 本区降水彻底结束，雨棚尚有积水。四栋三楼外卖尚未派出。\n【房东插播】月租三百押九百，您人到了，钱就齐了。": [
+        "cc_news10",
+        "cc_news11"
+      ],
+      "【民生】仁爱医院今夜封闭值守。失物认领请于次日上午九时办理。": [
+        "cc_news30"
+      ],
+      "非会员观看惊吓，需等待 119 秒。": [
+        "cc_ad"
+      ]
+    },
+    "bed": {
+      "小满，爸。牛奶搁窗台了。钱退了，她把蓝纸往下挪了。上面领钱，底下留人。爸要是不认得你……叫我数鞋。": [
+        "cc_tape"
+      ],
+      "老弟，给你。见着我闺女，让她慢点下楼。": [
+        "cc_flatbed"
+      ],
+      "孙建国，到。叫我闺女慢点下楼。": [
+        "cc_here2"
+      ],
+      "到。": [
+        "cc_yes"
+      ]
+    },
+    "rich": {
+      "顶楼没住人。": [
+        "cc_rich"
+      ]
+    },
+    "dramaf": {
+      "那我每天多爬十二级台阶，给谁送奶？": [
+        "cc_milk"
+      ],
+      "《楼上的人家》　第一〇二集\n“顶楼没住人。”\n“那我每天多爬十二级台阶，给谁送奶？”": [
+        "cc_rich",
+        "cc_milk"
+      ]
+    },
+    "altar": {
+      "小兄弟，替关某打听打听。欠薪二十年，劳动仲裁还管不管用？": [
+        "cc_flataltar"
+      ],
+      "关某应卯！诸位押金与二十年工钱一并结清！": [
+        "cc_here4"
+      ]
+    },
+    "tv": {
+      "你这刘海自己剪的吧？左长右短。别回头，最后十秒我替你看。": [
+        "cc_flattv"
+      ],
+      "到！港剧大结局看完了，不续费！": [
+        "cc_here0"
+      ],
+      "跳过扣九百！两位，先看完广告。": [
+        "cc_clip"
+      ],
+      "我追了一百零二集，就差这十秒！": [
+        "cc_renew"
+      ]
+    },
+    "mirror": {
+      "HR 说，周明，你的上半身很适合我们公司。我一高兴，站起来拿充电器，忘了关摄像头。她说，下半身那两条鱼，也挺有活力。": [
+        "cc_flatmirror"
+      ],
+      "到！今天不练假笑了，我面试过了！": [
+        "cc_here1"
+      ],
+      "二一八八，看清了吗？": [
+        "cc_healer"
+      ]
+    }
+  }
+}

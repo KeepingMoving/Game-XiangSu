@@ -20,6 +20,7 @@ import equipment
 import apartment
 import climax
 import gestures
+import carbon_foley
 from door import RHYTHMS, guard, hardware, knock
 
 
@@ -88,7 +89,7 @@ def doors():
 
 
 FAMILIES = {"doors": doors, "house": house.specs, "equipment": equipment.specs, "apartment": apartment.specs,
-            "climax": climax.specs}
+            "climax": climax.specs, "carbon": carbon_foley.specs}
 
 
 def main():

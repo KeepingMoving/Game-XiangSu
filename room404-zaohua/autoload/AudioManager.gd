@@ -292,6 +292,9 @@ func _score(s:Dictionary,dt:float)->void:
 				level*=smoothstep(.14,.68,float(s.boss.get("timer",1.)))
 		elif key=="betrayal":level*=.41
 		else:level*=.36
+		if s.get("story",false) and s.void_audio:
+			if music.playing:music.stop()
+			continue
 		if key!=_track:level=0.
 		if key==_track and not music.playing:
 			music.volume_db=-80.

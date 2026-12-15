@@ -30,6 +30,15 @@ func tune(device:String,key:String,delay:float=.0)->void:
 	_active[player]={"key":key,"route":Mix.TV if player==tv else (Mix.TAPE if key.begins_with("dv_tape") else Mix.RADIO),
 		"fade":.039 if player.playing else 0.,"delay":delay,"started":false}
 
+## One programme may contain a presenter, an off-mic interruption and a reply.
+## Each new tune() replaces this whole queue, including any old channel's tails.
+func tune_series(device:String,keys:Array,route:String,delay:float)->void:
+	if keys.is_empty():return
+	tune(device,keys[0],delay)
+	var player:=tv if device=="tv" else radio
+	_active[player].route=route
+	_active[player].remaining=keys.slice(1)
+
 func clear()->void:
 	for emitter:AudioStreamPlayer3D in [tv,radio]:
 		if emitter.is_inside_tree():
@@ -78,8 +87,13 @@ func update(dt:float,volume:float,paused:bool,overlay:String)->void:
 			job.started=true
 			started.emit(job.key,job.route)
 		elif not emitter.playing:
-			_active.erase(emitter)
 			emitter.stream=null
+			if job.get("remaining",[]).is_empty():
+				_active.erase(emitter)
+			else:
+				job.key=job.remaining.pop_front()
+				job.started=false
+				job.delay=.085
 		else:
 			emitter.volume_linear=move_toward(emitter.volume_linear,level,dt*4.)
 			emitter.max_db=linear_to_db(maxf(.00001,emitter.volume_linear))

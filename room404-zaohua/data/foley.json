@@ -191,6 +191,14 @@
     "loop": false,
     "use": "黄历下方玻璃"
   },
+  "carbon_drag": {
+    "seconds": 0.85,
+    "count": 3,
+    "at": "table",
+    "level": -4.0,
+    "loop": false,
+    "use": "蓝色复写纸挪行"
+  },
   "cctv_relay": {
     "seconds": 0.29,
     "count": 4,
@@ -439,6 +447,14 @@
     "loop": false,
     "use": "吃饺子"
   },
+  "enamel_tap": {
+    "seconds": 0.591,
+    "count": 4,
+    "at": "table",
+    "level": -3.0,
+    "loop": false,
+    "use": "搪瓷杯沿轻击"
+  },
   "flash_relay": {
     "seconds": 0.66,
     "count": 3,
@@ -606,6 +622,14 @@
     "level": 0.0,
     "loop": false,
     "use": "荣誉印章"
+  },
+  "inner_knock": {
+    "seconds": 0.91,
+    "count": 2,
+    "at": "door",
+    "level": -0.7,
+    "loop": false,
+    "use": "最后一声拍门来自屋内"
   },
   "job_mark": {
     "seconds": 0.19,
@@ -874,6 +898,14 @@
     "loop": false,
     "use": "黑胶带封猫眼"
   },
+  "pencil_piece": {
+    "seconds": 0.9,
+    "count": 2,
+    "at": "coat",
+    "level": -5.0,
+    "loop": false,
+    "use": "短铅芯触地"
+  },
   "pencil_sign": {
     "seconds": 0.65,
     "count": 6,
@@ -889,6 +921,14 @@
     "level": -10.0,
     "loop": false,
     "use": "下水管走水"
+  },
+  "pipe_return": {
+    "seconds": 1.04,
+    "count": 4,
+    "at": "ceiling",
+    "level": -1.0,
+    "loop": false,
+    "use": "楼板内管道传回敲击"
   },
   "pour_flask": {
     "seconds": 1.15,
@@ -921,6 +961,14 @@
     "level": -3.0,
     "loop": false,
     "use": "主角困倦叹气"
+  },
+  "reel_drag": {
+    "seconds": 0.978,
+    "count": 2,
+    "at": "radio",
+    "level": -3.0,
+    "loop": false,
+    "use": "旧快讯磁带打滑"
   },
   "refund": {
     "seconds": 0.69,
@@ -1041,6 +1089,22 @@
     "level": 0.0,
     "loop": false,
     "use": "铁床回弹"
+  },
+  "stitch": {
+    "seconds": 0.73,
+    "count": 3,
+    "at": "near",
+    "level": -8.0,
+    "loop": false,
+    "use": "棉线穿过衣扣"
+  },
+  "street_air": {
+    "seconds": 5.96,
+    "count": 1,
+    "at": "outside",
+    "level": -3.0,
+    "loop": false,
+    "use": "开场巷外风声与远处警笛"
   },
   "strip_fault": {
     "seconds": 0.34,
