@@ -16,6 +16,17 @@ CUTS = {"child": .49, "announce": 3.44, "price": 16., "week": 22.71, "received":
         "worry": 34.23, "default": 37.26, "previous": 41.61, "coat": 44.56, "keys": 50.87, "echo": 54.2}
 
 
+def check_continuity(stereo, rate, after):
+    """Measure consecutive silent stereo samples, including partial 10 ms bins."""
+    quiet = np.max(np.abs(stereo), axis=1) < 1.e-7
+    runs = np.flatnonzero(np.diff(np.r_[False, quiet, False])).reshape(-1, 2)
+    spans = [(int(a), int(b)) for a, b in runs if (b-a)*1000 >= 20*rate and a > after*rate]
+    windows = [[a/rate, b/rate] for a, b in spans]
+    if any((b-a)*1000 > 120*rate for a, b in spans):
+        raise ValueError("Web output dropped "+str(windows))
+    return windows
+
+
 def inspect(folder):
     doc = json.loads((folder/"log.json").read_text("utf8"))
     steps = {row["name"]: row for row in doc["stats"]}
@@ -54,12 +65,7 @@ def inspect(folder):
         start = position-expected
     # Inside this prologue and the quiet first room there is a continuous
     # environmental bed. Ignore leading silence before the first spoken line.
-    tick = rate // 100
-    blocks = np.max(np.abs(stereo[:len(stereo)//tick*tick].reshape(-1, 2*tick)), axis=1) < 1.e-7
-    runs = np.flatnonzero(np.diff(np.r_[False, blocks, False])).reshape(-1, 2)
-    gaps = [[a/100., b/100.] for a, b in runs if b-a >= 2 and a/100. > markers[0]["t"]+.15]
-    if any(b-a > .12 for a, b in gaps):
-        raise ValueError("Web output dropped "+str(gaps))
+    gaps = check_continuity(stereo, rate, markers[0]["t"]+.15)
     return dict(browser=doc["version"], quiet_windows=gaps, seconds=round(len(stereo)/rate, 3), hz=rate, track=idx,
                 markers=markers, **volume)
 

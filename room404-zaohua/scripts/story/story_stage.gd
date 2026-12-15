@@ -128,6 +128,15 @@ func _prepare_story_frames()->void:
 			await RenderingServer.frame_post_draw
 			if not is_inside_tree():return
 	hand.visible=false
+	# Each restored paper surface has its own glyph sizes and materials.
+	# Compile them before audio unlock, with the same disconnected lease.
+	for id:String in ["jobs","book","cabinet","tv","phone","radio","breaker"]:
+		if id in ["jobs","book"]:preview.journal(id)
+		else:preview.interact(id)
+		ui.refresh(preview,aim,0.)
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():return
+		preview.dismiss()
 	draft.event="liu"
 	preview.Door.arrive(preview)
 	preview.Door.open(preview)

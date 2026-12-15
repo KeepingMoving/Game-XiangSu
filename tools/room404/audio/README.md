@@ -35,10 +35,11 @@ foreach ($part in 'story','cast') {
 
 要单独复测第六夜门链，将录音命令最后的参数改为 `-- $run former`，测量时将 `--former` 传给 `check_story_mix.py`。新录音从第一夜选过的「多嘴」和第五夜较新的回答构造履历。先解链，保留主灯与香炉，再从现场回录验证原声、玄关内第三声、三人点名、扣链和四台切换。完整 story 录音也包含这些检查。
 
-浏览器实测需本地安装 Node.js 和 playwright-core。`web_capture.cjs` 的 `--story` 走新版签约、交房、杂活和手账，`check_story_web.py` 对照浏览器终端波形中的十一条对白。默认与 `--cctv` 路线先通过“旧版租约”打开旧入口。浏览器自动化只用临时资料目录和本机 HTTP 服务。
+浏览器实测需本地安装 Node.js 和 playwright-core。`web_capture.cjs` 的 `--story` 走新版签约、交房、杂活和手账，`check_story_web.py` 对照浏览器终端波形中的十一条对白。启动语音后连续静音不得超过 120 毫秒。按双声道实际采样数判断，离散的 10 毫秒包络只用于比对台词。默认与 `--cctv` 路线先通过“旧版租约”打开旧入口。浏览器自动化只用临时资料目录和本机 HTTP 服务。
 
 ```powershell
 node "$tools/web_capture.cjs" "$env:ROOM404_OUTPUT/Web" "$session/browser" $env:CHROMIUM_BIN --story
+python -I -B -X utf8 "$tools/test_story_web.py"
 python -I -B -X utf8 "$tools/check_story_web.py" "$session/browser"
 ```
 

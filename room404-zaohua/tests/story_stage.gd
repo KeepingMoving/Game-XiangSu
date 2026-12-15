@@ -56,7 +56,15 @@ func _ready()->void:
 		var old_sounds:=sounds.size()
 		stage.set_physics_process(false)
 		stage.set_process(false)
+		var pages:Array[String]=[]
+		var observe:=func()->void:
+			var current:String=stage.ui.surfaces.page
+			if current and current not in pages:pages.append(current)
+		RenderingServer.frame_post_draw.connect(observe)
 		await stage._prepare_story_frames()
+		RenderingServer.frame_post_draw.disconnect(observe)
+		for page:String in ["field","jobs","book","drawer","tv","phone","radio","grid"]:
+			check(page in pages,"browser warmup must render "+page+" before the first click")
 		stage.set_physics_process(true)
 		stage.set_process(true)
 		check(game.history==old_history and game.checkpoint.is_empty(),"web rehearsal cannot begin a lease")
