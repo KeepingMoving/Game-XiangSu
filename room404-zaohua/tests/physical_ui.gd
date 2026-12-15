@@ -35,6 +35,8 @@ func _ready()->void:
 	await wait_frames(25)
 	await shot("01_room")
 	check(_field()!=null,"segmented clock, pockets and contextual use")
+	await _single_dispatch()
+	await _system_back()
 	if touch:
 		_actions(["slot_0","slot_1","slot_2","slot_3","book","jobs","pause","fire","jump","use"])
 		await _between_frames()
@@ -68,6 +70,83 @@ func _ready()->void:
 	print("PHYSICAL UI ",count," failures=",errors," ",get_window().size)
 	await _finish_layout()
 	get_tree().quit(1 if errors else 0)
+
+func _click(code:MouseButton)->void:
+	for down:bool in [true,false]:
+		var button_event:=InputEventMouseButton.new()
+		button_event.position=get_viewport().get_final_transform()*stage.ui.size*.5
+		button_event.global_position=button_event.position
+		button_event.button_index=code
+		button_event.pressed=down
+		Input.parse_input_event(button_event)
+		await wait_frames(2)
+
+func _single_dispatch()->void:
+	var avatar=stage.player
+	check(game.exploring(),"start input probe while walking")
+	var delta:=Vector2(32.,0.)
+	if touch:
+		var where:Vector2=stage.ui.size*Vector2(.62,.47)
+		button(where,true)
+		await wait_frames(2)
+		var drag:=InputEventScreenDrag.new()
+		drag.index=7
+		var transform:=get_viewport().get_final_transform()
+		drag.position=transform*(where+delta)
+		drag.relative=transform.basis_xform(delta)
+		drag.screen_relative=drag.relative
+		stage.set_physics_process(false)
+		Input.parse_input_event(drag)
+		await wait_frames(2)
+		check(avatar.touch_turn.is_equal_approx(delta),"one pan, exactly one turn "+str(avatar.touch_turn))
+		button(where+delta,false)
+		await wait_frames(2)
+		check(stage.pad.look_id==-1,"release pan")
+		avatar.clear_input()
+		stage.set_physics_process(true)
+	else:
+		var slot:int=game.s.selected
+		await _click(MOUSE_BUTTON_WHEEL_DOWN)
+		check(game.s.selected==(slot+1)%4,"one notch advances one slot, got "+str(game.s.selected))
+		await _click(MOUSE_BUTTON_WHEEL_UP)
+		check(game.s.selected==slot,"reverse notch returns to same slot")
+		var motion:=InputEventMouseMotion.new()
+		motion.position=get_viewport().get_final_transform()*stage.ui.size*.5
+		motion.global_position=motion.position
+		motion.relative=delta
+		motion.screen_relative=delta
+		var expected:float=delta.x*.00245*stage._sensitivity()
+		var facing:float=avatar.yaw
+		Input.parse_input_event(motion)
+		await wait_frames(2)
+		check(absf(facing-avatar.yaw-expected)<.0001,"one mouse move, turn "+str(facing-avatar.yaw)+" expected "+str(expected))
+		avatar.yaw=facing
+		avatar.look(Vector2.ZERO,1.)
+		await _click(MOUSE_BUTTON_RIGHT)
+		check(game.s.page=="book","one right click opens the book, got "+game.s.page)
+		await _click(MOUSE_BUTTON_RIGHT)
+		check(game.exploring(),"second right click returns to the room")
+
+func _system_back()->void:
+	game.interact("tv")
+	await wait_frames(4)
+	check(game.s.page=="tv","TV open before system back")
+	stage.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_frames(3)
+	check(game.exploring(),"system back closes TV only")
+	stage.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_frames(3)
+	check(game.s.paused,"system back pauses the room once")
+	stage.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_frames(3)
+	check(game.exploring(),"second back resumes the room")
+	game.interact("phone")
+	stage.command("pause")
+	await wait_frames(4)
+	stage.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_frames(3)
+	check(not game.s.paused and game.s.page=="phone","back returns from pause to the same phone")
+	await press("close")
 
 func _finish_layout()->void:
 	for path:String in [stage.ledger.path,stage.ledger.path+".bak"]:

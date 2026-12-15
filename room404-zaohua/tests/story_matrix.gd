@@ -36,6 +36,7 @@ func _ready()->void:
 	for n:int in [2,3,4,5,6,7]:
 		air(n)
 	phone()
+	device_tails()
 	witness()
 	print("STORY MATRIX ",checks," failures=",failures," rounds=",turns," options=",options," taboo=",fatal)
 	get_tree().quit(1 if failures else 0)
@@ -265,6 +266,38 @@ func air(n:int)->void:
 		g.dismiss()
 		check(not g.has("tape"),"cut tape missing")
 		check(g.sheet.duration("bed",g.Book.TAPE)<=13.9,"recording fits")
+
+func device_tails()->void:
+	for interrupted:bool in [true,false]:
+		g.night(7)
+		g.interact("phone")
+		g.choose("extensions")
+		g.choose("dial406")
+		g.advance(.43)
+		g.later(.98,"guard_chalk","door")
+		effects.clear()
+		if interrupted:
+			g.dismiss()
+			g.interact("phone")
+		else:
+			g.pause()
+			g.advance(4.)
+			check(not effects.has("guard_chalk"),"paused phone holds pending chalk")
+			g.pause()
+		g.advance(1.28)
+		check(effects.count("guard_chalk")== (1 if interrupted else 2),"only the live call and independent door may sound. Interrupted="+str(interrupted))
+		g.dismiss()
+	for action:String in ["fm988","fm0","close","keep"]:
+		g.night(2)
+		g.interact("radio")
+		g.choose("fm875")
+		g.advance(.04)
+		effects.clear()
+		if action!="keep":g.choose(action)
+		g.advance(24.)
+		check(effects.count("reel_drag")==int(action=="keep"),"late 87.5 tape after "+action)
+		check(effects.count("tuner_lock")==int(action in ["keep","fm988"]),"single active tuner after "+action)
+		g.dismiss()
 
 func phone()->void:
 	g.night(6)

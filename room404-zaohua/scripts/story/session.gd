@@ -197,8 +197,13 @@ func tension(change:int)->void:
 func fx(id:String,anchor:String="")->void:
 	sound.emit(id,anchor)
 
-func later(delay:float,id:String,anchor:String="")->void:
-	_scheduled.append([delay,id,anchor])
+func later(delay:float,id:String,anchor:String="",receiver:bool=false)->void:
+	_scheduled.append([delay,id,anchor,receiver])
+
+func cancel_receiver_cues()->void:
+	# Playback owns these cues. Visitors can share a sound or a speaker with it.
+	for i:int in range(_scheduled.size()-1,-1,-1):
+		if _scheduled[i][3]:_scheduled.remove_at(i)
 
 func hint(msg:String,seconds:float=4.2)->void:
 	s.toast=msg
@@ -233,6 +238,7 @@ func mode(next:String)->void:
 	sync()
 
 func clear()->void:
+	cancel_receiver_cues()
 	s.page=""
 	s.ask=""
 	s.list=[]

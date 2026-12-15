@@ -39,6 +39,8 @@ var _mix_profile:=preload("res://scripts/story/story_mix.gd").new()
 var _touch_moved:=false
 
 func _ready()->void:
+	# Story input runs in _input. Keep native GUI dispatch, skip Main's second pass.
+	set_process_unhandled_input(false)
 	GlobalState.initialize()
 	GlobalState.home()
 	story=Session.new(GlobalState.s)
@@ -140,12 +142,12 @@ func _prepare_story_frames()->void:
 	_last_loadout=[]
 
 func _notification(what:int)->void:
+	# Godot also invokes Main._notification, which already routes system Back.
 	if not _configured:return
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_CLOSE_REQUEST]:
 		_cache_lease()
 		_release()
 		if what==NOTIFICATION_APPLICATION_PAUSED:_lost_focus()
-	elif what==NOTIFICATION_WM_GO_BACK_REQUEST:command("back")
 
 func _exit_tree()->void:
 	if _configured and not _exit_requested:_cache_lease()

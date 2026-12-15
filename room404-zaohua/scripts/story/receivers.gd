@@ -61,6 +61,7 @@ static func extensions(g)->void:
 static func dial(g,num:String)->void:
 	var s:Dictionary=g.s
 	if s.night<5 or not s.off_hook:return
+	g.cancel_receiver_cues()
 	g.fx("dial_contact","phone")
 	if num=="0":operator(g);return
 	var words:=""
@@ -70,7 +71,7 @@ static func dial(g,num:String)->void:
 		words=B.EXTS[num.to_int()-400]
 		pending=num
 		actor={"401":"aunt","402":"wife","403":"liu","404":"tenant","405":"luo","406":"","407":"operator","408":"elder"}[num]
-		if num=="406":g.fx("phone_guard","phone");g.later(1.59,"guard_chalk","phone")
+		if num=="406":g.fx("phone_guard","phone");g.later(1.59,"guard_chalk","phone",true)
 		if num=="405":g.fx("desk_iron","phone")
 	elif num=="12345":
 		actor="hotline"
@@ -137,6 +138,7 @@ static func completed(g)->void:
 
 static func radio(g,hz:int=0)->void:
 	var s:Dictionary=g.s
+	g.cancel_receiver_cues()
 	g.fx("tuner" if hz else "radio_click","radio")
 	g.speak("","","stop")
 	s.radio_left=0.
@@ -156,7 +158,7 @@ static func radio(g,hz:int=0)->void:
 		g.speak("committee",text,"radio")
 	elif hz==875:
 		text=B.NURSE if s.night==3 else (B.CORRECTION if g.has("answered_copy") else B.REWIND)
-		if text==B.REWIND:g.later(maxf(.1,g.sheet.duration("station",text)-.62),"reel_drag","radio")
+		if text==B.REWIND:g.later(maxf(.1,g.sheet.duration("station",text)-.62),"reel_drag","radio",true)
 		if text==B.CORRECTION:
 			s.radio_left=g.sheet.duration("station",text)+.28
 			s.duration=s.radio_left
@@ -171,7 +173,7 @@ static func radio(g,hz:int=0)->void:
 			s.tape_left=14.
 			s.duration=14.
 			g.speak("bed",text,"tape")
-	if hz and not s.tape_left and (hz!=404 or s.circuits.light):g.later(.18,"tuner_lock","radio")
+	if hz and not s.tape_left and (hz!=404 or s.circuits.light):g.later(.18,"tuner_lock","radio",true)
 	s.station=text
 	g.show("radio",station,text,rows,"四栋　/　收听")
 
