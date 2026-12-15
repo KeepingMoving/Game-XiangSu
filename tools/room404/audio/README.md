@@ -2,16 +2,30 @@
 
 游戏实际入口在 [room404-zaohua](../../../room404-zaohua/project.godot)。本目录只供制作和测试使用。已提交的声音可以直接离线运行。完整操作、回录范围和已知限制见[游戏说明](../../../room404-zaohua/README.md)与[声音验收](../../../doc/audits/ROOM404_AUDIO.md)。
 
+## 应门与破门的实录
+
+用图形界面和正常音频驱动运行，指定已有游戏存档之外的独立目录。命令沿用下方的 Godot 版本与 Python 环境。
+
+```powershell
+$record = Join-Path $env:ROOM404_OUTPUT 'night-watch'
+& $env:GODOT_BIN --path ./room404-zaohua --windowed --resolution 1152x648 --max-fps 60 res://tests/audio/night_watch.tscn -- $record
+python -I -B tools/room404/audio/check_watch.py $record
+```
+
+同期在门外声部与游戏音乐声部的增益前后各取一次样，再对照 Master。门外声先还原旧版已有的 3 dB 补偿，以原振幅的 2 倍为目标。音乐为 1.3 倍。点开猫眼、离开和早睡会产生可区分的来访、门内拟音与归档声。检查脚本验证进出顺序、漏采、前后波形、主混音互相关和四倍采样真峰值，输出 night-watch.json 与未经响度归一化的 night-watch.wav。勿将本机录音目录或存档提交到仓库。
+
+完整配乐测试另将戒备升到阈值、藏进柜子以及播放磁带各测一次，要求停乐期间的 404Music 对应片段逐样本静音，退出后恢复且能在 Master 中检出。游戏暂停和音量归零仍分别生效。
+
 ## 蓝色复写纸
 
 新入口使用 [carbon.json](carbon.json) 记录 26 个发声角色的年龄感、口音、表演方向、基准键、系统音色、语速、音高和实际台本。年龄感用于指导配音。角色设定以游戏文字为准。同一人物在门内外、电话、磁带和冒名场景共用基础声线，换听音位置时才走设备滤波。无声夜巡只播放敲门和黑板声。
 
-运行时根据 [story_cast.json](../../../room404-zaohua/data/story_cast.json) 绑定 270 条本地录音，最多缓存 24 条。片头和门前的计时沿用录音时长。部分角色的动作和内心描写只显示文字。游戏进程无需外部账号和网络。
+运行时根据 [story_cast.json](../../../room404-zaohua/data/story_cast.json) 绑定 348 条本地录音（含 30 条跨夜复述），最多缓存 24 条。片头和门前的计时沿用录音时长。部分角色的动作和内心描写只显示文字。游戏进程无需外部账号和网络。
 
 - [carbon.py](carbon.py) 是生产工具，只应在有授权的录音任务中主动执行。网络录音和离线母带分离。原始试音及凭据留在工作目录之外的私密环境。交付时核对 [母带清单](carbon_masters.json) 与逐条 SHA-256。
 - [carbon_foley.py](carbon_foley.py) 定义新加入的八组声音，包括线穿衣扣、搪瓷杯、压纸、旧磁带与室内门响。它也能从已有底声生成 Ogg 循环。离线核验采用 NumPy、SciPy 和 imageio-ffmpeg。
 - [故事混音](../../../room404-zaohua/scripts/story/story_mix.gd) 在设备滤波后补偿电平。门后人声与敲门按 300–2500 Hz 处理。高戒备时停掉环境声源。离开场景卸掉本版效果器，保留三项音量设置。
-- 两个录音测试在有桌面和有效声音驱动的环境运行。第一轮核对游戏剧情中自然出现的多声部混合，第二轮把所有角色的交付录音通过游戏声部逐个播放。标记只用来选时间窗，通过与否取决于实录 PCM 的相关性、连续性、峰值和静默。第二轮不能代替对每一条路线的情境听评。
+- 录音测试要求桌面与有效声音驱动。第一轮核对游戏剧情中自然出现的多声部混合，第二轮把所有角色的交付录音通过游戏声部逐个播放。标记只用来选时间窗，通过与否取决于实录 PCM 的相关性、连续性、峰值和静默。第二轮不能代替对每一条路线的情境听评。
 
 在仓库根执行以下复测。先完成 Godot 导入，并指定项目外的输出目录。录音会占用数 GB 空间。每次使用新目录，避免覆盖旧证据。
 
@@ -19,29 +33,59 @@
 $tools = 'tools/room404/audio'
 $session = Join-Path $env:ROOM404_OUTPUT ('work/voice-' + [guid]::NewGuid().ToString('N'))
 python -I -B -X utf8 "$tools/check_carbon.py"
-foreach ($part in 'story','cast') {
+python -I -B -X utf8 "$tools/location.py"
+python -I -B -X utf8 "$tools/check_score.py"
+foreach ($part in 'story','porch','receiver','supper','former','cast0','cast1','cast2','cast3') {
     $run = Join-Path $session $part
     $args404 = @('--path','room404-zaohua','--windowed','--resolution','1152x648','--audio-driver','WASAPI','--max-fps','75',
         'res://tests/audio/mix_story.tscn','--',$run)
-    if ($part -eq 'cast') { $args404 += 'library' }
+    $verify = @()
+    if ($part -match '^cast([0-3])$') {
+        $slot = $Matches[1]
+        $args404 += @('library','part',$slot)
+        $verify += @('--library','--part',$slot)
+    } elseif ($part -ne 'story') {
+        $args404 += $part
+        $verify += "--$part"
+    }
     & $env:GODOT_BIN @args404
     if ($LASTEXITCODE) { throw "$part capture" }
     $measure = @("$tools/check_story_mix.py",$run,"$run/listen")
-    if ($part -eq 'cast') { $measure += '--library' }
+    $measure += $verify
     python -I -B -X utf8 @measure
     if ($LASTEXITCODE) { throw "$part measurement" }
 }
 ```
 
-要单独复测第六夜门链，将录音命令最后的参数改为 `-- $run former`，测量时将 `--former` 传给 `check_story_mix.py`。新录音从第一夜选过的「多嘴」和第五夜较新的回答构造履历。先解链，保留主灯与香炉，再从现场回录验证原声、玄关内第三声、三人点名、扣链和四台切换。完整 story 录音也包含这些检查。
+`porch` 从第二夜陈福来借东西录到第四夜的回访。`receiver` 对比门外的小刘与听筒里的小刘，尤其检查“听得见”来自 404Phone。`supper` 记录直接跳过和三十秒到期两种失败。`former` 单独复测第六夜门链。新录音从第一夜选过的「多嘴」和第五夜较新的回答构造履历。先解链，保留主灯与香炉，再从现场回录验证原声、玄关内第三声、三人点名、扣链和四台切换。完整 story 录音也包含这些检查。
 
-浏览器实测需本地安装 Node.js 和 playwright-core。`web_capture.cjs` 的 `--story` 走新版签约、交房、杂活和手账，`check_story_web.py` 对照浏览器终端波形中的十一条对白。启动语音后连续静音不得超过 120 毫秒。按双声道实际采样数判断，离散的 10 毫秒包络只用于比对台词。默认与 `--cctv` 路线先通过“旧版租约”打开旧入口。浏览器自动化只用临时资料目录和本机 HTTP 服务。
+浏览器实测需本地安装 Node.js 和 playwright-core。`web_capture.cjs` 的 `--story` 走新版签约、交房、房间和手账，验证 R 不弹出旧单据，Tab 能解除指针锁并打开手账，`check_story_web.py` 对照浏览器终端波形中的十一条对白。启动语音后连续静音不得超过 120 毫秒。按双声道实际采样数判断，离散的 10 毫秒包络只用于比对台词。兼容性测试的默认、`--continuous` 和 `--cctv` 路线只在本机测试服务器返回的页面里指定旧场景，复用相同的 PCK 和 WASM。新版主菜单不再提供切换按钮。`--story` 保持发行入口逐字节不变。浏览器自动化只用临时资料目录和本机 HTTP 服务。
 
 ```powershell
 node "$tools/web_capture.cjs" "$env:ROOM404_OUTPUT/Web" "$session/browser" $env:CHROMIUM_BIN --story
 python -I -B -X utf8 "$tools/test_story_web.py"
 python -I -B -X utf8 "$tools/check_story_web.py" "$session/browser"
 ```
+
+### 音乐与影片
+
+[曲目表](story_score.py)和[音色](score_instruments.py)沿用 [1888 年乐谱转录](../score.py)。新增 13 个游戏循环与 10 个按镜头长度收尾的片段，另有 [10 条环境声](location.py)。二胡与唢呐为合成音色。故事版使用 [房间与交互选曲](../../../room404-zaohua/room404/audio/story_score.gd) 和 [双声部切换](../../../room404-zaohua/room404/audio/score_player.gd)，不读取访客真假。高戒备、藏身和磁带播放时给拟音或人声留出空间。原始母带、试音和采集文件不进版本库。
+
+在前文的环境里运行以下命令，依次验证音乐和七支影片。完整实录需要约五分钟。录制影片会另建临时副本，留足工作盘空间，并让窗口保持可渲染。
+
+```powershell
+$music = Join-Path $session 'score'
+& $env:GODOT_BIN --path room404-zaohua --windowed --resolution 1152x648 --max-fps 60 --audio-driver WASAPI res://tests/audio/story_score_mix.tscn -- $music
+if ($LASTEXITCODE) { throw 'score capture' }
+python -I -B -X utf8 "$tools/check_score.py" --take $music --report "$session/mix.json"
+if ($LASTEXITCODE) { throw 'score measurement' }
+python -I -B -X utf8 tools/room404/render_films.py --work "$session/camera" --destination "$session/prints" --width 2560
+if ($LASTEXITCODE) { throw 'render' }
+python -I -B -X utf8 tools/room404/check_films.py --movies "$session/prints" --work "$session/camera" --report "$session/films.json"
+if ($LASTEXITCODE) { throw 'film measurement' }
+```
+
+影片先核对引擎实际写出的帧数，再解码检查长黑场、停帧、时间偏差、对白与主输出。屏幕遮住时可能逻辑时间继续，底片却缺帧。复测时保留失败记录，在新目录重录受影响的卷。故事版七夜、闭眼等待和退单的实测范围见[本次验收](../../../doc/audits/ROOM404_STORY.md)。
 
 ## 旧版租约
 

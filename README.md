@@ -1,6 +1,6 @@
-# 月租300元凶宅合租守则
+# 凶宅守则
 
-**蓝色复写纸　·　0.6.0**　　第一人称 3D 体素怪谈　／　普通话配音　／　键鼠与横屏触控
+**蓝色复写纸　·　0.7.0**　　第一人称 3D 体素怪谈　／　普通话配音　／　键鼠与横屏触控
 
 > “试住七晚，半步别跨出这扇门。周日六点五十五验好房，九百块一分不少退你。”
 
@@ -10,13 +10,15 @@
 
 [下载这个分支的源码 ZIP](https://github.com/KeepingMoving/Game-XiangSu/archive/refs/heads/feat/room404-lease-v5.zip)　·　[进入 404 工程](room404-zaohua)　·　[运行、打包与排错](room404-zaohua/README.md)　·　[制作与声音来源](room404-zaohua/CREDITS.txt)
 
-![贴着招租告示的主菜单，右侧是实时绘制的房间与零四号](doc/audits/room404-story/menu.png)
+![《凶宅守则》二台夜宵宣传图](doc/audits/room404-story/posters/01-night-supper.png)
+
+[九张图看玩法与 AI 制作说明](doc/audits/room404-story/README.md)　·　[招租菜单实拍](doc/audits/room404-story/menu.png)　·　[来访铃与时间](doc/audits/room404-story/bell.png)　·　[更多展示图](doc/audits/room404-story/posters)
 
 ## 住进 404
 
 1. 下载上面的源码 ZIP 并解压，或在终端执行下面的克隆命令。
 2. 用 [Godot 4.7.2 标准版](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) 导入 [room404-zaohua/project.godot](room404-zaohua/project.godot)，等首次资源导入结束。
-3. 按 **F5**。点绿色钥匙牌 **签约入住** 或继续已有进度。右上角可以先看交房录像，不会改动租约。右下角的 **翻阅旧版租约** 进入 0.5 的规则和存档。
+3. 按 **F5**。等楼道灯亮起，或点一下门牌跳过。绿色钥匙牌用来 **签约入住** 或继续租约。右上角可重看交房录像、调整设置。主菜单左下方有违约档案、租客红黑榜和入住前须知。
 
 ```sh
 git clone --depth 1 --single-branch --branch feat/room404-lease-v5 https://github.com/KeepingMoving/Game-XiangSu.git
@@ -27,19 +29,23 @@ cd Game-XiangSu
 
 ## 第一天晚上
 
-先去圆桌。玻璃下压着《短住交接联》，台历背面有人用铅笔留了话。按 **R** 看该干哪些活。要泡面，得先把电视柜上的面和桌上的暖水瓶都拿到手。东西带不下时，到书桌旁寄存。
+圆桌玻璃底下压着一张交接联。台历正面是老黄历，背面有人写过字。今天是十五号，可那行字提到的事，刚刚才在你屋里发生。
 
-听见敲门，转身看猫眼。等对方说完再答。你可以核对他说的楼层、手里的东西和屋里的痕迹。做完杂活，确认门链和用电，再到铁床边睡觉。
+隔壁小刘说他送完这沓纸就能转正。楼上陈叔半夜来借东西，说家里漏水。你可以留他在门口等一会儿，也可以说自己没找着。隔几天，同样的敲门声还会再响一次。
 
 ![房间里的第一夜](doc/audits/room404-story/room.png)
 
+| 纸背上的字 | 铁床边 |
+| --- | --- |
+| ![前一位住户的台历背面](doc/audits/room404-story/diary.png) | ![铁床边只留现场与休息动作](doc/audits/room404-story/bed.png) |
+
 ## 抽屉、手账和家电
 
-靠近物件按 **E**，或点手机右侧的交互键。电视柜下层的木门能打开。点图或点名称都能拿取，书桌则可以分别寄存和取回。四个随身格里，第一格固定放清障工具。墙上的公用电话前四夜贴着维修单，第五夜才恢复通话。
+靠近物件按 **E**，或点手机右侧的交互键。木抽屉里的东西可以点图或名称拿取，书桌有三个寄存位。入住时两手空空，清障工具要在柜中发现，余量随租约保存。墙上的电话贴着维修单，第五夜才恢复通话。
 
 | 电视柜的杂物门 | 装订手账 |
 | --- | --- |
-| ![三张带小图的拿取卡片](doc/audits/room404-story/drawer.png) | ![手账的租约、随身物和索引](doc/audits/room404-story/book.png) |
+| ![电视柜内的物件](doc/audits/room404-story/drawer.png) | ![手账的租约、随身物和索引](doc/audits/room404-story/book.png) |
 | **显像管电视** | **四栋公用电话** |
 | ![二台的港剧，屏幕右侧可以换台](doc/audits/room404-story/tv.png) | ![点拨盘上的数字，右侧有退格和拨出](doc/audits/room404-story/phone.png) |
 | **床头收音机** | **分路电表** |
@@ -47,7 +53,7 @@ cd Game-XiangSu
 
 ## 先听完他怎么说
 
-七晚里有十二次来访。七场主要盘问共二十四轮，门外还有五次邻居或工作人员来访。电视上的通知、收音机里的话和墙上盖的章，有时候互相矛盾。翻手账时，记得把转抄的字和原件放到一起看看。
+七晚里有十二次来访。七场主要盘问共二十四轮，还有五次短访。人和物都记得你上次怎么回答。收据上的缺角、电话另一头的停顿、纸背上一行小字，都可能让你多问一句。铃铛一响，有十秒应门。帮忙或谢绝都可以，先把话说完。门外还有人在等时，铁床未必安全。错过的纸条不会自动补进手账。
 
 ![猫眼里的第一位访客和右侧回应选项](doc/audits/room404-story/visitor.png)
 
@@ -57,7 +63,7 @@ cd Game-XiangSu
 | 拿取、查看、交谈 | E | 交互 |
 | 切换四格物品 | 1 至 4 或滚轮 | 点物品格 |
 | 使用、清扫、冲泡 | 按住左键 | 按住使用 |
-| 翻手账、查杂活 | Tab、R | 手账、杂活 |
+| 翻阅手账与已读纸背 | Tab | 手账 |
 | 选择对话 | 数字键、鼠标或方向键与回车 | 点选预览，再点同一行确认 |
 | 楼道监控 | 第四夜起电视通电后按 F | 轻点猫眼左上角的监控 |
 | 返回、暂停 | Esc | 屏幕内的返回或暂停 |
@@ -70,7 +76,7 @@ cd Game-XiangSu
 
 - 周日清晨可以留在房间整理底单。完成查房后，已解锁的结局可从主菜单 **违约档案 → 退租记录** 回看。六条结局和二十项成就跨周目保留。
 - [工程指南](room404-zaohua/README.md)介绍模块、存档、复测和构建。[蓝色复写纸验收记录](doc/audits/ROOM404_STORY.md)含剧透。
-- 主角的脸是分面三维网格。可以看[交房近景](doc/audits/room404-story/tenant.png)、[全身站姿](doc/audits/room404-story/full.png)和[侧面近景](doc/audits/room404-story/side.png)，也可以进屋对着穿衣镜转头、换物。住户档案肖像、雨巷与片尾插画用二维美术。有关配音、旧乐谱改编和字体，见[制作与许可](room404-zaohua/CREDITS.txt)。
+- 主角的脸是分面三维网格。可看[近景](doc/audits/room404-story/tenant.png)、[全身站姿](doc/audits/room404-story/full.png)和[侧面近景](doc/audits/room404-story/side.png)。雨巷、房间、六个片尾与三幕尾声由 Godot 实时绘制。档案中另有二维肖像。配音、公版乐谱改编和字体来源见[制作记录](room404-zaohua/CREDITS.txt)。
 - [变更记录](CHANGELOG.md)　·　[0.5 监控档案](doc/audits/ROOM404_CCTV.md)　·　[旧租约](doc/audits/ROOM404_LEASE.md)　·　[声音制作](tools/room404/audio/README.md)　·　[0.3 红绿门](doc/audits/ROOM404.md)
 
 ---

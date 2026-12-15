@@ -1,5 +1,13 @@
 # 11 · 开发交接
 
+## 2026-12-15 · 凶宅守则 0.7.0
+
+正式工程仍是 [room404-zaohua](../room404-zaohua/project.godot)。从 [Story](../room404-zaohua/scenes/Story.tscn) 启动。旧场景供存档兼容和独立回归。改名见 7187593，移除两个菜单入口见 5618dca，就寝、来访与混音见 6669a74，广播对照测试与发布文字见 b04c0c0。正式提交分支沿用 feat/room404-lease-v5，勿改变吴家村入口。
+
+本轮按 [add-room404-game](../openspec/changes/add-room404-game/tasks.md) 第 16 组验收。日程保存在 almanac.gd。只有访客或住户的收尾动作推进事件游标。night_rest.gd 与 session.gd 在床边和跨夜两个位置核验，night_intruder.gd 只在失败镜头出现。不要用家务数量、时间或 ready 字段推断安全。访客新增时一并补错过后的痕迹、来访用例与测试计数。
+
+[声音工具](../tools/room404/audio/README.md)提供真实游戏总线的配对录音检查。展示图和实际游戏截图分开，发布状态与未通过真人复核的项目见[验收记录](audits/ROOM404_STORY.md)。实体手机触控、热机表现及独立听评需要另行复核。
+
 ## 2026-12-15 · 404 室蓝色复写纸
 
 [第十组计划](../openspec/changes/add-room404-game/story-plan.md)和[验收记录](audits/ROOM404_STORY.md)对应 [0.6 独立工程](../room404-zaohua/project.godot)及 feat/room404-lease-v5。零四号模型 8356f26、492fd92、919bd15、b5c8d39。音库 9690848，七夜规则 79cf16b，场景 490ffaa，首轮回归 6e1ea4f。APK 清单 c59f734，网页声画及回放验证 796ad06。颈肩、站姿及缝扣镜头 e31c9b7。复查修复和第六夜分轨回录 e048fed。后续改版时从同一角色模型读取缝线位置，保留镜面手腕和肩膀避让的边界验证。
