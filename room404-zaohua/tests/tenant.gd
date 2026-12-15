@@ -2,6 +2,7 @@ extends Node3D
 ## Pass -- <existing folder> to save actual room and neutral portrait views.
 const Room := preload("res://scripts/apartment/room_builder.gd")
 const Mirror := preload("res://scripts/apartment/looking_glass.gd")
+const Palette := preload("res://scripts/apartment/palette_model.gd")
 const MODEL := "res://scripts/apartment/tenant_model.gd"
 var room := Room.new()
 var view := Camera3D.new()
@@ -103,6 +104,7 @@ func _check_reflection() -> void:
 		_check(front.x < mirror.glass.global_position.x - .012, "flask clears silver at arm's length")
 		_check(hot[0].global_basis.y.dot(Vector3.UP) > .99, "upright flask beside mirror")
 	await _capture("handle")
+	await _check_reach()
 	state.hand = "incense"
 	state.items.incense = 3
 	_frame(eye, target)
@@ -143,6 +145,62 @@ func _check_reflection() -> void:
 	_check(not mirror.person.visible and mirror.feed.render_target_update_mode == SubViewport.UPDATE_DISABLED, "turning away stops rendering")
 
 
+func _check_reach() -> void:
+	# Literal points on the two props. Measure against the actual reflector's
+	# near plane, independently of how the arm solves its clearance.
+	for row: Array in [["tool", .60, .0, Vector3(0., .112, .361), "default_close"],
+			["thermos", .45, 20., Vector3(0., .254, .11), "flask_oblique"]]:
+		state.hand = row[0]
+		var eye := Vector3(3.766 - row[1], 1.594, -.4)
+		var yaw := deg_to_rad(row[2])
+		var pitch := -.60 if row[0] == "tool" else -1.1
+		_frame(eye, eye + Vector3(cos(yaw), pitch, -sin(yaw)))
+		var props := _visible_props()
+		_check(props.size() == 1, "visible " + row[4])
+		if props.size() != 1:
+			continue
+		var tip: Vector3 = props[0].to_global(row[3])
+		var gap := -mirror.cam.to_local(tip).z - mirror.cam.near
+		print("MIRROR ", row[4], " near gap (m)=", gap)
+		_check(gap > .0, "clear near plane " + row[4])
+		await _capture(row[4])
+	if DisplayServer.get_name() != "headless":
+		_check_prop_bounds()
+
+
+func _check_prop_bounds() -> void:
+	# Check the real MultiMesh bounds in camera space. Only the graphical
+	# renderer retains the uploaded geometry. Each record uses the worst pose.
+	for item: String in ["tool","thermos","mop","hot","noodles","dumpling",
+			"incense","white","driver","tape","smoke","money"]:
+		state.hand = item
+		var nearest := INF
+		var tested := 0
+		for distance: float in [.306, .45, .60, .85]:
+			for degrees: float in [-55., -35., -20., 0., 20., 35., 55.]:
+				var yaw := deg_to_rad(degrees)
+				view.position = Vector3(3.766-distance, 1.594, -.4)
+				view.look_at(view.position + Vector3(cos(yaw), -.6, -sin(yaw)))
+				for hold: float in [.0, 1.]:
+					state.hold = hold
+					mirror.frame(view, state, .15)
+					var active := _visible_props()
+					if active.size() != 1:
+						continue
+					var boxes := active[0].find_children("*", "MultiMeshInstance3D", true, false)
+					if boxes.is_empty():
+						continue
+					var batch: MultiMeshInstance3D = boxes[0]
+					var space := mirror.cam.global_transform.affine_inverse() * batch.global_transform
+					var envelope := space * batch.get_aabb()
+					if envelope.has_volume():
+						nearest = minf(nearest, -envelope.end.z - mirror.cam.near)
+						tested += 1
+		print("MIRROR bounds ", item, " poses=", tested, " min gap (m)=", nearest)
+		_check(tested == 56 and nearest > .0, "all poses visible ahead of near clip for " + item)
+	state.hold = .0
+
+
 func _check_idle() -> void:
 	var initial := mirror.head.position
 	var moving := false
@@ -181,20 +239,58 @@ func _check_actor() -> void:
 	var meshes := person.find_children("*", "GeometryInstance3D", true, false)
 	var body_bounds := AABB()
 	var face_bounds := AABB()
+	var thighs := {}
+	var shins := {}
+	var soles := {}
 	var batches := 0
 	for mesh: GeometryInstance3D in meshes:
 		_check(mesh.layers == 1, "stage mesh uses default visibility layer")
 		batches += mesh.mesh.get_surface_count() if mesh is MeshInstance3D else 1
 		if actor.head.is_ancestor_of(mesh):
-			face_bounds = face_bounds.merge(actor.head.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb())
+			var bounds: AABB = actor.head.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+			face_bounds = face_bounds.merge(bounds) if face_bounds.has_volume() else bounds
 		else:
-			body_bounds = body_bounds.merge(person.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb())
+			var placement := person.global_transform.affine_inverse() * mesh.global_transform
+			var bounds: AABB = placement * mesh.get_aabb()
+			if bounds.has_volume():
+				body_bounds = body_bounds.merge(bounds) if body_bounds.has_volume() else bounds
+			if mesh is MultiMeshInstance3D and mesh.get_parent() == person:
+				for transform_3d: Transform3D in _body_instances(mesh, factory):
+					var piece := placement * transform_3d * AABB(Vector3.ONE * -.5, Vector3.ONE)
+					body_bounds = body_bounds.merge(piece) if body_bounds.has_volume() else piece
+					var side := signf(piece.get_center().x)
+					if side == .0 or piece.size.x < .10:
+						continue
+					if piece.position.y < .58 and piece.end.y > .70:
+						thighs[side] = true
+					if piece.position.y < .19 and piece.end.y > .41:
+						shins[side] = true
+					if absf(piece.position.y) < .001 and piece.size.z > .19 and piece.end.y < .08:
+						soles[side] = true
+	_check(thighs.size() == 2 and shins.size() == 2, "two upper and lower legs")
+	_check(soles.size() == 2, "both shoe soles rest on y=0")
 	_check(body_bounds.size.y > 1.35 and body_bounds.size.x > .4, "full torso and feet")
 	_check(face_bounds.size.z > .18 and face_bounds.size.y > .21 and face_bounds.size.x > .15, "volumetric head including profile")
 	_check(batches <= 4, "at most four model surfaces per pass before props")
 	print("TENANT batches=", batches, " body=", body_bounds, " face=", face_bounds)
 	if not folder.is_empty():
 		await _portraits(studio, person, actor.head)
+
+
+func _body_instances(mesh: MultiMeshInstance3D, factory: Script) -> Array[Transform3D]:
+	var mm := mesh.multimesh
+	if DisplayServer.get_name() == "headless":
+		# The dummy renderer reports a null AABB and discards per-instance
+		# transforms. Check the actual box recipe and the uploaded count.
+		var recipe := Palette.new(self, "LimbReview", room._surface, null)
+		factory._limbs(recipe)
+		_check(recipe.transforms.size() == mm.instance_count, "all limb instances uploaded")
+		recipe.root.free()
+		return recipe.transforms
+	var result: Array[Transform3D] = []
+	for i: int in mm.instance_count:
+		result.append(mm.get_instance_transform(i))
+	return result
 
 
 func _portraits(studio: Node3D, person: Node3D, head: Node3D) -> void:

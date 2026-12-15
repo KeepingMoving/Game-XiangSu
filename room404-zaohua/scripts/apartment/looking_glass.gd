@@ -13,6 +13,20 @@ const WIDTH:=.896
 const NEAR_SIZE:=Vector2i(688,1024)
 const FAR_SIZE:=Vector2i(344,512)
 const LOW_SIZE:=Vector2i(162,240)
+const CLIP_MARGIN:=.012
+
+# Capture each prop's real box extents once, before MultiMesh upload. This
+# also works on the headless renderer, where get_aabb() is unavailable.
+class HeldModel:
+	extends M
+	var bounds:=AABB()
+
+	func flush(shadow:bool=true)->void:
+		for placement:Transform3D in transforms:
+			var piece:=placement*AABB(Vector3.ONE*-.5,Vector3.ONE)
+			bounds=bounds.merge(piece) if bounds.has_volume() else piece
+		super.flush(shadow)
+
 var glass:MeshInstance3D
 var cam:Camera3D
 var plate:ShaderMaterial
@@ -23,7 +37,8 @@ var head:Tenant.Head
 var wrist:Tenant.Wrist
 var _mat:ShaderMaterial
 var _fade:GradientTexture2D
-var _items:Dictionary={}
+var _items:Dictionary[String,HeldModel]={}
+var _held_bounds:=AABB()
 var _key:=""
 var _cooldown:=0.
 var _live:=false
@@ -66,11 +81,6 @@ func build(parent:Node3D,mat:ShaderMaterial,fade:GradientTexture2D)->void:
 	parent.add_child(glass)
 	_actor(parent.get_parent())
 
-func _model(parent:Node3D,id:String,at:Vector3=Vector3.ZERO)->M:
-	var m:=M.new(parent,id,_mat,FontFile404,at)
-	m.root.set_meta("fade",_fade)
-	return m
-
 func _mask(branch:Node)->void:
 	if branch is VisualInstance3D:branch.layers=PERSON
 	if branch is GeometryInstance3D:branch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -95,11 +105,14 @@ func _grip(item:String,qty:int)->void:
 	var units:=clampi(qty,1,3) if item=="incense" else 1
 	var key:=item+str(units)
 	if _key==key:return
-	if _key in _items:_items[_key].hide()
+	if _key in _items:_items[_key].root.hide()
 	_key=key
-	if item.is_empty():return
+	if item.is_empty():
+		_held_bounds=AABB()
+		return
 	if not _items.has(key):
-		var prop:=_model(wrist,"Item"+item)
+		var prop:=HeldModel.new(wrist,"Item"+item,_mat,FontFile404)
+		prop.root.set_meta("fade",_fade)
 		if item=="tool":
 			prop.b(0,.091,.099,.173,.166,.34,"275880",M.ENAMEL)
 			prop.b(0,.112,.249,.147,.143,.133,"82cbdd",M.LED)
@@ -115,8 +128,10 @@ func _grip(item:String,qty:int)->void:
 				"noodles","hot","dumpling": prop.root.position.y=.046
 				"incense","white","driver": prop.root.position.y=-.054
 		_mask(prop.root)
-		_items[key]=prop.root
-	_items[key].show()
+		_items[key]=prop
+	var current:=_items[key]
+	_held_bounds=current.root.transform*current.bounds
+	current.root.show()
 
 func _hide()->void:
 	if not _live:return
@@ -156,7 +171,7 @@ func frame(view:Camera3D,s:Dictionary,dt:float)->void:
 	if _distance>3.5:_cooldown=maxf(_cooldown,1./9.)
 	_live=true
 	glass.show()
-	var near_z:=depth+.012
+	var near_z:=depth+CLIP_MARGIN
 	# View direction is fixed perpendicular to the mirror. Off-axis shift places
 	# the edges at the same world points as the real glass for any head position.
 	cam.position=Vector3(target.x+depth,eye.y,eye.z)
@@ -171,5 +186,7 @@ func frame(view:Camera3D,s:Dictionary,dt:float)->void:
 	head.rotation.x=-asin(clampf(-view.global_basis.z.y,-1.,1.))*.72+.018*sin(2.7*_age)
 	var item:String=s.get("hand","")
 	_grip(item,s.items.get(item,1))
-	wrist.carry(not item.is_empty(),depth,.016*sin(_age*3.)+.41*s.get("hold",0.))
+	var toward_glass:=person.global_basis.transposed()*(-glass.global_basis.z)
+	var roll:float=.016*sin(_age*3.)+.41*s.get("hold",0.)
+	wrist.carry(not item.is_empty(),depth-CLIP_MARGIN,roll,toward_glass,_held_bounds)
 	feed.render_target_update_mode=SubViewport.UPDATE_ONCE

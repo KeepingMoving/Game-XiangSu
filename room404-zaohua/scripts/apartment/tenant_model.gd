@@ -29,17 +29,36 @@ class Head:
 class Wrist:
 	extends Node3D
 	var elbow: Node3D
+	var anchor: Vector3
 
-	func carry(occupied: bool, clearance := INF, roll := 0.) -> void:
+	func carry(occupied: bool, clearance := INF, roll := 0.,
+			normal := Vector3.BACK, bounds := AABB()) -> void:
+		elbow.position = anchor
 		if not occupied:
 			elbow.rotation = Vector3(1.02, -.25, -.11)
 			basis = Basis.IDENTITY
 			return
-		# Clear the glass with a .33 m forearm and a bowl up to .16 m in
-		# radius. Rotate out from the hip, then level the carried object.
-		var angle := clampf((.67 - clearance) * 3.96, 0., 1.57)
-		elbow.basis = Basis(Vector3.BACK, -.37 * angle) * Basis(Vector3.RIGHT, angle)
-		basis = elbow.basis.transposed() * Basis(Vector3.BACK, roll)
+		# Project the rotated box onto the obstacle normal in the actor's
+		# frame, including the grip offset, knuckles and a small trim margin.
+		var grip := Basis(Vector3.BACK, roll)
+		var axis := grip.transposed() * normal
+		var extent := axis.dot(bounds.get_center()) + .5 * axis.abs().dot(bounds.size)
+		var limit := clearance - maxf(.085, extent) - .008 - anchor.dot(normal)
+		var bend := 1.49 * smoothstep(-.10, .22, position.dot(normal) - limit)
+		var pose := Basis(Vector3.BACK, -.37 * bend) * Basis(Vector3.RIGHT, bend)
+		# Turn the forearm onto the intersection of its reach sphere and
+		# the allowed plane. The palm stays level independently of the elbow.
+		var arm := pose * position
+		if arm.dot(normal) > limit:
+			var radius := position.length()
+			if limit < -radius:
+				elbow.position += normal * (limit + radius)
+				limit = -radius
+			var tangent := arm.slide(normal).normalized()
+			var goal := normal * limit + tangent * sqrt(maxf(.0, radius*radius - limit*limit))
+			pose = Basis(Quaternion(arm.normalized(), goal.normalized())) * pose
+		elbow.basis = pose
+		basis = pose.transposed() * grip
 
 
 # Small cut faces keep the same sharp silhouette as the room's box batches.
@@ -146,6 +165,7 @@ static func build(parent: Node3D, mat: ShaderMaterial, fade: GradientTexture2D) 
 	var wrist := Wrist.new()
 	wrist.name = "RightGrip"
 	wrist.elbow = arm.root
+	wrist.anchor = pivot
 	arm.root.add_child(wrist)
 	wrist.position = Vector3(-.185, 1.063, .344) - pivot
 	wrist.carry(false)
