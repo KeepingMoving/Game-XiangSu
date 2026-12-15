@@ -35,6 +35,17 @@ const server = http.createServer((req, res) => {
     res.end();
     return;
   }
+  // The shipped title screen has no legacy link. For legacy-only tests
+  // choose the old scene in this loopback response, never in a game export.
+  if (!story && name === 'index.html') {
+    const launch = 'await engine.startGame({';
+    const html = fs.readFileSync(file, 'utf8');
+    if (!html.includes(launch)) throw Error('Missing Web startGame entry for compatibility test');
+    const testPage = Buffer.from(html.replace(launch, launch + '\n    args:["res://scenes/MainMenu.tscn"],'));
+    res.writeHead(200, {'Content-Type':mime['.html'], 'Content-Length':testPage.length, 'Cache-Control':'no-store'});
+    res.end(testPage);
+    return;
+  }
   res.writeHead(200, {'Content-Type':mime[path.extname(file)], 'Content-Length':fs.statSync(file).size,
                       'Cache-Control':'no-store'});
   fs.createReadStream(file).pipe(res);
@@ -170,12 +181,6 @@ async function drive(browser, evidence) {
     throw Error('Input crossed the door plate ' + JSON.stringify(edge));
   await page.waitForFunction(() => window.roomMeter.streams.length &&
     window.roomMeter.streams.every(s => s.tap));
-  if (!story) {
-    // Open the retained lease through the real title screen before the
-    // original tests. Wait for the second controller's own completion event.
-    await page.mouse.click(980, 599); // Brass plate at the lower right.
-    await page.waitForFunction(() => window.roomMeter.focus.filter(f => f[0] === 'room404-ready').length >= 2);
-  }
   // Enforce the autoplay block, even on a host that trusts localhost.
   // Only the game's own pointer handler is allowed to resume these contexts.
   await page.evaluate(async () => {

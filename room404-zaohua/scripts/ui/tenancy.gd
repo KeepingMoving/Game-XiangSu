@@ -69,15 +69,11 @@ func cover(root:Control,s:Dictionary,animate:bool)->void:
 	var row:=p.layer(root,Rect2(w-593,45,552,104))
 	a.button(row,Rect2(0,0,312,98),"prologue" if carbon else "replay","交房录像","metal",Color("293c35"),33,"film")
 	a.button(row,Rect2(327,0,221,98),"options" if carbon else "settings","设置","metal",Color("293831"),33,"gear")
-	var plate:=p.layer(root,Rect2(w-515,h-121,458,78),-1.)
-	a.texture(plate,Rect2(0,0,458,78),1,Color("574231"))
-	p.flat(plate,Rect2(9,10,442,2),Color("b79b68"))
-	p.flat(plate,Rect2(9,66,442,2),Color("b79b68"))
-	if carbon:
-		a.button(plate,Rect2(12,-7,433,91),"classic","翻阅旧版租约","plain",Color("e0c186"),30)
-		if not OS.has_feature("web"):
-			a.button(root,Rect2(w-750,h-121,201,82),"quit","离开","plain",Color("d2bc95"),30)
-	else:
+	if not carbon:
+		var plate:=p.layer(root,Rect2(w-515,h-121,458,78),-1.)
+		a.texture(plate,Rect2(0,0,458,78),1,Color("574231"))
+		p.flat(plate,Rect2(9,10,442,2),Color("b79b68"))
+		p.flat(plate,Rect2(9,66,442,2),Color("b79b68"))
 		a.button(plate,Rect2(12,-7,433,91),"story_menu","返回　·　蓝色复写纸","plain",Color("e0c186"),30)
 		file.accessibility_name="违约档案    %d / 18"%s.unlocked.size()
 	file.focus_neighbor_top=file.get_path_to(start)

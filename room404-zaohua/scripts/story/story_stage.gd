@@ -1,5 +1,5 @@
 extends "res://scripts/main.gd"
-## Scene adapter for the fixed seven nights. Old leases still launch MainMenu.tscn.
+## Scene adapter for the fixed seven nights. The menu owns only this story.
 const Session:=preload("res://scripts/story/session.gd")
 const File:=preload("res://scripts/story/lease_file.gd")
 const Surface:=preload("res://scripts/story/story_screen.gd")
@@ -31,7 +31,6 @@ var _press_id:=-2
 var _pressed:=""
 var _was_mode:=""
 var _firing:=-3
-var _exit_requested:=false
 var _ready_to_inspect:=false
 var _autosave:=0.
 var _was_active:=false
@@ -194,7 +193,7 @@ func _notification(what:int)->void:
 		if what==NOTIFICATION_APPLICATION_PAUSED:_lost_focus()
 
 func _exit_tree()->void:
-	if _configured and not _exit_requested:_cache_lease()
+	if _configured:_cache_lease()
 	if story:
 		_mix_profile.stop(AudioManager.desk.ids)
 		story.sheet.uninstall(AudioManager.speech.library)
@@ -331,10 +330,6 @@ func _menu(id:String)->void:
 				rows.append(["ending"+str(i+1),"%02d　"%[i+1]+(story.book.cases[i] if ok else "未归档"),"",ok])
 			rows.append(["gallery","返回"])
 			story.show("record","退租记录","",rows,"四栋　／　档案室")
-		"classic":
-			_exit_requested=true
-			get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
-		"quit":get_tree().quit()
 		"close","return","back":story.clear()
 		_:
 			if id.begins_with("more_failures_") and story.option(id)>=0:_failure_file(int(id.get_slice("_",2)))
@@ -457,7 +452,7 @@ func command(id:String)->void:
 	_mouse()
 
 func _input(event:InputEvent)->void:
-	if not _configured or _exit_requested or _is_portrait:return
+	if not _configured or _is_portrait:return
 	var s:=story.s
 	if s.mode=="receipt":
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:command("home")
@@ -599,7 +594,7 @@ func _current_aim()->Dictionary:
 	return story.Room.focus(story.s,point,player.camera.global_position,player.REACH_V4)
 
 func _physics_process(dt:float)->void:
-	if not _configured or _is_portrait or _exit_requested:return
+	if not _configured or _is_portrait:return
 	var s:=story.s
 	if s.paused:return
 	_wait=maxf(0.,_wait-dt)
@@ -699,7 +694,7 @@ func _ending(s:Dictionary)->void:
 		freeze=null
 
 func _process(dt:float)->void:
-	if not _configured or _exit_requested:return
+	if not _configured:return
 	if _adjusting>0.:
 		_adjusting-=dt
 		if _adjusting<=0.:RuleNotebook.save()

@@ -119,6 +119,7 @@ func _exercise()->void:
 			brand+=label.text
 	check(brand=="凶宅守则" and brand==ProjectSettings.get_setting("application/config/name"),"visible menu title differs from project name")
 	check(stage.ui.hits.has("gallery"),"original menu controls missing")
+	check("classic" not in stage.ui.hits and "quit" not in stage.ui.hits,"retired links remained clickable")
 	# A deliberate tap on a hybrid screen may now persist its input preference.
 	RuleNotebook.save_path=""
 	if stage.ui.hits.has("gallery"):

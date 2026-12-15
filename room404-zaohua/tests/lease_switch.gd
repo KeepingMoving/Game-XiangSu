@@ -31,7 +31,15 @@ func _test()->void:
 		check(stage.story.s.mode=="menu","carbon menu")
 		check(AudioManager.speech.library.files.size()==transferred,"reinstalled library")
 		var old:WeakRef=weakref(stage)
+		# Compatibility is checked by loading the retained scene directly. The
+		# player-facing entry cannot start the old lease or close the window.
 		stage.command("classic")
+		await tree.process_frame
+		check(tree.current_scene==stage and stage.is_inside_tree() and not stage.story.s.page,"retired action was dispatched")
+		stage.command("quit")
+		await tree.process_frame
+		check(tree.current_scene==stage and stage.story.s.mode=="menu","retired quit was dispatched")
+		check(tree.change_scene_to_file("res://scenes/MainMenu.tscn")==OK,"load retained lease for compatibility")
 		await tree.scene_changed
 		await tree.process_frame
 		stage=tree.current_scene

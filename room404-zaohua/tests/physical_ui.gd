@@ -24,7 +24,8 @@ func _ready()->void:
 	check(stage.lens.projection==Camera3D.PROJECTION_ORTHOGONAL and stage.room._cutaway,"current lease opens the moving cutaway")
 	check(_buttons("tag")>0 and _buttons("strip")>=2 and _buttons("metal")>=2,"original key / two files / two metal plates")
 	check(_materials()>5,"layered paper and green board")
-	_actions(["new","options","controls","gallery","medals","prologue","classic"])
+	_actions(["new","options","controls","gallery","medals","prologue"])
+	await _no_footer()
 	if not errors:
 		await _lobby()
 		await press("new")
@@ -223,6 +224,21 @@ func _drag_volume()->void:
 	check(stage._press_id==-2 and is_equal_approx(game.s.options.voice,1.),"release outside rail ends drag")
 	await press("bar_voice")
 	check(absf(game.s.options.voice-.5)<.03,"next tap still works after dragging beyond slider")
+
+func _no_footer()->void:
+	for id:String in ["quit","classic"]:
+		check(id not in stage.ui.hits and id not in stage.ui.nav,"removed menu target "+id)
+	for node:Node in stage.find_children("*","BaseButton",true,false):
+		check(node.name not in ["quit","classic"],"removed menu focus target "+str(node.name))
+	var before:Dictionary=game.checkpoint.duplicate(true)
+	# Use the original hit centers in design units on both aspect ratios.
+	for edge:float in [649.5,286.5]:
+		var point:Vector2=Vector2(stage.ui.w-edge,stage.ui.h-82.)*float(stage.ui.u)
+		button(point,true)
+		await wait_frames(2)
+		button(point,false)
+		await wait_frames(3)
+		check(game.s.mode=="menu" and not game.s.page and game.checkpoint==before,"former corner is inert")
 
 func _lobby()->void:
 	await press("controls")
@@ -428,6 +444,7 @@ func _house()->void:
 	game.history.failures=["门禁失守","迟到的答复"]
 	game.home()
 	await _snapshot_page("33_continue")
+	await _no_footer()
 	await press("new")
 	await _snapshot_page("34_cancel")
 	var before:Dictionary=game.checkpoint.duplicate(true)
