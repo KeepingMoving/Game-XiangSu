@@ -33,11 +33,11 @@ func press(at:Vector2,down:bool,finger:int=0)->void:
 		event.pressed=down
 		Input.parse_input_event(event)
 	else:
-		if down:
-			var motion:=InputEventMouseMotion.new()
-			motion.position=physical
-			motion.global_position=physical
-			Input.parse_input_event(motion)
+		# Godot tracks whether a pressed button is still inside from mouse
+		# motion. A release coordinate alone cannot correct OS cursor motion
+		# between frames. Replay the actual end point, including outside drops.
+		if down or Input.mouse_mode==Input.MOUSE_MODE_VISIBLE:
+			move_mouse(at,0 if down else MOUSE_BUTTON_MASK_LEFT)
 		var mb:=InputEventMouseButton.new()
 		mb.position=physical
 		mb.global_position=physical
@@ -45,6 +45,13 @@ func press(at:Vector2,down:bool,finger:int=0)->void:
 		mb.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0
 		mb.pressed=down
 		Input.parse_input_event(mb)
+
+func move_mouse(at:Vector2,mask:int)->void:
+	var motion:=InputEventMouseMotion.new()
+	motion.position=get_viewport().get_final_transform()*at
+	motion.global_position=motion.position
+	motion.button_mask=mask
+	Input.parse_input_event(motion)
 
 func drag(at:Vector2,offset:Vector2,finger:int)->void:
 	var motion:=InputEventScreenDrag.new()
@@ -175,7 +182,24 @@ func journey()->void:
 	check(get_viewport().disable_3d and not game.hud._eye._stage.disable_3d,"interview renders only the hallway")
 	await frames(16)
 	await snap("visitor_a")
-	await click("ask_0")
+	if touch:
+		await click("ask_0")
+	else:
+		var first:=point("ask_0")
+		var outside:Vector2=game.hud.size*Vector2(.18,.34)
+		press(first,true)
+		await frames(1)
+		move_mouse(outside,MOUSE_BUTTON_MASK_LEFT)
+		await frames(1)
+		press(outside,false)
+		await frames(2)
+		check(not s.asked,"release outside cancels question")
+		press(first,true)
+		await frames(1)
+		move_mouse(outside,MOUSE_BUTTON_MASK_LEFT)
+		await frames(1)
+		press(first,false)
+		await frames(5)
 	check(s.asked and s.asked_ids==[0],"question")
 	await click("monitor")
 	check(s.monitor and game.hud._eye._pic.visible,"CCTV")

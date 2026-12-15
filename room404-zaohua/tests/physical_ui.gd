@@ -116,9 +116,12 @@ func _single_dispatch()->void:
 		motion.relative=delta
 		motion.screen_relative=delta
 		var expected:float=delta.x*.00245*stage._sensitivity()
+		# Only measure this event. Physical cursor motion in an adjacent
+		# frame is not part of the requested 32 px turn.
+		Input.flush_buffered_events()
 		var facing:float=avatar.yaw
 		Input.parse_input_event(motion)
-		await wait_frames(2)
+		Input.flush_buffered_events()
 		check(absf(facing-avatar.yaw-expected)<.0001,"one mouse move, turn "+str(facing-avatar.yaw)+" expected "+str(expected))
 		avatar.yaw=facing
 		avatar.look(Vector2.ZERO,1.)
