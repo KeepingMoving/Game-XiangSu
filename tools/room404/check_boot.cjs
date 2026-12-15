@@ -5,7 +5,15 @@ const path = require("node:path");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
-const shell = fs.readFileSync(path.join(__dirname, "../../room404-zaohua/web_shell.html"), "utf8");
+const read = file => fs.readFileSync(path.join(__dirname, "../../room404-zaohua", file), "utf8");
+const shell = read("web_shell.html");
+const cover = read("landing.html");
+const listing = JSON.parse(read("public/metadata.json"));
+assert.doesNotMatch(listing.instructions + cover, /杂活单|做杂活|睡前核对|先做完|需等待|119秒/);
+const seconds = read("scripts/story/supper.gd").match(/const LIMIT\s*:?=\s*(\d+)/)[1];
+const time = read("scripts/story/almanac.gd").match(/\["drama",\s*"([\d:]+)"/)[1];
+assert.ok(cover.includes('aria-label="'+time+'"') && cover.includes('>'+seconds+'</tspan> 秒'));
+console.log("WEB COVER", time, seconds, "OK");
 const inline = shell.match(/<script>([\s\S]*?)<\/script>/)[1]
   .replace("$GODOT_CONFIG", "{}").replace("$GODOT_THREADS_ENABLED", "false");
 const tick = () => new Promise(resolve => setImmediate(resolve));
