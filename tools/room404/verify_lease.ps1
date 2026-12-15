@@ -103,7 +103,7 @@ if ($Graphics) {
             $marker = switch ($sequence) {
                 'story_stage' { 'CARBON STAGE \d+ errors=0' }
                 'story_walk' { 'WALK checks=\d+ failures=0' }
-                'physical_ui' { 'PHYSICAL UI \d+ checks, 0 failed' }
+                'physical_ui' { 'PHYSICAL UI \d+ failures=0\b' }
                 'appliance_faces' { 'DEVICE CHECKS \d+ ERRORS 0' }
             }
             $story404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',

@@ -267,7 +267,7 @@ func _menu(id:String)->void:
 	match id:
 		"new":
 			if not story.checkpoint.is_empty():
-				story.show("new_run","重新签约？","会从第一夜重新入住。已解锁的成就和结局保留。",[["start","签一份新租约"],["return","先不签"]])
+				story.show("new_run","重新签约？","会从第一夜重新入住。\n已解锁的成就和结局保留。",[["start","签一份新租约"],["return","先不签"]])
 			else:command("start")
 		"continue_run":ledger.resume(story)
 		"gallery":story.show("dossier","","")

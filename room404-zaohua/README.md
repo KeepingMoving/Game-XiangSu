@@ -83,9 +83,9 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 & ./tools/room404/verify_lease.ps1 -Godot $env:GODOT_BIN -Destination $env:ROOM404_OUTPUT -Graphics
 ```
 
-先验证引擎版本并导入，再运行十七组回归。带 `-Graphics` 时另开游戏窗口，驱动 1920×1080 键鼠与 844×390 模拟触控。运行期间请让游戏窗口保持可用。无桌面环境可以去掉这个开关。故事版按固定七夜路线验证，旧租约默认每种输入推演 512 个种子，开发时可以传 `-Seeds 16` 做短检查。
+先验证引擎版本并导入，再运行十八组回归。带 `-Graphics` 时另开游戏窗口，驱动 1920×1080 键鼠与 844×390 模拟触控。运行期间请让游戏窗口保持可用。无桌面环境可以去掉这个开关。故事版按固定七夜路线验证，旧租约默认每种输入推演 512 个种子，开发时可以传 `-Seeds 16` 做短检查。
 
-每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。带图形验证会在桌面与横屏各跑六组。正常完成会输出 `Verified  18 suites`。详见[新故事验收](../doc/audits/ROOM404_STORY.md)、[租约回归](../doc/audits/ROOM404_LEASE.md)与[监控档案复验（含剧透）](../doc/audits/ROOM404_CCTV.md)。
+每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。带图形验证会在桌面与手机横屏各跑六组，共十二组。正常完成会输出 `Verified  18 suites`。详见[新故事验收](../doc/audits/ROOM404_STORY.md)、[租约回归](../doc/audits/ROOM404_LEASE.md)与[监控档案复验（含剧透）](../doc/audits/ROOM404_CCTV.md)。
 
 ## 配音和实际混音
 

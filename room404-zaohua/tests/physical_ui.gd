@@ -40,8 +40,8 @@ func _ready()->void:
 		await _between_frames()
 		if args.has("resize"):
 			check(stage.ui.bounds_errors.is_empty(),"resize "+str(stage.ui.bounds_errors))
-			print("RESIZED ",count," checks, ",errors," failed")
-			await preload("res://tests/scene_teardown.gd").release(stage)
+			print("RESIZED ",count," failures=",errors)
+			await _finish_layout()
 			get_tree().quit(1 if errors else 0)
 			return
 	game.interact("cabinet")
@@ -65,9 +65,14 @@ func _ready()->void:
 		await _house()
 		if not args.has("paper"):await _appliances()
 	check(stage.ui.bounds_errors.is_empty(),"surface bounds "+str(stage.ui.bounds_errors))
-	print("PHYSICAL UI ",count," checks, ",errors," failed. ",get_window().size)
-	await preload("res://tests/scene_teardown.gd").release(stage)
+	print("PHYSICAL UI ",count," failures=",errors," ",get_window().size)
+	await _finish_layout()
 	get_tree().quit(1 if errors else 0)
+
+func _finish_layout()->void:
+	for path:String in [stage.ledger.path,stage.ledger.path+".bak"]:
+		if FileAccess.file_exists(path):DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await preload("res://tests/scene_teardown.gd").release(stage)
 
 func _between_frames()->void:
 	# A window can be resized after the game tick but before CanvasItem draws.
@@ -109,6 +114,32 @@ func _materials()->int:
 		if child.is_visible_in_tree() and child.material is ShaderMaterial and child.material.shader==Fibre:n+=1
 	return n
 
+func _drag_volume()->void:
+	var rail:Rect2=stage.ui.hits.bar_voice
+	var center:Vector2=rail.get_center()*stage.ui.u
+	var outside:Vector2=Vector2(rail.end.x+100.,rail.get_center().y)*stage.ui.u
+	var point:Vector2=get_viewport().get_final_transform()*outside
+	button(center,true)
+	await wait_frames(2)
+	if touch:
+		var drag:=InputEventScreenDrag.new()
+		drag.position=point
+		drag.index=7
+		Input.parse_input_event(drag)
+	else:
+		var motion:=InputEventMouseMotion.new()
+		motion.position=point
+		motion.global_position=point
+		motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(motion)
+	await wait_frames(2)
+	check(is_equal_approx(game.s.options.voice,1.),"voice reaches the maximum during drag beyond the rail")
+	button(outside,false)
+	await wait_frames(2)
+	check(stage._press_id==-2 and is_equal_approx(game.s.options.voice,1.),"release outside rail ends drag")
+	await press("bar_voice")
+	check(absf(game.s.options.voice-.5)<.03,"next tap still works after dragging beyond slider")
+
 func _lobby()->void:
 	await press("controls")
 	await wait_frames(16)
@@ -120,6 +151,7 @@ func _lobby()->void:
 	_actions(["touch","low","bar_voice","bar_music","bar_sound","bar_sensitivity","return"])
 	await press("bar_voice")
 	check(absf(game.s.options.voice-.5)<.03,"tap slider, using scaled rail")
+	await _drag_volume()
 	await press("return")
 	await press("prologue")
 	await wait_frames(66)
@@ -303,7 +335,13 @@ func _house()->void:
 	await _snapshot_page("33_continue")
 	await press("new")
 	await _snapshot_page("34_cancel")
+	var before:Dictionary=game.checkpoint.duplicate(true)
+	check(not before.is_empty(),"existing lease before signing")
+	if touch:
+		await press("start",true)
+		check(stage.ui.armed=="start" and game.s.page=="new_run" and game.checkpoint==before,"one tap cannot overwrite the lease")
 	await press("return")
+	check(game.s.mode=="menu" and not game.s.page and game.checkpoint==before,"cancelling a new lease keeps the checkpoint")
 	await press("medals")
 	await _snapshot_page("35_medals")
 	await press("folio:awards:0:0")
