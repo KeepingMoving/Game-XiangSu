@@ -6,6 +6,8 @@ const Bank:=preload("res://room404/audio/field_bank.gd")
 const DOOR_KNOCKS:=["knock_normal","knock_heavy","knock_guard"]
 const Layers:=preload("res://room404/audio/room_layers.gd")
 const Speakers:=preload("res://room404/audio/program_speakers.gd")
+const StoryScore:=preload("res://room404/audio/story_score.gd")
+const ScorePlayer:=preload("res://room404/audio/score_player.gd")
 const ROUTING:={
 	"click":"menu_clasp","paper_tick":"answer_leaf",
 	"foley_step":"terrazzo_step","footstep_tile":"terrazzo_step","jump":"jump_push","land":"jump_land",
@@ -50,6 +52,8 @@ var _impact:AudioStreamPlayer3D
 var _wall_call:AudioStreamPlayer3D
 var _stage:="menu"
 var speakers:Speakers
+var _story_music:=ScorePlayer.new()
+var _in_story:=false
 var _combo: float = 0
 var _count: int = 0
 
@@ -86,6 +90,7 @@ func _ready()->void:
 			speech.library.fetch(shot[0] if shot[0] else "st_"+shot[3])
 		speech.library.fetch("dv_news_01")
 	for bed:AudioStreamPlayer in _beds.values():bed.bus=Mix.MUSIC
+	_story_music.build(self)
 	_hand=_emitter(4.,.66)
 	layers=Layers.new()
 	layers.build(self,field,MAP)
@@ -260,6 +265,7 @@ func mix(s:Dictionary,dt:float,halted:bool)->void:
 	if halted!=_paused:
 		pause_effects(halted)
 		layers.set_paused(halted)
+		_story_music.set_paused(halted)
 		for music:AudioStreamPlayer in _beds.values():music.stream_paused=halted
 	if halted:return
 	desk.advance(s,dt,speech.busy(),speakers.busy(),get_viewport().get_camera_3d(),MAP.door)
@@ -278,6 +284,16 @@ func mix(s:Dictionary,dt:float,halted:bool)->void:
 		else:_effect_level(voice,entry)
 
 func _score(s:Dictionary,dt:float)->void:
+	var story:bool=s.get("story",false)
+	if story!=_in_story:
+		_in_story=story
+		if story:
+			for music:AudioStreamPlayer in _beds.values():music.stop()
+		else:_story_music.clear()
+	if story:
+		_track=StoryScore.cue(s)
+		_story_music.update(s,dt,_track,speakers.busy(),_impact.playing)
+		return
 	_track=""
 	if s.panel in ["intro","menu"]:_track="night"
 	elif s.panel=="boss":
@@ -296,9 +312,6 @@ func _score(s:Dictionary,dt:float)->void:
 				level*=smoothstep(.14,.68,float(s.boss.get("timer",1.)))
 		elif key=="betrayal":level*=.41
 		else:level*=.36
-		if s.get("story",false) and s.void_audio:
-			if music.playing:music.stop()
-			continue
 		if key!=_track:level=0.
 		if key==_track and not music.playing:
 			music.volume_db=-80.
@@ -365,6 +378,8 @@ func program(job:Array)->void:
 
 func leave_game()->void:
 	scene_enter("")
+	_story_music.clear()
+	_in_story=false
 	for music:AudioStreamPlayer in _beds.values():music.stop()
 	if speakers:speakers.clear()
 	if layers:layers.clear()
