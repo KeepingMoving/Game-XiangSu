@@ -151,7 +151,7 @@ architectures/x86_64=false
 version/code=$versionCode
 version/name="$versionName"
 package/unique_name="$package"
-package/name="月租300元凶宅合租守则"
+package/name="凶宅守则"
 package/signed=true
 package/app_category=0
 screen/immersive_mode=true
@@ -180,7 +180,7 @@ if (Test-Path -LiteralPath $previousApk) {
     }
 }
 $badging = Invoke-RoomAndroidTool 'badging' $aapt @('dump','badging',$apk)
-foreach ($token in "package: name='$package'","versionCode='$versionCode'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'月租300元凶宅合租守则'") {
+foreach ($token in "package: name='$package'","versionCode='$versionCode'","versionName='$versionName'","native-code: 'arm64-v8a'","application-label:'凶宅守则'") {
     if (-not $badging.Contains($token)) { throw "APK 缺少 $token" }
 }
 $readback = Join-Path $stage '.godot/readback.zip'

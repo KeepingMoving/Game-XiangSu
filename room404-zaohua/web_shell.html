@@ -17,6 +17,12 @@ canvas{display:block;outline:none}
    and reflected light share its aspect ratio, including on a wide phone. */
 #door{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9;isolation:isolate}
 #door img{display:block;width:100%;height:100%;animation:light 1.1s both}
+#brand{position:absolute;inset:72.2% 0 auto;text-align:center;color:#ead6ab;font-weight:700;
+font-size:min(2.3vw,4.09vh);letter-spacing:.42em;text-indent:.42em;line-height:1.13;
+text-shadow:0 2px 6px #030706;animation:mark .68s ease-out both}
+#brand:before,#brand:after{content:"";display:inline-block;width:1.8em;height:1px;
+background:#ba995e92;margin:0 .64em;vertical-align:middle}
+@keyframes mark{0%,36%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:translateY(0)}}
 #door:before,#door:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
 #door:before{animation:strike .7s both;mix-blend-mode:screen;background:
 radial-gradient(ellipse 7.6% 2.3% at 50% 24.2%,#ffe3a9ed,transparent),
@@ -30,7 +36,7 @@ radial-gradient(circle at 57% 29%,#fff4c867,transparent 2px),radial-gradient(cir
 @keyframes light{0%,15%{filter:none}55%{filter:brightness(1.67)}100%{filter:brightness(1.41)}}
 @keyframes strike{0%,14%{opacity:0}26%{opacity:.47}34%{opacity:.24}76%,100%{opacity:1}}
 @keyframes drift{from{transform:translate(-1%,-2%);opacity:.24}to{transform:translate(1%,4%);opacity:.96}}
-@media(prefers-reduced-motion:reduce){#door img,#door:before,#door:after{animation:none}}
+@media(prefers-reduced-motion:reduce){#door img,#door:before,#door:after,#brand{animation:none}}
 #notice{position:absolute;top:calc(50% + min(38vh,21.375vw));text-align:center;width:min(84vw,65vh,520px);
 font-size:clamp(13px,2.2vmin,22px);letter-spacing:.12em;line-height:1.5}
 #progress{margin:0;color:#edddbb;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
@@ -45,7 +51,7 @@ max-height:86vh;overflow:auto;touch-action:pan-y}
 <body>
 <canvas id="canvas" inert tabindex="0" aria-label="404 室 · $GODOT_PROJECT_NAME"></canvas>
 <main id="hall" aria-label="$GODOT_PROJECT_NAME">
-<div id="door"><img src="$GODOT_SPLASH" alt="幸福小区，四栋 404 室的旧搪瓷门牌"></div>
+<div id="door"><img src="$GODOT_SPLASH" alt="幸福小区，四栋 404 室的旧搪瓷门牌"><span id="brand">$GODOT_PROJECT_NAME</span></div>
 <div id="notice">
 <p id="progress" role="status" aria-atomic="true">正在办理入住…</p>
 <div id="rail" aria-hidden="true"><div id="bar"></div></div>

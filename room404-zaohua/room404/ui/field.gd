@@ -234,7 +234,7 @@ func _rules(owner: Control, game: Variant) -> void:
 	if wide:
 		page.mouse_filter = Control.MOUSE_FILTER_STOP
 		p.button(page,Rect2(w-121,9,105,103),"back","关闭",p.OXIDE,33)
-	p.centered(page,Rect2(30,43,w-60,63),"幸福小区 404 室临时合租守则",46 if wide else 38,p.INK,2)
+	p.centered(page,Rect2(30,43,w-60,63),"幸福小区 404 室　凶宅守则",46 if wide else 38,p.INK,2)
 	p.flat(page,Rect2(33,112,w-66,4),p.INK)
 	var body: Control
 	var top := 0.0

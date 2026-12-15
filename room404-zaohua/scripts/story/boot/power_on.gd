@@ -6,6 +6,8 @@ signal lamp_lit
 const DURATION:=1.62
 const DISSOLVE:=.43
 const DESIGN:=Vector2(1920,1080)
+const TYPE:=preload("res://room404/assets/song.ttf")
+@onready var game_title:String=ProjectSettings.get_setting("application/config/name")
 @onready var enamel:TextureRect=$Enamel
 @onready var lamp:ShaderMaterial=enamel.material
 @onready var motes:Node2D=$Enamel/Motes
@@ -55,6 +57,14 @@ func _process(dt:float)->void:
 		queue_free()
 
 func _dust()->void:
+	# The name catches the light just after the lamp, between the plate and peephole.
+	var ink:=smoothstep(.24,.68,elapsed)
+	var y:=273.+7.*(1.-ink)
+	for side:int in [-1,1]:
+		motes.draw_line(Vector2(145.*side,y-16.),Vector2(221.*side,y-16.),Color("ba995e92",ink*.58),1.4,true)
+	for index:int in game_title.length():
+		var x:=(index-(game_title.length()-1)*.5)*62.
+		motes.draw_string(TYPE,Vector2(x-29.,y),game_title[index],HORIZONTAL_ALIGNMENT_CENTER,58.,44,Color("ead6ab",ink))
 	for i:int in 56:
 		var phase:=i*71.17
 		var depth:=fposmod(i*.371,1.)

@@ -120,7 +120,7 @@ func advance(dt: float) -> void:
 			# A browser grants pointer lock only from a gesture.
 			_await_click = true
 			overlay.tip = "点击进入第一晚"
-			overlay.line = "用鼠标环顾房间，按 Tab 查看合租守则。"
+			overlay.line = "用鼠标环顾房间，按 Tab 查看《凶宅守则》。"
 			overlay.speaker = ""
 			overlay.cursor = 1.
 			overlay.fade = 0.

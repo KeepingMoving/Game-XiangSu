@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="月租300元凶宅合租守则"
+config/name="凶宅守则"
 config/version="0.7.0"
 run/main_scene="res://scenes/Story.tscn"
 config/use_custom_user_dir=true

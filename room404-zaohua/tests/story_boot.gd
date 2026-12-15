@@ -113,6 +113,11 @@ func _exercise()->void:
 	check(options==RuleNotebook.options,"the boot gesture altered settings")
 	await RenderingServer.frame_post_draw
 	_shot("menu")
+	var brand:=""
+	for label:Label in stage.find_children("*","Label",true,false):
+		if label.is_visible_in_tree() and label.text in ["凶宅","守则","合租守则"]:
+			brand+=label.text
+	check(brand=="凶宅守则" and brand==ProjectSettings.get_setting("application/config/name"),"visible menu title differs from project name")
 	check(stage.ui.hits.has("gallery"),"original menu controls missing")
 	# A deliberate tap on a hybrid screen may now persist its input preference.
 	RuleNotebook.save_path=""

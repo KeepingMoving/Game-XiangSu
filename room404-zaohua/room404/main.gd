@@ -61,7 +61,7 @@ func _ready() -> void:
 	get_window().content_scale_size = Vector2i(1920,1080)
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	get_window().title = "月租300元凶宅合租守则"
+	get_window().title = ProjectSettings.get_setting("application/config/name")
 	options.mobile = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	options.low = options.mobile
 	if not save_path.is_empty() and _settings.load(options_path) == OK:

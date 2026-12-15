@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#272021">
-<title>月租300元凶宅合租守则</title>
+<title>凶宅守则</title>
 <style>
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
@@ -69,22 +69,12 @@ header {
   content:""; height:2px; flex:1; border-block:1px solid #ffe4a78b;
 }
 h1 {
-  margin:.04em 0 .24em; font-size:1em; line-height:1;
+  margin:.23em 0 .28em; font-size:1.29em; line-height:1;
   letter-spacing:.035em; font-weight:900; -webkit-text-stroke:.045em;
   text-shadow:.018em .04em #69422c,.04em .074em #69422c,.073em .127em #0f0805da;
 }
-.rent {
-  display:flex; gap:.12em; justify-content:center; align-items:baseline;
-  color:var(--gold); font-size:.89em;
-  text-shadow:.018em .04em #724118,.04em .074em #724118,.073em .127em #0f0805da;
-}
-.rent b {
-  font-family:Arial,sans-serif; font-weight:900; font-size:1.92em;
-  line-height:1; letter-spacing:-.025em; -webkit-text-stroke:.03em;
-  text-shadow:.012em .023em #914422,.025em .046em #914422,.044em .074em #0f0805da;
-}
 .stamp {
-  display:inline-block; transform:rotate(-3deg); font-size:.89em;
+  display:inline-block; transform:rotate(-3deg); font-size:.92em;
   background:linear-gradient(105deg,#bc3022 37%,#a92820 41%,#bc3022 46%);
   margin-right:.135em; padding:.074em .09em .11em .125em;
   box-shadow:0 .085em #602215,.05em .145em .01em #0f0805da;
@@ -119,12 +109,11 @@ footer strong { color:var(--gold); font-weight:900; }
 @media (max-height:520px) {
   .cover { grid-template-rows:27% 62% 11%; }
   header { --size:min(7.6cqw,9.4cqh); transform:rotate(-1deg); }
-  .rent { display:inline-flex; margin-right:.35em; font-size:.85em; }
-  .rent b { font-size:1.45em; }
+  h1 { margin-block:.12em .23em; }
   .quote { font-size:min(12px,6cqh); }
   footer { font-size:min(12px,5.05cqh); }
 }
-/* Night 4. The trapped resident struggles while the VIP counter stays frozen. */
+/* Night 2. The visitor reaches through the glass at 02:13. */
 .cycle { animation-duration:var(--loop); animation-delay:-1700ms; animation-iteration-count:infinite; animation-timing-function:ease-in-out; }
 .paused *, .paused *::before, .paused *::after { animation-play-state:paused!important; }
 #tube { animation-name:tube; }
@@ -206,7 +195,7 @@ footer strong { color:var(--gold); font-weight:900; }
 <main class="cover">
   <header>
     <p class="address">幸福小区　/　4 栋 · 404 室</p>
-    <h1 aria-label="月租300元凶宅合租守则"><span class="rent">月租<b>300</b>元</span><span class="stamp">凶宅</span>合租守则</h1>
+    <h1 aria-label="凶宅守则"><span class="stamp">凶宅</span>守则</h1>
     <p class="quote">我好饿……你听见没有？</p>
   </header>
   <div class="scene">
