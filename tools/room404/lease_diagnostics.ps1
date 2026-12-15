@@ -14,3 +14,14 @@ function Test-Room404ProcessFailure {
     }
     return ($plain -match '(?m)(?:^|\s)(?:ERROR|WARNING):|Failed|OCCLUSION|MISS |UNAVAILABLE|LEAK|unclaimed string names')
 }
+
+# Keep resource counts and zip paths case-sensitive on every host.
+function Test-Room404ImportSet {
+    param([string[]]$Paths, [string]$Pattern, [string[]]$Expected)
+    if (-not $Expected.Count) { return $false }
+    # PowerShell -like crosses '/', while a file-system glob stays in one directory.
+    $matchOneLevel = '^' + [regex]::Escape($Pattern).Replace('\*','[^/]*') + '$'
+    $actual = @($Paths -cmatch $matchOneLevel)
+    return ($Expected.Count -eq $actual.Count -and
+        -not (Compare-Object -CaseSensitive -ReferenceObject $Expected -DifferenceObject $actual))
+}

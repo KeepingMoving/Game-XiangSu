@@ -20,6 +20,7 @@ param(
     [string]$Jdk = $env:JAVA_HOME
 )
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/lease_diagnostics.ps1"
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $required = (Get-Content -Raw -LiteralPath "$root/tools/godot-version.txt").Trim()
 $Godot = (Resolve-Path -LiteralPath $Godot).Path
@@ -195,8 +196,11 @@ try {
             if ($key -notin $paths) { throw "APK 缺少 $key" }
         }
         foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/field/*.wav.import','assets/room404/audio/voices/*.wav.import','assets/room404/audio/carbon/*.wav.import','assets/room404/audio/air/*.ogg.import','assets/room404/assets/story/*.png.import','assets/room404/audio/*.ogg.import') {
-            $requiredCount = (Get-ChildItem -Path (("$stage/"+$match.Substring(7)).Replace('.import','')) -File).Count
-            if ($requiredCount -eq 0 -or ($paths -like $match).Count -ne $requiredCount) { throw "资源数目不符 $match" }
+            $files = Get-ChildItem -Path (("$stage/"+$match.Substring(7)).Replace('.import','')) -File
+            $required = @($files | ForEach-Object {
+                'assets/' + [IO.Path]::GetRelativePath($stage,$_.FullName).Replace('\','/') + '.import'
+            })
+            if (-not (Test-Room404ImportSet $paths $match $required)) { throw "资源清单不符 $match" }
         }
         if ($paths -match '/tests/|/test_[^/]+\.gd|\.game-builder|/dist/') { throw 'APK 意外包含开发内容。' }
     } else {

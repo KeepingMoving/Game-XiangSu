@@ -32,3 +32,18 @@ for ($i=0; $i -lt $cases.Count; $i++) {
 }
 if ($issues.Count) { throw "Regression in lease diagnostic cases $($issues -join ', ')" }
 Write-Output "PASS $($cases.Count) lease diagnostic cases"
+
+$one = 'assets/room404/audio/main.ogg.import'
+$two = 'assets/room404/audio/air/rain.ogg.import'
+$pattern = 'assets/room404/audio/*.ogg.import'
+$checks = @(
+    (Test-Room404ImportSet @($one,$two) $pattern @($one)),
+    (Test-Room404ImportSet @($one,$two) 'assets/room404/audio/air/*.ogg.import' @($two)),
+    (-not (Test-Room404ImportSet @($two) $pattern @($one))),
+    (-not (Test-Room404ImportSet @($one,$one) $pattern @($one))),
+    (-not (Test-Room404ImportSet @($one.ToUpperInvariant()) $pattern @($one))),
+    (-not (Test-Room404ImportSet @('assets/room404/audio/wrong.ogg.import') $pattern @($one))),
+    (-not (Test-Room404ImportSet @($one) $pattern @()))
+)
+if ($false -in $checks) { throw "Android import set regression $($checks -join ',')" }
+Write-Output "PASS $($checks.Count) import set cases"
