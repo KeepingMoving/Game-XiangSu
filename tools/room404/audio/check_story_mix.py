@@ -68,7 +68,7 @@ def identify_foley(key, route, master, hz):
     return best
 
 
-def validate(folder, dest, library, former_only=False, supper=False):
+def validate(folder, dest, library, former_only=False, supper=False, part=None, porch=False):
     doc = [json.loads(x) for x in (folder/"trace.jsonl").read_text(encoding="utf8").splitlines()]
     header = doc[0]
     hz = header["hz"]
@@ -123,7 +123,30 @@ def validate(folder, dest, library, former_only=False, supper=False):
         check(key,who==row["actor"] and db>-43. and mix>.24 and corr>.58,
               at=round(row["t"],3), actor=who, bus=route, level=db, source_envelope=corr, in_master=mix)
     if library:
-        check("all masters", len(lines)==len(cast) and set(r["id"] for r in lines)==set(cast))
+        expected = sorted(cast)
+        if part is not None:
+            span = (len(expected)+3)//4
+            expected = expected[part*span:(part+1)*span]
+            check("selected part", [x["part"] for x in doc if x["event"] == "cast"] == [part])
+        check("all masters", len(lines)==len(expected) and set(r["id"] for r in lines)==set(expected))
+    elif porch:
+        order = ("chen0 askchen01 anschen01 chen1 askchen10 anschen10 chen2 anschen20 "
+                 "copy0 askcopy01 anscopy01 copy1").split()
+        check("the whole exchange", [r["id"] for r in lines]==["cc_"+key for key in order])
+        check("same speaker across the threshold", all(r["actor"]=="elder" and r["route"]=="404BehindDoor"
+              if "ask" not in r["id"] else r["actor"]=="tenant" and r["route"]=="404Voice" for r in lines))
+        check("the neighbour waits", all(a["t"]+a["duration"] <= b["t"]+.02 for a,b in zip(lines, lines[1:])))
+        for name in ("knock_normal","knock_heavy","enamel_tap","pipe_return"):
+            hits = [r for r in doc if r["event"]=="fx" and r["id"]==name]
+            hit = hits[0] if hits else None
+            if not hit or hit["route"] not in data:
+                check(name, False)
+                continue
+            db, mix = presence(hit["route"],hit["t"],.6 if "knock" in name else .25)
+            check(name,db>-46 and mix>.19, bus=hit["route"],level=db,in_master=mix)
+        for key, stop in (("elder", "receipt"), ("stranger", "echo")):
+            audio = region("Master",names[key], names[stop]-names[key])
+            wavfile.write(dest/(key+".wav"),hz,np.rint(audio*32767).clip(-32768,32767).astype("<i2"))
     elif supper:
         tv = [r for r in lines if r["actor"] == "tv"]
         calls = [r["id"] for r in tv]
@@ -195,10 +218,14 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--library", action="store_true")
+    mode.add_argument("--porch", action="store_true", help="Chen and the subsequent caller")
     mode.add_argument("--supper", action="store_true", help="real time deadline and skipped programme")
     mode.add_argument("--former", action="store_true", help="only the isolated night six recording")
+    parser.add_argument("--part", type=int, choices=range(4), help="one of four disjoint, alphabetic library parts")
     args = parser.parse_args()
+    if args.part is not None and not args.library:
+        parser.error("Only the cast coverage test is partitioned")
     if args.output.resolve().is_relative_to(HERE.parents[2]):
         parser.error("Choose an output folder outside the project")
     args.output.mkdir(exist_ok=True, parents=True)
-    raise SystemExit(0 if validate(args.input, args.output, args.library, args.former, args.supper) else 1)
+    raise SystemExit(0 if validate(args.input, args.output, args.library, args.former, args.supper, args.part, args.porch) else 1)

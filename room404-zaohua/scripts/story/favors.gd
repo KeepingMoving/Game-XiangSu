@@ -26,8 +26,8 @@ static func on_return(g,who:String)->void:
 				g.later(.27,"paper_offer","door")
 		"chen":
 			if g.has("loan"):
-				var note:="借用螺丝刀一把，明早归还。五〇四，陈福来。起子柄上缠着半寸花布。"
-				if parcel(g):note+="纸包里还有片暖宝宝和一包面。"
+				var note:="借用螺丝刀一把，明早归还。五〇四，陈福来。\n纸角粘着块碎花布。"
+				if parcel(g):note+="门垫上搁了一包面。"
 				g.proof("loan","五〇四借条",note)
 			elif g.has("cigarette"):
 				var receipt:=cigarette_receipt(parcel(g))
@@ -38,7 +38,7 @@ static func on_return(g,who:String)->void:
 				g.later(.22,"paper_offer","door")
 		"zhang":
 			if g.has("warn"):
-				var note:="张强　尾号 7162。背面画着一只沾蓝的左手。"
+				var note:="张强　尾号 7162。背面洇着几个蓝指印。"
 				if parcel(g):note+="\n毛巾裹着一包泡面放回门垫上了。"
 				g.proof("towel_tag","沾泥的小票",note)
 
@@ -84,7 +84,9 @@ static func act(g,id:String)->void:
 				g.proof("stub","第三十八张报修单",note)
 				g.read_note("答辩稿的存根",s.proof.stub[1],"小刘　/　四〇三")
 			else:
-				g.dismiss()
+				g.tension(11)
+				g.proof("crossed","裁下的第三十八张","小刘把退回来的白纸折了两折，塞进自己口袋。地上只剩半个“陈”字。")
+				g.read_note("漏订的纸角",s.proof.crossed[1],"四〇三　/　废稿")
 				g.later(.48,"door_chain","door")
 		"res_bill","biz_bill":
 			if s.trash!="ads" or not _bills_pending(g):return
@@ -97,6 +99,7 @@ static func act(g,id:String)->void:
 				g.proof("meter","老李的抄表底单",note)
 				g.read_note("抄表单的存根",s.proof.meter[1],"四栋　/　撕口")
 			else:
+				g.tension(9)
 				g.proof("misfile","电费存根","四〇四　八〇三一。抄表员的名字被锈钉穿了个洞。")
 				g.read_note("抄表单的存根",s.proof.misfile[1],"四栋　/　撕口")
 		"cloth":
@@ -118,7 +121,9 @@ static func act(g,id:String)->void:
 				g.proof("return_stub","奶站回执",note)
 				g.read_note("退瓶联的背面",s.proof.return_stub[1],"奶站　/　补录")
 			else:
-				g.dismiss()
+				g.tension(12)
+				g.proof("void_milk","奶站销单","押条上湿漉漉的红字印到了手上。四楼以上，退瓶不计。暖气管里只响了一下。")
+				g.read_note("退瓶联的背面",s.proof.void_milk[1],"奶站　/　销单")
 				g.later(.55,"pipe_return","ceiling")
 
 static func all_pages(g)->bool:

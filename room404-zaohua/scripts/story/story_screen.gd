@@ -6,9 +6,11 @@ var answering:=""
 var projection:=false
 var aim:Dictionary={}
 var camera_rect:=Rect2()
+@onready var _reply:=preload("res://scripts/story/response_print.gd").new()
 
 func _ready()->void:
 	super()
+	add_child(_reply)
 	resized.connect(_refit)
 
 func _refit()->void:
@@ -21,6 +23,7 @@ func _refit()->void:
 	pressed=""
 	if game and is_inside_tree():
 		surfaces.update(self,0.)
+		_reply.refresh(self)
 		queue_redraw()
 
 func refresh(data,point:Dictionary,dt:float)->void:
@@ -29,6 +32,7 @@ func refresh(data,point:Dictionary,dt:float)->void:
 	aim=point
 	elapsed+=dt
 	surfaces.update(self,dt)
+	_reply.refresh(self)
 	queue_redraw()
 
 func _draw()->void:
@@ -73,6 +77,41 @@ func _draw()->void:
 			ramp(Rect2(w*.5,yy-10.,w*.29,58.),Color("07090ac4"),Color("07090a00"))
 			txt(s.toast,w*.21,yy,25,GOLD,SONG,w*.58,1)
 
+func _vigilance(x:float,y:float,length:float)->void:
+	var answer:bool=(s.mode=="peek" and s.page=="response") or (s.mode=="table" and s.page=="answer")
+	var alarm:=RED if s.vigilance>=70 else GOLD
+	var changed:bool=answer and s.vigilance!=s.change_from
+	var limit:=length-171. if changed else length-96.
+	txt("心理戒备",x,y+3.,29 if s.mobile else 26,IVORY,SONG,limit)
+	var end:=x+length
+	if changed:
+		txt("%d%%"%s.change_from,end-166.,y+4.,26,DUST,SONG,65.,2)
+		var tip:=Vector2(end-79.,y+24.)
+		draw_line(tip-Vector2(15.,0.),tip,DUST,1.6,true)
+		draw_polyline(PackedVector2Array([tip-Vector2(5.,5.),tip,tip-Vector2(5.,-5.)]),DUST,1.6,true)
+	txt("%d%%"%s.vigilance,end-75.,y,30,alarm,HEAVY,75.,2)
+	bar(x,y+52.,length,s.vigilance*.01,alarm)
+	if changed:
+		draw_rect(Rect2(x+length*s.change_from*.01-1.,y+49.,2.,12.),Color(DUST,.75))
+
+func _reading(row:Array)->void:
+	var id:String=row[0]
+	var copy:String=row[1]
+	var on:=focused(id)
+	var px:=32 if s.mobile else 28
+	var length:=clampf(measure(copy,px)+109.,208.,minf(333.,w*.22))
+	var box:=Rect2(w-margin-length,h-top-157.,length,106.)
+	if row.size()>2 and row[2]:
+		var width:=w*.41-margin-35.
+		prose(row[2],Rect2(w-margin-width,box.position.y-115.,width,98.),px,IVORY,7)
+	region(id,box)
+	var tint:=Bright if on else GOLD
+	txt(copy,box.position.x,box.get_center().y-px*.68,px,tint,SONG,length-76.,2)
+	var tip:=box.end-Vector2(14. if on else 22.,box.size.y*.5)
+	draw_line(tip-Vector2(32.,0.),tip,tint,2.,true)
+	draw_polyline(PackedVector2Array([tip-Vector2(10.,9.),tip,tip-Vector2(10.,-9.)]),tint,2.,true)
+	if on:rule(box.position.x+25.,box.end.y-19.,length-42.,GOLD)
+
 func exchange()->void:
 	var eye:bool=s.mode in ["peek","breach"] and not s.visitor.is_empty()
 	var audit:bool=s.mode in ["audit","roll"]
@@ -87,7 +126,8 @@ func exchange()->void:
 	ramp(Rect2(w*.422,0.,w*.229,h),Color("04090700"),Color("050b0be6"))
 	shade(Rect2(w*.651,0.,w*.349,h),.90)
 	ramp(Rect2(0.,0.,w,148.),Color("050704bf"),Color("05070400"),true)
-	ramp(Rect2(0,h-295.,w,295.),Color("05070400"),Color("040708fb"),true)
+	ramp(Rect2(0,h-371.,w,302.),Color("05070400"),Color("040708e6"),true)
+	draw_rect(Rect2(0,h-69.,w,69.),Color("040708e6"))
 	if eye:
 		if s.monitor and camera_rect.has_area():region("zoom",Rect2(camera_rect.position/u,camera_rect.size/u),false)
 		var frame:=Rect2(margin,y,160.,63.)
@@ -100,51 +140,56 @@ func exchange()->void:
 			var time_tone:Color=RED if s.visit_time<=3. else GOLD
 			txt("%04.1f 秒"%s.visit_time,cx-144.,y-13.,44,time_tone,HEAVY,288.,1)
 			bar(cx-144.,y+59.,288.,s.visit_time/maxf(.01,s.duration),time_tone)
-		if s.listening>.05 and not s.reply and s.event in game.dialogs and s.mode=="peek":
-			txt("话音落下后计时",w*.361-175.,y+78.,21,IVORY,SONG,350.,1)
 		if s.delay>0.:
 			txt("%.1f 秒"%s.delay,w*.34-127.,y-7.,39,GOLD,HEAVY,254.,1)
-		if not s.delay:button("leave","离开猫眼",Rect2(w-margin-176.,y-4.,195.,78.),30)
+		if not s.delay:
+			button("leave","暂离猫眼" if s.page=="response" else "离开猫眼",Rect2(w-margin-176.,y-4.,195.,78.),30)
 		if s.page=="talk" and s.event!="guard" and s.mode!="breach" and s.delay<=0.:
-			button("hear","再听一遍",Rect2(margin-14.,y+73.,195.,63.),22,DUST)
+			button("hear","再听一遍",Rect2(margin-14.,y+73.,195.,63.),27 if s.mobile else 22,DUST)
 	else:
 		txt(s.label,margin,y+11.,28,GOLD)
 		if s.mode=="table":txt(s.clock,margin+310.,y+7.,33,IVORY)
-	var bar_width:=r-211. if eye else r
-	txt("心理戒备",x,y+3.,26,IVORY)
-	var alarm:=RED if s.vigilance>=70 else GOLD
-	txt("%d%%"%s.vigilance,x+bar_width-111.,y,30,alarm,HEAVY,111.,2)
-	bar(x,y+52.,bar_width,s.vigilance*.01,alarm)
+	_vigilance(x,y,r-211. if eye else r)
 	if s.mode=="breach" and s.age>=.46:
 		ramp(Rect2(0,h*.68,w,h*.32),Color("07080800"),Color("070808cc"),true)
 		return
-	var text_w:=x-margin-75.
+	var text_w:=x-margin-58.
 	var low:=h-top-88.
-	if eye and not s.reply and s.cue:
-		txt(s.cue,margin+26.,low-171.,23,GOLD,SONG,text_w-16.)
-	if s.mode=="table" and s.cue:txt(s.cue,margin+26.,low-176.,23,GOLD,SONG,text_w)
+	var enlarged:bool=eye and s.monitor and camera_rect.end.y/u>low-171.
+	if s.page=="talk" and not s.reply and s.cue:
+		var cue_px:=28 if s.mobile else 24
+		if enlarged:prose(s.cue,Rect2(x+11.,top+111.,r-22.,65.),cue_px,GOLD,4)
+		else:txt(s.cue,margin+26.,low-174.,cue_px,GOLD,SONG,text_w-16.)
+	var lead:bool=answering!="" and (s.page!="talk" or s.delay>0.)
+	var speaker:String="我" if lead or s.delay>0. else s.title
 	if audit:
-		txt("我" if answering else s.title,margin+21.,low-171.,42,GOLD,HEAVY,text_w)
+		txt(speaker,margin+21.,low-171.,42,GOLD,HEAVY,text_w)
 	else:
-		txt("【"+("我" if answering else s.title)+"】",margin+12.,low-125.,28,GOLD,HEAVY,text_w)
-	var sentence:String=answering if answering else s.body
-	var area:=Rect2(margin+26.,low-78.,text_w,158.)
+		var name_width:=camera_rect.position.x/u-margin-30. if enlarged else text_w
+		txt("【"+speaker+"】",margin+12.,low-127.,31 if s.mobile else 28,GOLD,HEAVY,name_width)
+	var sentence:String=answering if lead else s.body
+	var area:=Rect2(margin+26.,low-78.,text_w,146.)
 	if audit:area=Rect2(margin+26.,low-100.,text_w,181.)
 	prose(sentence,area,35 if s.mobile else 31,IVORY,8)
+	if _reply.visible:_reply.arrange(Rect2(x+9.,top+235.,r-18.,445.),u)
 	if s.page=="response" and s.radio_left>0.:
-		bar(x,top+354.,r*.84,1.-s.radio_left/(game.sheet.duration("station",B.CORRECTION)+.28),BLUE)
-		txt("FM 87.5　　更正播报",x,top+288.,26,BLUE)
+		bar(x,top+190.,r*.84,1.-s.radio_left/(game.sheet.duration("station",B.CORRECTION)+.28),BLUE)
+		txt("FM 87.5　　更正播报",x,top+141.,26,BLUE)
 	if s.delay>0.:
 		txt("屏息",x,h*.437,39,GOLD,HEAVY)
-		txt("别让门外听见动静。",x,h*.514,27,IVORY)
 		return
 	if not s.list:return
 	var n:int=s.list.size()
+	if s.toast_left>0. and s.mode in ["peek","table"] and s.toast!=s.body and s.toast!=s.dialogue:
+		txt(s.toast,margin,top+189.,23,GOLD,SONG,x-margin-100.)
+	if n==1 and s.page in ["response","answer","named","admit","keeper","last"]:
+		_reading(s.list[0])
+		return
 	var count_rows:=mini(n,5)
 	var spacing:=minf(165.,651./count_rows)
 	var yy:float=top+179.+(651.-count_rows*spacing)*.43
 	if n==1:yy=top+443.
-	var body_px:=(28 if n<=3 else (26 if n<=4 else 24))+(4 if s.mobile else 0)
+	var body_px:=(29 if n<=3 else (28 if n==4 else 24))+(6 if s.mobile else 0)
 	for row:Array in s.list:
 		if row.size()>2:
 			while body_px>20 and wrap_copy(row[2],r-52.,body_px).size()*(body_px+5)>spacing-50.:body_px-=1
@@ -162,7 +207,7 @@ func exchange()->void:
 		var tx:=x+26.
 		var label:String=row[1]
 		var has_text:bool=row.size()>2 and row[2]!=""
-		txt(("〔"+label+"〕") if has_text else label,tx,region_box.position.y+12.,(31 if n<=4 else 28)+(3 if s.mobile else 0),
+		txt(("〔"+label+"〕") if has_text else label,tx,region_box.position.y+9.,(32 if n<=4 else 30)+(4 if s.mobile else 0),
 			(Bright if glow else GOLD) if active else DUST,HEAVY,r-47.)
 		if has_text:prose(row[2],Rect2(tx+9.,region_box.position.y+55.,r-52.,spacing-50.),body_px,IVORY if active else DUST,5)
 		if struck:
@@ -171,8 +216,7 @@ func exchange()->void:
 			var right:=w-margin-18.
 			for j:int in 4:txt("〔禁忌〕"[j],right-(4-j)*(27.+6.*a),region_box.position.y+15.,28,tone,HEAVY)
 			ramp(Rect2(x-18.,region_box.end.y-15.,r*smoothstep(.0,.4,s.age),10.),Color("b72f27ac"),Color("6f160f00"))
-	if s.mobile and n>1:txt("点选预览　·　再点确认",x,top+832.,21,DUST)
-	if s.toast_left>0. and s.mode in ["peek","table"]:txt(s.toast,margin,top+159.,23,GOLD,SONG,x-margin-100.)
+	if s.mobile and n>1 and armed:txt("再点确认",x,top+832.,23,DUST)
 
 func _matte()->float:
 	# Match a 2.18:1 gate on a TV, reserving space for the phone's safe area.

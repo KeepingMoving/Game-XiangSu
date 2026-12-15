@@ -71,11 +71,18 @@ func _ready()->void:
 		tap.mark("fx",{"id":key,"route":route,"owner":scope})
 		sounds.append(key))
 	if argv.has("library"):
-		await library()
+		var part:int=argv.find("part")
+		if part>=0 and (part+1>=argv.size() or argv[part+1] not in ["0","1","2","3"]):
+			push_error("Use library part 0 through 3")
+			get_tree().quit(1)
+			return
+		await library(int(argv[part+1]) if part>=0 else -1)
 	elif argv.has("former"):
 		await former()
 	elif argv.has("supper"):
 		await deadline()
+	elif argv.has("porch"):
+		await visits()
 	else:
 		if not argv.has("skip"):
 			label("menu")
@@ -249,7 +256,7 @@ func later()->void:
 	await wait_for(43.35)
 	check(g.s.ep==3 and "cc_yes" in lines and "cc_together" in lines and "cc_dumplings" in lines,"all accounted for")
 
-func library()->void:
+func library(part:int)->void:
 	# An OS escape or a scheduled visit must not pause the unattended cast
 	# pass. The scene, live drivers, voice player and all buses keep running.
 	# Real actions and pauses are exercised in the separate story recording.
@@ -257,7 +264,13 @@ func library()->void:
 	g.start(false)
 	await wait_for(.8)
 	var index:=0
-	for key:String in g.sheet.voices:
+	var keys:Array=g.sheet.voices.keys()
+	keys.sort()
+	if part>=0:
+		var span:=ceili(keys.size()/4.)
+		keys=keys.slice(part*span,(part+1)*span)
+	tap.mark("cast",{"part":part,"expected":keys.size()})
+	for key:String in keys:
 		if index%20==0:label("batch"+str(index))
 		index+=1
 		var actor:String=g.sheet.voices[key][0]
@@ -306,3 +319,44 @@ func deadline()->void:
 		check(g.s.mode=="receipt" and g.receipt.title==(g.Supper.SKIP if skip else g.Supper.LATE),"distinct receipt")
 		check(not g.has("fed_tv") and not g.s.ad_on_air,"no accidental delivery")
 	check("cc_denied" in lines and "cc_starved" in lines and "cc_empty4" in lines,"heard both threats")
+
+func visits()->void:
+	# Play one trade and the next visit by someone who should remember it.
+	# Time between nights is compressed, but every utterance plays in real time.
+	g.night(2)
+	g.interact("cabinet")
+	g.choose("take_driver")
+	await wait_for(.62)
+	check(g.exploring() and g.s.items.driver==1,"borrow before facing Chen")
+	label("elder")
+	g.advance(22.)
+	await wait_for(1.35)
+	g.interact("door")
+	for id:String in ["pick1","pick0","pick0"]:
+		check(g.s.event=="chen" and g.option(id)>=0,"Chen's choice "+id)
+		await wait_for(g.s.listening+.41)
+		g.choose(id)
+		await wait_for(g.s.voice_left+.43)
+		g.choose("next")
+	check(g.s.stock.packet and "loan" in g.s.proof,"a receipt and a real parcel")
+	await wait_for(.65)
+	label("receipt")
+	g.night(4,g.pack())
+	g.s.event_index=2
+	await wait_for(.56)
+	label("stranger")
+	g.advance(22.)
+	await wait_for(1.31)
+	g.interact("door")
+	check(g.s.event=="copy" and g.option("pick1")>=0,"question unlocked by the real loan")
+	await wait_for(g.s.listening+.41)
+	g.choose("pick1")
+	await wait_for(g.s.voice_left+.41)
+	g.choose("next")
+	check(g.has("caught") and g.s.duration>4.5,"the missing detail changes the second round")
+	await wait_for(g.s.listening+.42)
+	g.choose("pick1")
+	await wait_for(2.)
+	check("enamel_tap" in sounds and "pipe_return" in sounds,"the caller falls quiet for the pipe")
+	g.close()
+	label("echo")

@@ -87,7 +87,7 @@ static func dial(g,num:String)->void:
 		actor={"03":"nurse","404":"tenant","504":"elder","403":"liu","10086":"hotline"}.get(num,"operator")
 	elif num=="incoming" and s.event=="double":
 		actor="liu"
-		words="哥们儿，我在公司加班，睡了就别回。你门口怎么会有人？"
+		words="喂？我还在公司。刚看见群里说，有人在你门口叫我名字？"
 		pending="double"
 	elif num=="message1":
 		actor="mother"
