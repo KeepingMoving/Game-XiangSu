@@ -84,3 +84,8 @@ const EPILOGUE := [
 	["四栋广播室","孙小满把最后一个名字念完，等了一会儿才关麦。","“四栋，点完了，一个都不少。”"],
 	["两个月后　街口","陆师傅快印的招牌终于扶正了。底下挂着一块小牌子，招学徒一名。","陆明冲隔壁饺子摊喊：“姨！八个！”"]
 ]
+
+static func leaf(book:Dictionary,key:String,n:int)->String:
+	var values:Variant=book.get(key)
+	if values is Array and n>=0 and n<values.size() and values[n] is String:return values[n]
+	return ""

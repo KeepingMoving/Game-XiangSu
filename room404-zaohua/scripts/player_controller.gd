@@ -24,6 +24,14 @@ func _ready() -> void:
 func may_assist(direct: String, candidate: String) -> bool:
 	return direct in ["","wall","floor","ceiling"] and candidate not in ["","boss_ally"]
 
+## Assisted anchors can sit just outside a surface. Nothing else may
+## intervene between the eye and the anchor, including a nearby wall.
+func visible_contact(tag: String, anchor: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(camera.global_position, anchor, 1|4|8|16)
+	ray.collide_with_areas = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.is_empty() or hit.collider.get_meta("tag","") == tag
+
 ## Use the closest raw physical hit, before the mobile assist sweep can move
 ## it onto a nearby object. Glass coordinates live on the television model.
 func _on_glass(hit:Dictionary)->bool:

@@ -42,6 +42,7 @@ func _ready()->void:
 	saved_supper()
 	hunger_calls()
 	full_pockets()
+	carry_dry_packet()
 	print("STORY MATRIX ",checks," failures=",failures," rounds=",turns," options=",options," taboo=",fatal)
 	get_tree().quit(1 if failures else 0)
 
@@ -445,6 +446,7 @@ func late_supper()->void:
 	g.advance(2.6)
 	for i:int in 7139:g.advance(1./60.,"tv")
 	check(g.s.mode=="room" and g.s.page=="tv" and g.s.ad_left>0. and g.s.ad_left<.017,"last 60 Hz frame on the CRT")
+	check(g.s.voice_left<=0.,"no interrupted final hunger call at natural expiry")
 	g.advance(1./60.,"tv")
 	check(g.s.mode=="breach","the open CRT expires exactly at 119 seconds")
 
@@ -569,3 +571,16 @@ func full_pockets()->void:
 	check(g.has("fed_tv") and g.s.items.thermos==1 and g.s.items.smoke==1,"only the bowl is spent")
 	g.advance(3.)
 	check(g.s.ready and g.s.toast_left<=0.,"no new objective after supper")
+
+func carry_dry_packet()->void:
+	_second_night()
+	g.interact("packet")
+	g.interact("desk")
+	g.choose("stow")
+	g.dismiss()
+	g.tomorrow()
+	check(g.s.night==3 and "noodles" in g.Belt.stowed(g.s),"unopened packets travel with the desk inventory")
+	g.interact("desk")
+	g.choose("take_noodles")
+	check(g.s.hand=="noodles" and g.s.items.noodles==1 and g.has("collected_2"),"same packet came out")
+	check(not g.has("collected_3") and not g.has("parcel_3"),"picking up stored food cannot collect the third-night gift")

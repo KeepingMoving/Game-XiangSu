@@ -3,13 +3,19 @@ extends RefCounted
 ## interaction, but the player must do the work and pick up the goods.
 const Supper:=preload("res://scripts/story/supper.gd")
 
-static func parcel(g)->void:
+static func parcel(g)->bool:
 	var day:=str(g.s.night)
-	if g.has("parcel_"+day) or g.has("collected_"+day):return
-	if g.s.items.noodles or g.s.items.hot:return
+	if g.has("parcel_"+day) or g.has("collected_"+day):return false
+	if g.s.items.noodles or g.s.items.hot:return false
 	g.mark("parcel_"+day)
 	Supper.provisions(g.s)
 	g.later(.38,"paper_offer","door")
+	return g.s.stock.packet
+
+static func cigarette_receipt(delivered:bool)->Array:
+	var note:="烟收到了。起子的事回头再说。陈福来。"
+	if delivered:note+="烟盒底下压着一包面。"
+	return ["烟盒上的回执",note]
 
 static func on_return(g,who:String)->void:
 	match who:
@@ -19,16 +25,33 @@ static func on_return(g,who:String)->void:
 				g.s.trash="ads"
 				g.later(.27,"paper_offer","door")
 		"chen":
-			if "loan" in g.s.proof:parcel(g)
+			if g.has("loan"):
+				var note:="借用螺丝刀一把，明早归还。五〇四，陈福来。起子柄上缠着半寸花布。"
+				if parcel(g):note+="纸包里还有片暖宝宝和一包面。"
+				g.proof("loan","五〇四借条",note)
+			elif g.has("cigarette"):
+				var receipt:=cigarette_receipt(parcel(g))
+				g.proof("cigarette",receipt[0],receipt[1])
 		"meter":
-			if g.has("unsorted"):
+			if _bills_pending(g):
 				g.s.trash="ads"
 				g.later(.22,"paper_offer","door")
 		"zhang":
-			if g.has("warn"):parcel(g)
+			if g.has("warn"):
+				var note:="张强　尾号 7162。背面画着一只沾蓝的左手。"
+				if parcel(g):note+="\n毛巾裹着一包泡面放回门垫上了。"
+				g.proof("towel_tag","沾泥的小票",note)
+
+static func _bills_pending(g)->bool:
+	return g.s.night==3 and g.has("unsorted") and not g.has("billed")
+
+static func remove_flyer(g)->void:
+	# The nurse's code covers any unfinished meter slips until removed.
+	g.s.trash="ads" if g.s.trash=="qr" and _bills_pending(g) else ""
 
 static func on_mat(g)->bool:
-	if g.s.night==3 and g.has("unsorted") and not g.has("billed"):
+	if g.s.trash!="ads":return false
+	if _bills_pending(g):
 		g.fx("paper_offer","door")
 		g.show("draft","两张粘连的电费单","锈钉撬开了，撕走半个户号。\n老李的牛皮纸袋上写着「商用联送水箱，民用联留本户」。里面还装着他值夜的干粮。",
 			[["res_bill","留下二一八八"],["biz_bill","留下八〇三一"],["close","先夹回去"]],"抄表底联　/　四栋")
@@ -56,20 +79,22 @@ static func act(g,id:String)->void:
 			if id=="keep_ticket":
 				g.mark("proofread")
 				g.bond("liu")
-				g.proof("stub","第三十八张报修单","住户栏原来写着陈福来。器材一栏填的是水箱，门牌是 504。便笺和一包泡面一起推了回来。")
-				parcel(g)
+				var note:="住户栏原来写着陈福来。器材一栏填的是水箱，门牌是 504。"
+				if parcel(g):note+="便笺和一包泡面一起推了回来。"
+				g.proof("stub","第三十八张报修单",note)
 				g.read_note("答辩稿的存根",s.proof.stub[1],"小刘　/　四〇三")
 			else:
 				g.dismiss()
 				g.later(.48,"door_chain","door")
 		"res_bill","biz_bill":
-			if s.night!=3 or not g.has("unsorted") or g.has("billed"):return
+			if s.trash!="ads" or not _bills_pending(g):return
 			g.mark("billed")
 			s.trash=""
 			g.fx("paper_offer","door")
 			if id=="res_bill":
-				g.proof("meter","老李的抄表底单","民 404 · 2188　　商 504 · 8031\n水箱那一联给抽走了。老李把面饼留在了纸袋里。")
-				parcel(g)
+				var note:="民 404 · 2188　　商 504 · 8031\n水箱那一联给抽走了。"
+				if parcel(g):note+="老李把面饼留在了纸袋里。"
+				g.proof("meter","老李的抄表底单",note)
 				g.read_note("抄表单的存根",s.proof.meter[1],"四栋　/　撕口")
 			else:
 				g.proof("misfile","电费存根","四〇四　八〇三一。抄表员的名字被锈钉穿了个洞。")
@@ -88,8 +113,9 @@ static func act(g,id:String)->void:
 			g.mark("returned")
 			g.fx("paper_offer","table")
 			if id=="pair":
-				g.proof("return_stub","奶站回执","陈福来。退瓶两只，折抵一包面。门垫上的包角缝了一针花布，和楼上的起子柄一个花色。")
-				parcel(g)
+				var note:="陈福来。退瓶两只。押条上粘了根花线，和楼上起子柄的花布同色。"
+				if parcel(g):note="陈福来。退瓶两只，折抵一包面。门垫上的包角缝了一针花布，和楼上的起子柄一个花色。"
+				g.proof("return_stub","奶站回执",note)
 				g.read_note("退瓶联的背面",s.proof.return_stub[1],"奶站　/　补录")
 			else:
 				g.dismiss()

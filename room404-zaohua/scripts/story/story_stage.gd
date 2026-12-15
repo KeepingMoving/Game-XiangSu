@@ -386,9 +386,8 @@ func command(id:String)->void:
 	elif id=="skip":story.skip()
 	elif id=="dismiss" and s.mode=="room":story.dismiss()
 	elif id=="use" and _control():
-		# Aim can change between a touch-down and its release. Never let an
-		# earlier prompt deliver the bowl through the TV cabinet or at range.
-		if s.event=="drama":aim=_current_aim()
+		# Looking and confirming can happen between two physics ticks.
+		if s.event=="drama" or s.hand=="tool":aim=_current_aim()
 		story.interact(aim.use)
 	elif id=="jump" and _control() and not s.hiding:player.jump()
 	elif id=="fire_down" and _control() and not s.hiding:
@@ -549,6 +548,18 @@ func _pointer(pos:Vector2,down:bool,pointer:int,touchscreen:bool)->bool:
 
 func _current_aim()->Dictionary:
 	var point:=player.scan(room.targets,story.s.mobile)
+	if story.s.hand=="tool":
+		# Both inputs and their prompts use the same visible contact. Keep
+		# ordinary aim assist for unobstructed objects and other equipment.
+		var visible_tags:Dictionary={}
+		for key:String in ["use","item","fire"]:
+			var tag:String=point[key]
+			# A physical hit on a visible edge is enough. Only an assisted
+			# candidate needs another sight line to its center.
+			if tag==point.mark or not story.Room.can_clear(story.s,tag):continue
+			if not tag in visible_tags:
+				visible_tags[tag]=room.targets.has(tag) and player.visible_contact(tag,room.targets[tag])
+			if not visible_tags[tag]:point[key]=""
 	return story.Room.focus(story.s,point,player.camera.global_position,player.REACH_V4)
 
 func _physics_process(dt:float)->void:

@@ -22,6 +22,8 @@ func _ready()->void:
 	_storage_contract()
 	_old_lease()
 	_old_supper()
+	_old_receipts()
+	_parcel_integrity()
 	_round_trip()
 	_finite_supply()
 	print("STORY KIT ",checks," failures=",failures)
@@ -257,6 +259,14 @@ func _old_supper()->void:
 			check(ledger.save(loaded) and ledger.load_into(g),"upgrade after collecting the old packet")
 			ledger.resume(g)
 			check(not g.s.stock.packet and g.has("collected_2") and g.s.items.noodles==1,"an upgraded ad cannot replenish the parcel")
+	base.f["collected_2"]=true
+	base.stock.packet=false
+	_write(path,{"version":1,"checkpoint":cp,"resume":base,"history":g.history})
+	check(ledger.load_into(g) and not ledger.loaded_backup,"keep a V1 collection recorded before gift markers")
+	ledger.resume(g)
+	check(g.has("collected_2") and not g.s.stock.packet and not g.s.items.noodles,"no replacement for a consumed V1 meal")
+	ledger.snapshot(g)
+	check(ledger.save(g) and ledger.load_into(g) and not ledger.loaded_backup,"a legacy collection is a valid upgraded save")
 	_cleanup(path)
 
 func _round_trip()->void:
@@ -303,4 +313,107 @@ func _round_trip()->void:
 		check(ledger.load_into(loaded) and ledger.loaded_backup,"a rechecked but incomplete current save falls back")
 		ledger.resume(loaded)
 		check(loaded.s.f.get("tool_uses")==1 and loaded.s.opened==["brick1","brick2"],"backup restores its own matching progress")
+	_cleanup(path)
+
+func _parcel_integrity()->void:
+	var path:="user://kit-gift-%s.json"%Time.get_ticks_usec()
+	var g:=Game.new(GlobalState.s)
+	g.night(2)
+	var ledger:=File.new(path)
+	ledger.snapshot(g)
+	check(ledger.save(g) and ledger.save(g),"two ordinary saves before the second-night visit")
+	var valid:Dictionary=ledger.pending.duplicate(true)
+	var doc:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
+	var data:Dictionary=bytes_to_var(Marshalls.base64_to_raw(doc.data))
+	data.resume.f["parcel_2"]=true
+	_write(path,data)
+	var loaded:=Game.new(GlobalState.s)
+	check(ledger.load_into(loaded) and ledger.loaded_backup,"a rehashed gift flag without a parcel falls back")
+	ledger.resume(loaded)
+	check(not loaded.s.stock.packet and not loaded.has("parcel_2"),"loading cannot invent an unearned parcel")
+	var entry:=g.checkpoint.duplicate(true)
+	entry.carry.f["parcel_2"]=true
+	check(not ledger.safe_checkpoint(entry),"a retry cannot invent a gift before the first visit of the night")
+	ledger.pending=valid.duplicate(true)
+	ledger.pending.f["parcel_3"]=true
+	check(not ledger.save(g),"cannot pre-authorize tomorrow's parcel")
+	for field:String in ["parcel_2","collected_2"]:
+		for value:Variant in [1,"yes",null]:
+			var cp:=g.checkpoint.duplicate(true)
+			cp.carry.f[field]=value
+			check(not ledger.safe_checkpoint(cp),"reject malformed checkpoint flag "+field+"="+str(value))
+			ledger.pending=valid.duplicate(true)
+			ledger.pending.f[field]=value
+			check(not ledger.save(g),"reject malformed live flag "+field+"="+str(value))
+	ledger.pending=valid.duplicate(true)
+	ledger.pending.stock.packet=true
+	check(not ledger.save(g),"a parcel on the mat requires a matching gift")
+	ledger.pending=valid.duplicate(true)
+	ledger.pending.f["collected_2"]=true
+	check(not ledger.save(g),"a collection requires a gift on the same night")
+	check(preload("res://tests/story_parcel.gd").earn(g),"an actual neighbour can still give the parcel")
+	ledger.snapshot(g)
+	check(ledger.save(g),"uncollected earned parcel is valid")
+	var gift:Dictionary=ledger.pending.duplicate(true)
+	for item:String in ["noodles","hot"]:
+		ledger.pending=gift.duplicate(true)
+		Bag.take(ledger.pending,item)
+		Bag.put_away(ledger.pending,ledger.pending.selected)
+		check(not ledger.save(g),"no duplicate on the mat when the desk holds "+item)
+		ledger.pending.stock.packet=false
+		check(not ledger.save(g),"cannot hide a conflicting unclaimed gift alongside "+item)
+	g.interact("packet")
+	ledger.snapshot(g)
+	check(ledger.save(g),"a real pickup moves the meal off the mat")
+	ledger.pending.stock.packet=true
+	check(not ledger.save(g),"collected packet cannot reappear")
+	g.tomorrow()
+	ledger.snapshot(g)
+	check(ledger.save(g) and ledger.load_into(loaded),"a previous night's parcel can travel in inventory")
+	ledger.resume(loaded)
+	check(loaded.s.items.noodles==1 and not loaded.s.stock.packet,"the same packet survives exactly once")
+	_cleanup(path)
+
+func _old_receipts()->void:
+	var path:="user://kit-receipt-%s.json"%Time.get_ticks_usec()
+	var g:=Game.new(GlobalState.s)
+	g.night(6)
+	var ledger:=File.new(path)
+	ledger.snapshot(g)
+	for source:String in ["cigarette","reported","loan","no_receipt","old_collection"]:
+		var cp:=g.checkpoint.duplicate(true)
+		var room:=ledger.pending.duplicate(true)
+		for state:Dictionary in [cp.carry,room]:
+			state.f.erase("tool_found")
+			state.f.erase("tool_uses")
+			state.slots[0]="tool"
+			Bag.take(state,"money")
+			state.f["cigarette"]=true
+			state.friends=["elder"]
+			state.proof={"aligned":["错行红票","原件"],"blue407":["蓝章","原件"]}
+			if source!="no_receipt":state.proof["loan"]=["五〇四借条","明早归还"]
+			if source=="loan":state.f["loan"]=true
+			if source=="reported":
+				state.f["report"]=true
+				state.proof["report"]=["热线回执","已受理"]
+			if source=="old_collection":state.f["collected_2"]=true
+		_write(path,{"version":1,"checkpoint":cp,"resume":room,"history":g.history})
+		var reader:=File.new(path)
+		var loaded:=Game.new(GlobalState.s)
+		if not reader.load_into(loaded):
+			check(false,"legacy receipt is readable "+source)
+			continue
+		for stage:String in ["resume","retry"]:
+			if stage=="resume":reader.resume(loaded)
+			else:loaded.retry()
+			var proof:Dictionary=loaded.s.proof
+			var label:=stage+" "+source
+			check("陈福来" in loaded.Court.witnesses(loaded),"keep the original witness "+label)
+			check(loaded.Media.ready(loaded)==(source=="loan") and loaded.Court.can_take(loaded)==(source=="loan"),"only a real loan supports a new claim "+label)
+			if source in ["loan","no_receipt"]:
+				check(not "cigarette" in proof and ("loan" in proof)==(source=="loan"),"no invented receipt "+label)
+			else:
+				check(not "loan" in proof and "cigarette" in proof and "烟" in proof.cigarette[0] and "面" not in proof.cigarette[1],"replace only the mistaken note "+label)
+			if source=="reported":check(loaded.Court.result(loaded)==3 and "report" in proof,"keep an already accepted report "+label)
+			if source=="old_collection":check(loaded.has("collected_2") and not loaded.s.stock.packet,"preserve a past collection without a new gift "+label)
 	_cleanup(path)

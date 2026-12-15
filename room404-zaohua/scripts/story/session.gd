@@ -119,7 +119,7 @@ func night(n:int,carry:Dictionary={})->void:
 	s.merge({"night":n,"clock":"05:40" if n==7 else "00:00","mode":"room","panel":"play",
 		"balance":240,"deposit":90000,"job_names":{},"jobs":Book.JOBS[n].duplicate(),
 		"items":Belt.EMPTY.duplicate(),"item_names":Belt.NAMES.duplicate(),"slots":Belt.START.duplicate(),
-		"cover":n<=3,"calendar":book.daily[n],"meter":2188,"vigilance":32,
+		"cover":n<=3,"calendar":Book.leaf(book,"daily",n),"meter":2188,"vigilance":32,
 		"weather":"雨夜" if n in [4,5] else ("大风" if n==6 else "无风无雨"),
 		"event_index":0,"since":0.,"echoes":[],"channel":1,"radio":0,"tape_left":0.,
 		"ad_left":0.,"ad_on_air":false,"supper_left":0.,"hunger_wait":0.,"hunger_line":0,"fringe_wait":0.,
@@ -351,7 +351,7 @@ func take(name:String,count:int=1)->void:
 	if swap:hint(s.item_names[swap]+"留在了书桌上。",1.8)
 	fx(Room.PICKUP.get(name,"desk_setdown"))
 	if name in s.stock:s.stock[name]=false
-	if name=="noodles":
+	if name=="noodles" and count>0 and s.stock.packet:
 		s.stock.packet=false
 		mark("collected_"+str(s.night))
 

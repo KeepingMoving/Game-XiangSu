@@ -193,7 +193,6 @@ static func choose(g,id:String,index:int)->void:
 			Bag.spend(s,"driver" if action=="loan" else "smoke")
 			g.mark(action)
 			g.bond("elder")
-			g.proof("loan","五〇四借条","借用电视柜物件，明早归还。五〇四，陈福来。纸包里还有片暖宝宝和一包面。起子柄上缠着半寸花布。")
 		"tap":cup(g)
 		"press":
 			g.fx("desk_iron","door")
@@ -254,7 +253,6 @@ static func choose(g,id:String,index:int)->void:
 	if action=="echo":g.mark("stolen")
 	if action=="warn":
 		s.f["towel"]=false
-		g.proof("towel_tag","沾泥的小票","张强　尾号 7162。背面画着一只沾蓝的左手。\n毛巾裹着一包泡面放回门垫上了。")
 		s.cue="他先擦干净了门框上的泥，才擦自己的脸。"
 		g.bond("rider")
 		if g.has("check_1"):g.award(15)

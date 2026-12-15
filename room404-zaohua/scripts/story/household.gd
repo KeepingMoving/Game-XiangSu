@@ -168,7 +168,7 @@ static func table(g)->void:
 	if s.night==6 and "red" in s.proof:rows.insert(1,["align","叠上那张红票"])
 	if s.night==7 and Favors.all_pages(g):rows.insert(1,["letter","拼起六道裁口"])
 	rows.append(["close","放下"])
-	g.show("table","幸福小区",g.book.daily[s.night],rows,"圆桌　/　"+B.NIGHTS[s.night][0])
+	g.show("table","幸福小区",s.calendar,rows,"圆桌　/　"+B.NIGHTS[s.night][0])
 
 static func drawer(g,tag:String)->void:
 	var s:Dictionary=g.s
@@ -239,10 +239,10 @@ static func mirror(g)->void:
 		g.show("mirror","穿衣镜","它歪着脖子笑，齿缝一格格错开。碗底干净得能照见灯泡。",[["feed","把热面递过去","",Bag.has(s,"hot")],["clear_mirror","抹掉雾，转开视线"],["close","先离开"]])
 	else:g.hint("镜子里，我身后的红凳像刚坐过人。")
 
-static func can_rest(s:Dictionary)->bool:
-	# No penalty for an unvisited door or an unread page. An accepted
-	# timed encounter keeps its clock until the actual decision.
-	return s.night<7 and s.event!="drama" and not (s.visitor and s.visited and s.visit_time>0.)
+static func can_rest(g)->bool:
+	var s:Dictionary=g.s
+	# A response stops this round's clock, but only finish_event ends the visit.
+	return s.night<7 and s.event!="drama" and not (s.visitor and s.visited and s.event in g.dialogs)
 
 static func bed(g)->void:
 	var s:Dictionary=g.s
@@ -250,7 +250,7 @@ static func bed(g)->void:
 		g.show("bed","床底递来一只盒子","红白纸盒磕了下床腿。托着它的手张开了五根指头，小指甲缺了一角。",[["meter","看抄表记录"],["accept","接下纸盒"],["decline","把盒子轻轻推回去"],["close","起身"]],"铁架床　/　02:32")
 		return
 	var rows:Array=[["close","起身"]]
-	if can_rest(s):rows.push_front(["sleep","拉被躺下"])
+	if can_rest(g):rows.push_front(["sleep","拉被躺下"])
 	var clue:="床栏上绕着一截红白相间的包装纸。"
 	if s.night>=3:clue="床底传来一声轻咳，像有人清了清嗓子。"
 	if s.event=="drama":clue="荧光隔着被子，一明一灭。"
@@ -297,13 +297,13 @@ static func toggle(g,key:String,manual_click:bool=true)->void:
 		s.veil=true
 		s.altar_level=2
 		s.incense=0
-		s.warning="香断了。手账上多了一层蓝墨。"
+		s.warning="香炉的红灯灭了，香也断了。"
 		g.fx("altar_cut","altar")
 	if key=="light" and c.light and s.radio==404:s.radio=0
 
 static func sleep(g)->void:
 	var s:Dictionary=g.s
-	if not can_rest(s):return
+	if not can_rest(g):return
 	# Only an action the tenant already took can create a present danger.
 	if not s.locked:
 		g.fail("门禁失守","门链还挂在一旁。","半夜有人轻轻推开了门，像回自己家一样。")
@@ -433,7 +433,7 @@ static func apply(g,tag:String)->void:
 		s.spared=true
 		g.hint("裂纹只留在那张笑脸上。")
 	elif item=="tool" and tag=="trash" and can_clear(s,tag) and Kit.spend(s):
-		s.trash=""
+		Favors.remove_flyer(g)
 		g.fx("chips","door")
 
 
@@ -576,4 +576,4 @@ static func act(g,id:String)->void:
 			g.speak("mirror",words)
 		"sign":
 			g.fail({"ads":"住户代签","pink":"终身入职","qr":"代缴成功"}.get(s.trash,"住户代签"),"来件并非本人所有。","门底那张纸被人抽走了。收件人一栏，多了你的名字。",true)
-		"reject":s.trash="";g.fx("paper_offer","door");g.dismiss()
+		"reject":Favors.remove_flyer(g);g.fx("paper_offer","door");g.dismiss()

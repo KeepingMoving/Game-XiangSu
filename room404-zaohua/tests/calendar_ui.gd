@@ -20,6 +20,7 @@ func _ready()->void:
 	await _clean_room()
 	await _postcard()
 	await _other_papers()
+	await _altar_cut()
 	for n:int in range(1,8):await _turn(n)
 	await _archives()
 	await _interrupt()
@@ -157,6 +158,39 @@ func _other_papers()->void:
 	check("原件" not in _printed() and "blue407" not in game.s.proof,"the binder cannot certify a handwritten copy as an original")
 	await press("dismiss")
 
+func _altar_cut()->void:
+	game.night(4)
+	game.interact("table")
+	await press("diary")
+	await wait_frames(24)
+	var original:String=game.book.diary[4]
+	var annotation:String=game.book.ink[4]
+	check(original in _printed() and annotation in _printed(),"the fourth leaf already has both hands before the cut")
+	await press("close")
+	game.journal("book")
+	await wait_frames(16)
+	var before:=_printed()
+	await press("close")
+	game.interact("breaker")
+	await wait_frames(12)
+	check(game.s.page=="grid" and game.s.circuits.altar and game.s.incense==3,"the fourth night starts with three sticks on a live circuit")
+	await press("power_altar")
+	await _snapshot_page("10_cut_meter")
+	check(not game.s.circuits.altar and game.s.veil and game.s.incense==0,"the meter switch extinguishes the incense")
+	for rod:Node3D in stage.room._rods:check(not rod.visible,"no incense remains in the room")
+	var warning:String=game.s.warning
+	check(warning in _printed() and "香炉" in warning and "手账" not in warning and "蓝墨" not in warning,
+		"the meter must describe the censer, not an invented binder change: "+warning)
+	await press("close")
+	game.journal("book")
+	await _snapshot_page("10_cut_book")
+	check(before==_printed(),"cutting power changes no visible notebook entries")
+	await press("journal")
+	await press("folio:journal:0:4")
+	await _snapshot_page("10_cut_leaf")
+	check(original in _printed() and annotation in _printed(),"the same dated text and annotation survive the cut")
+	await press("dismiss")
+
 func _turn(n:int)->void:
 	game.night(n,game.pack() if n>1 else {})
 	if n==6:game.proof("red","红票","票据")
@@ -265,12 +299,13 @@ func _archives()->void:
 	await press("dismiss")
 
 func _interrupt()->void:
-	game.night(7)
-	game.interact("table")
 	var daily:Variant=game.book.get("daily")
 	var ink:Variant=game.book.get("ink")
 	game.book.erase("daily")
 	game.book.erase("ink")
+	game.night(7)
+	game.interact("table")
+	check(game.s.page=="table" and not game.s.calendar,"incomplete imprint cannot block opening the calendar")
 	await wait_frames(6)
 	check("letter" not in stage.ui.hits,"no loose letter when the other pages were never read")
 	await press("diary")

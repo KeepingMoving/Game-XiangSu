@@ -7,6 +7,7 @@ const Book:=preload("res://scripts/story/almanac.gd")
 const Door:=preload("res://scripts/story/visitors.gd")
 const Inventory:=preload("res://scripts/lease/inventory.gd")
 const Supper:=preload("res://scripts/story/supper.gd")
+const Favors:=preload("res://scripts/story/favors.gd")
 const RETAIN:=["night","f","proof","friends","opened","selected","slots","items","vigilance","echoes","balance","deposit","seal","log"]
 const SAVE_ON_EXIT:=["jobs","done","clock","event","event_index","visited","visitor","turn","visit_time","dialogue","reply","alarm","since",
 	"ghosts","dirt","stain","wet","wiped","taps","ink_floor","hiding","locked","taped","veil","cover","incense","altar_level",
@@ -23,7 +24,10 @@ func _init(filename:String=PATH)->void:
 func safe_checkpoint(cp:Dictionary)->bool:
 	if cp.is_empty():return true
 	if not cp.get("night") is int or cp.night<1 or cp.night>7 or not cp.get("carry") is Dictionary:return false
-	var src:Dictionary=cp.carry
+	# At the start of a night no one has delivered this night's parcel yet.
+	return _valid_carry(cp.carry,cp.night-1)
+
+func _valid_carry(src:Dictionary,through_night:int)->bool:
 	for k:String in RETAIN:
 		if k!="night" and not k in src:return false
 	if not src.items is Dictionary or src.items.size()!=Inventory.EMPTY.size():return false
@@ -46,6 +50,11 @@ func safe_checkpoint(cp:Dictionary)->bool:
 	if not Kit.valid(src):return false
 	for word:Variant in src.friends+src.echoes+src.proof.keys()+src.f.keys():
 		if not word is String:return false
+	for key:String in src.f:
+		if not key.begins_with("parcel_") and not key.begins_with("collected_"):continue
+		var day:=key.get_slice("_",1)
+		if key.count("_")!=1 or day.length()!=1 or not day.is_valid_int() or int(day)<1 or int(day)>through_night:return false
+		if not src.f[key] is bool:return false
 	return src.balance==240 and src.deposit==90000
 
 func _subset(values:Variant,options:Array)->bool:
@@ -73,8 +82,8 @@ func _valid_history(h:Variant)->bool:
 func _valid_resume(r:Variant,cp:Dictionary,dialogs:Dictionary)->bool:
 	if not r is Dictionary:return false
 	if r.is_empty():return true
-	if cp.is_empty() or r.get("night")!=cp.night:return false
-	if not safe_checkpoint({"night":cp.night,"carry":r}):return false
+	if cp.is_empty() or not r.get("night") is int or r.night!=cp.night:return false
+	if not _valid_carry(r,r.night):return false
 	var entry:Dictionary=cp.carry
 	if not _subset(entry.opened,r.opened) or entry.f.tool_found and not r.f.tool_found:return false
 	var budget:int=entry.f.tool_uses if entry.f.tool_found else Kit.CAPACITY
@@ -82,6 +91,14 @@ func _valid_resume(r:Variant,cp:Dictionary,dialogs:Dictionary)->bool:
 	if r.get("jobs")!=Book.JOBS[r.night] or not _subset(r.get("done"),r.jobs):return false
 	if not _switches(r.get("circuits"),["light","altar","tv"]):return false
 	if not _switches(r.get("stock"),["thermos","packet","mop"]):return false
+	var day:=str(r.night)
+	var gift:bool=r.f.get("parcel_"+day,false)
+	var collected:bool=r.f.get("collected_"+day,false)
+	# Historical collections may predate parcel flags. Only today's transaction
+	# can put a parcel on the mat, and the desk counts as owned inventory.
+	if collected and not gift:return false
+	if r.stock.packet!=(gift and not collected):return false
+	if r.stock.packet and (r.items.noodles or r.items.hot):return false
 	var extensions:Array=[]
 	if r.night==7:
 		for i:int in range(401,409):extensions.append(str(i))
@@ -121,16 +138,33 @@ func _read(file:String,dialogs:Dictionary)->Dictionary:
 	if payload.version==1:
 		# Upgrade the two snapshots independently. A retry rolls back the entire night.
 		if not payload.checkpoint.is_empty() and not Kit.restore(payload.checkpoint.get("carry")):return {}
-		if not payload.resume.is_empty() and not Kit.restore(payload.resume):return {}
+		var room:Dictionary=payload.resume
+		if not room.is_empty():
+			if not Kit.restore(room) or not room.get("night") is int or not room.get("items") is Dictionary:return {}
+			if not room.get("stock") is Dictionary or not room.stock.get("packet") is bool:return {}
+			# V1 tracked a shelf bit even after the meal moved to the desk.
+			# Normalize it before applying the same consistency checks as V2.
+			var day:=str(room.night)
+			if is_same(room.f.get("collected_"+day),true):
+				# A recorded pickup is a completed transaction, never another gift.
+				room.f["parcel_"+day]=true
+				room.stock.packet=false
+			elif room.items.get("noodles") or room.items.get("hot"):room.stock.packet=false
+			elif room.stock.packet:room.f["parcel_"+day]=true
 	if not safe_checkpoint(payload.checkpoint):return {}
 	if not _valid_history(payload.get("history")):return {}
 	if not _valid_resume(payload.get("resume"),payload.checkpoint,dialogs):return {}
-	# V1 kept the unclaimed meal only on the shelf, even during the timed ad.
-	# A bowl or packet in inventory (including the desk) is already that meal.
-	var room:Dictionary=payload.resume
-	if payload.version==1 and not room.is_empty() and room.stock.packet and not room.items.noodles and not room.items.hot:
-		room.f["parcel_"+str(room.night)]=true
+	if payload.version==1:
+		if not payload.checkpoint.is_empty():_repair_receipt(payload.checkpoint.carry)
+		if not payload.resume.is_empty():_repair_receipt(payload.resume)
 	return payload
+
+func _repair_receipt(state:Dictionary)->void:
+	# V1 used the same note for a cigarette and a loan. An old shelf bit
+	# proves neither a delivery by this guest nor a new loan.
+	if not is_same(state.f.get("cigarette"),true) or state.f.get("loan",false) or not state.proof.has("loan"):return
+	state.proof.erase("loan")
+	if not state.proof.has("cigarette"):state.proof["cigarette"]=Favors.cigarette_receipt(false)
 
 func load_into(game)->bool:
 	for file:String in [path,path+".bak"]:

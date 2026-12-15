@@ -19,11 +19,6 @@ func _init(printer:Print)->void:
 	p=printer
 	a=Ink.new(p)
 
-static func _line(book:Dictionary,key:String,n:int)->String:
-	var values:Variant=book.get(key)
-	if values is Array and n>=0 and n<values.size() and values[n] is String:return values[n]
-	return ""
-
 func lay_out(root:Control,g,turning:bool)->void:
 	var s:Dictionary=g.s
 	var n:int=s.night
@@ -44,8 +39,8 @@ func lay_out(root:Control,g,turning:bool)->void:
 	var pad:=p.layer(desk,Rect2(626,85,1110,804),-.8)
 	_binding(pad)
 	var page:=p.layer(pad,LEAF)
-	if back:_reverse(page,n,s.body,_line(g.book,"ink",n),"翻回正面")
-	else:_front(page,n,_line(g.book,"daily",n))
+	if back:_reverse(page,n,s.body,Almanac.leaf(g.book,"ink",n),"翻回正面")
+	else:_front(page,n,Almanac.leaf(g.book,"daily",n))
 	if turning:_flip(pad,g.book,n,back)
 	var hooks:=p.layer(pad,LEAF)
 	hooks.draw.connect(Art.hooks.bind(hooks))
@@ -182,8 +177,8 @@ func _flip(pad:Control,book:Dictionary,n:int,to_back:bool)->void:
 	var mask:=p.layer(pad,LEAF)
 	mask.clip_contents=true
 	var old:=p.layer(mask,LEAF)
-	if to_back:_front(old,n,_line(book,"daily",n))
-	else:_reverse(old,n,_line(book,"diary",n),_line(book,"ink",n),"翻回正面")
+	if to_back:_front(old,n,Almanac.leaf(book,"daily",n))
+	else:_reverse(old,n,Almanac.leaf(book,"diary",n),Almanac.leaf(book,"ink",n),"翻回正面")
 	var roll:=p.flat(pad,Rect2(0,0,LEAF.size.x,1),Color.WHITE)
 	var fold:=ShaderMaterial.new()
 	fold.shader=FOLD
@@ -213,7 +208,7 @@ func reread(root:Control,g)->void:
 	a.texture(stand,board,3,Color("623a28"))
 	a.texture(stand,board.grow(-14),1,Color("2a453b"))
 	var page:=a.sheet(stand,Rect2(40,31,1110,804),-.61)
-	_reverse(page,s.read_day,s.body,_line(g.book,"ink",s.read_day),"")
+	_reverse(page,s.read_day,s.body,Almanac.leaf(g.book,"ink",s.read_day),"")
 	a.tape(page,Vector2(516,4),256,4.3)
 	a.fit(stand,Rect2(1180,89,352,84),s.label,50,Ink.CREAM,true,1)
 	a.divider(stand,1209,183,291,Ink.BRASS)

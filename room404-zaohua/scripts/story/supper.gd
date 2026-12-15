@@ -99,4 +99,9 @@ static func tick(g,dt:float)->void:
 		return
 	s.hunger_wait=maxf(0.,s.hunger_wait-dt)
 	if s.hunger_wait>0. or s.voice_left>0. or s.mutter>0. or s.radio_left>0. or s.busy>0.:return
+	# Leave a breath of silence before the final threat. Do not begin a
+	# whisper that would be cut mid-word by a naturally expired clock.
+	if s.ad_left<g.sheet.duration("tv",HUNGER[s.hunger_line])+.38:
+		s.hunger_wait=s.ad_left
+		return
 	_plea(g)
