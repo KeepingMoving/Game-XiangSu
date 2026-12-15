@@ -78,7 +78,14 @@ func _sync_film(age:float,dt:float)->void:
 	if _clock_check>0.:return
 	_clock_check=.22
 	var deck:=_decks[_source]
-	if not deck.playing:return
+	if not deck.stream:return
+	if not deck.playing:
+		# The device can hit EOF while a frame is late. Recover once the
+		# reel catches up, but never replay the tail on a held title.
+		if not deck.stream_paused and age<deck.stream.get_length()-.24:
+			deck.play(age)
+			_clock_check=.92
+		return
 	var position:=deck.get_playback_position()
 	if position<=0. or absf(position-age)<.20:return
 	if age<deck.stream.get_length():deck.seek(age)

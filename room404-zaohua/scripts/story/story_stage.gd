@@ -13,6 +13,7 @@ var story:Session
 var ledger:=File.new()
 var ui:=Surface.new()
 var props:=Detail.new()
+var cinema:=preload("res://scripts/story/cinema/reel_director.gd").new()
 var cuts:=CameraCuts.new()
 var landing:Landing
 var _door_eye:Eye
@@ -63,6 +64,8 @@ func _ready()->void:
 	$Canvas.add_child(eye_shadow)
 	eye_shadow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	$Canvas.add_child(ui)
+	add_child(cinema)
+	cinema.mount($Canvas,ui,lens)
 	player.stepped.connect(_walk)
 	player.fell.connect(_spawn)
 	player.focus_filter=_interactive
@@ -104,6 +107,10 @@ func _prepare_story_frames()->void:
 	$Canvas.add_child(patches)
 	$Canvas.move_child(patches,curtain.get_index())
 	_warm_camera_materials(patches)
+	cinema.warm(draft.low)
+	await RenderingServer.frame_post_draw
+	if not is_inside_tree():return
+	cinema.warm_done()
 	preview.mode("intro")
 	for shot:Array in [["button",19.1],["strip",39.],["shoes",42.],["door",48.1]]:
 		draft.intro_shot=shot[0]
@@ -225,12 +232,16 @@ func _sound(id:String,at:String)->void:
 	if id=="dial_return" and not story.s.off_hook:return
 	var pos:Vector3=room.targets.get(at,AudioManager.MAP.get(at,Vector3.INF))
 	if at=="inside":pos=player.global_position+Vector3(.04,1.37,-.65)
+	# The exterior and ending sets have their own listener and Foley.
+	if story.s.mode=="film" or (story.s.mode=="intro" and story.s.age<16.):pos=Vector3.INF
 	var gain:float=-2.5 if id in ["knock_normal","knock_heavy","knock_guard"] else -4.
 	if id=="channel_cut" and story.s.event=="lu":gain=-.5
 	AudioManager.play_fx(id,pos,gain,"hold" if id in ["mop_stain","vent_turn","fog_glass","offer_rub","pour_flask"] else "")
 
 func _speech(who:String,words:String,src:String)->void:
 	_audio_route()
+	# The film editor places each recorded line on its actor's entrance.
+	if story.s.mode=="film" and words:return
 	story.sheet.deliver(AudioManager,who,words,src,story.s.ask)
 
 func _layout()->void:
@@ -687,7 +698,12 @@ func _draw_frame(dt:float)->void:
 		get_viewport().disable_3d=true
 	else:get_viewport().disable_3d=false
 	var trial:bool=stage_mode in ["audit","roll"]
-	if stage_mode not in ["receipt","breach"]:
+	if cinema.frame(s,stopped):
+		room.hide()
+		props.hero.person.hide()
+		props._portrait_light.hide()
+		if landing:landing.hide()
+	elif stage_mode not in ["receipt","breach"]:
 		room.visible=not trial
 		if landing:landing.visible=trial
 		if trial:
@@ -698,16 +714,18 @@ func _draw_frame(dt:float)->void:
 			landing.frame(lens,s,t,AudioManager.speech.openness() if AudioManager.speech.actor=="landlady" else 0.)
 		else:
 			var display:Dictionary=s
-			if stage_mode in ["menu","film"]:
+			if stage_mode=="menu":
 				display=s.duplicate()
-				display.panel="menu" if stage_mode=="menu" else "play"
-				display.mood="morning" if s.mode=="film" else "cozy"
+				display.panel="menu"
+				display.mood="cozy"
 				display.circuits={"light":true,"tv":true,"altar":not s.cover}
 			s.tenant_lips=AudioManager.speech.openness() if AudioManager.speech.actor=="tenant" and s.speaker=="我" else 0.
 			room.present(display,t)
 			props.present(s,t)
 			if stage_mode=="menu":lens.frame(display,player.camera,room.targets,t)
-			else:cuts.frame(s,lens,player.camera,t)
+			else:
+				cuts.frame(s,lens,player.camera,t)
+				if stage_mode=="intro" and not s.low:cinema.interior(cuts.mark,cuts.iris)
 			room.looking_glass.frame(player.camera,s,t)
 			room.set_speech(AudioManager.speech.actor,AudioManager.speech.openness())
 	_door_display(s,t)

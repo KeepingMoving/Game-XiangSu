@@ -8,6 +8,8 @@ var longest:=0.
 var tv_lines:Array[String]=[]
 const CUTS:=[6.,16.,37.26,48.,58.]
 var next_cut:=0
+var clock_marks:Dictionary={}
+var recording:=false
 
 func _process(dt:float)->void:
 	tap.drain()
@@ -15,7 +17,14 @@ func _process(dt:float)->void:
 	overlap=overlap+dt if live.size()>1 else 0.
 	longest=maxf(overlap,longest)
 	if live.size()>2:check(false,"more than two simultaneous music streams")
-	if game and game.s.mode=="intro" and next_cut<CUTS.size() and game.s.age>=CUTS[next_cut]:
+	if recording and game and game.s.mode=="film" and game.s.age>=4.:
+		var slug:String="epilogue"+str(game.s.ep) if game.s.ep else "film"+str(game.s.end_no)
+		if not clock_marks.has(slug):
+			clock_marks[slug]=true
+			var position:float=live[0].get_playback_position() if live.size()==1 else -1.
+			tap.mark("reel_clock",{"name":slug,"age":game.s.age,"at":position})
+			check(absf(position-game.s.age)<.23,"score out of sync in "+slug)
+	if recording and game and game.s.mode=="intro" and next_cut<CUTS.size() and game.s.age>=CUTS[next_cut]:
 		var pos:float=live[0].get_playback_position() if live.size()==1 else -1.
 		tap.mark("cut",{"anchor":CUTS[next_cut],"age":game.s.age,"at":pos})
 		check(absf(pos-game.s.age)<.23,"lost picture sync at "+str(CUTS[next_cut]))
@@ -61,6 +70,7 @@ func _ready()->void:
 	stage=load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	stage.ledger.path=args[0]+"/score_test.json"
 	add_child(stage)
+	stage.set_process_input(false)
 	if get_window().focus_exited.is_connected(stage._lost_focus):
 		get_window().focus_exited.disconnect(stage._lost_focus)
 	stage._set_option("mobile",false)
@@ -74,6 +84,7 @@ func _ready()->void:
 		get_tree().quit(1 if errors else 0)
 		return
 	tap.start(args[0],["Master",Mix.MUSIC,Mix.VOICE,Mix.TV,Mix.BEHIND,Mix.DOOR])
+	recording=true
 	AudioManager.speakers.started.connect(func(line_id:String,bus:String)->void:
 		if bus==Mix.TV:
 			tv_lines.append(line_id)
@@ -85,6 +96,7 @@ func _ready()->void:
 		await screening()
 	check(longest>0. and longest<1.1,"missing or unbounded crossfade")
 	tap.mark("finish",{"errors":errors,"checks":count,"max_overlap":longest})
+	recording=false
 	errors+=tap.stop()
 	await preload("res://tests/scene_teardown.gd").release(stage)
 	check(players().is_empty(),"music survived the stage")
@@ -107,6 +119,21 @@ func drift()->void:
 	deck.seek(game.s.age+.105)
 	await get_tree().create_timer(.65).timeout
 	check(deck.get_playback_position()-game.s.age>.06,"small mixer jitter caused a new seek")
+	# A live mixer can finish the file early while the video thread stalls.
+	game.skip()
+	game.history.cases=[1]
+	game.replay(1)
+	await get_tree().create_timer(.91).timeout
+	deck=players().front()
+	check(AudioManager._track=="handover","natural stop test must be in a held finale")
+	var end_at:=deck.stream.get_length()
+	game.advance(end_at-3.9-game.s.age)
+	await get_tree().create_timer(.64).timeout
+	deck.stop()
+	await get_tree().create_timer(1.6).timeout
+	check(deck.playing and absf(deck.get_playback_position()-game.s.age)<.15,"cold end after a stalled frame")
+	await get_tree().create_timer(2.24).timeout
+	check(game.s.mode=="film" and game.s.age>end_at and not deck.playing,"a natural tail must not restart")
 
 func interactions()->void:
 	var g=game
@@ -184,7 +211,8 @@ func supper()->void:
 	# The same ray positions and keyboard events drive story_walk.tscn.
 	for target:String in ["packet","thermos"]:
 		await aim_at(target)
-		await use_verb()
+		stage.command("use")
+		await wait_frames(2)
 		await get_tree().create_timer(.47).timeout
 	await aim_at("table")
 	stage.command("fire_down")
@@ -193,7 +221,8 @@ func supper()->void:
 	check(game.s.hand=="hot","failed to make a hot bowl")
 	await get_tree().create_timer(.65).timeout
 	await aim_at("tv")
-	await use_verb()
+	stage.command("use")
+	await wait_frames(2)
 	check(game.has("fed_tv"),"did not feed the actor")
 	await segment("fed",11.)
 	check("cc_warm" in tv_lines and "cc_fringe" in tv_lines,"missing reply after handover")
@@ -214,8 +243,21 @@ func screening()->void:
 		if n==3:
 			g.s.full=true
 			for i:int in range(1,4):
-				g.Court.next_panel(g)
-				await segment("epilogue"+str(i),9.65)
+				# Let the same automatic transition used in play advance each reel.
+				await get_tree().create_timer(maxf(.03,g.s.end_duration-g.s.age+.055)).timeout
+				check(g.s.ep==i,"automatic cut to epilogue "+str(i))
+				await segment("epilogue"+str(i),9.58)
 	await segment("hold",2.45,false)
 	g.back_to_album()
 	await segment("album",2.)
+	stage.set_process(false)
+	var original:Dictionary=g.s.duplicate(true)
+	original.story=false
+	original.panel="menu"
+	AudioManager._score(original,.6)
+	await get_tree().create_timer(.33).timeout
+	check(players().size()==1 and AudioManager._beds.night.playing,"original lease owns music")
+	AudioManager._score(g.s,.6)
+	await get_tree().create_timer(.38).timeout
+	check(players().size()==1 and not AudioManager._beds.night.playing,"story lease owns music again")
+	stage.set_process(true)

@@ -59,6 +59,7 @@ func _ready()->void:
 	stage.ledger.path=argv[0]+"/test_profile.json"
 	add_child(stage)
 	get_window().focus_exited.disconnect(stage._lost_focus)
+	stage.set_process_input(false)
 	g=stage.story
 	stage._set_option("mobile",false)
 	await wait_for(1.0)
@@ -73,6 +74,8 @@ func _ready()->void:
 		await library()
 	elif argv.has("former"):
 		await former()
+	elif argv.has("supper"):
+		await deadline()
 	else:
 		if not argv.has("skip"):
 			label("menu")
@@ -247,6 +250,10 @@ func later()->void:
 	check(g.s.ep==3 and "cc_yes" in lines and "cc_together" in lines and "cc_dumplings" in lines,"all accounted for")
 
 func library()->void:
+	# An OS escape or a scheduled visit must not pause the unattended cast
+	# pass. The scene, live drivers, voice player and all buses keep running.
+	# Real actions and pauses are exercised in the separate story recording.
+	stage.set_physics_process(false)
 	g.start(false)
 	await wait_for(.8)
 	var index:=0
@@ -262,4 +269,40 @@ func library()->void:
 		elif actor in ["liu","elder","rider","nurse","former"]:route=Mix.BEHIND
 		AudioManager.speech.sequence("probe",[[key,route]],85)
 		await wait_for(g.sheet.voices[key][1]+.20)
-		check(key in lines and not AudioManager.speech.playing,key)
+		check(not g.s.paused and key in lines and not AudioManager.speech.playing,key)
+
+func deadline()->void:
+	# Two outcomes from the identical post-visit snapshot. Nothing in the
+	# timed commercial is advanced manually or restarted by a page.
+	label("bottles")
+	g.night(2)
+	g.advance(22.)
+	check(g.s.event=="chen","a quiet second night still receives a knock")
+	g.interact("door")
+	for answer:String in ["pick1","pick1","pick2"]:
+		await wait_for(g.s.listening+.15)
+		g.choose(answer)
+		await wait_for(g.s.voice_left+.21)
+		g.choose("next")
+	var saved:=preload("res://scripts/story/lease_file.gd").new()
+	saved.snapshot(g)
+	for skip:bool in [true,false]:
+		if not skip:saved.resume(g)
+		check(g.s.event_index==1 and not g.s.stock.packet,"no automatic supplies")
+		g.advance(22.)
+		label("skipping" if skip else "hungry")
+		check(g.s.event=="drama" and g.s.ad_left==119.,"full real deadline")
+		if skip:
+			await wait_for(4.72)
+			label("denied")
+			g.choose("skip_ad")
+		else:
+			g.choose("turn")
+			await wait_for(118.)
+			check(g.s.event=="drama" and g.s.ad_left>0.,"still running before expiry")
+			await wait_for(1.71)
+			label("expired")
+		await wait_for(5.4)
+		check(g.s.mode=="receipt" and g.receipt.title==(g.Supper.SKIP if skip else g.Supper.LATE),"distinct receipt")
+		check(not g.has("fed_tv") and not g.s.ad_on_air,"no accidental delivery")
+	check("cc_denied" in lines and "cc_starved" in lines and "cc_empty4" in lines,"heard both threats")

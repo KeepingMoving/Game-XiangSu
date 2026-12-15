@@ -12,6 +12,8 @@ const DETAILS:={
 	"sleep":[Vector3(-1.337,1.18,.217),Vector3(-3.141,.479,-.991),55.],
 	"bed":[Vector3(-1.205,.59,-.91),Vector3(-1.949,.274,-.381),49.],
 }
+var mark:=Vector3.ZERO
+var iris:=.0
 var _clock:=0.
 var _active:=""
 var _from:Transform3D
@@ -53,7 +55,63 @@ func frame(s:Dictionary,cam:Camera3D,player:Camera3D,dt:float)->void:
 		eye=shot[0]
 		target=shot[1]
 		fov=shot[2]
-		eye=eye.lerp(target,.074*s.intro_t)
+		# The edit is cut on objects, not on a new sentence. A continuous
+		# move across two captions must not jump back to its first mark.
+		var turn:=Vector3.UP.cross(eye.direction_to(target)).normalized()
+		var range_m:=eye.distance_to(target)
+		var t:float=s.intro_t
+		iris=.47
+		match s.intro_shot:
+			"sign":
+				t=smoothstep(16.,18.85,s.age)
+				eye+=turn*.23*(1.-t)
+				iris=.71
+			"button":
+				var near:=smoothstep(18.89,20.37,s.age)-smoothstep(21.52,22.67,s.age)
+				iris=.52+.33*near
+			"landlady":
+				t=clampf((s.age-22.71)/7.29,0.,1.)
+				eye+=turn*(.126-.239*t)
+				iris=.51
+			"room":
+				eye+=turn*(.48-.92*t)
+				target.x+=.67-.77*t
+				iris=.09
+			"paper","carbon":
+				t=clampf((s.age-32.55)/4.71,0.,1.)
+				eye+=turn*(.035-.07*t)
+				iris=.26
+			"strip":
+				eye+=turn*(.263*t-.14)
+				iris=.63
+			"shoes":
+				eye+=turn*(.49*t-.21)
+				iris=.28
+			"coat":
+				var fall:=smoothstep(45.61,46.61,s.age)
+				eye=eye.lerp(Vector3(-1.737,.437,2.244),fall)
+				target=target.lerp(Vector3(-2.157,.041,2.782),fall)
+				fov=43.-11.*fall
+				iris=.38+.36*fall
+			"door":
+				if s.age>54.:
+					var near:=smoothstep(54.01,56.986,s.age)
+					eye=Vector3(.293,1.576,2.845).lerp(Vector3(.004,1.558,3.563),near)
+					target=Vector3(.0,1.55,3.732)
+					fov=43.-6.*near
+					iris=.52+.39*near
+					range_m=eye.distance_to(target)
+				else:eye+=turn*(.14*t-.18)
+			"keys":
+				t=clampf((s.age-49.5)/4.7,.0,1.)
+				iris=.84
+			"turn_page":
+				t=clampf((s.age-58.)/7.,.0,1.)
+				iris=.65
+		eye=eye.lerp(target,.105*smoothstep(0.,1.,t))
+		var moment:float=s.age
+		eye+=Vector3(.004*sin(moment*2.1),.0034*cos(moment*2.87),.003*sin(moment*1.88))*minf(1.,range_m)
+		mark=target
 		focus+=":"+s.intro_shot
 	elif s.mode=="table":
 		eye=Vector3(.22,1.526,1.106)
@@ -62,15 +120,10 @@ func frame(s:Dictionary,cam:Camera3D,player:Camera3D,dt:float)->void:
 		focus="tribunal"
 		if s.trial==3:target.y+=.27;fov=39.
 		if s.trial==4:eye.y=1.361;target.y-=.11
-	elif s.mode=="shoes" or (s.mode=="film" and s.end_no==6):
+	elif s.mode=="shoes":
 		eye=Vector3(.218,.254,2.516)
 		target=Vector3(.634,.119,3.423)
 		fov=34.
-	elif s.mode=="film":
-		eye=Vector3(.055,1.636,.53)
-		target=Vector3(.325,.793,.072)
-		fov=42.
-		eye=eye.lerp(Vector3(.02,.895,.08),.078*smoothstep(.0,6.,s.age))
 	elif s.hiding:
 		eye=Vector3(-2.604,1.273,2.678)
 		target=Vector3(.04,1.19,3.61)
@@ -114,7 +167,10 @@ func frame(s:Dictionary,cam:Camera3D,player:Camera3D,dt:float)->void:
 		_vfov=cam.fov
 		_blend=1. if s.mode in ["intro","menu","film","shoes"] else .0
 	_blend=minf(1.,_blend+dt*3.46)
-	eye+=Vector3(sin(.42*_clock)*.018,.008*sin(1.147*_clock),.01*sin(.71*_clock))
+	if s.mode=="intro":
+		var aspect:=cam.get_viewport().get_visible_rect().size.aspect()
+		fov=rad_to_deg(2.*atan(tan(deg_to_rad(fov)*.5)*maxf(1.,(16./9.)/maxf(1.,aspect))))
+	else:eye+=Vector3(sin(.42*_clock)*.018,.008*sin(1.147*_clock),.01*sin(.71*_clock))
 	var pose:=Transform3D(Basis.IDENTITY,eye).looking_at(target,Vector3.UP)
 	cam.global_transform=_from.interpolate_with(pose,smoothstep(0.,1.,_blend))
 	cam.fov=lerpf(_vfov,fov,smoothstep(0.,1.,_blend))

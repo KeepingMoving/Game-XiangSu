@@ -8,6 +8,7 @@ const Face:=preload("res://room404/assets/archive_semibold.otf")
 var root:Node3D
 var paint:ShaderMaterial
 var fade:GradientTexture2D
+var reverse_eye:=preload("res://scripts/story/cinema/reverse_eye.gd").new()
 var plate:Node3D
 var four:Node3D
 var greens:Node3D
@@ -27,7 +28,6 @@ var sheet:Node3D
 var front:Label3D
 var writing:Label3D
 var pieces:Array[Node3D]=[]
-var stills:Array[Node3D]=[]
 var key_light:OmniLight3D
 
 func model(id:String,pos:Vector3,turn:float=.0,on:Node3D=null)->M:
@@ -44,10 +44,10 @@ func build(a:Node3D)->void:
 	paint=a._surface
 	fade=a._fade
 	door()
+	reverse_eye.mount(self)
 	sew()
 	papers()
 	leaving()
-	conclusion()
 	key_light=OmniLight3D.new()
 	root.add_child(key_light)
 	key_light.light_color=Color("fcd698")
@@ -172,7 +172,7 @@ func _save_thread(t:float)->void:
 func papers()->void:
 	var pen:=model("ReceiptInk",Vector3.ZERO)
 	signing=pen.root
-	_pinch(pen)
+	_pinch(pen,"d49b78","c92a2a")
 	pen.b(.0,.054,.0,.013,.18,.013,"204770",M.ENAMEL)
 	pen.b(.0,.142,.0,.017,.043,.015,"202c31",M.STEEL)
 	pen.b(.0,-.038,.0,.011,.021,.011,"cda969",M.BRASS)
@@ -180,7 +180,13 @@ func papers()->void:
 	pen.flush()
 	var hand:=model("UnderTheGlass",Vector3.ZERO,55.)
 	shift=hand.root
-	_pinch(hand)
+	_pinch(hand,"da9572","c92a2a")
+	hand.b(.269,.565,.058,.181,.372,.169,"be2733",M.PLAID,-31.)
+	hand.b(.416,.788,.098,.211,.264,.193,"ba2b37",M.PLAID,-34.)
+	for j:int in 4:
+		var point:=Vector3(.152+j*.068,.301+j*.117,-.034+.006*j)
+		hand.b(point.x,point.y,point.z,.033,.068,.008,"ed9977",M.PLAID,-28.)
+		hand.b(point.x,point.y,point.z,.062,.028,.009,"ed9977",M.PLAID,-28.)
 	hand.flush()
 	var paper:=model("ReversePage",Vector3(-.094,1.113,-.344))
 	sheet=paper.root
@@ -219,68 +225,14 @@ func leaving()->void:
 	stub.b(.0,-.082,0,.011,.015,.013,"234479")
 	stub.flush()
 
-func _slip(m:M,word:String,x:float,z:float,y:float=.022,tone:String="47392c")->void:
-	m.b(x,y,z,.296,.008,.371,"e9d5a7")
-	m.b(x,y+.005,z-.077,.253,.002,.006,"7d3928")
-	for i:int in 5:m.b(x-.012,y+.005,z-.039+.037*i,.226,.002,.002,"996f40")
-	m.label(word,x,y+.006,z-.122,.033,tone).rotation.x=-PI*.5
-
-func conclusion()->void:
-	# Physical still lifes on the same round table. Four has the same
-	# stationery as the signing cut. The sixth outcome uses the actual shoes.
-	for i:int in 5:
-		var stage:=model("After"+str(i+1),Vector3(-.032,.78,.021),-11.)
-		stills.append(stage.root)
-		var m:=stage
-		match i:
-			0:
-				m.b(.0,.011,0,.381,.026,.418,"303f41",M.PLAID)
-				_slip(m,"退房总账",0,0,.036)
-				m.label("水箱",-.062,.045,-.037,.028,"5b544a").rotation.x=-PI*.5
-				m.b(-.064,.05,-.037,.081,.003,.004,"a72822",0,0,14.)
-				m.label("504　陈福来",.0,.048,.045,.032,"245684").rotation.x=-PI*.5
-				m.b(.107,.067,.036,.014,.018,.194,"265e93",M.ENAMEL,0.,-12.)
-			1:
-				m.b(-.071,.027,.0,.172,.049,.321,"172129",M.ENAMEL,0.,6.)
-				m.b(-.071,.054,.0,.155,.006,.278,"294547",M.ENAMEL,0.,6.)
-				m.label("妈",-.068,.061,-.01,.055,"f5e2b8",true).rotation.x=-PI*.5
-				for k:int in 3:m.b(-.085+k*.021,.061,.091,.007,.004,.02+.02*sin(k+1.),"b3c59b")
-				for k:int in 9:
-					m.b(.089+k*.009,.025+.004*k,-.02,.093,.003,.21,"a74838" if k%2==0 else "bd7a62",0,0,-12.+k*4.)
-				m.label("玖佰",.128,.062,-.032,.03,"f5d5ad").rotation.x=-PI*.5
-			2:
-				m.b(.0,.011,.0,.402,.029,.46,"724831",M.WOOD)
-				_slip(m,"市民热线",0,0,.036)
-				m.label("12345",-.011,.043,-.046,.052,"284960").rotation.x=-PI*.5
-				m.label("已受理",-.024,.046,.08,.045,"a72b1d").rotation.x=-PI*.5
-				m.b(.081,.053,.014,.027,.022,.331,"ca9f46",M.BRASS,0.,-16.)
-				for j:int in 14:m.b(.038+j*.006,.066,.153-j*.021,.014,.003,.003,"2e3230",0.,0.,-16.)
-			3:
-				m.b(.0,.015,.041,.304,.009,.393,"214b79",M.PLAID)
-				_slip(m,"自愿续租",.0,-.02,.029,"833721")
-				m.disk(.062,.064,.051,.073,.071,"6c311b",M.WOOD)
-				m.disk(.062,.1,.051,.059,.009,"a11d15")
-				m.b(.078,.171,.042,.043,.14,.041,"6b3820",M.WOOD,-20.)
-			4:
-				m.b(0,.009,0,.413,.009,.348,"ae8353",M.PLAID,0.,9.)
-				m.b(0,.015,.0,.341,.009,.323,"dbc393",M.PAINT,0.,-11.)
-				for j:int in 3:
-					var cx:=.085 if j==1 else (-.085 if j==0 else .0)
-					var cz:=-.061 if j<2 else .084
-					for k:int in 9:
-						var r:float=.082*sqrt(1.-pow((k-2.)/7.,2.))
-						m.disk(cx,.031+.014*k,cz,r,.015,"ffe6b5" if k>=4 else "d7be8d",0,13)
-					m.b(cx,.15,cz,.054,.011,.042,"fbebc3")
-		stage.flush()
-
 func animate(s:Dictionary,human:Node3D,cabinet:Node3D)->void:
 	var start:bool=s.mode=="intro"
-	var ep:bool=s.mode=="film" and s.ep==0 and s.end_no<=5
-	root.visible=start or ep
+	root.visible=start
 	if not root.visible:return
 	var shot:String=s.intro_shot if start else ""
 	var t:float=s.age
-	plate.visible=shot in ["sign","landlady","door","keys"]
+	plate.visible=shot=="sign"
+	reverse_eye.frame(shot,t)
 	four.rotation.z=(1.-smoothstep(16.97,17.79,t))*3.39+.07*sin((t-17.78)*16.)*(1.-smoothstep(17.8,18.25,t)) if t<18.85 else .0
 	greens.visible=shot in ["sign","landlady"]
 	greens.position.x=.562+.041*sin(t*4.8)
@@ -315,9 +267,18 @@ func animate(s:Dictionary,human:Node3D,cabinet:Node3D)->void:
 	keyring.rotation=Vector3(.051*sin(t*2.8),2.51+.22*sin(t*1.7),.27*sin(t*4.59))
 	blue.visible=shot=="coat"
 	if blue.visible:
-		var drop:=clampf((t-45.11)/1.44,0.,1.)
-		blue.position=Vector3(-2.473+.28*drop,maxf(.03,1.429-1.49*drop*drop),3.021-.22*drop)
-		blue.rotation.z=-11.*drop
+		# Slowed fall, two diminishing rebounds and a short roll. Preserve
+		# clearance under the tip as it turns about the centre of the stub.
+		var drop:=clampf((t-45.11)/1.405,0.,1.)
+		var elapsed:=maxf(0.,t-46.515)
+		var rebound:=maxf(.0,1.13*elapsed-4.9*elapsed*elapsed)
+		var last:=maxf(.0,elapsed-.231)
+		rebound+=maxf(.0,.481*last-4.9*last*last)
+		blue.rotation.z=-3.5*PI*drop+.41*sin(30.*elapsed)*exp(-elapsed*9.)
+		blue.rotation.y=.39*smoothstep(.0,.52,elapsed)
+		var floor_y:=.013+.088*absf(cos(blue.rotation.z))
+		blue.position=Vector3(-2.473+.28*drop+.126*smoothstep(.0,.657,elapsed),
+			maxf(floor_y,1.429-1.416*drop*drop)+rebound,3.021-.22*drop-.057*smoothstep(.0,.69,elapsed))
 		cabinet.get_node("Right").rotation.y=1.25+.07*sin(13.*t)
 	sheet.visible=shot=="turn_page"
 	for edge in pieces:edge.visible=sheet.visible
@@ -332,7 +293,6 @@ func animate(s:Dictionary,human:Node3D,cabinet:Node3D)->void:
 			var segment:=pieces[i].basis*Vector3.DOWN*.016
 			pieces[i].position=tip+segment*.5
 			tip+=segment
-	for i:int in stills.size():stills[i].visible=ep and s.end_no==i+1
-	key_light.visible=keyring.visible or ep or needle.visible
-	key_light.light_energy=.32 if ep else .89
+	key_light.visible=keyring.visible or needle.visible
+	key_light.light_energy=.89
 	key_light.position=Vector3(-.299,1.866,3.084) if keyring.visible else (Vector3(.944,1.46,.982) if needle.visible else Vector3(.217,1.38,.358))

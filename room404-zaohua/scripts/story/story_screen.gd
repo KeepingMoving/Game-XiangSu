@@ -1,7 +1,9 @@
 extends "res://scripts/story/story_pages.gd"
 ## All desktop and touch hit-test rectangles are produced by the same drawing pass.
 var answering:=""
-var ending_time:=0.
+# Used only when rendering the same scene as a movie. There is no
+# alternate story state, animation clock or audio path in this mode.
+var projection:=false
 var aim:Dictionary={}
 var camera_rect:=Rect2()
 
@@ -59,7 +61,7 @@ func _draw()->void:
 			if t>.44:draw_rect(Rect2(0,roundf(h*.174),w,4.),Color("c8978577"))
 			hits.clear()
 			nav.clear()
-	if not s.mode in ["menu","breach","intro","receipt"]:
+	if not s.mode in ["menu","breach","intro","receipt","film"]:
 		if s.medal_left>0. and s.mode not in ["table","peek"]:
 			var n:=w-margin-384.
 			var drop:=top+112. if s.mode in ["audit","roll"] else 2.
@@ -172,95 +174,98 @@ func exchange()->void:
 	if s.mobile and n>1:txt("点选预览　·　再点确认",x,top+832.,21,DUST)
 	if s.toast_left>0. and s.mode in ["peek","table"]:txt(s.toast,margin,top+159.,23,GOLD,SONG,x-margin-100.)
 
+func _matte()->float:
+	# Match a 2.18:1 gate on a TV, reserving space for the phone's safe area.
+	var cap:=clampf((h-w/2.18)*.5,51.,92.+top)
+	draw_rect(Rect2(0,0,w,cap),Color("030506"))
+	draw_rect(Rect2(0,h-cap,w,cap),Color("030506"))
+	return cap
+
+func _subtitle(role:String,copy:String,cap:float,alpha:float)->void:
+	if not copy or alpha<=.0:return
+	var px:=36 if not s.mobile else 39
+	var lines:=wrap_copy(copy,minf(w-2.*margin-82.,1216.),px,HEAVY)
+	var y:=h-cap-27.-(px+10)*lines.size()
+	ramp(Rect2(0.,y-91.,w,h-y+91.),Color("06090800"),Color("040404d5",.83*alpha),true)
+	if role:
+		txt(role,margin,y-36.,22,Color(GOLD,alpha),HEAVY,w-2.*margin,1)
+	for line:String in lines:
+		txt(line,margin,y,px,Color(IVORY,alpha),HEAVY,w-2.*margin,1)
+		y+=px+10.
+
+func _transport(action:String,copy:String,cap:float)->void:
+	if projection:return
+	var box:=Rect2(w-margin-199.,maxf(.0,(cap-74.)*.5),201.,74.)
+	region(action,box)
+	var active:=focused(action)
+	var color:=Bright if active else Color("c8bcab")
+	txt(copy,box.position.x,box.position.y+20.,24,color,SONG,160.,2)
+	var tip:=Vector2(box.end.x-9.,box.get_center().y)
+	draw_polyline(PackedVector2Array([tip-Vector2(9.,8.),tip,tip-Vector2(9.,-8.)]),color,2.,true)
+	if active:rule(box.position.x+47.,box.end.y-9.,146.,GOLD)
+
 func intro()->void:
 	var t:float=s.age
+	var cap:=_matte()
 	var shot:String=s.intro_shot
-	if t<6.:shade(Rect2(0,0,w,h),1.)
-	if shot in ["lane","tank"]:
-		var p:float=(t-6.)*.1
-		cover(Alley,Rect2(0,0,w,h),Rect2(.112*p,0.,1.-.158*p,1.-.158*p))
-		shade(Rect2(0,0,w,h),.14)
-	if shot=="lane":
-		_phone_insert(t)
 	if shot=="landlady" and t>28.7 or shot=="room":
-		ramp(Rect2(w*.591,0,w*.409,h*.44),Color("09090400"),Color("060b09ca"))
-		txt("转账成功" if s.balance==240 else "转账确认",w-margin-423.,top+166.,25,GOLD,SONG,415.,2)
-		txt("− ¥900.00",w-margin-419.,top+211.,50,IVORY,HEAVY,415.,2)
-		if s.balance==240:txt("余额　¥ 2.40",w-margin-419.,top+301.,30,RED,HEAVY,415.,2)
-	if shot=="paper" or shot=="carbon":
-		txt("四栋  ·  404　　收押金　玖佰元整",margin+78.,top+161.,28,GOLD)
-	if shot=="keys":txt("钥匙少了一把。",margin+68.,top+159.,26,GOLD)
-	ramp(Rect2(0,h*.63,w,h*.37),Color("06090700"),Color("060807f7"),true)
-	shade(Rect2(0,0,w,54.+top),.88)
-	shade(Rect2(0,h-55.-top,w,54.+top),.9)
-	if s.caption and shot!="lane":
-		txt(s.speaker,margin+69.,h-top-221.,24,GOLD)
-		prose(s.caption,Rect2(margin+69.,h-top-171.,w-2*margin-135.,115.),33)
-	if s.age>1.:
-		button("skip","进入房间" if not s.replay else "返回",Rect2(w-margin-183.,top+61.,200.,64.),25,DUST)
-		rule(margin,h-29.,w-2.*margin,Color("7b725a61"))
-		rule(margin,h-29.,(w-2.*margin)*s.age/65.,GOLD)
-	var fade_out:=1.-smoothstep(0.,.51,t-6.) if t>=6. else 0.
-	if t>=6. and fade_out>0.:shade(Rect2(0,0,w,h),fade_out)
-	if t>=64.3:shade(Rect2(0,0,w,h),smoothstep(64.3,65.,t))
+		var op:=smoothstep(28.69,29.1,t)*(1.-smoothstep(32.09,32.55,t))
+		ramp(Rect2(w-574.-margin,cap,w,227.),Color("080a0900"),Color("050607",op))
+		var pos:=w-margin-454.
+		txt("转账成功" if s.balance==240 else "转账确认",pos,cap+32.,24,Color(GOLD,op),SONG,402.,2)
+		txt("− ¥ 900.00",pos,cap+72.,47,Color(IVORY,op),HEAVY,402.,2)
+		if s.balance==240:txt("余额　¥ 2.40",pos,cap+151.,29,Color(GOLD,op),SONG,402.,2)
+	if shot=="tank" and t>13.45:
+		var a:=smoothstep(13.45,13.84,t)*(1.-smoothstep(15.45,15.93,t))
+		txt("幸 福 小 区　 ·　 四 栋",margin+48.,h-cap-172.,25,Color(GOLD,a),HEAVY)
+		txt("月租三百元",margin+44.,h-cap-126.,55,Color(IVORY,a),HEAVY)
+	elif s.caption and shot not in ["lane","tank","turn_page"]:
+		# Split at the recorded breaths without retriggering the cast.
+		var words:String=s.caption
+		if shot in ["sign","button"]:
+			if t<18.42:words="月租三百全城最低！"
+			elif t<21.58:words="可老房子家电金贵，得押三个月，"
+			else:words="九百块。"
+		elif shot=="landlady":
+			if t<25.49:words="试住七晚，半步别跨出这扇门。"
+			elif t<27.89:words="周日六点五十五验好房，"
+			else:words="九百块一分不少退你。"
+		elif shot=="door" and t>54.:
+			words="等一下。" if t<55.57 else "还少一个。"
+			if t>57.18:words=""
+		if words:_subtitle(s.speaker,words,cap,1.)
+	if t>1.:_transport("skip","进入房间" if not s.replay else "返回",cap)
+	if t<.4:shade(Rect2(0,0,w,h),1.-smoothstep(0.,.4,t))
+	if t>=5.62 and t<6.12:shade(Rect2(0,0,w,h),smoothstep(5.62,5.74,t)*(1.-smoothstep(5.96,6.12,t)))
+	if t>=64.22:shade(Rect2(0,0,w,h),smoothstep(64.22,65.,t))
 
 func outcome()->void:
+	var idx:=Films.number(s)
+	var cap:=_matte()
+	var t:float=s.age
 	var ep:bool=s.ep>0
-	var x:=w*.541
-	var width:=w-x-margin-50.
-	if ep:
-		shade(Rect2(0,0,w,h),1.)
-		var rect:=Rect2(w*.097,top+31.,506.,838.)
-		cover(Memories,rect,Rect2((s.ep-1)*.333333+.002,.0,.329,1.))
-		Type.brackets(self,rect.grow(9.),22.,Color("bfaa787f"))
-	else:
-		ramp(Rect2(w*.325,.0,w*.212,h),Color("060b0900"),Color("050a09fa"))
-		shade(Rect2(w*.537,0.,w*.463,h),.979)
-	txt(s.label,x,top+182.,24,GOLD)
-	txt(s.title,x,top+246.,48,IVORY,HEAVY,width-73.)
-	if not ep:
-		var seal_x:=x+minf(measure(s.title,48,HEAVY),width-73.)+16.
-		stamp(B.ENDINGS[s.end_no][0],seal_x,top+244.,23,GOLD if s.end_no<4 else RED)
-	rule(x,top+344.,width)
-	prose(s.body,Rect2(x,top+396.,width,232.),29,IVORY,15)
-	rule(x,top+651.,width)
-	if s.replay and not ep:txt("退租记录　／　放映中",x,top+684.,24,GOLD)
-	elif not ep:
-		var label:="作证　%d 人　　退押　¥ %.2f"%[game.Court.witnesses(game).size(),900. if s.end_no in [1,2,3] else 0.]
-		txt(label,x,top+684.,24,GOLD)
-	if s.age>.84:button("forward",s.list[0][1],Rect2(x-23.,top+760.,width,82.),31,IVORY)
-	if s.full and s.ep<3:bar(x,top+854.,width,s.age/s.end_duration,GOLD)
-	shade(Rect2(0,0,w,h),1.-smoothstep(0.,.49,s.age))
-
-func _phone_insert(t:float)->void:
-	# A physical, cracked phone intrudes into the photograph. Its only
-	# motion is the hand lifting it out of shot before looking up.
-	var rise:=smoothstep(6.,6.65,t)-smoothstep(10.19,10.7,t)
-	var x:=margin+118.+left*.57
-	var y:=h-721.*rise-4.*sin(3.7*t)
-	ramp(Rect2(0,0,w*.61,h),Color("030d0d91"),Color("050d0a00"))
-	draw_set_transform(Vector2(x,y)*u,-.058,Vector2.ONE*u)
-	var edge:=PackedVector2Array([Vector2(0,34),Vector2(34,0),Vector2(461,0),Vector2(491,28),
-		Vector2(491,870),Vector2(0,870)])
-	draw_colored_polygon(edge,Color("81786a"))
-	draw_colored_polygon(PackedVector2Array([Vector2(4,36),Vector2(35,5),Vector2(457,5),Vector2(485,30),Vector2(485,864),Vector2(5,870)]),Color("11171b"))
-	draw_line(Vector2(190,32),Vector2(301,32),Color("4d504b"),9.)
-	draw_circle(Vector2(153,33),6.,Color("4c6f71"))
-	ramp(Rect2(20.,64.,450.,754.),Color("203c3f"),Color("08171b"),true)
-	txt("09:41      短信",48.,96.,23,GOLD)
-	for i in 4:draw_rect(Rect2(372.+i*9.,114.-i*4.,6.,6.+i*4.),Color("beccba"))
-	draw_rect(Rect2(419.,101.,25.,14.),Color("beccba"),false,2.)
-	draw_rect(Rect2(422.,104.,6.,8.),Color("e29b64"))
-	txt("周日　09:00",48.,184.,31,GOLD)
-	txt("终面通知",44.,242.,63,IVORY,HEAVY)
-	txt("请携带本地住址证明。",48.,348.,33,IVORY)
-	rule(48.,444.,397.)
-	txt("账户余额",48.,489.,26,GOLD)
-	txt("¥ 902.40",46.,536.,47,IVORY,HEAVY)
-	for line:Array in [[[22,64],[109,146],[168,148],[232,202],[295,210],[336,236]],
-			[[108,146],[90,183],[116,243],[86,305],[121,370],[109,404]],
-			[[90,181],[58,171],[20,195]],[[469,432],[419,429],[370,458],[356,521],[330,555]],
-			[[372,457],[386,410],[356,368],[361,328],[307,274]],[[356,521],[382,592],[357,686]]]:
-		for j:int in range(1,line.size()):
-			draw_line(Vector2(line[j-1][0],line[j-1][1]),Vector2(line[j][0],line[j][1]),Color("d9e6d347"),1.7,true)
-	draw_set_transform(Vector2.ZERO,0.,Vector2.ONE*u)
+	var tail:float=s.end_duration-2.5
+	var a:=smoothstep(tail,tail+.48,t)
+	var line:=Films.caption(idx,t,game.sheet.voices)
+	if not line.is_empty():
+		var op:=smoothstep(line[2],line[2]+.09,t)*(1.-smoothstep(line[3]-.097,line[3],t))
+		_subtitle(line[0],line[1],cap,op)
+	if ep and t<2.6:
+		txt(s.title,margin+22.,cap+33.,30,Color(IVORY,1.-smoothstep(1.9,2.6,t)),HEAVY)
+	if a>0. and (not ep or s.ep==3):
+		var x:=margin+37.
+		var y:=h-cap-192.+18.*(1.-a)
+		ramp(Rect2(0.,y-138.,w,330.),Color("03050500"),Color("040504",a*.81),true)
+		var heading:String=s.title if not ep else "四栋，一个都不少"
+		txt(s.label,x+3.,y,23,Color(GOLD,a),SONG)
+		txt(heading,x,y+41.,56,Color(IVORY,a),HEAVY)
+		var end_x:=x+measure(heading,56,HEAVY)+22.
+		if not ep:
+			stamp(B.ENDINGS[s.end_no][0],end_x,y+46.,25,Color(GOLD if s.end_no<=3 else RED,a))
+			var detail:="作证　%d 人　　 退押　¥ %.2f"%[game.Court.witnesses(game).size(),900. if s.end_no<=3 else 0.]
+			if s.replay or projection:detail="退租记录　/　幸福小区四栋"
+			txt(detail,x+4.,y+132.,22,Color(GOLD,a),SONG)
+	if t>.84:_transport("forward",s.list[0][1],cap)
+	if t<.36:shade(Rect2(0,0,w,h),1.-smoothstep(0.,.36,t))
+	if (s.full and s.ep<3) or projection:
+		shade(Rect2(0,0,w,h),smoothstep(s.end_duration-.47,s.end_duration,t))

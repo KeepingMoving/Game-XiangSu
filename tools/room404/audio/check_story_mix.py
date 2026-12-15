@@ -68,7 +68,7 @@ def identify_foley(key, route, master, hz):
     return best
 
 
-def validate(folder, dest, library, former_only=False):
+def validate(folder, dest, library, former_only=False, supper=False):
     doc = [json.loads(x) for x in (folder/"trace.jsonl").read_text(encoding="utf8").splitlines()]
     header = doc[0]
     hz = header["hz"]
@@ -96,6 +96,8 @@ def validate(folder, dest, library, former_only=False):
     check("complete", "complete" in names and not any(row["event"]=="failed" for row in doc))
     check("synchronized taps", len(record)==len(header["buses"]) and {r["bus"] for r in record}==set(data)
           and all(r["lost"]==0 and r["frames"]==len(data[r["bus"]])==len(data["Master"]) for r in record))
+    if not record:
+        return False
     check("continuous output", abs(record[-1]["wall"]-record[-1]["t"]) < .35)
     peak = 0.
     for k in range(0, len(data["Master"]), 5*hz):
@@ -122,6 +124,19 @@ def validate(folder, dest, library, former_only=False):
               at=round(row["t"],3), actor=who, bus=route, level=db, source_envelope=corr, in_master=mix)
     if library:
         check("all masters", len(lines)==len(cast) and set(r["id"] for r in lines)==set(cast))
+    elif supper:
+        tv = [r for r in lines if r["actor"] == "tv"]
+        calls = [r["id"] for r in tv]
+        pleas = {"cc_empty1", "cc_empty2", "cc_empty4"}
+        check("skip threat", calls[:2] == ["cc_empty1", "cc_denied"])
+        check("hunger only", len(calls) >= 11 and calls[-1:] == ["cc_starved"] and set(calls[2:-1]) == pleas)
+        check("no overlapping cries", all(a["t"]+a["duration"] < b["t"] for a,b in zip(tv,tv[1:])))
+        for key, start, offset in (("cc_starved", "hungry", 119.), ("cc_denied", "denied", 0.)):
+            heard = [r for r in tv if r["id"] == key]
+            check(key+" time", len(heard)==1 and abs(heard[0]["t"]-names[start]-offset)<.28)
+        for name, start, end in (("denied","skipping","hungry"),("expired","hungry","complete")):
+            audio = region("Master",names[start],names[end]-names[start])
+            wavfile.write(dest/(name+".wav"),hz,np.rint(audio*32767).clip(-32768,32767).astype("<i2"))
     else:
         essential = ["cc_liu0","cc_askliu00","cc_ansliu00","cc_rich","cc_milk","cc_wall4",
                      "cc_phone03","cc_notice22","cc_news2005","cc_tape","cc_courtans0","cc_yes","cc_dumplings"]
@@ -177,9 +192,10 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--library", action="store_true")
+    mode.add_argument("--supper", action="store_true", help="real time deadline and skipped programme")
     mode.add_argument("--former", action="store_true", help="only the isolated night six recording")
     args = parser.parse_args()
     if args.output.resolve().is_relative_to(HERE.parents[2]):
         parser.error("Choose an output folder outside the project")
     args.output.mkdir(exist_ok=True, parents=True)
-    raise SystemExit(0 if validate(args.input, args.output, args.library, args.former) else 1)
+    raise SystemExit(0 if validate(args.input, args.output, args.library, args.former, args.supper) else 1)

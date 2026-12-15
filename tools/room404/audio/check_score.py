@@ -183,6 +183,13 @@ def take(folder, bank):
             {"epilogue1", "epilogue2", "epilogue3", "slider", "inner", "hold", "opera", "hunger", "fed",
              "incense", "audit", "roll", "pause", "pressure", "breach", "album"} <= set(results),
             "incomplete route")
+    clocks = [r for r in rows if r["event"] == "reel_clock"]
+    expected = {f"film{i}" for i in range(1, 7)} | {f"epilogue{i}" for i in range(1, 4)}
+    require(len(clocks) == 9 and {r["name"] for r in clocks} == expected, "incomplete film clock set")
+    for point in clocks:
+        skew = abs(point["age"] - point["at"])
+        require(skew < .23, ("ending synchronization", point["name"], skew))
+        results[point["name"]]["drift_ms"] = round(1000*skew, 2)
     finish, = [r for r in rows if r["event"] == "finish"]
     require(not finish["errors"] and 0 < finish["max_overlap"] < 1.1, "failed run")
     require(set(splices) == LOOPS, ("missing game loop", LOOPS ^ set(splices)))

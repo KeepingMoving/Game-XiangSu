@@ -1,6 +1,5 @@
 extends "res://scripts/story/lettering.gd"
-const Alley:=preload("res://room404/assets/story/alley.png")
-const Memories:=preload("res://room404/assets/story/epilogue.png")
+const Films:=preload("res://scripts/story/cinema/cue_sheet.gd")
 const B:=preload("res://scripts/story/almanac.gd")
 
 ## The active surface sits behind urgent text and the interruption flash.

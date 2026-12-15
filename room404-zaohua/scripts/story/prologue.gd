@@ -1,10 +1,10 @@
 extends RefCounted
 ## Interval boundaries are in seconds and processed exactly once, even across dropped frames.
 const CUTS:=[
-	[0.,"black","","","","street_air"],
-	[0.49,"black","孙小满","等一下！还少一个！","child",""],
-	[3.44,"black","扩音器","四楼齐了。下一个单元。","announcer",""],
-	[5.65,"black","","","","forfeit_stamp"],
+	[0.,"rain","","","","street_air"],
+	[0.49,"rain","孙小满","等一下！还少一个！","child",""],
+	[3.44,"rain","扩音器","四楼齐了。下一个单元。","announcer",""],
+	[5.65,"rain","","","","forfeit_stamp"],
 	[6.,"lane","手机通知","周日 09:00 终面，请携带本地住址证明。","","keyboard"],
 	[10.7,"tank","招租","幸福小区四栋 404。月租三百元，全城最低。","","distant_gate"],
 	[16.,"sign","王桂兰","月租三百全城最低！可老房子家电金贵，得押三个月，九百块。","landlady","rental_keys"],
@@ -37,7 +37,7 @@ static func tick(g,prev:float,now:float)->void:
 			s.speaker=cut[2]
 			s.caption=cut[3]
 			s.mutter=80.
-			if cut[4]:g.speak(cut[4],cut[3],"door" if i==19 else "intro")
+			if cut[4]:g.speak(cut[4],cut[3],"door" if cut[2]=="门外 · 我的声音" else "intro")
 			if cut[5]:g.fx(cut[5])
 			if cut[1]=="button":
 				g.later(.38,"stitch")

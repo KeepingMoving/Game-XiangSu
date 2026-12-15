@@ -123,6 +123,7 @@ func _carbon_reach(reel: Node3D, scene: Node3D, low: bool) -> void:
 		if sample >= 654 and sample <= 757:
 			var finger: Vector3 = scene.carbon.to_local(wrist.to_global(Vector3(.0,-.032,.094)))
 			clearance = maxf(clearance,maxf(absf(finger.y),absf(finger.z-.106)))
+			clearance = maxf(clearance,absf(finger.x)-.449*.5)
 	if OS.get_cmdline_user_args().has("contacts"):
 		print("Maximum left reach %.4f m, fingertip clearance %.4f m" % [farthest,clearance])
 	check(farthest <= .592,"Maximum shoulder to wrist %.4f m" % farthest)
