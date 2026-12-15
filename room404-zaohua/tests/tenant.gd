@@ -4,6 +4,7 @@ const Room := preload("res://scripts/apartment/room_builder.gd")
 const Mirror := preload("res://scripts/apartment/looking_glass.gd")
 const Palette := preload("res://scripts/apartment/palette_model.gd")
 const MODEL := "res://scripts/apartment/tenant_model.gd"
+const RIGHT_THIGH := AABB(Vector3(-.189, .4085, -.0985), Vector3(.17, .481, .185))
 var room := Room.new()
 var view := Camera3D.new()
 var mirror: Mirror
@@ -164,8 +165,48 @@ func _check_reach() -> void:
 		print("MIRROR ", row[4], " near gap (m)=", gap)
 		_check(gap > .0, "clear near plane " + row[4])
 		await _capture(row[4])
+	await _check_corner()
 	if DisplayServer.get_name() != "headless":
 		_check_prop_bounds()
+
+
+func _check_corner() -> void:
+	state.hand = "dumpling"
+	state.hold = .0
+	var eye := Vector3(3.46, 1.594, -.4)
+	var yaw := deg_to_rad(55.)
+	var direction := Vector3(cos(yaw), .0, -sin(yaw))
+	_frame(eye, eye + direction + Vector3.DOWN)
+	# Advance to the neutral point of the 3 rad/s wrist sway.
+	var period := TAU / 3.
+	mirror.frame(view, state, 2.*period - fposmod(mirror._age, period))
+	var active := _visible_props()
+	_check(active.size() == 1, "bowl remains visible in corner")
+	if active.size() != 1:
+		return
+	var bowl: Node3D = active[0]
+	var wrist := mirror.person.to_local(mirror.wrist.global_position)
+	var plate := AABB(Vector3(-.161, .006, -.161), Vector3(.322, .109, .322))
+	var local := mirror.person.global_transform.affine_inverse() * bowl.global_transform
+	var camera := mirror.cam.global_transform.affine_inverse() * bowl.global_transform
+	var facing := mirror.head.global_basis.z.slide(Vector3.UP).normalized()
+	print("MIRROR corner wrist=", wrist, " plate=", local * Vector3(.0, .095, .0))
+	_check(not RIGHT_THIGH.has_point(wrist), "right wrist stays outside thigh")
+	_check(not RIGHT_THIGH.intersects(local * plate), "entire serving bowl clears thigh")
+	_check(-(camera * plate).end.z > mirror.cam.near, "serving bowl clears silver")
+	_check(facing.dot(direction) > .999, "head tracks gaze while turning")
+	_check(bowl.global_basis.y.is_equal_approx(Vector3.UP), "level bowl in corner")
+	# Inspect the very same close pose from in front of the actor. Only the
+	# actor layer is drawn so the mirror frame cannot occlude the right hip.
+	var mask := view.cull_mask
+	var lighting := view.environment
+	view.cull_mask = Mirror.PERSON
+	view.environment = _portrait_environment()
+	view.position = mirror.person.to_global(Vector3(-.52, 1.08, 1.05))
+	view.look_at(mirror.person.to_global(Vector3(-.20, .89, .0)))
+	await _capture("corner_pose")
+	view.cull_mask = mask
+	view.environment = lighting
 
 
 func _check_prop_bounds() -> void:
@@ -176,6 +217,7 @@ func _check_prop_bounds() -> void:
 		state.hand = item
 		var nearest := INF
 		var tested := 0
+		var intersections := 0
 		for distance: float in [.306, .45, .60, .85]:
 			for degrees: float in [-55., -35., -20., 0., 20., 35., 55.]:
 				var yaw := deg_to_rad(degrees)
@@ -193,11 +235,18 @@ func _check_prop_bounds() -> void:
 					var batch: MultiMeshInstance3D = boxes[0]
 					var space := mirror.cam.global_transform.affine_inverse() * batch.global_transform
 					var envelope := space * batch.get_aabb()
+					if item == "dumpling":
+						var local := mirror.person.global_transform.affine_inverse() * batch.global_transform
+						if RIGHT_THIGH.intersects(local * batch.get_aabb()):
+							intersections += 1
+							print("MIRROR overlap distance=", distance, " yaw=", degrees, " hold=", hold)
 					if envelope.has_volume():
 						nearest = minf(nearest, -envelope.end.z - mirror.cam.near)
 						tested += 1
 		print("MIRROR bounds ", item, " poses=", tested, " min gap (m)=", nearest)
 		_check(tested == 56 and nearest > .0, "all poses visible ahead of near clip for " + item)
+		if item == "dumpling":
+			_check(intersections == 0, "serving bowl stays off the thigh across poses")
 	state.hold = .0
 
 
@@ -293,15 +342,19 @@ func _body_instances(mesh: MultiMeshInstance3D, factory: Script) -> Array[Transf
 	return result
 
 
-func _portraits(studio: Node3D, person: Node3D, head: Node3D) -> void:
-	room.hide()
+func _portrait_environment() -> Environment:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("273535")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("bccbdc")
 	env.ambient_light_energy = .48
-	view.environment = env
+	return env
+
+
+func _portraits(studio: Node3D, person: Node3D, head: Node3D) -> void:
+	room.hide()
+	view.environment = _portrait_environment()
 	for position: Vector3 in [Vector3(.68, 2.22, 1.36), Vector3(-.82, 2.08, -.56)]:
 		var light := OmniLight3D.new()
 		studio.add_child(light)

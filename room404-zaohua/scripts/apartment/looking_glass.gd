@@ -181,8 +181,14 @@ func frame(view:Camera3D,s:Dictionary,dt:float)->void:
 	fill.light_energy=1.65 if s.circuits.light else .075
 	person.visible=true
 	person.position=Vector3(eye.x,eye.y-1.594,eye.z)
-	person.rotation.y=atan2(-view.global_basis.z.x,-view.global_basis.z.z)
+	# With the glass within reach, square the shoulders to it instead of
+	# forcing a carried dish through the hip. Keep the actual gaze unchanged.
+	var gaze:=atan2(-view.global_basis.z.x,-view.global_basis.z.z)
+	var shoulder_turn:=clampf(angle_difference(cam.rotation.y,gaze),-1.35,1.35)
+	shoulder_turn*=1.-smoothstep(.46,.98,depth)
+	person.rotation.y=gaze-shoulder_turn
 	head.idle(_age)
+	head.rotation.y=shoulder_turn
 	head.rotation.x=-asin(clampf(-view.global_basis.z.y,-1.,1.))*.72+.018*sin(2.7*_age)
 	var item:String=s.get("hand","")
 	_grip(item,s.items.get(item,1))

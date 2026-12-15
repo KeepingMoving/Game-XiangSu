@@ -45,7 +45,12 @@ class Wrist:
 		var extent := axis.dot(bounds.get_center()) + .5 * axis.abs().dot(bounds.size)
 		var limit := clearance - maxf(.085, extent) - .008 - anchor.dot(normal)
 		var bend := 1.49 * smoothstep(-.10, .22, position.dot(normal) - limit)
-		var pose := Basis(Vector3.BACK, -.37 * bend) * Basis(Vector3.RIGHT, bend)
+		# Sweep past the outside of the hip before lowering the wrist. A
+		# narrow or empty grip needs less room than a serving dish.
+		var width := clampf(bounds.size.x / .32, .0, 1.)
+		var around_hip := .96 * smoothstep(.14, .72, bend) - .31 * smoothstep(.91, 1.49, bend)
+		var swing := lerpf(.37 * bend, around_hip, width)
+		var pose := Basis(Vector3.BACK, -swing) * Basis(Vector3.RIGHT, bend)
 		# Turn the forearm onto the intersection of its reach sphere and
 		# the allowed plane. The palm stays level independently of the elbow.
 		var arm := pose * position
