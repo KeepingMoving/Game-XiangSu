@@ -10,7 +10,10 @@ from zipfile import ZipFile
 REPO = Path(__file__).resolve().parents[3]
 PROJECT = REPO/"room404-zaohua"
 TESTS = ["tests/audio/contracts.gd", "tests/audio/contracts.tscn",
-         "tests/integration.gd", "tests/integration.tscn", "tests/scene_teardown.gd"]
+         "tests/integration.gd", "tests/integration.tscn", "tests/scene_teardown.gd",
+         "tests/cctv.gd", "tests/cctv.tscn", "tests/cctv_layout.gd", "tests/cctv_layout.tscn",
+         "tests/cctv_inputs.gd", "tests/cctv_inputs.tscn", "tests/inputs.gd", "tests/targets.gd"]
+FONTS = {"room404/assets/archive_"+weight+".otf.import" for weight in ("bold", "semibold")}
 
 
 def check(value, name):
@@ -53,7 +56,7 @@ def entries(path):
 
 def verify(path, probe_dir):
     check(path.suffix.lower() in [".apk", ".exe", ".pck"], path)
-    hashes, remaps, uids = {}, {}, set()
+    hashes, remaps, uids, fonts = {}, {}, set(), {}
     probe = None
     if probe_dir:
         target = probe_dir/("probe-"+path.suffix[1:]+".zip")
@@ -69,21 +72,31 @@ def verify(path, probe_dir):
             hashes[name] = sha256(content).hexdigest()
             if name == "project.binary":
                 check(b"res://scenes/MainMenu.tscn" in content and b"0.5.0" in content, name)
-            if name.startswith("room404/audio/") and name.endswith((".wav.import", ".ogg.import")):
+            if name in FONTS or (name.startswith("room404/audio/") and name.endswith((".wav.import", ".ogg.import"))):
                 text = content.rstrip(b"\0").decode()
                 dest, = re.findall('^path="res://([^"]+)"', text, re.M)
                 uid, = re.findall('^uid="([^"]+)"', text, re.M)
                 check(uid not in uids and dest.startswith(".godot/imported/"), name)
                 uids.add(uid)
                 check(uid in (PROJECT/name).read_text(encoding="utf8"), name)
-                remaps[name] = dest
+                if name in FONTS:
+                    fonts[name] = dest
+                else:
+                    remaps[name] = dest
             if probe:
                 probe.writestr(name, content)
         for key in ["scenes/MainMenu.tscn.remap", "project.binary", "scripts/main.gdc",
+                    "autoload/EndingDatabase.gdc", "scenes/ui/EndingScreen.tscn.remap",
+                    "scripts/ui/EndingScreen.gdc", "scripts/ui/cctv.gdshader",
+                    "scripts/ui/door_surface.gdshader", "scripts/ui/verdict_ink.gdshader",
+                    "scripts/ui/archive_grain.gdshader", "scripts/lease/door_responses.gdc",
                     "autoload/AudioManager.gdc", "autoload/GlobalState.gdc", "room404/audio/lines.gdc",
                     "room404/audio/field_bank.gdc", "room404/audio/voice_cache.gdc",
                     "room404/audio/program_speakers.gdc", "room404/audio/spatial_mix.gdc"]:
             check(key in hashes, key)
+        check(set(fonts) == FONTS and len(set(fonts.values())) == len(FONTS), "Different camera fonts")
+        for dest in fonts.values():
+            check(dest in hashes and dest.endswith(".fontdata"), dest)
         for file in [*sorted((PROJECT/"data").glob("*.json")), PROJECT/"room404/rules/dialogue.json",
                      *sorted((PROJECT/"room404/assets").glob("*.txt"))]:
             check(hashes.get(file.relative_to(PROJECT).as_posix())==sha256(file.read_bytes()).hexdigest(), file)

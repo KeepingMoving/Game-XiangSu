@@ -74,6 +74,8 @@ $cases = [ordered]@{
     'tests/recognition.tscn' = '0 failures .+ honors 20 .+ variants 48'
     'tests/targets.tscn' = 'REAL RAYS .+ 0 failures'
     'tests/captions.tscn' = 'CAPTION PROOF .+ failures=0'
+    'tests/cctv.tscn' = 'CCTV RULES .+failures=0'
+    'tests/cctv_layout.tscn' = 'CCTV TYPE .+failures=0'
     'tests/showdown.tscn' = 'SHOWDOWN .+ failures=0'
     'tests/integration.tscn' = 'WATCH INTEGRATION errors=0'
 }
@@ -92,6 +94,9 @@ if ($Graphics) {
         $params404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
             '--quit-after','2700','res://tests/inputs.tscn','--',"$job/shots",$layout)
         Invoke-ApartmentTest "inputs-$layout" $params404 'INPUT FLOW .+failures=0'
+        $cctv404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
+            '--quit-after','5700','res://tests/cctv_inputs.tscn','--',"$job/shots",$layout)
+        Invoke-ApartmentTest "cctv-$layout" $cctv404 'CCTV INPUT .+failures=0'
     }
 }
 Write-Output "Verified  $($cases.Count) suites  graphics=$($Graphics.IsPresent)"
