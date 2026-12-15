@@ -179,8 +179,8 @@ func journey(final:int)->void:
 	click("thermos")
 	use("table")
 	check(state.s.event=="drama" and state.s.hand=="hot" and not state.has("fed_tv"),"brewing is not feeding")
-	state.advance(118.97,"bed")
-	check(state.s.event=="drama" and not state.s.ready and state.s.items.hot==1,"still holding the bowl just before the deadline")
+	state.advance(29.97,"bed")
+	check(state.s.event=="drama" and is_equal_approx(state.s.ad_left,.03) and not state.s.ready and state.s.items.hot==1,"still holding the bowl just before the deadline")
 	click("tv")
 	check(state.s.event=="" and state.has("fringe") and state.has("fed_tv") and state.s.items.hot==0,"handed over the bowl")
 	if state.s.event:return

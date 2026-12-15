@@ -3,6 +3,7 @@ extends RefCounted
 const Kit:=preload("res://scripts/story/story_kit.gd")
 const B:=preload("res://scripts/story/almanac.gd")
 const Bag:=preload("res://scripts/lease/inventory.gd")
+const AD_SECONDS:=119.
 const SPEAKERS:=["tv","mirror","bed","luo","altar","elder","former"]
 const DIALOGUE:=[
 	"小陆不吃韭菜，你也不吃？趁热吃。我把你碗里破皮的挑过来。",
@@ -187,7 +188,7 @@ static func choose(g,id:String)->void:
 			var assisted:bool=g.has("fed_tv") or g.has("ad_watched")
 			if assisted:
 				g.award(16)
-				s.ad_left=g.Supper.LIMIT
+				s.ad_left=AD_SECONDS
 				g.fx("ad_jam")
 				g.speak("tv",_tv_reply(g),"tv")
 			if "wang" in s.friends:

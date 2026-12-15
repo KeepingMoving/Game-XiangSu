@@ -30,14 +30,16 @@ func _ready()->void:
 			check(source is AudioStreamPlayer3D and source.stream and source.global_position.distance_to(stage.room.targets.tv)<.1,"live spatial sample at the tube "+id))
 	await wait_frames(10)
 	game=stage.story
-	await _first_night()
-	await _arrive()
-	if game.s.page=="tv":
-		await shot("ad")
-		await press("turn")
-	await _serve()
-	await _dark_room()
-	await _skip_and_wait()
+	if not args.has("route"):
+		await _first_night()
+		await _arrive()
+		if game.s.page=="tv":
+			await shot("ad")
+			await press("turn")
+		await _serve()
+		await _dark_room()
+		await _skip_and_wait()
+	await _fallback_route()
 	for violation in stage.ui.bounds_errors:check(false,violation)
 	for path:String in [stage.ledger.path,stage.ledger.path+".bak"]:
 		if FileAccess.file_exists(path):DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -92,6 +94,17 @@ func _turn_to(to:Vector3)->void:
 
 func _step_forward()->void:
 	var start:Vector3=stage.player.position
+	await _walk_forward(12)
+	check(start.z-stage.player.position.z>.55,"walking the last metre with the joystick or W")
+	check(game.s.event=="drama" and game.s.items.hot==1,"walking never hands over the meal")
+	_turn_to(FACE)
+	await wait_frames(5)
+	check(stage.aim.use=="tv","within reach after walking "+str(stage.player.position))
+
+func _ticks(n:int)->void:
+	for i:int in n:await get_tree().physics_frame
+
+func _walk_forward(ticks:int)->void:
 	if touch:
 		var point:Vector2=stage.ui.size*Vector2(.17,.78)
 		button(point,true)
@@ -101,7 +114,7 @@ func _step_forward()->void:
 		drag.position=get_viewport().get_final_transform()*(point+Vector2.UP*133.)
 		drag.relative=Vector2.UP*133.
 		Input.parse_input_event(drag)
-		await wait_frames(12)
+		await _ticks(ticks)
 		button(point+Vector2.UP*133.,false)
 	else:
 		for down:bool in [true,false]:
@@ -110,13 +123,82 @@ func _step_forward()->void:
 			move.physical_keycode=KEY_W
 			move.pressed=down
 			Input.parse_input_event(move)
-			if down:await wait_frames(12)
-	await wait_frames(12)
-	check(start.z-stage.player.position.z>.55,"walking the last metre with the joystick or W")
-	check(game.s.event=="drama" and game.s.items.hot==1,"walking never hands over the meal")
-	_turn_to(FACE)
-	await wait_frames(5)
-	check(stage.aim.use=="tv","within reach after walking "+str(stage.player.position))
+			if down:await _ticks(ticks)
+	await _ticks(12)
+
+func _walk_to(x:float,z:float)->void:
+	var start:Vector3=stage.player.position
+	var dest:=Vector3(x,start.y,z)
+	_turn_to(dest+Vector3.UP*1.6)
+	await _walk_forward(roundi(start.distance_to(dest)*Engine.physics_ticks_per_second/stage.player.SPEED))
+	check(stage.player.position.distance_to(dest)<.28,"walk around the table to %s, reached %s"%[dest,stage.player.position])
+
+func _focus(tag:String)->void:
+	if not tag in stage.room.targets:
+		check(false,"missing world target "+tag)
+		return
+	_turn_to(FACE if tag=="tv" else stage.room.targets[tag])
+	await _ticks(24)
+	check(stage.aim.use==tag,"aim at %s from %s, got %s"%[tag,stage.player.position,stage.aim])
+
+func _fallback_route()->void:
+	# Refuse the loan before the ad and start beside the far radio.
+	game.night(2)
+	game.advance(22.)
+	game.interact("door")
+	for answer:String in ["pick1","pick1","pick2"]:
+		game.choose(answer)
+		if game.s.delay>0.:game.advance(game.s.delay+.04)
+		game.choose("next")
+	await aim_at("radio")
+	game.advance(22.)
+	# Once the ad starts, no relocation, fast-forward, inventory edit or direct command.
+	check(game.s.ad_left==30. and not game.s.stock.packet and not game.s.items.noodles and not game.s.items.thermos,"no ingredients on refusal")
+	var began:float=game.s.elapsed
+	var wall_start:=Time.get_ticks_msec()
+	await _ticks(240)
+	await press("turn")
+	await _walk_to(1.85,-1.88)
+	await _walk_to(1.85,1.85)
+	await _focus("shoes")
+	await use_verb()
+	await press("right")
+	await _ticks(120)
+	await press("close")
+	await _walk_to(.32,1.23)
+	await _focus("cup")
+	await use_verb()
+	await _ticks(180)
+	await press("pair")
+	await _ticks(120)
+	await press("close")
+	check(game.s.stock.packet and "return_stub" in game.s.proof,"the parcel comes from the two bottles")
+	await _walk_to(.52,1.64)
+	await _focus("packet")
+	await use_verb()
+	await _walk_to(-.35,1.51)
+	await _focus("thermos")
+	await use_verb()
+	check(game.s.items.noodles==1 and game.s.hand=="thermos","pick up both ingredients")
+	_turn_to(stage.room.targets.table)
+	await _ticks(24)
+	var fire:Vector2=stage.ui.hits.fire.get_center()*stage.ui.u if touch else Vector2(620,330)
+	button(fire,true)
+	await _ticks(68)
+	button(fire,false)
+	await _ticks(12)
+	check(game.s.hand=="hot" and game.s.event=="drama","carry the freshly brewed bowl back")
+	await _walk_to(1.85,1.51)
+	await _walk_to(1.85,-1.71)
+	await _walk_to(.15,-1.71)
+	await _focus("tv")
+	var elapsed:float=game.s.elapsed-began
+	var left:float=game.s.ad_left
+	var wall:=(Time.get_ticks_msec()-wall_start)*.001
+	check(left>0. and is_equal_approx(elapsed+left,30.) and not game.has("fed_tv"),"no frozen pages or automatic delivery")
+	await use_verb()
+	check(game.has("fed_tv") and not game.s.items.hot and not game.s.event,"finish the bottle route in time")
+	print("SUPPER bottle route before handover %.2f s, %.2f s left, wall %.2f s, touch=%s"%[elapsed,left,wall,touch])
 
 func _miss(label:String)->void:
 	check(not game.s.prompt and not stage.aim.use,label+" no E target "+str(stage.aim))

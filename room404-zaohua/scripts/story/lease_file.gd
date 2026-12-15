@@ -2,6 +2,7 @@ extends RefCounted
 ## Separate from room404_meta.json: old and new IDs describe different people and outcomes.
 const PATH:="user://room404_carbon_v1.json"
 const VERSION:=2
+const PREVIOUS_AD_SECONDS:=119.
 const Kit:=preload("res://scripts/story/story_kit.gd")
 const Book:=preload("res://scripts/story/almanac.gd")
 const Door:=preload("res://scripts/story/visitors.gd")
@@ -151,6 +152,12 @@ func _read(file:String,dialogs:Dictionary)->Dictionary:
 				room.stock.packet=false
 			elif room.items.get("noodles") or room.items.get("hot"):room.stock.packet=false
 			elif room.stock.packet:room.f["parcel_"+day]=true
+	# Both V1 and V2 may contain an interruption from the longer broadcast.
+	# Only migrate valid old times on disk. Live snapshots use today's limit.
+	var resume_data:Dictionary=payload.resume
+	var left:Variant=resume_data.get("ad_left")
+	if resume_data.get("event")=="drama" and left is float and left>Supper.LIMIT and left<=PREVIOUS_AD_SECONDS:
+		resume_data.ad_left=Supper.LIMIT
 	if not safe_checkpoint(payload.checkpoint):return {}
 	if not _valid_history(payload.get("history")):return {}
 	if not _valid_resume(payload.get("resume"),payload.checkpoint,dialogs):return {}

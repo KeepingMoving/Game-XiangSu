@@ -193,7 +193,7 @@ func fallback()->void:
 	check(not g.s.stock.packet and "elder" not in g.s.friends,"declining the loan cannot earn supper")
 	settle("drama")
 	if g.s.page=="tv":choose("turn")
-	check(not g.s.stock.packet and g.s.ad_left>100.,"the ad cannot create a packet")
+	check(not g.s.stock.packet and g.s.ad_left==30.,"the ad cannot create a packet")
 	act("bed")
 	check(g.option("sleep")==-1,"an active offer cannot be slept away")
 	close()

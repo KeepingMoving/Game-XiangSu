@@ -236,6 +236,21 @@ func _old_supper()->void:
 	ledger.snapshot(g)
 	var cp:=g.checkpoint.duplicate(true)
 	var base:=ledger.pending.duplicate(true)
+	# A V2 save from before the 30-second change can still be mid-ad.
+	for seconds:float in [119.,30.,8.25,0.,119.001,-.01,INF,NAN]:
+		var room:=base.duplicate(true)
+		room.ad_left=seconds
+		_write(path,{"version":2,"checkpoint":cp,"resume":room,"history":g.history})
+		var loaded:=Game.new(GlobalState.s)
+		if not is_finite(seconds) or seconds<0. or seconds>119.:
+			check(not ledger.load_into(loaded),"reject impossible old deadline "+str(seconds))
+			continue
+		check(ledger.load_into(loaded),"read active V2 ad "+str(seconds))
+		ledger.resume(loaded)
+		if seconds==0.:
+			check(loaded.s.mode=="breach","an expired V2 ad still kills on load")
+		else:
+			check(loaded.s.event=="drama" and loaded.s.ad_left==minf(seconds,30.),"never add time to a V2 ad "+str(seconds))
 	for state:Dictionary in [cp.carry,base]:
 		state.f.erase("tool_found")
 		state.f.erase("tool_uses")
@@ -250,7 +265,7 @@ func _old_supper()->void:
 		var loaded:=Game.new(GlobalState.s)
 		check(ledger.load_into(loaded) and not ledger.loaded_backup,"old running ad is readable "+str(row))
 		ledger.resume(loaded)
-		check(loaded.s.event=="drama" and loaded.s.ad_left==31.5,"migration keeps the timer "+str(row))
+		check(loaded.s.event=="drama" and loaded.s.ad_left==30.,"cap the V1 timer at the new deadline "+str(row))
 		check(loaded.s.stock.packet==row[2] and loaded.has("parcel_2")==row[2],"one old supply at most "+str(row))
 		check(loaded.s.items==room.items and loaded.s.slots==room.slots,"retain the original bowl or desk item "+str(row))
 		if row[2]:

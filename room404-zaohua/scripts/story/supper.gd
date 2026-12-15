@@ -2,7 +2,7 @@ extends RefCounted
 ## The second night's interruption. The seventh-night favour has its own
 ## clock in contract.gd and can never take a second bowl or kill the tenant.
 const Bag:=preload("res://scripts/lease/inventory.gd")
-const LIMIT:=119.
+const LIMIT:=30.
 const REACH:=1.8
 const RECEIVE:=2.45
 const HUNGER:=["我好饿……","我好饿……我好饿……","我好饿……","我好饿……你听见没有？"]
@@ -23,7 +23,7 @@ static func _plea(g)->void:
 	var s:Dictionary=g.s
 	_line(g,HUNGER[s.hunger_line])
 	s.hunger_line=(s.hunger_line+1)%HUNGER.size()
-	var silence:=7. if s.ad_left>55. else (4.5 if s.ad_left>18. else 1.75)
+	var silence:=2.75 if s.ad_left>24. else (1.9 if s.ad_left>16. else 1.25)
 	s.hunger_wait=maxf(s.voice_left,2.3)+silence
 
 static func provisions(s:Dictionary)->void:
@@ -93,7 +93,7 @@ static func tick(g,dt:float)->void:
 			_line(g,FRINGE)
 	if s.event!="drama":return
 	s.ad_left=maxf(0.,s.ad_left-dt)
-	# A final 60 Hz step can leave a few picoseconds after 119 seconds.
+	# A final 60 Hz step can leave a few picoseconds on the clock.
 	if s.ad_left<.000001:
 		fail(g,false)
 		return

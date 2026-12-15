@@ -127,11 +127,14 @@ def validate(folder, dest, library, former_only=False, supper=False):
     elif supper:
         tv = [r for r in lines if r["actor"] == "tv"]
         calls = [r["id"] for r in tv]
-        pleas = {"cc_empty1", "cc_empty2", "cc_empty4"}
+        routes = sorted({r["route"] for r in tv})
+        check("TV dialogue bus", routes == ["404Television"], routes=routes)
+        pleas = ["cc_empty1", "cc_empty2", "cc_empty1", "cc_empty4", "cc_empty1"]
         check("skip threat", calls[:2] == ["cc_empty1", "cc_denied"])
-        check("hunger only", len(calls) >= 11 and calls[-1:] == ["cc_starved"] and set(calls[2:-1]) == pleas)
+        check("hunger only", calls[2:] == pleas + ["cc_starved"], calls=calls)
         check("no overlapping cries", all(a["t"]+a["duration"] < b["t"] for a,b in zip(tv,tv[1:])))
-        for key, start, offset in (("cc_starved", "hungry", 119.), ("cc_denied", "denied", 0.)):
+        check("breath before expiry", len(tv) >= 2 and tv[-2]["t"]+tv[-2]["duration"]+.38 < tv[-1]["t"])
+        for key, start, offset in (("cc_starved", "hungry", 30.), ("cc_denied", "denied", 0.)):
             heard = [r for r in tv if r["id"] == key]
             check(key+" time", len(heard)==1 and abs(heard[0]["t"]-names[start]-offset)<.28)
         for name, start, end in (("denied","skipping","hungry"),("expired","hungry","complete")):

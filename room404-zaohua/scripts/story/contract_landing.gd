@@ -4,7 +4,7 @@ const M:=preload("res://scripts/apartment/palette_model.gd")
 const FONT:=preload("res://room404/assets/archive_semibold.otf")
 const Motion:=preload("res://room404/world/resident_motion.gd")
 const C:=preload("res://room404/world/cast.gd")
-const Supper:=preload("res://scripts/story/supper.gd")
+const Contract:=preload("res://scripts/story/contract.gd")
 const INK:="26332b"
 const PAPER:="e1d4aa"
 const GREEN:="4e7861"
@@ -299,7 +299,7 @@ func _assist_frame(s:Dictionary)->void:
 		var left:float=s.ad_left
 		ad_title.text="这集我请" if s.f.get("fed_tv",false) else "跳过扣九百"
 		ad_label.text="还剩 %d 秒"%ceili(left)
-		var t:=smoothstep(.0,.51,Supper.LIMIT-left)
+		var t:=smoothstep(.0,.51,Contract.AD_SECONDS-left)
 		ad_set.position.y=lerpf(3.467,2.582,t)+.018*sin(5.*film_time)
 		ad_set.rotation.z=.074*sin(8.*film_time)*(1.-t)+.037
 	witness.visible=active and "bed" in s.friends

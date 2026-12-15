@@ -173,18 +173,18 @@ func television()->void:
 	var start:String=shell.small_clock.text
 	g.advance(5.)
 	shell.tick(g,5.)
-	check(shell.small_clock.text!=start and "114" in shell.small_clock.text,"advertisement countdown")
+	check("030" in start and "025" in shell.small_clock.text,"advertisement countdown")
 	await snap("ad_running")
 	hit("turn")
 	check(g.exploring(),"turn away from the ad")
 	g.interact("tv")
-	check(g.exploring() and g.s.ad_left==114.,"an empty-handed visit cannot reopen the CRT")
+	check(g.exploring() and g.s.ad_left==25.,"an empty-handed visit cannot reopen the CRT")
 	g.interact("breaker")
 	await show_panel()
 	hit("power_tv")
 	g.advance(1.)
 	await show_panel("stuck")
-	check(g.s.circuits.tv and shell.warning.text and g.s.ad_left==113.,"power cannot bypass the deadline")
+	check(g.s.circuits.tv and shell.warning.text and g.s.ad_left==24.,"power cannot bypass the deadline")
 	hit("close")
 	# Compatibility with an older interrupted device panel. It must
 	# remain dismissible even if presented without a live picture.

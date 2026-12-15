@@ -360,7 +360,7 @@ func _second_night()->void:
 func late_supper()->void:
 	_second_night()
 	g.advance(2.6)
-	check(g.s.event=="drama" and g.s.page=="tv" and g.s.ad_left==119.,"the ad starts a real deadline")
+	check(g.s.event=="drama" and g.s.page=="tv" and g.s.ad_left==30.,"the ad starts a 30-second deadline")
 	g.choose("skip_ad")
 	check(g.s.mode=="breach" and not g.has("fed_tv"),"pressing skip immediately violates the lease")
 	var first:String=g.receipt.get("title","")
@@ -373,9 +373,9 @@ func late_supper()->void:
 	g.close()
 	check(g.exploring(),"back closes the CRT without pausing the room")
 	g.advance(22.,"bed")
-	check(g.s.ad_left==97. and g.s.event=="drama" and "tv" not in g.s.friends,"turning around doesn't settle the ad")
+	check(g.s.ad_left==8. and g.s.event=="drama" and "tv" not in g.s.friends,"turning around doesn't settle the ad")
 	g.journal("book")
-	g.advance(96.99)
+	g.advance(7.99)
 	check(g.s.mode=="room" and g.s.ad_left>0. and g.s.ad_left<.011,"time passes in the journal")
 	g.pause()
 	g.advance(45.)
@@ -440,15 +440,15 @@ func late_supper()->void:
 	check(not g.s.items.hot,"pausing cancels a half-poured bowl")
 	g.use("table",.98)
 	check(g.s.hand=="hot" and g.s.items.hot==1 and g.s.items.noodles==0,"holding the flask to the end makes one bowl")
-	g.advance(119.,"tv")
+	g.advance(30.,"tv")
 	check(g.s.mode=="breach" and not g.has("fed_tv") and g.s.items.hot==1,"waiting with a hot bowl is fatal")
 	_second_night()
 	g.advance(2.6)
-	for i:int in 7139:g.advance(1./60.,"tv")
+	for i:int in 1799:g.advance(1./60.,"tv")
 	check(g.s.mode=="room" and g.s.page=="tv" and g.s.ad_left>0. and g.s.ad_left<.017,"last 60 Hz frame on the CRT")
 	check(g.s.voice_left<=0.,"no interrupted final hunger call at natural expiry")
 	g.advance(1./60.,"tv")
-	check(g.s.mode=="breach","the open CRT expires exactly at 119 seconds")
+	check(g.s.mode=="breach" and g.receipt.title=="最后一顿夜宵","the open CRT expires exactly at 30 seconds")
 
 func saved_supper()->void:
 	_second_night()
@@ -457,7 +457,7 @@ func saved_supper()->void:
 	g.interact("packet")
 	g.interact("thermos")
 	g.use("table",1.1)
-	g.advance(84.25,"bed")
+	g.advance(15.25,"bed")
 	var path:="user://test-supper-"+str(Time.get_ticks_usec())+".json"
 	var ledger=preload("res://scripts/story/lease_file.gd").new(path)
 	ledger.snapshot(g)
@@ -465,10 +465,10 @@ func saved_supper()->void:
 	g.home()
 	check(ledger.load_into(g),"restore active interruption")
 	ledger.resume(g)
-	check(g.s.event=="drama" and g.s.ad_left==34.75 and g.s.hand=="hot" and not g.has("fed_tv"),"reopening does not gift extra time or take the meal")
+	check(g.s.event=="drama" and g.s.ad_left==14.75 and g.s.hand=="hot" and not g.has("fed_tv"),"reopening does not gift extra time or take the meal")
 	check(not g.s.caption and g.s.hunger_wait>0.,"a stopped TV voice leaves no stale subtitles but keeps the interval")
 	var before:Dictionary=ledger.pending.duplicate(true)
-	for value:Variant in [-1.,120.,INF,NAN,"later",119]:
+	for value:Variant in [-1.,30.001,119.,120.,INF,NAN,"later",30]:
 		ledger.pending.ad_left=value
 		check(not ledger.save(g),"invalid countdown "+str(value))
 	ledger.pending=before.duplicate(true)
@@ -515,8 +515,8 @@ func hunger_calls()->void:
 	check(g.s.toast_left<=0.,"no objective on leaving the ad")
 	for word:String in ["热面","干面","暖水瓶","递给","冲泡","跳过"]:
 		check(not word in g.Diary.notes(g)+g.Room.GLOW.T04[1],"no instructions on the wall or journal "+word)
-	g.advance(10.8)
-	check(speeches.size()==1,"silence between pleas")
+	g.advance(4.1)
+	check(speeches.size()==1 and g.s.voice_left<=0.,"silence between pleas")
 	g.interact("radio")
 	g.choose("fm988")
 	var spoken:int=speeches.size()
@@ -525,25 +525,30 @@ func hunger_calls()->void:
 	check(speeches.size()==spoken and speeches.back()[0]=="committee","no hunger voice over an active bulletin")
 	g.dismiss()
 	g.advance(.2)
-	check(speeches.back()==["tv","我好饿……我好饿……","tv"],"the deferred second request is heard once")
+	check(speeches.size()==spoken+1 and speeches.back()==["tv","我好饿……我好饿……","tv"],"the deferred second request is heard once")
+	# Listen to the uninterrupted run separately. The full radio bulletin
+	# occupies almost half the clock, so its missed lines must not queue up.
+	_second_night()
+	g.advance(2.6)
+	g.choose("turn")
 	var end:float=g.s.elapsed+g.s.voice_left
-	var reminders:=0
-	var gap:=99.
-	for i:int in 476:
-		if g.s.ad_left<.5:break
+	var gaps:Array[float]=[]
+	for i:int in 1799:
 		var previous:int=speeches.size()
-		g.advance(.25)
+		g.advance(1./60.)
 		if g.s.mode!="room":break
 		if speeches.size()==previous:continue
 		check(speeches.size()==previous+1 and g.s.elapsed>end+1. and g.s.voice_left>3.,"spaced complete hunger requests "+str(i))
 		check(speeches.back()==["tv",g.s.caption,"tv"],"each request matches its live subtitle")
 		check(g.s.caption.begins_with("我好饿") and not "水" in g.s.caption,"no recipe in any of the repeated whispers")
-		reminders+=1
-		gap=g.s.elapsed-end
+		gaps.append(g.s.elapsed-end)
 		end=g.s.elapsed+g.s.voice_left
-	check(reminders>=6 and gap<3.,"more urgent requests near zero without overlap "+str([reminders,gap]))
-	g.advance(120.)
+	check(gaps.size()==4 and gaps[0]>gaps[1] and gaps[1]>gaps[-1] and gaps[-1]<2.,"more urgent requests near zero without overlap "+str(gaps))
+	check(g.s.elapsed-end>.38 and g.s.mode=="room","the last plea ends before expiry")
+	g.advance(1./60.)
 	check(g.s.mode=="breach" and speeches.back()==["tv","那我……吃你吧。","tv"],"the final threat replaces the reminder")
+	g.advance(5.)
+	check(speeches.size()==6 and g.s.mode=="receipt","no extra threat or reminder after expiry")
 	g.retry()
 	speeches.clear()
 	g.advance(120.)

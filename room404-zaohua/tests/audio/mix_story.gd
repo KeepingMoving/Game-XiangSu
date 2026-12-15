@@ -291,14 +291,14 @@ func deadline()->void:
 		check(g.s.event_index==1 and not g.s.stock.packet,"no automatic supplies")
 		g.advance(22.)
 		label("skipping" if skip else "hungry")
-		check(g.s.event=="drama" and g.s.ad_left==119.,"full real deadline")
+		check(g.s.event=="drama" and g.s.ad_left==30.,"full real deadline")
 		if skip:
 			await wait_for(4.72)
 			label("denied")
 			g.choose("skip_ad")
 		else:
 			g.choose("turn")
-			await wait_for(118.)
+			await wait_for(29.)
 			check(g.s.event=="drama" and g.s.ad_left>0.,"still running before expiry")
 			await wait_for(1.71)
 			label("expired")
