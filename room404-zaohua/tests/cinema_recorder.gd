@@ -34,6 +34,7 @@ func _ready()->void:
 	stage._set_option("voice",.92)
 	stage._set_option("sound",.82)
 	stage.ui.projection=true
+	stage.ui.inspect=true
 	g=stage.story
 	g.history.cases=[1,2,3,4,5,6]
 	g.history.awards=[3]
