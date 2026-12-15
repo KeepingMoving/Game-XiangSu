@@ -1,0 +1,158 @@
+extends RefCounted
+## Separate from room404_meta.json: old and new IDs describe different people and outcomes.
+const PATH:="user://room404_carbon_v1.json"
+const Book:=preload("res://scripts/story/almanac.gd")
+const Inventory:=preload("res://scripts/lease/inventory.gd")
+const RETAIN:=["night","f","proof","friends","opened","selected","slots","items","vigilance","echoes","balance","deposit","seal","log"]
+const SAVE_ON_EXIT:=["jobs","done","clock","event","event_index","visited","visitor","turn","visit_time","dialogue","reply","alarm","since",
+	"ghosts","dirt","stain","wet","wiped","taps","ink_floor","hiding","locked","taped","veil","cover","incense","altar_level",
+	"stock","offering","bagged","notice","notice_text","ad_left","away","ad_on_air","tv_after","channel","radio","ringing","fines",
+	"fifth","moved","anomaly","altar_last","circuits","ready","trash","curtain","spared","confirmed","vent_open","mutter","speaker","caption"]
+var path:=PATH
+var pending:Dictionary={}
+var loaded_backup:=false
+var dirty:=false
+
+func _init(filename:String=PATH)->void:
+	path=filename
+
+func safe_checkpoint(cp:Dictionary)->bool:
+	if cp.is_empty():return true
+	if not cp.get("night") is int or cp.night<1 or cp.night>7 or not cp.get("carry") is Dictionary:return false
+	var src:Dictionary=cp.carry
+	for k:String in RETAIN:
+		if k!="night" and not k in src:return false
+	if not src.items is Dictionary or not src.slots is Array or src.slots.size()!=4 or src.slots[0]!="tool":return false
+	if not src.selected is int or src.selected<0 or src.selected>3:return false
+	for key:String in Inventory.EMPTY:
+		if not src.items.get(key) is int or src.items[key]<0 or src.items[key]>99:return false
+	for i:int in [1,2,3]:
+		var key:Variant=src.slots[i]
+		if not key is String or (key and (not key in Inventory.EMPTY or src.items[key]==0 or src.slots.count(key)>1)):return false
+	for k:String in ["friends","opened","echoes","log"]:
+		if not src[k] is Array:return false
+	if not src.proof is Dictionary or not src.f is Dictionary:return false
+	for v:Variant in src.proof.values()+src.log:
+		if not v is Array or v.size()!=2 or not v[0] is String or not v[1] is String:return false
+	for k:String in ["vigilance","balance","deposit","seal"]:
+		if not src[k] is int:return false
+	if src.vigilance<0 or src.vigilance>100 or src.seal<0 or src.seal>2:return false
+	if not _subset(src.opened,["brick1","brick2","brick3"]):return false
+	for word:Variant in src.friends+src.echoes+src.proof.keys()+src.f.keys():
+		if not word is String:return false
+	return src.balance==240 and src.deposit==90000
+
+func _subset(values:Variant,options:Array)->bool:
+	if not values is Array or values.size()>options.size():return false
+	for v:Variant in values:
+		if v not in options or values.count(v)>1:return false
+	return true
+
+func _switches(field:Variant,names:Array)->bool:
+	if not field is Dictionary:return false
+	for key:String in names:
+		if not field.get(key) is bool:return false
+	return field.size()==names.size()
+
+func _valid_history(h:Variant)->bool:
+	if not h is Dictionary or not h.get("watched") is bool:return false
+	if not _subset(h.get("awards"),range(1,21)) or not _subset(h.get("cases"),range(1,7)):return false
+	if not h.get("failures") is Array:return false
+	for title:Variant in h.failures:
+		if not title is String:return false
+	return true
+
+# The checksum protects the bytes. A new build may still encounter a valid
+# file with a stale job, incompatible flag or visitor from the wrong night.
+func _valid_resume(r:Variant,cp:Dictionary)->bool:
+	if not r is Dictionary:return false
+	if r.is_empty():return true
+	if cp.is_empty() or r.get("night")!=cp.night:return false
+	if not safe_checkpoint({"night":cp.night,"carry":r}):return false
+	if r.get("jobs")!=Book.JOBS[r.night] or not _subset(r.get("done"),r.jobs):return false
+	if not _switches(r.get("circuits"),["light","altar","tv"]):return false
+	if not _switches(r.get("stock"),["thermos","packet","mop"]):return false
+	var extensions:Array=[]
+	if r.night==7:
+		for i:int in range(401,409):extensions.append(str(i))
+	if not _subset(r.get("confirmed"),extensions):return false
+	if not r.get("ghosts") is Dictionary or not r.get("visitor") is Dictionary:return false
+	for obj:Variant in r.ghosts:
+		if obj not in ["bed","tv","mirror"] or r.ghosts[obj] not in ["real","fake"]:return false
+	var rows:Array=Book.EVENTS[r.night]
+	if not r.get("event_index") is int or r.event_index<0 or r.event_index>rows.size():return false
+	if not r.get("event") is String:return false
+	if r.event and (r.event_index>=rows.size() or r.event!=rows[r.event_index][0]):return false
+	if r.event in ["","drama","sun"]:return r.visitor.is_empty()
+	return r.visitor.get("name") is String and r.visitor.get("id") is int and r.visitor.id in range(12) \
+		and r.visitor.get("fake") is bool and r.get("turn")==0 and r.get("visited")==false
+
+func _read(file:String)->Dictionary:
+	if not FileAccess.file_exists(file):return {}
+	var f:=FileAccess.open(file,FileAccess.READ)
+	if not f or f.get_length()>4000000:return {}
+	var doc:Variant=JSON.parse_string(f.get_as_text())
+	f.close()
+	if not doc is Dictionary or not doc.get("data") is String or doc.get("sha")!=doc.data.sha256_text():return {}
+	# Store real integers and string keys without JSON's number conversion. No Objects allowed.
+	var payload:Variant=bytes_to_var(Marshalls.base64_to_raw(doc.data))
+	if not payload is Dictionary or payload.get("version")!=1:return {}
+	if not payload.get("checkpoint") is Dictionary or not safe_checkpoint(payload.checkpoint):return {}
+	if not _valid_history(payload.get("history")):return {}
+	if not _valid_resume(payload.get("resume"),payload.checkpoint):return {}
+	return payload
+
+func load_into(game)->bool:
+	for file:String in [path,path+".bak"]:
+		var payload:=_read(file)
+		if payload.is_empty():continue
+		game.history=payload.history
+		game.checkpoint=payload.checkpoint
+		pending=payload.resume
+		loaded_backup=file!=path
+		return true
+	return false
+
+func snapshot(game)->void:
+	var s:Dictionary=game.s
+	if s.mode!="room" or s.delay>0. or (s.visitor and s.visited):return
+	var recent:Dictionary={}
+	for k:String in RETAIN+SAVE_ON_EXIT:
+		if s.has(k):recent[k]=s[k]
+	pending=recent.duplicate(true)
+	dirty=true
+
+func resume(game)->void:
+	game.retry()
+	if pending.is_empty() or not _valid_resume(pending,game.checkpoint):return
+	var s:Dictionary=game.s
+	for k:String in RETAIN+SAVE_ON_EXIT:
+		if k in pending and (k not in s or typeof(pending[k])==typeof(s[k])):
+			var val:Variant=pending[k]
+			s[k]=val.duplicate(true) if val is Array or val is Dictionary else val
+	s.broken=s.opened.duplicate()
+	s.report=game.has("report")
+	s.tape_heard=game.has("tape")
+	s.hiding=false
+	game.hint("接着上次的进度。"+game.Room.goal(s))
+	game.sync()
+
+func save(game)->bool:
+	if not safe_checkpoint(game.checkpoint) or not _valid_history(game.history):return false
+	if not _valid_resume(pending,game.checkpoint):return false
+	var root_path:=ProjectSettings.globalize_path(path)
+	var tmp:=root_path+".next"
+	var encoded:=Marshalls.raw_to_base64(var_to_bytes({"version":1,"history":game.history,"checkpoint":game.checkpoint,"resume":pending}))
+	var f:=FileAccess.open(tmp,FileAccess.WRITE)
+	if not f:return false
+	f.store_string(JSON.stringify({"data":encoded,"sha":encoded.sha256_text()}))
+	f.flush()
+	var ok:=f.get_error()==OK
+	f.close()
+	if not ok or _read(tmp).is_empty():return false
+	if not loaded_backup and FileAccess.file_exists(path) and not _read(path).is_empty():
+		if DirAccess.copy_absolute(root_path,root_path+".bak")!=OK:return false
+	if DirAccess.rename_absolute(tmp,root_path)!=OK:return false
+	dirty=false
+	loaded_backup=false
+	return true
