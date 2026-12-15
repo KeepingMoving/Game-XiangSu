@@ -15,9 +15,12 @@ TESTS = ["tests/audio/contracts.gd", "tests/audio/contracts.tscn",
          "tests/cctv_inputs.gd", "tests/cctv_inputs.tscn", "tests/inputs.gd", "tests/targets.gd"]
 TESTS.extend(f"tests/{stem}.{suffix}"
              for stem in ("story", "story_matrix", "story_stage", "story_walk", "tenant", "lease_switch",
-                          "physical_ui", "appliance_faces")
+                          "physical_ui", "calendar_ui", "story_kit", "story_kit_stage", "story_threads", "story_supper",
+                          "end_reels", "story_boot", "story_cinema", "story_conversation", "story_replies", "audio/story_score", "appliance_faces")
              for suffix in ("gd", "tscn"))
+TESTS.extend(["tests/story_parcel.gd", "tests/audio/mix_tap.gd"])
 INSETS = {f"room404/assets/story/{key}.png.import" for key in ("portrait", "alley", "epilogue")}
+INSETS.update({"room404/assets/boot/enamel.png.import", "room404/assets/boot/hinge.png.import"})
 FONTS = {"room404/assets/archive_"+weight+".otf.import" for weight in ("bold", "semibold")}
 FONTS.update({"room404/assets/song.ttf.import", "room404/assets/sans.ttf.import"})
 
@@ -78,7 +81,7 @@ def verify(path, probe_dir):
                                 r"export_credentials\.cfg|[^/]+\.keystore)(/|$)", name), name)
             hashes[name] = sha256(content).hexdigest()
             if name == "project.binary":
-                check(b"res://scenes/Story.tscn" in content and b"0.6.0" in content, name)
+                check(b"res://scenes/Story.tscn" in content and b"0.7.0" in content, name)
             if name in INSETS or name in FONTS or (name.startswith("room404/audio/") and name.endswith((".wav.import", ".ogg.import"))):
                 text = content.rstrip(b"\0").decode()
                 dest, = re.findall('^path="res://([^"]+)"', text, re.M)
@@ -97,9 +100,14 @@ def verify(path, probe_dir):
         check(set(images) == INSETS and len(set(images.values())) == len(INSETS), "Missing story stills")
         for dest in images.values():
             check(dest in hashes and dest.endswith(".ctex"), dest)
-        for src in (PROJECT/"scripts/story").glob("*.gd"):
+        for src in (PROJECT/"scripts/story").rglob("*.gd"):
             check(src.relative_to(PROJECT).as_posix()+"c" in hashes, src)
-        for key in ["scenes/Story.tscn.remap", "scripts/apartment/tenant_model.gdc",
+        for src in (PROJECT/"scripts/story").rglob("*.gdshader"):
+            check(src.relative_to(PROJECT).as_posix() in hashes, src)
+        for key in ["scripts/story/boot/power_on.tscn.remap", "room404/audio/story_score.gdc", "room404/audio/score_player.gdc",
+                    "scripts/ui/calendar_page.gdc", "scripts/ui/calendar_print.gdc", "scripts/ui/paper_hit.gdc",
+                    "scripts/ui/paper_ink.gdshader", "scripts/ui/paper_fold.gdshader",
+                    "scenes/Story.tscn.remap", "scripts/apartment/tenant_model.gdc",
                     "scenes/MainMenu.tscn.remap", "project.binary", "scripts/main.gdc",
                     "autoload/EndingDatabase.gdc", "scenes/ui/EndingScreen.tscn.remap",
                     "scripts/ui/EndingScreen.gdc", "scripts/ui/cctv.gdshader",

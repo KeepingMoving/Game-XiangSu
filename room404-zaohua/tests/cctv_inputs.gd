@@ -25,6 +25,7 @@ func _ready()->void:
 	await frames(20)
 	await _interview()
 	if not errors:await _paths()
+	await preload("res://tests/scene_teardown.gd").release(game)
 	print("CCTV INPUT • checks=",count," failures=",errors," touch=",touch)
 	get_tree().quit(int(errors>0))
 

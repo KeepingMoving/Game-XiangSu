@@ -107,7 +107,7 @@ if ($LeaseProject) {
     $include = [regex]::Match($presets, '(?m)^include_filter="([^"]+)"').Groups[1].Value
     $exclude = [regex]::Match($presets, '(?m)^exclude_filter="([^"]+)"').Groups[1].Value
     if (-not ($include.Contains('data/') -and $exclude.Contains('tests/'))) { throw '缺少导出过滤规则。' }
-    $versionCode = 6
+    $versionCode = 7
 } else {
     Copy-Item -Recurse -LiteralPath "$root/像素/room404" -Destination "$stage/room404"
     Copy-Item -LiteralPath "$PSScriptRoot/project.godot.in" -Destination "$stage/project.godot"
@@ -195,7 +195,7 @@ try {
         foreach ($key in 'assets/scripts/main.gdc','assets/scripts/story/story_stage.gdc','assets/scenes/Story.tscn.remap','assets/autoload/GlobalState.gdc','assets/scenes/MainMenu.tscn.remap','assets/scripts/ui/interview.gdc','assets/scripts/lease/inventory.gdc','assets/scripts/finals/ending_stage.gdc') {
             if ($key -notin $paths) { throw "APK 缺少 $key" }
         }
-        foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/field/*.wav.import','assets/room404/audio/voices/*.wav.import','assets/room404/audio/carbon/*.wav.import','assets/room404/audio/air/*.ogg.import','assets/room404/assets/story/*.png.import','assets/room404/audio/*.ogg.import') {
+        foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/field/*.wav.import','assets/room404/audio/voices/*.wav.import','assets/room404/audio/carbon/*.wav.import','assets/room404/audio/air/*.ogg.import','assets/room404/audio/score/*.ogg.import','assets/room404/audio/location/*.ogg.import','assets/room404/assets/story/*.png.import','assets/room404/audio/*.ogg.import') {
             $files = Get-ChildItem -Path (("$stage/"+$match.Substring(7)).Replace('.import','')) -File
             $required = @($files | ForEach-Object {
                 'assets/' + [IO.Path]::GetRelativePath($stage,$_.FullName).Replace('\','/') + '.import'

@@ -79,6 +79,11 @@ def render(godot, project, work, destination, index, width, sample, png):
     match = re.search(r"NEGATIVE frames=(\d+) voices=(\d+) errors=0", log)
     if not match or int(match[1]) != frames:
         raise ValueError(f"{tag} incomplete. See {path / 'take.log'}")
+    # The game clock can advance while an obscured native window is not
+    # rendered. Never let constant-rate encoding fill those gaps with duplicates.
+    written = re.search(r"^(\d+) frames at (\d+) FPS", log, re.M)
+    if not written or int(written[1]) < frames or int(written[2]) != FPS:
+        raise ValueError(f"{tag} Movie Maker dropped frames. See {path / 'take.log'}")
     if png:
         files = sorted(path.glob("*.png"))
         if len(files) < frames:

@@ -68,6 +68,11 @@ $cases = [ordered]@{
     'tests/tenant.tscn' = 'TENANT CHECKS \d+ failures=0'
     'tests/story.tscn' = 'STORY CHECKS \d+ ERRORS 0'
     'tests/story_matrix.tscn' = 'STORY MATRIX \d+ failures=0'
+    'tests/story_conversation.tscn' = 'PORCH decisions=29 checks=\d+ errors=0'
+    'tests/story_threads.tscn' = 'THREADS checks=\d+ failures=0'
+    'tests/story_kit.tscn' = 'STORY KIT \d+ failures=0'
+    'tests/end_reels.tscn' = 'END REELS \d+ checks, 0 failures'
+    'tests/audio/story_score.tscn' = 'STORY SCORE checks=\d+ errors=0'
     'tests/lease_switch.tscn' = 'LEASE SWITCH \d+ failures=0'
     'tests/appliance_faces.tscn' = 'DEVICE CHECKS \d+ ERRORS 0'
     'tests/audio/contracts.tscn' = 'AUDIO CONTRACTS .+ 0 failures'
@@ -94,13 +99,23 @@ foreach ($case in $cases.Keys) {
     Invoke-ApartmentTest $name $params404 $cases[$case]
 }
 if ($Graphics) {
+    if (Get-Command node -ErrorAction SilentlyContinue) {
+        & node (Join-Path $PSScriptRoot 'check_boot.cjs')
+        if ($LASTEXITCODE) { throw 'web boot handoff failed' }
+    } else { Write-Warning 'Node.js unavailable. Web shell test not run.' }
     foreach ($layout in 'desktop','mobile') {
         $resolution = if ($layout -eq 'mobile') { '844x390' } else { '1920x1080' }
         $params404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
             '--quit-after','2700','res://tests/inputs.tscn','--',"$job/shots",$layout)
         Invoke-ApartmentTest "inputs-$layout" $params404 'INPUT FLOW .+failures=0'
-        foreach ($sequence in 'story_stage','story_walk','physical_ui','appliance_faces') {
+        foreach ($sequence in 'story_boot','story_replies','story_stage','story_walk','story_supper','story_kit_stage','calendar_ui','physical_ui','appliance_faces','story_cinema') {
             $marker = switch ($sequence) {
+                'story_replies' { 'REPLIES checks=\d+ errors=0' }
+                'story_boot' { 'STORY BOOT \d+ failures=0' }
+                'story_kit_stage' { 'STORY KIT STAGE \d+ failures=0' }
+                'calendar_ui' { 'CALENDAR UI \d+ failures=0' }
+                'story_supper' { 'SUPPER checks=\d+ failures=0' }
+                'story_cinema' { 'CINEMA checks=\d+ errors=0' }
                 'story_stage' { 'CARBON STAGE \d+ errors=0' }
                 'story_walk' { 'WALK checks=\d+ failures=0' }
                 'physical_ui' { 'PHYSICAL UI \d+ failures=0\b' }
