@@ -159,6 +159,17 @@ func interactions()->void:
 	await splice()
 	g.tension(55)
 	await segment("pressure",1.,false)
+	g.tension(-55)
+	await segment("recovery",2.4)
+	g.night(1)
+	g.s.hiding=true
+	await segment("closet",1.,false)
+	g.s.hiding=false
+	await segment("outside",2.3)
+	g.s.tape_left=5.
+	await segment("cassette",1.,false)
+	g.s.tape_left=0.
+	await segment("unspool",2.3)
 	for n:int in range(2,8):
 		g.night(n)
 		await segment("night"+str(n),3.8)
@@ -192,7 +203,7 @@ func interactions()->void:
 		if n==6:
 			g.s.event="lu"
 			g.Door.arrive(g)
-			await segment("inner",2.9,false)
+			await segment("inner",2.9)
 	g.Court.begin(g)
 	await segment("debt",8.)
 	await splice()

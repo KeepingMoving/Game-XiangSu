@@ -2,11 +2,11 @@
 
 [游戏分支首页](https://github.com/KeepingMoving/Game-XiangSu/tree/feat/room404-lease-v5) · [直接打开项目文件](project.godot) · [制作与许可说明](CREDITS.txt)
 
-本目录是《月租300元凶宅合租守则》0.6.0《蓝色复写纸》的完整 Godot 工程。房间、三维角色和合约楼道由游戏实时绘制。源文件已包含五套材质、中文字库、环境声与角色录音。直接游玩无需安装 Python、Node.js 或额外素材包。
+本目录是《凶宅守则》0.7.0《蓝色复写纸》的完整 Godot 工程。房间、三维角色和合约楼道由游戏实时绘制。源文件已包含五套材质、中文字库、环境声与角色录音。直接游玩无需安装 Python、Node.js 或额外素材包。
 
 ## 启动
 
-在 Godot 项目管理器中导入本目录的 `project.godot`，等导入结束，按 **F5**。主场景为 [Story.tscn](scenes/Story.tscn)。启动时，左边是贴在绿板上的招租告示和钥匙牌，右边是有 04 号站在桌旁的公寓剖面。点击绿色钥匙牌签约或继续。右上可看交房录像、调整声音与操作。
+在 Godot 项目管理器中导入本目录的 `project.godot`，等导入结束，按 **F5**。主场景为 [Story.tscn](scenes/Story.tscn)。门牌亮灯后进入招租菜单。左边是贴在绿板上的招租告示和钥匙牌，右边是有 04 号站在桌旁的公寓剖面。点击绿色钥匙牌签约或继续。右上可看交房录像、调整声音与操作。
 
 下面的命令使用 **PowerShell 7**，工作位置为仓库根目录，也就是本目录的上一级。准备与 [tools/godot-version.txt](../tools/godot-version.txt) 一致的 Godot 4.7.2 标准版。把 `GODOT_BIN` 指向实际的控制台程序，把 `ROOM404_OUTPUT` 设为项目以外的可写目录。路径带空格也可以。
 
@@ -23,21 +23,26 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 
 ## 蓝色复写纸
 
-第一人称在 8 米见方的单间里活动。视角朝向物件，E 交互。先到圆桌读交接联，R 看杂活。按住左键使用手里选中的东西。Tab 查看手账、证据和旧记录。开抽屉后，物品图和下方文字都可点。书桌可分别放下第二至第四格物品。满格时换下的物件自动寄存，收据直接收入手账。清点完成后，按当晚通知断闸、扣链，再去铁床。
+按 F5 启动，点门牌或按空格可略过亮灯。菜单的绿色钥匙牌进入默认租约。在 8 米见方的单间里，朝物件按 E，按住左键使用选中物品。Tab 打开手账、证据和旧记录。翻阅台历后，纸背留在手账里。前六夜先送走该见的人。家务可以省，主动婉拒也算道别。楼道里的动静和台历背面的手记值得留意。
 
-门口的计时从来访者讲完当前问题后开始。电脑按 V 回听，按数字或点选回复。手机先点选再确认。第四夜接入楼道监控，给电视通电后在猫眼按 F 或点左上角。选择后才有禁忌判定。违约画面来自这一局的实际截帧。可从当夜起点重试。
+铃铛亮起后有 10 秒去应门。打开猫眼后，等对方讲完问题再开始单独的答题计时。电脑按 V 回听，按数字或点选回复。手机先点选再确认。第四夜接入楼道监控，给电视通电后在猫眼按 F 或点左上角。选择后才有禁忌判定。违约画面来自这一局的实际截帧。可从当夜起点重试。 要离开门口去找东西，留意这次来访还剩多少时间。
 
-第七夜先在屋里核对材料，再去开门。主菜单的“违约档案”可以查扣款和已解锁结局，红黑榜可以查成就。交房录像可以提前看，不占用新租约。主菜单、交房时缝扣子的近景和穿衣镜里都能看到同一个三维男主。档案肖像、巷口和三幕片尾使用插画。
+开抽屉后，物品图和名称都可点。书桌可寄存第二至第四格物品。第一格起初为空，找到的清障工具共有四次用量。袋面来自具体交往，留在门垫上等人拿。第二夜的二台插播持续 30 秒。做完热面还要手持、走近、对准并主动递出，隔桌、空手、隔着面板点电视或只把面泡好均不算交付。第七夜的独立回报不消耗第二碗。
+
+周日清晨在屋里核对材料，再去门边查房。主菜单的“违约档案”可以查扣款和已解锁结局，红黑榜可以查成就。交房录像可提前看，不占用新租约。主菜单、交房近景和穿衣镜使用同一位三维男主。肖像沿用插画，雨巷和片尾在引擎内演出。
 
 | 本版内容 | 维护入口 |
 | --- | --- |
 | 入口、鼠标与多点触控 | [场景](scenes/Story.tscn) · [场景适配](scripts/story/story_stage.gd) |
-| 七夜日程、任务和触发顺序 | [日程](scripts/story/almanac.gd) · [会话](scripts/story/session.gd) |
+| 七夜日程、证物、互助和触发顺序 | [日程](scripts/story/almanac.gd) · [互助](scripts/story/favors.gd) · [访客记忆](scripts/story/door_memories.gd) · [会话](scripts/story/session.gd) |
+| 入睡与来访 | [就寝和未完交涉](scripts/story/night_rest.gd) · [破门演出](scripts/story/night_intruder.gd) · [铃铛](scripts/story/story_pages.gd) |
+| 柜中道具、二台、纸背 | [有限用量](scripts/story/story_kit.gd) · [二台](scripts/story/supper.gd) · [台历](scripts/ui/calendar_page.gd) |
 | 交接联、日记、结局和成就 | [故事资料](data/story_book.json) · [手账](scripts/story/folio.gd) |
 | 可调查物件与电话、广播、电视 | [屋内](scripts/story/household.gd) · [设备](scripts/story/receivers.gd) |
 | 猫眼与程序化人物 | [台词树](data/story_visits.json) · [判定](scripts/story/visitors.gd) · [道具](scripts/story/visitor_props.gd) · [面部](scripts/story/visitor_heads.gd) |
 | 主角、持物与穿衣镜 | [角色](scripts/apartment/tenant_model.gd) · [反射](scripts/apartment/looking_glass.gd) |
 | 开场与屋内演出 | [分镜表](scripts/story/prologue.gd) · [特写](scripts/story/inserts.gd) · [房间](scripts/story/house_props.gd) · [镜头](scripts/story/story_camera.gd) |
+| 亮灯、影片、配乐 | [门灯](scripts/story/boot/power_on.tscn) · [场景与镜头](scripts/story/cinema) · [选曲](room404/audio/story_score.gd) · [渲染](../tools/room404/render_films.py) |
 | 菜单、装订手账与实物控件 | [共用招租告示](scripts/ui/tenancy.gd) · [界面挂载与输入](scripts/story/physical_surfaces.gd) · [纸张](scripts/story/paper_trail.gd) |
 | 物品、收音机、电闸、电话与电视 | [随身栏](scripts/story/room_display.gd) · [拿取和寄存](scripts/story/room_findings.gd) · [设备面板](scripts/story/appliance_faces.gd) |
 | 界面、盘问和触控预览 | [排印](scripts/story/lettering.gd) · [页面](scripts/story/story_pages.gd) · [交互](scripts/story/story_screen.gd) |
@@ -54,7 +59,7 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 
 ## 旧版租约与共享模块
 
-在主菜单右下角点“翻阅旧版租约”，进入 [MainMenu.tscn](scenes/MainMenu.tscn)。从旧菜单的“返回 · 蓝色复写纸”回到新版。以下盘问、档案和结局操作适用于 0.5。
+正式菜单只显示《凶宅守则》的本次租约。0.5 的进度独立保留。开发者可以在编辑器单独运行 [MainMenu.tscn](scenes/MainMenu.tscn)，通过“返回 · 蓝色复写纸”回到当前菜单。以下盘问、档案与结局仅用于 0.5 兼容检查。
 
 敲门后靠近门，按 E 或点交互。点右侧“盘问”和“回应”切页，键盘用 Q 切换，1–3 选择。V 回听。电视通电后可点左上角“监控”或按 F 切换楼道画面。剩余时间越少，心理戒备越高。已经问过的问题不会重复加时。
 
@@ -83,13 +88,13 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 & ./tools/room404/verify_lease.ps1 -Godot $env:GODOT_BIN -Destination $env:ROOM404_OUTPUT -Graphics
 ```
 
-先验证引擎版本并导入，再运行十八组回归。带 `-Graphics` 时另开游戏窗口，驱动 1920×1080 键鼠与 844×390 模拟触控。运行期间请让游戏窗口保持可用。无桌面环境可以去掉这个开关。故事版按固定七夜路线验证，旧租约默认每种输入推演 512 个种子，开发时可以传 `-Seeds 16` 做短检查。
+先验证引擎版本并导入，再运行二十三组回归。带 `-Graphics` 时另开游戏窗口，驱动 1920×1080 键鼠与 844×390 模拟触控。运行期间请让游戏窗口保持可用。无桌面环境可以去掉这个开关。故事版按固定七夜路线验证，旧租约默认每种输入推演 512 个种子，开发时可以传 `-Seeds 16` 做短检查。
 
-每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。带图形验证会在桌面与手机横屏各跑六组，共十二组。正常完成会输出 `Verified  18 suites`。详见[新故事验收](../doc/audits/ROOM404_STORY.md)、[租约回归](../doc/audits/ROOM404_LEASE.md)与[监控档案复验（含剧透）](../doc/audits/ROOM404_CCTV.md)。
+每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。带图形验证会在桌面与手机横屏各跑十二组，共二十四组。装有 Node.js 时一并验证封面的时刻和 Web 加载交接。正常完成会输出 `Verified  23 suites`。详见[新故事验收](../doc/audits/ROOM404_STORY.md)、[租约回归](../doc/audits/ROOM404_LEASE.md)与[监控档案复验（含剧透）](../doc/audits/ROOM404_CCTV.md)。
 
 ## 配音和实际混音
 
-故事版独立使用 270 条中文对白，程序装入时绑定，回旧版时释放。[声音制作档案](../tools/room404/audio/carbon.json)包含每位角色的基准录音键及发音方向，[后期记录](../tools/room404/audio/carbon_masters.json)保存母带指纹和响度。游戏安装包只需本地索引和导入文件。复测详见[故事版声音工具](../tools/room404/audio/README.md#蓝色复写纸)。
+故事版独立使用 348 段本地录音，含 30 条曾说过的话的回声，程序装入时绑定，退出场景时释放。[声音制作档案](../tools/room404/audio/carbon.json)包含每位角色的基准录音键及发音方向，[后期记录](../tools/room404/audio/carbon_masters.json)保存母带指纹和响度。游戏安装包只需本地索引和导入文件。复测详见[故事版声音工具](../tools/room404/audio/README.md#蓝色复写纸)。
 
 ### 旧版声音
 
@@ -137,7 +142,7 @@ python -m http.server 40409 --bind 127.0.0.1 --directory ./room404-zaohua/dist
 
 ## 存档与排错
 
-- 故事版使用 `user://room404_carbon_v1.json` 和 `.bak`。夜晚起点与安全时的屋内进度分开保存。正在盘问、通话或终审时，继续游戏可能回到此前检查点。回看档案不会替换租约。
+- 故事版使用 `user://room404_carbon_v1.json` 和 `.bak`。文件名沿用初版，数据格式为 v2，可读 v1。旧版进行中的二台倒计时按剩余时间和 30 秒的较小值恢复。夜晚起点与安全时的屋内进度分开保存。正在盘问、通话或终审时，继续游戏可能回到此前检查点。回看档案不会替换租约。
 - 旧租约进度文件是 `user://room404_meta.json`。Windows 默认在 `%APPDATA%\Room404Watch`。读取有效的 0.4 旧档时会迁移永久记录及可用的第七晚检查点，保留原始文件。
 - 浏览器记录跟随站点、端口及用户资料。请沿用同一地址。不同设备间没有云同步。
 - 进入吴家村或看到红绿门时，重新导入本目录下的 `project.godot`。在 404 独立工程内按 F5 启动。
@@ -148,4 +153,4 @@ python -m http.server 40409 --bind 127.0.0.1 --directory ./room404-zaohua/dist
 
 ## 素材
 
-[制作记录](CREDITS.txt)列出普通话语音、四段公版乐谱改编和字体来源。工程附有 [Noto Sans SC](room404/assets/OFL.txt)、[Noto Serif SC](room404/assets/OFL-NotoSerifSC.txt)、[思源宋体简中子集](room404/assets/OFL-Archive.txt) 和 [Godot](room404/assets/Godot-LICENSE.txt) 许可及[依赖声明](room404/assets/Godot-COPYRIGHT.txt)。公开源码用于查看和本地运行。再发行和商业使用前，请分别核对代码、美术、语音与第三方组件的授权。
+[制作记录](CREDITS.txt)列出普通话语音、四段原有配乐、二十三条按公版乐谱改编的剧情配乐和字体来源。工程附有 [Noto Sans SC](room404/assets/OFL.txt)、[Noto Serif SC](room404/assets/OFL-NotoSerifSC.txt)、[思源宋体简中子集](room404/assets/OFL-Archive.txt) 和 [Godot](room404/assets/Godot-LICENSE.txt) 许可及[依赖声明](room404/assets/Godot-COPYRIGHT.txt)。公开源码用于查看和本地运行。再发行和商业使用前，请分别核对代码、美术、语音与第三方组件的授权。

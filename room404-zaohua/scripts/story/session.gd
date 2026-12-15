@@ -11,6 +11,7 @@ const Kit := preload("res://scripts/story/story_kit.gd")
 const Room := preload("res://scripts/story/household.gd")
 const Media := preload("res://scripts/story/receivers.gd")
 const Supper := preload("res://scripts/story/supper.gd")
+const Rest := preload("res://scripts/story/night_rest.gd")
 const Door := preload("res://scripts/story/visitors.gd")
 const Court := preload("res://scripts/story/contract.gd")
 const Diary := preload("res://scripts/story/folio.gd")
@@ -42,7 +43,7 @@ func _init(template:Dictionary)->void:
 func home()->void:
 	_cancel_all()
 	s=base.duplicate(true)
-	s.merge({"mode":"menu","story":true,"cover":true,"list":[],"page":"","age":0.,"f":{},"event":"",
+	s.merge({"mode":"menu","story":true,"unfinished":"","cover":true,"list":[],"page":"","age":0.,"f":{},"event":"",
 		"listening":0.,"dialogue":"","reply":"","label":"","body":"","cut":false,"queued":"","delay":0.,"panel":"menu",
 		"cue":"","focus":"","flavor":"","paused":false,"tint":false,"active":"","title":"","elapsed":0.,
 		"replay":false,"ask":"","radio_left":0.,"voice_left":0.,"toast":"","toast_left":0.,"medal":"","medal_left":0.,"circuits":{"light":true,"tv":true,"altar":false},
@@ -157,10 +158,26 @@ func pack()->Dictionary:
 	for k:String in KEEP:transfer[k]=s[k]
 	return transfer.duplicate(true)
 
-func tomorrow()->void:
+func begin_sleep()->void:
+	_scheduled.clear()
+	speak("","","stop")
+	s.caption=""
+	s.mutter=0.
+	s.toast_left=0.
+	s.medal_left=0.
+	s.ringing=0.
+	s.hiding=false
+	mode("sleep")
+	fx("lie_down","bed")
+
+func next_carry()->Dictionary:
 	var transfer:=pack()
 	Belt.next_night(transfer,s.night+1)
-	night(s.night+1,transfer)
+	return transfer
+
+func tomorrow()->void:
+	if s.mode!="sleep" or s.age<Rest.FALL or s.unfinished or not Rest.complete(s):return
+	night(s.night+1,next_carry())
 	committed.emit()
 
 func retry()->void:
@@ -450,7 +467,10 @@ func fail(title:String,reason:String,words:String,taboo:bool=false)->void:
 	if title not in history.failures:history.failures.append(title)
 	receipt.retry_text="重试本夜"
 	if gets:award(20)
-	if not (gets and first):receipt.record_label="归档"
+	if s.unfinished:
+		receipt.record_label="死因"
+		receipt.achievement_name="破门入室　·　"+s.clock
+	elif not (gets and first):receipt.record_label="归档"
 	fx("breach_crack")
 	match title:
 		"住户代签":
@@ -511,12 +531,11 @@ func advance(dt:float,mark_id:String="",moving:bool=false)->void:
 		"room":
 			Media.tick(self,dt,mark_id)
 			if s.mode=="room":
-				_schedule(dt)
-				if s.event in dialogs and s.visitor and s.visited:Door.tick(self,dt)
+				if s.visitor:Door.tick(self,dt)
+				else:_schedule(dt)
 		"peek":Door.tick(self,dt)
 		"table","audit","roll","film","shoes":Court.tick(self,prev,dt)
-		"sleep":
-			if s.age>=2.1:tomorrow()
+		"sleep":Rest.tick(self)
 		"breach":
 			if s.age>=.6:
 				settle.emit()

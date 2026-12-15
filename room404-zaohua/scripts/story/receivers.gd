@@ -280,8 +280,3 @@ static func tick(g,dt:float,target:String)->void:
 		if s.ringing>5.:
 			s.ringing=1.
 			g.fx("wall_ring","phone")
-	if s.visitor and not s.visited:
-		s.alarm+=dt
-		if s.alarm>=13. and not s.page:
-			s.alarm=0.
-			g.fx(B.KNOCK.get(s.event,"knock_normal"),"door")

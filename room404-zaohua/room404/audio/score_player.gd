@@ -93,7 +93,7 @@ func _sync_film(age:float,dt:float)->void:
 	_clock_check=.92
 
 func update(s:Dictionary,dt:float,key:String,programme:bool,knocking:bool)->void:
-	if not key and (s.mode!="sleep" or s.void_audio):
+	if not key:
 		clear()
 		return
 	if key and key!=_keys[_source]:_select(s,key)

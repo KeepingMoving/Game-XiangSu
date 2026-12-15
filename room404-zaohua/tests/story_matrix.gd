@@ -598,7 +598,7 @@ func carry_dry_packet()->void:
 	g.interact("desk")
 	g.choose("stow")
 	g.dismiss()
-	g.tomorrow()
+	g.night(g.s.night+1,g.next_carry())
 	check(g.s.night==3 and "noodles" in g.Belt.stowed(g.s),"unopened packets travel with the desk inventory")
 	g.interact("desk")
 	g.choose("take_noodles")

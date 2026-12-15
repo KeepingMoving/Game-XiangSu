@@ -12,15 +12,15 @@ static func cue(s:Dictionary)->String:
 		"menu":return "night"
 		"intro":return "prologue"
 		"film":return EPILOGUES[s.ep] if s.ep else ENDINGS[s.end_no]
-		"shoes","sleep","breach","receipt":return ""
-	if s.void_audio or s.hiding or s.tape_left>0. or s.delay>0.:return ""
+		"breach","receipt":return ""
+	if s.vigilance>=70 or s.hiding or s.tape_left>0.:return ""
 	match s.mode:
 		"table":return "debt"
 		"audit":return "summons"
-		"roll":return "" if s.page=="last" else "names"
+		"roll":return "names"
+		"shoes":return "carbon"
+		"sleep":return "threshold" if s.get("unfinished","") else ROOMS[s.night]
 	if s.mode not in ["room","peek"]:return ""
-	# The knock inside the room and the reply from the hallway need air.
-	if s.event=="lu" and not s.visited:return ""
 	if s.visitor:return "threshold" if s.night<5 else "debt"
 	if s.night==2:
 		if s.get("supper_left",0.)>0. or s.f.get("fed_tv",false):return "porcelain"
@@ -38,6 +38,7 @@ static func level(s:Dictionary,key:String)->float:
 		"film":return .41
 		"peek","table","roll":return .215
 		"audit":return .32
+		"sleep","shoes":return .19
 	if s.off_hook or s.ringing>0. or s.overload>0.:return .14
 	if key=="opera" or key=="incense":return .23
 	if s.visitor or not s.circuits.light:return .22

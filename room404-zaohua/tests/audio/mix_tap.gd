@@ -7,7 +7,8 @@ var _rate:int
 var _start:int
 var _failures:int=0
 
-func start(path:String,names:Array)->void:
+# Optional additional probes sit immediately before a scene's output trim.
+func start(path:String,names:Array,before_trim:Array=[])->void:
 	DirAccess.make_dir_recursive_absolute(path)
 	_log=FileAccess.open(path.path_join("trace.jsonl"),FileAccess.WRITE)
 	_rate=roundi(AudioServer.get_mix_rate())
@@ -18,12 +19,20 @@ func start(path:String,names:Array)->void:
 		var tap:=AudioEffectCapture.new()
 		tap.buffer_length=3.
 		var file:=FileAccess.open(path.path_join(bus+".f32"),FileAccess.WRITE)
-		_taps[bus]=[tap,file]
+		_taps[bus]=[tap,file,channel,-1]
+		if bus in before_trim:
+			for idx:int in AudioServer.get_bus_effect_count(channel):
+				if AudioServer.get_bus_effect(channel,idx) is AudioEffectAmplify:
+					var dry:=AudioEffectCapture.new()
+					dry.buffer_length=3.
+					var name:="before_"+bus
+					_taps[name]=[dry,FileAccess.open(path.path_join(name+".f32"),FileAccess.WRITE),channel,idx]
+					break
 	# File opens may span multiple WASAPI blocks. Attach the prepared taps
 	# under one short mixer lock and do no file I/O inside that lock.
 	AudioServer.lock()
 	for name:String in _taps:
-		AudioServer.add_bus_effect(AudioServer.get_bus_index(name),_taps[name][0])
+		AudioServer.add_bus_effect(_taps[name][2],_taps[name][0],_taps[name][3])
 	AudioServer.unlock()
 	mark("record",{"synchronized":true,"hz":_rate,"driver":AudioServer.get_driver_name(),"device":AudioServer.output_device,
 		"display":DisplayServer.get_name(),"buses":_taps.keys(),"build":OS.has_feature("template")})
@@ -52,7 +61,7 @@ func stop()->int:
 	AudioServer.lock()
 	var frames:int=_taps.Master[0].get_pushed_frames()
 	for name:String in _taps:
-		var bus:=AudioServer.get_bus_index(name)
+		var bus:int=_taps[name][2]
 		var tap:AudioEffectCapture=_taps[name][0]
 		var available:=tap.get_frames_available()
 		var tail:=tap.get_buffer(available) if available>0 else PackedVector2Array()

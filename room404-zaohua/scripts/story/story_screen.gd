@@ -54,14 +54,18 @@ func _draw()->void:
 			txt(s.body,0.,h-223.,31,IVORY,SONG,w,1)
 			button("turn_out","把鞋尖摆朝门外",Rect2(w*.5-159.,h-148.,367.,76.),34,GOLD)
 		"sleep":
-			shade(Rect2(0,0,w,h),smoothstep(.0,.82,s.age))
-			if s.age>.64:txt("清晨　07:00",0.,h*.5-27.,44,Color(GOLD,smoothstep(.67,1.2,s.age)),SONG,w,1)
+			if s.unfinished:_startled_awake()
+			else:
+				shade(Rect2(0,0,w,h),smoothstep(.0,.82,s.age))
+				if s.age>.64:txt("清晨　07:00",0.,h*.5-27.,44,Color(GOLD,smoothstep(.67,1.2,s.age)),SONG,w,1)
 		"breach":
 			if s.visitor and s.page in ["talk","response"]:exchange()
 			var t:float=s.age
 			ramp(Rect2(0,0,w,h*.5),Color("71090982"),Color("71090900"),true)
 			ramp(Rect2(0,h*.5,w,h*.5),Color("71090900"),Color("7b0a0a94"),true)
-			if not s.cut or not s.visitor or s.page=="mat":
+			if s.unfinished:
+				rule(0.,h*.21,w,Color("99564d82"))
+			elif not s.cut or not s.visitor or s.page=="mat":
 				txt("〔禁忌〕" if s.cut else "监控中断",0,h*.43,69,RED,HEAVY,w,1)
 			if t>.44:draw_rect(Rect2(0,roundf(h*.174),w,4.),Color("c8978577"))
 			hits.clear()
@@ -315,3 +319,14 @@ func outcome()->void:
 	if t<.36:shade(Rect2(0,0,w,h),1.-smoothstep(0.,.36,t))
 	if (s.full and s.ep<3) or projection:
 		shade(Rect2(0,0,w,h),smoothstep(s.end_duration-.47,s.end_duration,t))
+
+func _startled_awake()->void:
+	var lids:=smoothstep(.0,.43,s.age)*(1.-smoothstep(.54,.86,s.age))
+	var fall:=.51*h*lids
+	var fringe:=.17*h
+	shade(Rect2(0.,0.,w,fall),1.)
+	shade(Rect2(0.,h-fall,w,fall),1.)
+	ramp(Rect2(0.,fall,w,fringe),Color("080909ee"),Color("08090900"),true)
+	ramp(Rect2(0.,h-fall-fringe,w,fringe),Color("08090900"),Color("080909ee"),true)
+	var dt:float=s.age-game.Rest.IMPACT
+	if dt>=0. and dt<.11:draw_rect(Rect2(0.,0.,w,h),Color("ccefd6",.23*(1.-dt/.11)))

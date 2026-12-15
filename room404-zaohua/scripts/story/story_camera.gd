@@ -16,6 +16,7 @@ var mark:=Vector3.ZERO
 var iris:=.0
 var _clock:=0.
 var _active:=""
+const Rest:=preload("res://scripts/story/night_rest.gd")
 var _from:Transform3D
 var _blend:=0.
 var _vfov:=0.
@@ -130,6 +131,15 @@ func frame(s:Dictionary,cam:Camera3D,player:Camera3D,dt:float)->void:
 	elif s.mode=="sleep":
 		eye=Vector3(-3.054,1.021,-1.111)
 		target=Vector3(.704,2.716,-.295)
+		if s.unfinished:
+			var wake:=smoothstep(.39,.91,s.age)
+			var impact:float=maxf(0.,s.age-Rest.IMPACT)
+			var jolt:=exp(-impact*9.)*sin(impact*59.)
+			var rush:=smoothstep(.31,.94,impact)
+			eye+=Vector3(.044*jolt,.134*wake+.076*jolt,.29*wake-.086*rush)
+			target=target.lerp(Vector3(.013,1.45+.17*jolt,3.79),wake)
+			target=target.lerp(Vector3(-2.52,1.635,-.271),rush)
+			fov=46.-11.*wake+9.*rush+1.9*jolt
 	elif s.page=="mirror":
 		eye=Vector3(2.039,1.309,-.521)
 		target=Vector3(3.755,1.073,.242)

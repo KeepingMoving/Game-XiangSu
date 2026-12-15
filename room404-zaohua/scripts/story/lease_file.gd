@@ -123,6 +123,9 @@ func _valid_resume(r:Variant,cp:Dictionary,dialogs:Dictionary)->bool:
 		if "hunger_wait" in r and (not r.hunger_wait is float or not is_finite(r.hunger_wait) or r.hunger_wait<0.):return false
 	if r.event in ["","drama","sun"]:return r.visitor.is_empty()
 	if not r.visitor.get("name") is String or not r.visitor.get("id") is int or not r.visitor.get("fake") is bool:return false
+	# Files from before the bell stored 0.0 while no one had looked through the lens.
+	var left:Variant=r.get("visit_time",0.)
+	if not left is float or not is_finite(left) or left<0. or left>Door.ANSWER_SECONDS:return false
 	return r.visitor==Door.identity(dialogs,r.event) and r.get("turn")==0 and r.get("visited")==false
 
 func _read(file:String,dialogs:Dictionary)->Dictionary:
@@ -201,6 +204,7 @@ func resume(game)->void:
 		if k in pending and (k not in s or typeof(pending[k])==typeof(s[k])):
 			var val:Variant=pending[k]
 			s[k]=val.duplicate(true) if val is Array or val is Dictionary else val
+	if s.visitor and not s.visited and s.visit_time==0.:s.visit_time=Door.ANSWER_SECONDS
 	s.broken=s.opened.duplicate()
 	s.report=game.has("report")
 	s.tape_heard=game.has("tape")

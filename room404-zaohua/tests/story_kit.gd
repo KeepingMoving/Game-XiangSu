@@ -95,18 +95,18 @@ func _finite_supply()->void:
 	check(not Kit.discover(g.s) and g.s.selected==1,"cannot pick up the tool twice or steal focus")
 	g.select(0)
 	check(Kit.spend(g.s) and g.s.f.tool_uses==3,"one use for one accepted action")
-	g.tomorrow()
+	g.night(g.s.night+1,g.next_carry())
 	check(Kit.available(g.s) and g.s.f.tool_uses==3 and not Kit.discover(g.s),"next night keeps the actual balance")
 	Kit.spend(g.s)
 	g.retry()
 	check(g.s.f.tool_uses==3,"retry restores night-entry balance, not four")
 	for remaining:int in [2,1,0]:
 		check(Kit.spend(g.s) and g.s.f.tool_uses==remaining,"spend to "+str(remaining))
-	g.tomorrow()
+	g.night(g.s.night+1,g.next_carry())
 	check(g.s.slots[0]=="tool" and not Bag.put_away(g.s,0),"exhausted tool stays on the belt")
 	check(not Kit.available(g.s) and not Kit.spend(g.s) and not Kit.discover(g.s) and g.s.f.tool_uses==0,"nothing replenishes an exhausted tool")
 	g.start(false)
-	g.tomorrow()
+	g.night(g.s.night+1,g.next_carry())
 	check(g.s.slots[0]=="" and not Kit.available(g.s) and Kit.discover(g.s),"late first discovery works in a new lease")
 
 func _cabinet()->void:
@@ -382,7 +382,7 @@ func _parcel_integrity()->void:
 	check(ledger.save(g),"a real pickup moves the meal off the mat")
 	ledger.pending.stock.packet=true
 	check(not ledger.save(g),"collected packet cannot reappear")
-	g.tomorrow()
+	g.night(g.s.night+1,g.next_carry())
 	ledger.snapshot(g)
 	check(ledger.save(g) and ledger.load_into(loaded),"a previous night's parcel can travel in inventory")
 	ledger.resume(loaded)

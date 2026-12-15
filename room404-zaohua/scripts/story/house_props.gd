@@ -9,6 +9,7 @@ const GUEST:=Vector3(-.84,0.,3.12)
 const SEAT:=Vector3(-.944,0,-.055)
 const CUP:=Vector3(.249,.921,-.143)
 const SLIPPERS:=Vector3(1.88,.097,3.31)
+var intruder:=preload("res://scripts/story/night_intruder.gd").new()
 var inserts:=preload("res://scripts/story/inserts.gd").new()
 var a
 var p:Dictionary
@@ -239,6 +240,7 @@ func present(s:Dictionary,dt:float)->void:
 	var contract:bool=s.mode=="table"
 	var folded:bool=s.cover
 	if s.mode=="breach":return
+	intruder.present(a,s)
 	if folded:_revealed=0.
 	else:_revealed=minf(1.,_revealed+dt*1.6) if s.night==3 else 1.
 	cloak.visible=folded or _revealed<1.

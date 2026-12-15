@@ -12,3 +12,5 @@ export_credentials.cfg
 .env*
 .game-builder/covers/
 .game-builder/reference/
+# Cover candidates are attached by the publisher and excluded from the game pack.
+/assets/generated/covers/

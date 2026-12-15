@@ -239,23 +239,14 @@ static func mirror(g)->void:
 		g.show("mirror","穿衣镜","它歪着脖子笑，齿缝一格格错开。碗底干净得能照见灯泡。",[["feed","把热面递过去","",Bag.has(s,"hot")],["clear_mirror","抹掉雾，转开视线"],["close","先离开"]])
 	else:g.hint("镜子里，我身后的红凳像刚坐过人。")
 
-static func can_rest(g)->bool:
-	var s:Dictionary=g.s
-	# A response stops this round's clock, but only finish_event ends the visit.
-	return s.night<7 and s.event!="drama" and not (s.visitor and s.visited and s.event in g.dialogs)
-
 static func bed(g)->void:
 	var s:Dictionary=g.s
 	if s.event=="sun":
 		g.show("bed","床底递来一只盒子","红白纸盒磕了下床腿。托着它的手张开了五根指头，小指甲缺了一角。",[["meter","看抄表记录"],["accept","接下纸盒"],["decline","把盒子轻轻推回去"],["close","起身"]],"铁架床　/　02:32")
 		return
 	var rows:Array=[["close","起身"]]
-	if can_rest(g):rows.push_front(["sleep","拉被躺下"])
-	var clue:="床栏上绕着一截红白相间的包装纸。"
-	if s.night>=3:clue="床底传来一声轻咳，像有人清了清嗓子。"
-	if s.event=="drama":clue="荧光隔着被子，一明一灭。"
-	elif s.visitor:clue="楼道的感应灯还亮着。"
-	g.show("sleep","铁架床",clue,rows,"床沿　/　"+s.clock)
+	if g.Rest.can_try(s):rows.push_front(["sleep","拉被躺下"])
+	g.show("sleep","铁架床",g.Rest.bedside(s),rows,"床沿　/　"+s.clock)
 
 static func grid(g)->void:
 	var s:Dictionary=g.s
@@ -300,21 +291,6 @@ static func toggle(g,key:String,manual_click:bool=true)->void:
 		s.warning="香炉的红灯灭了，香也断了。"
 		g.fx("altar_cut","altar")
 	if key=="light" and c.light and s.radio==404:s.radio=0
-
-static func sleep(g)->void:
-	var s:Dictionary=g.s
-	if not can_rest(g):return
-	# Only an action the tenant already took can create a present danger.
-	if not s.locked:
-		g.fail("门禁失守","门链还挂在一旁。","半夜有人轻轻推开了门，像回自己家一样。")
-		return
-	if s.ghosts.get("mirror")=="fake":
-		g.fail("镜里的空碗","玻璃里那只空碗还在等。","灯一灭，筷子就在枕边响了。")
-		return
-	g.speak("","","stop")
-	g.fx("lie_down","bed")
-	g.mode("sleep")
-	g.later(1.45,"morning_alarm","clock")
 
 static func can_clear(s:Dictionary,tag:String)->bool:
 	if Bag.hand(s)!="tool" or not Kit.available(s):return false
@@ -462,7 +438,7 @@ static func act(g,id:String)->void:
 		grid(g)
 		return
 	match id:
-		"sleep":sleep(g)
+		"sleep":g.Rest.lie_down(g)
 		"chain":
 			s.locked=not s.locked
 			g.fx("door_chain" if s.locked else "door_unchain","door")

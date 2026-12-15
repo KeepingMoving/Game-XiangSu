@@ -3,7 +3,9 @@ extends RefCounted
 ## measured on the recorded output (off-axis in-room listening vs. close mic).
 ## The game-wide compressor/limiter and all three user controls remain in place.
 const Mix:=preload("res://room404/audio/spatial_mix.gd")
-const TRIM_DB:={Mix.BEHIND:9.,Mix.PHONE:7.,Mix.RADIO:8.,Mix.TAPE:9.,Mix.TV:5.,Mix.VOICE:-2.,Mix.DOOR:3.,Mix.INSIDE:4.5}
+# Apply requested linear ratios once, after the door filter and before the master limiter.
+const GAIN:={Mix.DOOR:2.,Mix.MUSIC:1.3}
+const TRIM_DB:={Mix.MUSIC:0.,Mix.BEHIND:9.,Mix.PHONE:7.,Mix.RADIO:8.,Mix.TAPE:9.,Mix.TV:5.,Mix.VOICE:-2.,Mix.DOOR:3.,Mix.INSIDE:4.5}
 var installed:Array=[]
 var old_cutoff:Vector2
 
@@ -23,7 +25,7 @@ func start(buses:Dictionary)->void:
 	_attach(buses[Mix.DOOR],low.duplicate())
 	for label:String in TRIM_DB:
 		var trim:=AudioEffectAmplify.new()
-		trim.volume_db=TRIM_DB[label]
+		trim.volume_db=TRIM_DB[label]+linear_to_db(GAIN.get(label,1.))
 		_attach(buses[label],trim)
 
 func stop(buses:Dictionary)->void:

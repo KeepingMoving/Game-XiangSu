@@ -258,7 +258,7 @@ func _sound(id:String,at:String)->void:
 	if at=="inside":pos=player.global_position+Vector3(.04,1.37,-.65)
 	# The exterior and ending sets have their own listener and Foley.
 	if story.s.mode=="film" or (story.s.mode=="intro" and story.s.age<16.):pos=Vector3.INF
-	var gain:float=-2.5 if id in ["knock_normal","knock_heavy","knock_guard"] else -4.
+	var gain:float=-4. # The dedicated door bus owns knock gain.
 	if id=="channel_cut" and story.s.event=="lu":gain=-.5
 	AudioManager.play_fx(id,pos,gain,"hold" if id in ["mop_stain","vent_turn","fog_glass","offer_rub","pour_flask"] else "")
 
@@ -739,6 +739,12 @@ func _draw_frame(dt:float)->void:
 				display.panel="menu"
 				display.mood="cozy"
 				display.circuits={"light":true,"tv":true,"altar":not s.cover}
+			elif stage_mode=="sleep" and s.unfinished and s.age>=story.Rest.IMPACT:
+				# The flying grille and corridor light are confined to this shot.
+				display=s.duplicate()
+				display.phase=1
+				display.circuits={"light":false,"tv":false,"altar":s.circuits.altar}
+				display.mood="blackout"
 			s.tenant_lips=AudioManager.speech.openness() if AudioManager.speech.actor=="tenant" and s.speaker=="我" else 0.
 			room.present(display,t)
 			props.present(s,t)

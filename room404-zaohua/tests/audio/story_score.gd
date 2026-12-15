@@ -51,6 +51,8 @@ func rooms()->void:
 		g.dismiss()
 		g.tension(50)
 		check(cue()=="","high vigilance must cut music")
+		g.tension(-50)
+		check(cue()==home,"room score returns after vigilance falls")
 	g.night(1)
 	g.done("floor")
 	g.advance(3.)
@@ -61,6 +63,8 @@ func rooms()->void:
 	check(cue()==threshold,"lens restarts the phrase")
 	g.s.hiding=true
 	check(cue()=="","wardrobe breathing")
+	g.s.hiding=false
+	check(cue()==threshold,"leaving the wardrobe restores the same music")
 	g.night(2)
 	g.s.event_index=1
 	g.done("bin")
@@ -93,14 +97,16 @@ func rooms()->void:
 	g.night(4)
 	g.s.tape_left=4.
 	check(cue()=="","tape hiss owns this passage")
+	g.s.tape_left=0.
+	check(cue()==nights[3],"score resumes after tape")
 	g.night(5)
 	g.s.queued="still"
 	g.s.delay=1.
-	check(cue()=="","do not play under the stillness test")
+	check(cue()==nights[4],"a brief delayed reply must not kill the theme")
 	g.night(6)
 	g.s.event="lu"
 	g.Door.arrive(g)
-	check(cue()=="","leave the interior knock exposed")
+	check(cue()=="debt","the interior knock stays over the same score as the interview")
 	g.interact("door")
 	check(cue()!="","door interview returns")
 	g.night(7)
@@ -120,8 +126,11 @@ func rooms()->void:
 	g.Court.roll(g)
 	g.choose("agent")
 	g.choose("last")
-	check(cue()=="","only the keeper says here")
-	for mode:String in ["shoes","sleep","breach","receipt"]:
+	check(cue()=="names","no unexpected gap at the last roll call")
+	for mode:String in ["shoes","sleep"]:
+		g.mode(mode)
+		check(cue()!="","music absent in "+mode)
+	for mode:String in ["breach","receipt"]:
 		g.mode(mode)
 		check(cue()=="","must stop in "+mode)
 

@@ -34,24 +34,169 @@ func reply(word:String)->void:
 	if g.s.delay>0.:g.advance(g.s.delay+.04)
 	choose("next")
 
+var cues:Array[String]=[]
+
+func intrude(label:String)->void:
+	var here:int=g.s.night
+	var progress:int=g.s.event_index
+	var before:=g.pack()
+	cues.clear()
+	act("bed")
+	check(g.option("jobs")==-1 and g.option("sleep")>=0,"bed still offers an unmarked choice: "+label)
+	if g.option("sleep")<0:return
+	choose("sleep")
+	check(g.s.mode=="sleep","sleep opens without a tutorial: "+label)
+	g.advance(.36)
+	g.advance(.57)
+	g.advance(.61)
+	g.advance(.42)
+	g.advance(.36)
+	check(g.s.mode=="breach" and g.s.night==here and g.s.event_index==progress,"early sleep advanced or skipped the break-in: "+label)
+	check("morning_alarm" not in cues and "door_handle" in cues and "door_chain" in cues and "furniture_split" in cues and "terrazzo_step" in cues,"missing intrusion or unwanted alarm: "+label)
+	g.advance(.65)
+	check(g.s.mode=="receipt" and g.s.night==here and g.receipt.get("title")=="门外还有人" and g.receipt.get("retry_text")=="重试本夜","wrong failure or retry target: "+label)
+	check(g.checkpoint.night==here and before.f==g.s.f and before.proof==g.s.proof and g.history.cases.is_empty(),"the intruder cannot complete a favour or story ending: "+label)
+	g.retry()
+	cues.clear()
+	g.advance(3.)
+	check(g.s.night==here and g.s.mode=="room" and not g.s.event and g.s.event_index==0 and not g.receipt and "morning_alarm" not in cues and "furniture_split" not in cues,"retry lost the beginning of the same night: "+label)
+
 func run()->void:
 	g.start(false)
+	g.sound.connect(func(id:String,_where:String)->void:cues.append(id))
 	for night:int in range(1,7):
+		g.night(night)
 		check(g.s.night==night and g.s.done.is_empty(),"nothing has been done "+str(night))
 		check(not g.s.hand and not g.s.stock.packet,"no free item before a favour")
 		g.journal("jobs")
 		check(not g.s.page,"no secret shortcut to the old checklist")
 		close()
-		act("bed")
-		check(g.option("jobs")==-1 and g.option("sleep")>=0,"sleep offered with zero chores")
-		if g.option("sleep")<0:return
-		choose("sleep")
-		check(g.s.mode=="sleep","voluntary rest was not punished")
-		g.advance(2.3)
-	check(g.s.night==7 and not g.s.proof and not g.s.friends and g.Court.result(g)==5,"six quiet nights have a delayed price")
+		intrude("before the first knock "+str(night))
+	g.night(7)
+	check(g.s.night==7 and not g.s.proof and not g.s.friends and g.Court.result(g)==5,"no evidence cannot win at the audit")
 	check(not g.Media.ready(g) and not g.Court.can_take(g),"no imagined evidence")
 	g.interact("table")
 	check(g.option("letter")==-1,"unread sheets cannot assemble themselves")
+
+func remaining_visits()->void:
+	var reasons:Dictionary={}
+	for night:int in range(1,7):
+		var rows:Array=g.Book.EVENTS[night]
+		for i:int in rows.size():
+			var id:String=rows[i][0]
+			g.night(night)
+			g.s.event_index=i
+			g.s.ready=true
+			g.s.done=g.s.jobs.duplicate()
+			g.s.clock="05:59"
+			act("bed","sleep")
+			g.advance(30.)
+			check(g.s.night==night and g.s.mode=="breach" and g.s.event_index==i,"clock, chores, ready or a long frame bypassed "+id)
+			if g.s.mode=="breach":
+				check(g.s.clock==rows[i][1] and not g.receipt.epitaph.is_empty(),"no witness at "+id)
+				check(g.receipt.record_label=="死因" and "破门入室" in g.receipt.achievement_name,"no indication of cause of death "+id)
+				reasons[g.receipt.epitaph]=id
+			g.night(night)
+			g.s.event_index=i
+			settle(id)
+			if id in ["sun","drama"]:
+				if g.s.page=="tv":choose("turn")
+				act("bed")
+				check(g.option("sleep")==-1,"resident already owns this encounter: "+id)
+				continue
+			intrude("knocking "+id)
+		g.night(night)
+		g.tomorrow()
+		check(g.s.night==night,"calling tomorrow outside sleep bypassed night "+str(night))
+	g.night(7)
+	g.tomorrow()
+	check(g.s.night==7,"the final inspection has no eighth night")
+	check(reasons.size()==14,"every missed encounter has a different trace")
+
+func abandoned_visit()->void:
+	g.night(1)
+	settle("liu")
+	act("door")
+	g.close()
+	intrude("only looked through the peephole")
+	g.night(2)
+	settle("chen")
+	act("door")
+	reply("pick1")
+	reply("pick1")
+	choose("fetch")
+	intrude("promised to look for the tool")
+	g.night(3)
+	settle("meter")
+	act("door","decline")
+	g.close()
+	intrude("an unread answer")
+	g.night(3)
+	settle("meter")
+	act("door")
+	reply("decline")
+	var save:=Lease.new()
+	save.snapshot(g)
+	g.night(3)
+	save.resume(g)
+	check(g.s.event_index==1 and not g.s.event,"real gap restored before nurse")
+	intrude("saved after meter")
+	g.night(4)
+	settle("wang")
+	act("door")
+	reply("decline")
+	settle("sun")
+	act("bed","decline")
+	close()
+	check(g.s.event_index==2 and not g.s.event,"the bed conversation closed just one visit")
+	intrude("between the bed and the last knock")
+
+func first_knock()->void:
+	var cases:=0
+	for night:int in range(1,7):
+		var rows:Array=g.Book.EVENTS[night]
+		for i:int in rows.size():
+			var id:String=rows[i][0]
+			if id in ["sun","drama"]:continue
+			g.night(night)
+			g.s.event_index=i
+			settle(id)
+			check(is_equal_approx(g.s.visit_time,10.),"a full 10 seconds after arrival: "+id)
+			g.advance(3.75)
+			g.pause()
+			g.advance(80.)
+			check(is_equal_approx(g.s.visit_time,6.25),"time runs while paused: "+id)
+			g.pause()
+			g.interact("table")
+			g.advance(.25)
+			g.dismiss()
+			check(is_equal_approx(g.s.visit_time,6.),"opening the diary bought a new window: "+id)
+			var ledger:=Lease.new()
+			ledger.snapshot(g)
+			ledger.resume(g)
+			check(g.s.event==id and is_equal_approx(g.s.visit_time,6.),"resume changed the knock deadline: "+id)
+			g.advance(5.99)
+			check(g.exploring() and g.s.visit_time>0.,"door closes too early: "+id)
+			act("door")
+			check(g.s.mode=="peek" and (g.s.visit_time>1. if id in g.dialogs else g.s.visit_time==0.),"arrival clock leaked into the conversation: "+id)
+			g.advance(.02)
+			check(g.s.mode=="peek","an answered caller still timed out: "+id)
+			ledger.resume(g)
+			g.advance(6.)
+			check(g.s.mode=="breach" and g.s.night==night and g.receipt.get("title")=="无人应门","ignored visitor waited forever: "+id)
+			cases+=1
+	check(cases==12,"twelve callers, two residents")
+	g.night(1)
+	settle("liu")
+	var legacy:=Lease.new()
+	legacy.snapshot(g)
+	legacy.pending.visit_time=0.
+	legacy.resume(g)
+	check(g.s.event=="liu" and g.s.visit_time==10.,"old saves have one fresh countdown")
+	for invalid in [-1.,11.,NAN,INF]:
+		legacy.pending.visit_time=invalid
+		legacy.resume(g)
+		check(not g.s.event and g.s.event_index==0,"invalid countdown falls back to checkpoint")
 
 func favour(keep:bool)->void:
 	g.start(false)
@@ -69,6 +214,11 @@ func favour(keep:bool)->void:
 	check(not g.s.stock.packet and not g.s.items.noodles,"talk is only the start of a favour")
 	if not keep:
 		check(not g.has("draft") and not g.has("proofread"),"a goodbye is not a delivery")
+		check(g.s.done.is_empty() and g.s.event_index==1,"a complete refusal need not include chores")
+		cues.clear()
+		act("bed","sleep")
+		g.advance(2.3)
+		check(g.s.night==2 and "morning_alarm" in cues and "furniture_split" not in cues,"complete refusal should still allow a safe night")
 		return
 	act("trash")
 	check(g.s.page=="draft" and "38" in g.s.body,"miscounted tickets under the door")
@@ -163,8 +313,11 @@ func saved_supper(stowed:bool)->void:
 		visit_chen("pick0")
 		check("loan" in g.s.proof and "一包" not in g.s.proof.loan[1],"the tool can be lent without a second supper on the loan")
 	check(not g.s.stock.packet and g.s.items.noodles==1,"no duplicate on the second night")
-	act("bed","sleep")
-	g.advance(2.3)
+	var carried:=g.pack()
+	intrude("Chen has left but the TV has not yet come on")
+	# Isolated inventory fixture: keep a dry packet for the later gift tests.
+	g.Belt.next_night(carried,3)
+	g.night(3,carried)
 	settle("meter")
 	act("door")
 	reply("numbers")
@@ -254,20 +407,18 @@ func nurse_visit(bills:bool=false)->void:
 
 func interrupted_visit()->void:
 	nurse_visit()
-	act("bed","sleep")
-	g.advance(2.3)
-	check(g.s.night==4,"a knock alone does not commit the tenant to the nurse")
+	intrude("ignored the nurse after meter")
 	nurse_visit()
 	act("door","pick0")
 	check(g.s.page=="response" and g.option("next")>=0,"nurse has answered the first round")
 	g.close()
 	act("bed")
-	check(g.option("sleep")==-1,"leaving the response page does not end a timed visit")
+	check(g.option("sleep")>=0 and g.s.event=="nurse","a dangerous bed is still a choice while a response waits")
 	close()
 	act("door","next")
 	g.close()
 	act("bed")
-	check(g.option("sleep")==-1,"the next question still has a deadline")
+	check(g.option("sleep")>=0 and g.s.visit_time>0.,"the next question still has a deadline")
 	close()
 	act("door")
 	reply("pick0")
@@ -276,6 +427,8 @@ func interrupted_visit()->void:
 	check(not g.s.trash,"no bill appears after declining the meter slips")
 	act("bed","sleep")
 	check(g.s.mode=="sleep","finishing the nurse releases the bed")
+	g.advance(2.3)
+	check(g.s.night==4 and g.s.mode=="room","finishing all callers permits sleep")
 
 func stacked_bills(disposal:String)->void:
 	nurse_visit(true)
@@ -392,6 +545,9 @@ func _ready()->void:
 	GlobalState.initialize()
 	g=Game.new(GlobalState.s)
 	run()
+	remaining_visits()
+	first_knock()
+	abandoned_visit()
 	favour(false)
 	favour(true)
 	exchange(false)

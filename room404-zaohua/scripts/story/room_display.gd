@@ -13,8 +13,6 @@ func update_frame(s:Dictionary,dt:float)->void:
 func _alerts(s:Dictionary,w:float)->void:
 	var mid:=w*.5
 	# Keep the room unobstructed. The ad's countdown belongs to the CRT.
-	if s.visitor and s.visited and s.visit_time>0.:
-		_line(Rect2(372.,36.,154.,80.),"%04.1f 秒"%s.visit_time,32,WARN,true)
 	if s.snow_exposure>0.:
 		draw_arc(size*.5,46.,-PI*.5,-PI*.5+TAU*s.snow_exposure/3.,56,WARN,6.,true)
 	if not _touch:

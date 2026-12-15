@@ -143,7 +143,7 @@ def take(folder, bank):
         if row["event"] != "state":
             continue
         name = row["name"]
-        silent = name in ("pause", "slider", "pressure", "inner", "breach", "hold")
+        silent = name in ("pause", "slider", "pressure", "closet", "cassette", "breach", "hold")
         # Compare the whole cue after the crossfade. Several films deliberately
         # leave the last bars empty, or start with a quiet line of dialogue.
         start = starts[name]+(.23 if silent else 1.2)
@@ -181,7 +181,8 @@ def take(folder, bank):
     require(set("night"+str(i) for i in range(1, 8)) <= set(results) and
             set("film"+str(i) for i in range(1, 7)) <= set(results) and
             {"epilogue1", "epilogue2", "epilogue3", "slider", "inner", "hold", "opera", "hunger", "fed",
-             "incense", "audit", "roll", "pause", "pressure", "breach", "album"} <= set(results),
+             "incense", "audit", "roll", "pause", "pressure", "breach", "album",
+             "recovery", "closet", "outside", "cassette", "unspool"} <= set(results),
             "incomplete route")
     clocks = [r for r in rows if r["event"] == "reel_clock"]
     expected = {f"film{i}" for i in range(1, 7)} | {f"epilogue{i}" for i in range(1, 4)}

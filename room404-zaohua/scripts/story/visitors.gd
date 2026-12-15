@@ -1,5 +1,6 @@
 extends RefCounted
 ## Voices, timing and consequences are bound to a round, never to a highlighted row.
+const ANSWER_SECONDS:=10.
 const B:=preload("res://scripts/story/almanac.gd")
 const Favors:=preload("res://scripts/story/favors.gd")
 const Kit:=preload("res://scripts/story/story_kit.gd")
@@ -35,7 +36,7 @@ static func arrive(g)->void:
 	s.reply=""
 	s.monitor=false
 	s.dialogue=""
-	s.visit_time=0.
+	s.visit_time=ANSWER_SECONDS
 	s.visitor=identity(g.dialogs,id)
 	g.fx(B.KNOCK.get(id,"knock_normal"),"door")
 	if id=="double":
@@ -70,6 +71,7 @@ static func open(g)->void:
 	g.mode("peek")
 	s.toast_left=0.
 	var was:bool=s.visited
+	if not was:s.visit_time=0.
 	s.visited=true
 	if not s.reply:round_at(g,not was)
 	else:display_reply(g,false)
@@ -147,6 +149,12 @@ static func leave(g)->void:
 
 static func tick(g,dt:float)->void:
 	var s:Dictionary=g.s
+	if not s.visited:
+		# Charge only time spent waiting, never the frame which scheduled the knock.
+		s.visit_time=maxf(0.,s.visit_time-dt)
+		if s.visit_time<=.000001:
+			g.fail("无人应门","门外等了十秒，屋里始终没人应。","“楼道灯灭了。你明明站在门里，却听见自己在门外说，家里没人。”")
+		return
 	if s.reply or s.event not in g.dialogs:return
 	if s.listening>0.:
 		var used:=minf(dt,s.listening)
