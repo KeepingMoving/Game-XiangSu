@@ -123,21 +123,30 @@ func _prepare_story_frames()->void:
 	$Canvas.add_child(patches)
 	$Canvas.move_child(patches,curtain.get_index())
 	_warm_camera_materials(patches)
-	cinema.warm(draft.low)
-	await RenderingServer.frame_post_draw
-	if not is_inside_tree():return
-	cinema.warm_done()
+	# WebGL compiles a new lighting variant as the camera crosses the
+	# threshold. Use the real edit, including its normalized camera travel.
 	preview.mode("intro")
-	for shot:Array in [["button",19.1],["strip",39.],["shoes",42.],["door",48.1]]:
-		draft.intro_shot=shot[0]
-		draft.age=shot[1]
-		room.present(draft,0.)
-		props.present(draft,0.)
-		cuts.frame(draft,lens,player.camera,0.)
+	var previous:=-1.
+	for at:float in [0.,.89,1.97,4.,7.4,14.6,16.1,19.1,23.5,34.6,39.,41.64,42.12,43.7,48.1]:
+		draft.age=at
+		preview.Intro.tick(preview,previous,at)
+		previous=at
+		if at<16.:
+			cinema.warm(draft.low,at)
+		else:
+			if cinema.outside:cinema.warm_done()
+			room.present(draft,0.)
+			props.present(draft,0.)
+			cuts.frame(draft,lens,player.camera,0.)
+			if not draft.low:cinema.interior(cuts.mark,cuts.iris)
+		ui.refresh(preview,aim,0.)
 		await RenderingServer.frame_post_draw
 		if not is_inside_tree():return
+	cinema.warm_done()
 	preview.mode("room")
 	draft.intro_shot=""
+	draft.caption=""
+	draft.mutter=0.
 	room.present(draft,0.)
 	props.present(draft,0.)
 	cuts.frame(draft,lens,player.camera,0.)

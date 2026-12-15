@@ -234,7 +234,13 @@ if ($LeaseProject) {
     # No scripts are inserted into the APK itself.
     $projectProbe = [IO.Compression.ZipFile]::Open($readback,[IO.Compression.ZipArchiveMode]::Update)
     try {
-        foreach ($file in 'integration.tscn','integration.gd','story.tscn','story.gd','story_matrix.tscn','story_matrix.gd','scene_teardown.gd','audio/contracts.gd','audio/contracts.tscn') {
+        $probeFiles = @(
+            'integration.tscn','integration.gd','story.tscn','story.gd',
+            'story_matrix.tscn','story_matrix.gd','story_parcel.gd',
+            'story_conversation.tscn','story_conversation.gd','scene_teardown.gd',
+            'audio/contracts.gd','audio/contracts.tscn'
+        )
+        foreach ($file in $probeFiles) {
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($projectProbe,"$stage/tests/$file","tests/$file") | Out-Null
         }
     } finally { $projectProbe.Dispose() }
@@ -244,6 +250,8 @@ if ($LeaseProject) {
     if ($story -notmatch 'STORY CHECKS \d+ ERRORS 0') { throw 'APK 七夜与结局回读失败。' }
     $matrix = Invoke-RoomAndroidTool 'readback-story-matrix' $Godot ($read + @('--quit-after','6500','res://tests/story_matrix.tscn'))
     if ($matrix -notmatch 'STORY MATRIX \d+ failures=0') { throw 'APK 访客树回读失败。' }
+    $conversation = Invoke-RoomAndroidTool 'readback-conversation' $Godot ($read + @('--quit-after','6500','res://tests/story_conversation.tscn'))
+    if ($conversation -notmatch 'PORCH decisions=29 checks=\d+ errors=0') { throw 'APK 应答后果与物证回读失败。' }
     $journey = Invoke-RoomAndroidTool 'readback-integration' $Godot ($read + @('--quit-after','2700','res://tests/integration.tscn'))
     if (-not $journey.Contains('WATCH INTEGRATION errors=0')) { throw 'APK 资源回读测试失败。' }
 } else {

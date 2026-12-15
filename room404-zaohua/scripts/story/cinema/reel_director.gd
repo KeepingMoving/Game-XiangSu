@@ -60,15 +60,16 @@ func _drop_screening()->void:
 func _exit_tree()->void:
 	if reel_id>=0:_drop_screening()
 
-func warm(low:bool)->void:
+func warm(low:bool,at:float=7.4)->void:
 	if not outside:_exterior(low)
 	if not _camera.current:_camera.make_current()
-	outside.sample(_camera,7.4)
+	outside.sample(_camera,at)
 	grade.show()
 	emulsion.set_shader_parameter("reduced",low)
 
 func warm_done()->void:
 	_return_lens()
+	if _focus:_focus.hide()
 	grade.hide()
 
 # Return true when an exterior or ending takes exclusive control of the lens.

@@ -57,7 +57,17 @@ func _ready()->void:
 		stage.set_physics_process(false)
 		stage.set_process(false)
 		var pages:Array[String]=[]
+		var rehearsal:Dictionary={}
 		var observe:=func()->void:
+			if stage.cinema.outside:
+				var t:float=stage.cinema.outside.time
+				if t<.4:rehearsal.rain=true
+				if t>=.9 and t<3.1:rehearsal.roof=true
+				if t>=6. and t<10.7:rehearsal.mobile=true
+			var view=stage.ui.game
+			if view and view.s.mode=="intro":
+				if view.s.intro_shot=="shoes" and view.s.intro_t>.1:rehearsal.crossing=true
+				if view.s.intro_shot=="sign":rehearsal.door=true
 			var current:String=stage.ui.surfaces.page
 			if current and current not in pages:pages.append(current)
 		RenderingServer.frame_post_draw.connect(observe)
@@ -69,6 +79,9 @@ func _ready()->void:
 		stage.set_process(true)
 		check(game.history==old_history and game.checkpoint.is_empty(),"web rehearsal cannot begin a lease")
 		check(game.s==original and sounds.size()==old_sounds,"rehearsal never plays a line or changes player state")
+		for cut:String in ["rain","roof","mobile","crossing","door"]:
+			check(rehearsal.has(cut),"cold WebGL variants were not drawn before the voice "+cut)
+		check(stage.cinema.outside==null and not stage.cinema.grade.visible,"the title screen keeps no active outdoor camera")
 		check(stage.eye==null and not stage.hand.visible,"rehearsal releases props")
 		await wait_frames(3)
 		check(stage.ui.game==game and stage.ui.hits.has("new"),"input returned to the real menu")
