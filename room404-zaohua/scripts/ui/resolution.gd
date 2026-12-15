@@ -69,28 +69,3 @@ func refresh(s:Dictionary)->void:
 		line.text=speaker
 		Ink.caption(caption,text,37)
 		_msg=speaker+text
-
-func closeout(root:Control,s:Dictionary)->void:
-	var no:int=clampi(s.end_no,1,6)
-	var data:Array=INFO[no]
-	if data.is_empty():return
-	var w:=root.size.x
-	var h:=root.size.y
-	p.wash(root,Rect2(0,0,w,h),[Color("141110da"),Color("18131085"),Color("120f0900")],[0.,.294,.583])
-	var slip:=a.sheet(root,Rect2(w*.055,(h-873.)*.5,709,863),-1.71,Color("eee0be"))
-	a.punch(slip,Vector2(7,29),794)
-	a.tape(slip,Vector2(369,0),209,3.)
-	a.fit(slip,Rect2(71,41,582,77),data[0],36,Ink.INK,true,1)
-	a.fit(slip,Rect2(56,111,603,103),data[1],68,Ink.RED,true,1)
-	for j:int in [234,245]:p.flat(slip,Rect2(59,j,589,4),Ink.RED)
-	var note_text:=a.label(slip,Rect2(74,269,558,193),data[2],34,Ink.INK,false,0,true)
-	note_text.vertical_alignment=VERTICAL_ALIGNMENT_TOP
-	note_text.add_theme_constant_override("line_spacing",-3)
-	a.divider(slip,68,448,569,Color("8b6047a0"),true)
-	a.label(slip,Rect2(71,461,574,117),data[3],32,Ink.PEN)
-	a.fit(slip,Rect2(67,599,569,94),data[4],58,Ink.JADE,true,1)
-	a.button(slip,Rect2(94,723,523,103),"home","回到主菜单","tag",Ink.OIL,38,"back").grab_focus()
-	var seal:=a.stamp(slip,Rect2(457,369,219,74),s.finales[no-1].mark,-12.,Color("aa261dd4"))
-	var tween:=seal.create_tween()
-	tween.tween_property(seal,"scale",Vector2.ONE,.29).from(Vector2.ONE*1.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	Ink.slide(slip,Vector2(-53.,16.),.34)

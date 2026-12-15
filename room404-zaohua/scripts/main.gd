@@ -178,12 +178,14 @@ func _panel(id: String) -> void:
 	_release()
 	# The brass lens and CCTV share their own world. The opaque door blocks
 	# the entire apartment. Physics, timers and spatial sounds still run.
-	get_viewport().disable_3d = id=="peek"
+	get_viewport().disable_3d = id in ["peek","ending","fail","win"]
 	AudioManager.scene_enter(id)
-	if id in ["win","menu","fail","betrayal","finale"] and is_instance_valid(arena):
+	if id in ["win","menu","fail","betrayal","finale","ending"] and is_instance_valid(arena):
 		arena.queue_free()
 		arena = null
-	if id in ["finale","betrayal"]:
+	if id=="checkout":
+		film.start(self,room,Film.CHECKOUT)
+	elif id in ["finale","betrayal"]:
 		film.start(self,room,GlobalState.s.end_no)
 	elif id!="win" or GlobalState.s.end_no==5: film.stop()
 	if id=="menu":
@@ -196,6 +198,8 @@ func _panel(id: String) -> void:
 
 func command(id: String) -> void:
 	if not _configured or _is_portrait and id!="fire_up": return
+	if GlobalState.s.panel=="checkout":return
+	if GlobalState.s.ending_id and id not in ["home","retry"]:return
 	var state: Dictionary = GlobalState.s
 	if id=="fire_up":
 		_holding = false
@@ -218,7 +222,7 @@ func command(id: String) -> void:
 		if id=="quit" and not OS.has_feature("web"):
 			get_tree().quit()
 			return
-		if id in ["start","settings","archive","home","retry","resume","pause","back"]: AudioManager.play_fx("click")
+		if not state.ending_id and id in ["start","settings","archive","home","retry","resume","pause","back"]: AudioManager.play_fx("click")
 		GlobalState.action(id)
 		if id in ["start","restart"] and GlobalState.s.night==1:AudioManager.play_fx("rental_keys",Vector3.INF,-7.)
 	if not _control() or GlobalState.s.hiding:
@@ -229,25 +233,32 @@ func _input(event: InputEvent) -> void:
 	if not _configured or _is_portrait: return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var s: Dictionary = GlobalState.s
+		if s.ending_id and (s.panel!="ending" or s.elapsed<GlobalState.ACTIONS_AT):
+			get_viewport().set_input_as_handled()
+			return
 		var id: String = ""
 		match event.keycode:
 			KEY_ESCAPE:
 				if s.panel in ["play","boss","peek","intro","finale"] or s.overlay: id="back"
 			KEY_1,KEY_2,KEY_3,KEY_4:
 				if _control(): id="slot_"+str(event.keycode-KEY_1)
-				elif s.panel=="peek" and not s.overlay and event.keycode!=KEY_4: id="ask_"+str(event.keycode-KEY_1)
+				elif s.panel=="peek" and not s.overlay and event.keycode!=KEY_4 and not (s.giving or s.reading_meter):
+					id=("response_" if s.responding else "ask_")+str(event.keycode-KEY_1)
+			KEY_Q:
+				if s.panel=="peek" and not s.overlay:id="questioning" if s.responding else "respond"
 			KEY_V:
 				if s.panel=="peek" and not s.overlay:id="listen"
 			KEY_R:
 				if _control() and s.panel=="play": id="jobs"
 			KEY_F:
 				if s.panel=="peek" and not s.overlay: id="monitor"
-			KEY_TAB: id="book"
+			KEY_TAB:
+				if s.panel in ["play","boss"]:id="book"
 			KEY_SPACE:
 				if s.panel=="intro": id = "resume" if s.overlay=="pause" else "pause"
 				elif _control(): id="jump"
 			KEY_E:
-				if s.overlay in ["book","calendar","power","notice","jobs","drawer","tv","radio","phone"] or s.panel=="peek" and s.overlay=="": id="back"
+				if s.overlay in ["book","calendar","power","notice","jobs","drawer","supplement","tv","radio","phone"] or s.panel=="peek" and s.overlay=="": id="back"
 				elif _control(): id="use"
 		if id!="":
 			get_viewport().set_input_as_handled()
@@ -322,6 +333,10 @@ func _effect(kind: String, value: Variant) -> void:
 		"surcharge":
 			if arena and absf(player.position.x)<4 and absf(player.position.z)<4: arena.damage()
 		"shake": player.bump(float(value)*.105)
+		"freeze_frame": hud.capture_frame(value)
+		"interrupt":
+			_release()
+			AudioManager.scene_enter("interrupt")
 		"hush": AudioManager.end_interview()
 		"interview": AudioManager.interview(value)
 		"program": AudioManager.program(value)
@@ -471,6 +486,7 @@ func _draw_frame(dt: float) -> void:
 		state.bearing = player.bearing(room.targets[state.danger_tag])
 	room.present(state,visual)
 	state.audible=AudioManager.speech.actor
+	state.dialogue_busy=state.panel=="peek" and AudioManager.speech.busy()
 	state.corridor_line=""
 	if state.panel=="boss" and state.audible and AudioManager.speech.scope=="corridor":
 		state.corridor_line=GlobalState.lines[AudioManager.speech.key_id][1]
@@ -482,7 +498,7 @@ func _draw_frame(dt: float) -> void:
 	room.set_speech(state.audible if AudioManager.speech.scope not in ["phone","door","goodbye"] else "",state.lips)
 	player.camera.fov = lerpf(player.camera.fov,76. if state.panel=="boss" else (68. if state.mood=="eerie" else 70.),minf(1.,visual*8.))
 	lens.frame(state,player.camera,room.targets,visual)
-	if state.panel in ["win","finale","betrayal"]:film.frame(lens,state)
+	if state.panel in ["win","finale","betrayal","checkout"]:film.frame(lens,state)
 	room.looking_glass.frame(player.camera,state,visual)
 	AudioManager.mix(state,dt,halt)
 	hand.visible = state.panel in ["play","boss"] and not state.hiding and not state.overlay and not _is_portrait

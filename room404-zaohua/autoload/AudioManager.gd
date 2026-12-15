@@ -95,6 +95,9 @@ func _exit_tree()->void:
 	desk.release()
 
 func scene_enter(id:String)->void:
+	if _stage=="interrupt" and id=="ending":
+		_stage=id
+		return # The two cutoff transients must finish over black.
 	var lens:bool=_stage in ["peek","play"] and id in ["peek","play"] and id!=_stage
 	_stage=id
 	set_intro(id=="intro")
@@ -172,7 +175,7 @@ func _play(key:String,db:float,point:Vector3,pitch:float,scope:String)->void:
 		return
 	var bus:=Mix.WORLD if point.is_finite() else Mix.FOLEY
 	var player:Variant=null
-	if key in DOOR_KNOCKS:
+	if key in DOOR_KNOCKS and scope!="receiver":
 		bus=Mix.DOOR
 		player=_impact
 		db=-.35
@@ -198,6 +201,10 @@ func _play(key:String,db:float,point:Vector3,pitch:float,scope:String)->void:
 func play_fx(id:String,at:Vector3=Vector3.INF,volume:float=-3.5,scope:String="")->void:
 	id=id.trim_prefix("sfx_")
 	var sample:String=ROUTING.get(id,id)
+	if id=="phone_guard":
+		sample="knock_guard"
+		scope="receiver"
+	elif _stage in ["ending","interrupt"]:scope="receipt"
 	var pitch:=0.
 	if id in ["step1","step2","step3"]:
 		sample="corridor_step" if _stage in ["boss","finale"] else "terrazzo_step"
@@ -228,7 +235,7 @@ func play_fx(id:String,at:Vector3=Vector3.INF,volume:float=-3.5,scope:String="")
 	elif sample=="tv_occupant":scope="ghost_tv"
 	if field.groups.has(sample):
 		var spec:Dictionary=field.groups[sample]
-		if not at.is_finite() and MAP.has(spec.at) and _stage not in ["finale","betrayal","escape","intro","win","death"]:
+		if scope!="receiver" and not at.is_finite() and MAP.has(spec.at) and _stage not in ["interrupt","ending","finale","betrayal","escape","intro","win","death"]:
 			at=MAP[spec.at]
 		volume+=float(spec.level)
 		pitch=1.

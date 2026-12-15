@@ -1,0 +1,169 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/EndingScreen.gd" id="1_script"]
+[ext_resource type="Shader" path="res://scripts/ui/cctv.gdshader" id="2_cctv"]
+[ext_resource type="Shader" path="res://scripts/ui/archive_grain.gdshader" id="3_grain"]
+[ext_resource type="FontFile" path="res://room404/assets/archive_semibold.otf" id="4_type"]
+[ext_resource type="FontFile" path="res://room404/assets/archive_bold.otf" id="5_strong"]
+
+[sub_resource type="ShaderMaterial" id="Monitor"]
+resource_local_to_scene = true
+shader = ExtResource("2_cctv")
+
+[sub_resource type="ShaderMaterial" id="Film"]
+shader = ExtResource("3_grain")
+
+[node name="EndingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="LastFrame" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Film" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("Film")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.0392157, 0.0431373, 0.0431373, 1)
+
+[node name="Page" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="CameraFrame" type="Control" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+clip_contents = true
+mouse_filter = 2
+
+[node name="Picture" type="TextureRect" parent="Page/CameraFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+material = SubResource("Monitor")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="CornerBrackets" type="Control" parent="Page/CameraFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Timestamp" type="Label" parent="Page/CameraFrame"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("5_strong")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 4
+vertical_alignment = 1
+
+[node name="Copy" type="Control" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="NightTag" type="Label" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_fonts/font = ExtResource("4_type")
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_fonts/font = ExtResource("5_strong")
+theme_override_font_sizes/font_size = 38
+vertical_alignment = 1
+
+[node name="SealStamp" type="Control" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="RuleLine" type="ColorRect" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.14)
+
+[node name="BreachRule" type="Label" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_fonts/font = ExtResource("4_type")
+theme_override_font_sizes/font_size = 20
+theme_override_constants/line_spacing = 4
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="Epitaph" type="Label" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_fonts/font = ExtResource("4_type")
+theme_override_font_sizes/font_size = 21
+theme_override_constants/line_spacing = 8
+autowrap_mode = 3
+vertical_alignment = 0
+
+[node name="RecordLine" type="ColorRect" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.14)
+
+[node name="Achievement" type="Label" parent="Page/Copy"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_fonts/font = ExtResource("4_type")
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
+
+[node name="Actions" type="Control" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="retry" type="Button" parent="Page/Actions"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_fonts/font = ExtResource("5_strong")
+theme_override_font_sizes/font_size = 22
+text = "重新入驻"
+flat = true
+
+[node name="Separator" type="ColorRect" parent="Page/Actions"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+color = Color(0.784314, 0.690196, 0.541176, 0.52)
+
+[node name="home" type="Button" parent="Page/Actions"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_fonts/font = ExtResource("5_strong")
+theme_override_font_sizes/font_size = 22
+text = "离开凶宅"
+flat = true

@@ -71,36 +71,16 @@ func _receipt(parent:Control,s:Dictionary,index:int,animate:bool)->void:
 		a.label(page,Rect2(38,223,w-76,93),"暂无违约记录",49,NOTE,true,1)
 		a.fit(page,Rect2(42,329,w-84,68),"押金还在。房东有点失望。",37,TYPE,false,1)
 		return
-	var row:Dictionary=s.endings[index]
-	var name:String=_title(row,gold)
-	var num:=str(row.id)
-	# Shared categories keep their original save index. Only the fresh slip names the exact visitor.
-	var v:Dictionary=s.get("visitor",{}) if current and s.get("death_tag","")=="door" else {}
-	var account:Dictionary=v.get("review",{}) if v.get("fake",false) else {}
-	if v:
-		if index in [15,16]:num="V%02d"%int(v.id)
-		if account:name=account.title
-		elif v.get("fake",true)==false:name="错过来访时间"
-	if current:
-		if s.get("accident",false) and index==13:name="带电作业"
+	var details:=case_text(s,index,current,gold)
+	var name:String=details.title
+	var num:String=details.number
 	var info:="档案编号     NO. 0404–%03d"%(index+1)
 	if current:info="第 %d 晚     %s    ·    押金  ¥300"%[s.night,s.get("fail_clock","") if s.get("fail_clock","") else s.clock]
 	a.fit(page,Rect2(46,146,w-92,50),info,36 if compact else 31,TYPE)
 	a.fit(page,Rect2(46,201,w-92,61),"#"+num+"    "+name,45 if compact else 41,TYPE,true)
 	a.divider(page,43,270,w-86,DUST,true)
-	var reason:String=row.reason
-	var hint:String=row.hint
-	if account:
-		reason=account.reason
-		hint=account.hint
-	elif v and not v.get("fake",true):
-		reason=v.name+"在门口等了半天。房东把上门费和误工费全算进了你的账里。"
-		hint="听见敲门及时去看猫眼。问完别忘了回应，再检查门链。"
-	if index==17:
-		reason="室友们连夜做了举报材料。人手一张举报费，你连门垫都没分到。" if gold else "王大妈收走最后一张押金，顺手把补贴改成了查房费。"
-		hint="做人留一线，日后好合租。" if gold else "先看楼道灯和告示，再找她背后的东西。"
-	if current and s.get("death_tag","")=="strip":reason="排插蹦了个火花。你一睁眼，物业已经替你挂好了急诊。"
-	if current and not v and not s.get("locked",true) and index==10:reason="没扣门链。门口一阵风，把单元楼里所有小广告都吹进了你屋。"
+	var reason:String=details.reason
+	var hint:String=details.hint
 	var detail:=a.label(page,Rect2(46,285,w-88,137),reason,40 if compact else 31,TYPE,false,0,true)
 	Ink.caption(detail,reason,40 if compact else 31)
 	detail.vertical_alignment=VERTICAL_ALIGNMENT_TOP
@@ -120,7 +100,35 @@ func _receipt(parent:Control,s:Dictionary,index:int,animate:bool)->void:
 		t.parallel().tween_property(seal,"modulate:a",1.,.11)
 		t.tween_property(holder,"position:y",holder.position.y,.14).from(holder.position.y+7.).set_trans(Tween.TRANS_SINE)
 
-func _title(entry:Dictionary,gold:bool)->String:
+static func case_text(s:Dictionary,index:int,current:bool,gold:bool)->Dictionary:
+	var row:Dictionary=s.endings[index]
+	var name:String=_title(row,gold)
+	var num:=str(row.id)
+	# Shared categories keep their original save index. Only the fresh slip names the exact visitor.
+	var v:Dictionary=s.get("visitor",{}) if current and s.get("death_tag","")=="door" else {}
+	var account:Dictionary=v.get("review",{}) if v.get("fake",false) else {}
+	if v:
+		if index in [15,16]:num="V%02d"%int(v.id)
+		if account:name=account.title
+		elif v.get("fake",true)==false:name="错过来访时间"
+	if current:
+		if s.get("accident",false) and index==13:name="带电作业"
+	var reason:String=row.reason
+	var hint:String=row.hint
+	if account:
+		reason=account.reason
+		hint=account.hint
+	elif v and not v.get("fake",true):
+		reason=v.name+"在门口等了半天。房东把上门费和误工费全算进了你的账里。"
+		hint="听见敲门及时去看猫眼。问完别忘了回应，再检查门链。"
+	if index==17:
+		reason="室友们连夜做了举报材料。人手一张举报费，你连门垫都没分到。" if gold else "王大妈收走最后一张押金，顺手把补贴改成了查房费。"
+		hint="做人留一线，日后好合租。" if gold else "先看楼道灯和告示，再找她背后的东西。"
+	if current and s.get("death_tag","")=="strip":reason="排插蹦了个火花。你一睁眼，物业已经替你挂好了急诊。"
+	if current and not v and not s.get("locked",true) and index==10:reason="没扣门链。门口一阵风，把单元楼里所有小广告都吹进了你屋。"
+	return {"title":name,"number":num,"reason":reason,"hint":hint}
+
+static func _title(entry:Dictionary,gold:bool)->String:
 	if gold:return "双向背刺"
 	return str(entry.title).split("（")[0].split(" / ")[0]
 

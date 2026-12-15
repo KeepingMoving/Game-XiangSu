@@ -70,7 +70,8 @@ func prompt(tag:String)->String:
 		if tag=="breaker": return "拉开电表箱"
 		if tag=="altar" and s.phase==2 and not s.solo: return "察看香炉"
 		return ""
-	if s.night==7 and tag not in ["door","desk"]:return ""
+	if s.night==7 and tag not in ["door","desk","phone"]:return ""
+	if s.night==7 and tag=="phone":return "拨打住户核验分机"
 	if tag=="door":
 		if s.night==7: return "开门"
 		if s.defense: return ""
@@ -139,6 +140,7 @@ func interact(tag:String)->void:
 				game._resolve("bed",true)
 			elif s.ghosts.get("bed")=="fake": game.lose("07","bed")
 			elif not s.ready:
+				s.bedside_list=true
 				s.overlay="jobs"
 				game.cue("journal_flip")
 			elif game.director.next<game.director.waves.size() and s.visitor.is_empty():

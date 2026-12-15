@@ -135,24 +135,24 @@ static func slide(n:Control,offset:Vector2,seconds:float=.22) -> void:
 	t.tween_property(n,"modulate:a",n.modulate.a,seconds*.64).from(.0)
 
 ## Two balanced lines, even at fractional viewport scales. Prefer a pause to a mid-sentence break.
-static func caption(l:Label,msg:String,pt:int=41)->void:
+static func caption(l:Label,msg:String,pt:int=41,font:Font=SANS)->void:
 	var w:=l.size.x-16.
 	var text:=msg
 	l.autowrap_mode=TextServer.AUTOWRAP_OFF
-	if SANS.get_string_size(msg,0,-1,pt).x>w:
+	if font.get_string_size(msg,0,-1,pt).x>w:
 		var cut:=0
 		var best:=INF
 		for j:int in range(1,msg.length()):
 			if msg[j] in "，。；、？！…）”！.": continue
-			var lx:=SANS.get_string_size(msg.left(j),0,-1,pt).x
-			var rx:=SANS.get_string_size(msg.substr(j),0,-1,pt).x
+			var lx:=font.get_string_size(msg.left(j),0,-1,pt).x
+			var rx:=font.get_string_size(msg.substr(j),0,-1,pt).x
 			var cost:=maxf(lx,rx)+(.0 if msg[j-1] in "，。；、？！…）" else pt*3.5)
 			if maxf(lx,rx)>w: cost+=w
 			if cost<best:
 				best=cost
 				cut=j
 		text=msg.left(cut)+"\n"+msg.substr(cut)
-		while pt>25 and SANS.get_multiline_string_size(text,0,-1.,pt).x>w: pt-=1
+		while pt>25 and font.get_multiline_string_size(text,0,-1.,pt).x>w: pt-=1
 	l.text=text
 	l.add_theme_font_size_override("font_size",pt)
 	l.add_theme_constant_override("line_spacing",-roundi(pt*.235))

@@ -8,6 +8,7 @@ const FOG=preload("res://scripts/apartment/vapor.gdshader")
 const LOOP_TEXT:="又来个兜里只剩三百块的愣头青，\n我赌两包辣条……"
 const NEXT_FLAT:="新房不错，\n记得按时泡面。"
 const INK:="3d382e"
+const CHECKOUT:=7 # A camera cut, never a seventh legacy film ID.
 const STAGE:=Vector3(37.,0,0.)
 var root:Node3D
 var room:Node3D
@@ -28,7 +29,7 @@ func start(parent:Node3D,apartment:Node3D,idx:int)->void:
 	root=Node3D.new()
 	root.name="Finale_%02d"%idx
 	parent.add_child(root)
-	root.position=STAGE if idx in [2,3,4] else Vector3.ZERO
+	root.position=STAGE if idx in [2,3,4,CHECKOUT] else Vector3.ZERO
 	material.set_shader_parameter("cozy",.92)
 	material.set_shader_parameter("dusk",.0)
 	material.set_shader_parameter("morning",1.)
@@ -43,6 +44,7 @@ func start(parent:Node3D,apartment:Node3D,idx:int)->void:
 			_new_owner()
 		5:_turncoats()
 		6:_below()
+		CHECKOUT:_checkout()
 
 func stop()->void:
 	if is_instance_valid(root):
@@ -213,6 +215,43 @@ func _gate()->void:
 	latch.b(0,0,.071,.138,.182,.046,BOARD,Model.BRASS)
 	latch.flush(false)
 
+## The final callback cuts to the existing landing and the actual deposit handover.
+func _checkout()->void:
+	_hall()
+	_boss(Vector3(.55,0,-2.44))
+	_cash(3)
+	for i:int in cash.size():
+		var bill:=cash[i]
+		bill.reparent(landlady._torch,false)
+		bill.position=Vector3(-.18+.087*i,.38+.027*float(i%2),.47+.015*i)
+		bill.scale=Vector3.ONE*1.46
+		bill.rotation=Vector3(-.12,.0,.44-i*.36)
+	var baggage:=_part("Luggage",Vector3(-.35,0,-1.73),-13.)
+	baggage.b(0,.41,0,.57,.72,.309,"574132",Model.PLAID)
+	for side:int in [-1,1]:
+		baggage.b(side*.219,.065,0,.072,.13,.214,TRIM)
+		baggage.b(side*.12,.924,0,.03,.346,.038,STEEL,Model.STEEL)
+		baggage.b(side*.228,.417,.158,.031,.716,.014,"986747",Model.WOOD)
+	baggage.b(0,1.104,0,.31,.054,.079,TRIM)
+	baggage.b(.03,.545,.168,.186,.102,.012,PAPER,Model.PAINT, -8.)
+	baggage.flush()
+	glow(root,Vector3(1.37,1.72,-1.25),"ffcf88",1.12,2.17)
+	glow(root,Vector3(-.41,2.24,-4.04),"ffedc7",2.65,4.32)
+
+func _return_deposit(camera:Camera3D,t:float)->void:
+	var handover:=smoothstep(.31,1.86,t)
+	landlady.root.rotation.y=-.25+.09*handover
+	landlady._head.rotation.x=.1+.14*(1.-handover)
+	landlady._head.rotation.y=-.34*(1.-handover)
+	landlady._chest.rotation.x=.14*handover
+	landlady._arm.rotation.x=1.4-.13*handover
+	landlady._torch.rotation.x=1.47-1.6*handover
+	landlady._torch.rotation.y=-.77+.47*handover
+	landlady._lids.visible=t>.77 and t<.87
+	_cue(t,.18,"cctv_relay")
+	_cue(t,1.3,"cash_ding")
+	_view(camera,Vector3(-.82,2.69,1.45),Vector3(.65,1.17,-2.38),46.5-handover*2.6)
+
 func _inspect()->void:
 	_gate()
 	_boss(Vector3(.364,0,.331))
@@ -354,6 +393,7 @@ func frame(camera:Camera3D,s:Dictionary)->void:
 	var finish:bool=s.panel=="win"
 	if not camera.current:camera.make_current()
 	match number:
+		CHECKOUT:_return_deposit(camera,t)
 		1:
 			nodes.salute.rotation.z=-.32+.46*sin(6.*t)
 			var v:=smoothstep(.22,7.56,t)

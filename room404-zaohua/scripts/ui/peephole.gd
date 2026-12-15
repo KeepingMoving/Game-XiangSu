@@ -38,6 +38,8 @@ var _bend:=false
 var _feed_only:=false
 var _view:TextureRect
 var _visitor_id:int
+var _cut_camera_y:=0.
+var _cut_tilt:=0.
 
 func setup(id:int,fake:bool,mobile:bool,variant:int=0,feed_only:bool=false) -> void:
 	_mobile = mobile
@@ -65,6 +67,7 @@ func setup(id:int,fake:bool,mobile:bool,variant:int=0,feed_only:bool=false) -> v
 	_cam.far = 9.
 	var y := 1.387 if id!=6 else 1.657
 	if id==1 or id==7 or id==8:y=1.368
+	if id==2:y=1.434
 	if _bend: y = 1.926
 	if id==1 and fake and variant!=2: y+=.14
 	_cam.position = Vector3(0,y,.909 if not _bend else 1.17)
@@ -291,3 +294,19 @@ func rush(t:float)->void:
 	_cam.fov=72.-smoothstep(.18,.83,t)*27.+1.6*sin(t*12.)
 	_cam.position.z=(1.21 if not _bend else 1.49)-smoothstep(.31,.96,t)*.24
 	_cam.rotation.z=.043*sin(t*16.)*(1.-smoothstep(.4,1.8,t))
+
+## Actual camera dolly. The simulation stopped at the click, including jaw and eye motion.
+func interrupt(progress:float)->void:
+	var q:=clampf(progress,0.,1.)
+	if _taped:
+		_pic.modulate=Color("af8f85").lerp(Color.BLACK,q)
+	else:
+		_pic.hide()
+		if _cut_camera_y==0.:
+			_cut_camera_y=_cam.position.y
+			_cut_tilt=_head.rotation.z
+		_cam.fov=101.-55.*smoothstep(.0,.8,q)
+		_cam.position.y=_cut_camera_y+.148*smoothstep(0.,.81,q)
+		_cam.rotation.z=-.048*sin(q*PI)
+		_head.rotation.z=_cut_tilt+.19*q
+	_lens.set_shader_parameter("rupture",q)

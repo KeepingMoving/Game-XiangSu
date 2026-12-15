@@ -4,7 +4,7 @@
 初次交房
 办理入住后可以暂停、跳到下一段、跳过录像，主菜单的“交房录像”可随时回看。
 前六晚，翻开杂活单。先从圆桌拿暖水瓶，看看电视柜和镜子。动手做事会引来敲门声和屋里的动静。
-听见敲门先看猫眼。隔门多问两句，点已问的问题能重读。按 V 或点回听，再听一遍口供。设置里的盘问可以切换为只听回答。电视通电时还能看 3 台监控。
+听见敲门先看猫眼。隔门多问两句，点已问的问题能重读。按 V 或点回听，再听一遍口供。设置里的盘问可以切换为只听回答。按 Q 或点“回应”切换选项，按 1–3 选择。电视通电时，点左上角监控或按 F 看楼道。
 收好手账，听到闹钟再检查门链、屋里物件与当晚电闸要求。回到铁架床，亲自躺下。
 手账里的新发现、违约档案和荣誉会保留下来。到了第七晚可以从查房前重试。
 电脑用 WASD 移动，鼠标环顾，E 交互，1–4 或滚轮切换物品，左键使用，Tab 翻手账，R 查杂活，空格跳跃，Esc 返回或暂停。
@@ -30,7 +30,9 @@
 字体
 Noto Sans SC，字重 560 子集。许可见 OFL.txt。
 Noto Serif SC，字重 820 子集。许可见 OFL-NotoSerifSC.txt。
-两个字库均采用 SIL Open Font License 1.1。
+猫眼与监控档案使用思源宋体简体中文 SemiBold、Bold 子集，改名为 Room 404 Archive。许可见 OFL-Archive.txt。
+来源 https://github.com/adobe-fonts/source-han-serif/tree/7889f11bf31170b5d092a083b357c8c8130f89e0/SubsetOTF/CN
+以上字库采用 SIL Open Font License 1.1。
 
 引擎与依赖
 Godot Engine 4.7.2，详见 Godot-LICENSE.txt 及 Godot-COPYRIGHT.txt。

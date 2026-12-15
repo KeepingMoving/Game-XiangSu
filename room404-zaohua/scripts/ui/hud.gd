@@ -19,6 +19,17 @@ const Honors:=preload("res://scripts/ui/honors.gd")
 const Resolution:=preload("res://scripts/ui/resolution.gd")
 var _resolution:Resolution
 const Receipt := preload("res://scripts/ui/receipt_modal.gd")
+const Ending:=preload("res://scripts/ui/EndingScreen.gd")
+const EndingScene:=preload("res://scenes/ui/EndingScreen.tscn")
+const Files:=preload("res://scripts/finals/incident_record.gd")
+var _ending:Ending
+var _freeze:ImageTexture
+var _focus:=Vector2(.5,.5)
+var _span:=1.
+var _ending_age:=0.
+var _stamped:=false
+var _serial:=0
+
 
 var _p := Print.new(_choose)
 var _lease := Leasing.new(_p)
@@ -58,8 +69,46 @@ func _ready()->void:
 func _resize()->void:
 	_key.clear()
 
+## Read the *previously presented* frame now, before any black veil or text.
+## Store just one GPU texture per result; no screenshots go to the save file.
+func capture_frame(source:String)->void:
+	_serial+=1
+	_ending_age=0.
+	_stamped=false
+	_focus=Vector2(.5,.5)
+	_span=1.
+	_freeze=null
+	if not is_inside_tree() or DisplayServer.get_name()=="headless":return
+	var freeze_img:Image=get_viewport().get_texture().get_image()
+	if not freeze_img or freeze_img.is_empty():return
+	_freeze=ImageTexture.create_from_image(freeze_img)
+	if source=="peek" and is_instance_valid(_eye):
+		var box:=_eye.get_global_rect()
+		_focus=box.get_center()/size
+		_focus.y+=.018
+		_span=clampf(box.size.y*.613/size.y,.46,.668)
+	elif _view=="tv" and _electric:
+		_focus=(_electric.face.get_global_transform_with_canvas()*Vector2(557,425))/size
+	elif _view=="jobs":
+		_focus=(_stage.get_global_transform_with_canvas()*(_stage.size*.5-Vector2(311.,0)))/size
+		_span=.93
+
+func _show_record(s:Dictionary)->void:
+	var row:=Files.describe(s)
+	if row.is_empty():return
+	if s.mobile:_p.flat(_stage,Rect2(-_stage.position/_stage.scale,size/_stage.scale),Color("0a0b0b"))
+	_ending=EndingScene.instantiate()
+	_stage.add_child(_ending)
+	_ending.selected.connect(_choose)
+	var when:String=s.get("ending_time","")
+	if not when:when=s.get("fail_clock","") if s.panel=="fail" else s.clock
+	if not when:when=s.clock
+	_ending.present(row,_freeze,when,_focus,_span,s.mobile,s.get("taboo_index",-1)>=0 or s.panel=="fail",_ending_age)
+
 func present(s:Dictionary,dt:float)->void:
 	_last=s
+	if _freeze and s.panel not in ["death","fail","betrayal","win","ending"] and not s.get("ending_id",""):
+		_freeze=null
 	if not is_node_ready() or size.x<1 or size.y<1: return
 	var overlay:=str(s.get("overlay",""))
 	var view:=overlay if overlay else str(s.get("panel","menu"))
@@ -85,12 +134,13 @@ func present(s:Dictionary,dt:float)->void:
 		"settings": stamp.append_array([s.options.get("low",false),s.options.get("quick",false)])
 		"menu": stamp.append_array([s.unlocked.size(),s.get("checkpoint",false)])
 		"calendar": stamp.append_array([s.flipped,s.cal_under])
-		"honors": stamp.append_array([_honor_tab,_honor_row,s.final_ids.size(),s.ach_ids.size()])
+		"honors": stamp.append_array([_honor_tab,_honor_row,s.final_ids.size(),s.ach_ids.size(),s.get("case_ids",[]).size()])
 		"book": stamp.append_array([_book,s.truth_ids.size(),s.altar_level,s.notice,s.circuits.light,s.items.get("dumpling",0),s.get("ate",false)])
 		"tv": stamp.append_array([s.visitor.get("id",0),s.visitor.get("fake",false),s.visitor.get("variant",0)])
 		"drawer": stamp.append_array([s.drawer,s.slots.duplicate(),s.items.duplicate(),s.plate_time>0])
 		"notice": stamp.append_array([s.notice,s.circuits.light])
-		"fail","archive": stamp.append_array([_page,_chosen,_grid])
+		"archive": stamp.append_array([_page,_chosen,_grid])
+		"ending","fail","win":stamp.append_array([_serial,s.get("ending_id",""),s.get("end_no",0)])
 	if stamp!=_key:
 		_key=stamp
 		_build(s,changed)
@@ -121,6 +171,7 @@ func _build(s:Dictionary,changed:bool)->void:
 	_electric=null
 	_movie=null
 	_resolution=null
+	_ending=null
 	_timer=null
 	_timer_fill=null
 	_line=null
@@ -133,7 +184,7 @@ func _build(s:Dictionary,changed:bool)->void:
 	_stamp=null
 	if not _view in ["play","boss"]:
 		_stage.mouse_filter=Control.MOUSE_FILTER_STOP
-	if _view in ["pause","controls","settings","calendar","power","book","tv","radio","phone","drawer","notice","jobs","honors","collection"]:
+	if _view in ["pause","controls","settings","calendar","power","book","tv","radio","phone","drawer","supplement","notice","jobs","honors","collection"]:
 		_p.flat(_stage,Rect2(Vector2.ZERO,_stage.size),Color("0C0705B6"))
 	match _view:
 		"portrait":
@@ -149,7 +200,7 @@ func _build(s:Dictionary,changed:bool)->void:
 		"pause": _lease.pause(_stage)
 		"controls": _lease.controls(_stage,s.mobile)
 		"settings": _lease.settings(_stage,s.options,setting.emit)
-		"archive","fail":
+		"archive":
 			Receipt.new(_p).compose(_stage,s,_chosen,_grid,_page,s.mobile or size.x<1.45*size.y,changed)
 		"book": Book.new(_p).compose(_stage,s,_book)
 		"jobs": Book.new(_p).jobs(_stage,s)
@@ -160,15 +211,16 @@ func _build(s:Dictionary,changed:bool)->void:
 		"calendar": Findings.new(_p).calendar(_stage,s)
 		"notice": Findings.new(_p).notice(_stage,s)
 		"drawer": Findings.new(_p).drawer(_stage,s)
+		"supplement": Findings.new(_p).supplement(_stage)
 		"peek": _peek(s)
-		"win":Resolution.new(_p).closeout(_stage,s)
+		"win","fail","ending":_show_record(s)
 		"finale":
 			_resolution=Resolution.new(_p)
 			_resolution.cinema(_stage,s)
 		"intro","death","morning","sleep","betrayal","escape":
 			_movie=Cinema.new(_p)
 			_movie.build(_stage,s)
-	if _view in ["book","calendar","power","drawer","phone","radio","tv","notice","jobs","honors"]:
+	if _view in ["book","calendar","power","drawer","supplement","phone","radio","tv","notice","jobs","honors"]:
 		_timer=_p.centered(_stage,Rect2(_stage.size.x*.5-675,_stage.size.y*.5+473,1350,62),"",34,_p.GOLD)
 		_outline(_timer)
 
@@ -183,6 +235,7 @@ func _outline(label:Label)->void:
 	label.add_theme_color_override("font_outline_color",Color("130D0AE8"))
 
 func _choose(id:String)->void:
+	if _last.get("ending_id","") and id not in ["retry","home"]:return
 	if id in ["bill","photos","prev","more"] or id.begins_with("photo_") or id.begins_with("rule_"):
 		feedback.emit("journal_flip")
 	elif id.begins_with("honor_") or id.begins_with("toggle_"):feedback.emit("paper_tick")
@@ -246,7 +299,14 @@ func _stamp_award(s:Dictionary)->void:
 	_honor.text=s.stamp_text
 
 func _refresh(s:Dictionary,dt:float)->void:
-	_stamp_award(s)
+	if _ending:
+		_ending_age=s.elapsed if s.panel=="ending" else _ending_age+dt
+		_ending.seek(_ending_age)
+		if _ending_age>=Ending.SEAL_HIT and not _stamped:
+			_stamped=true
+			feedback.emit("forfeit_stamp")
+		return
+	if _view!="peek":_stamp_award(s)
 	if _movie:
 		_movie.refresh(s,dt)
 		return
@@ -287,7 +347,7 @@ func release_contacts()->void:
 
 func _input(event:InputEvent)->void:
 	if not is_visible_in_tree(): return
-	if _view in ["archive","fail"] and (_grid or not _last.mobile):
+	if _view=="archive" and (_grid or not _last.mobile):
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
 			_page=1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else 0
 			get_viewport().set_input_as_handled()

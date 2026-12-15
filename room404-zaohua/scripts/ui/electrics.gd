@@ -187,7 +187,7 @@ func _phone()->void:
 		a.button(face,Rect2(pos-Vector2(57,57),Vector2(114,114)),"dial_"+number,number,"plain",IVORY,51)
 	var right:=a.sheet(face,Rect2(812,124,551,511),1.8,Color("faeaca"))
 	a.tape(right,Vector2(231,9),164,-5.7)
-	a.label(right,Rect2(47,28,427,83),"通 话 记 录",44,Ink.RED,true)
+	a.label(right,Rect2(47,28,467,83),"住 户 核 验" if _s.night==7 else "通 话 记 录",44,Ink.RED,true)
 	a.divider(right,45,123,461,Ink.RED)
 	digits=a.label(right,Rect2(46,132,466,93),"",52,Ink.PEN)
 	source=a.label(right,Rect2(47,230,464,69),"",35,Ink.JADE,true)
@@ -261,8 +261,16 @@ func refresh(s:Dictionary,dt:float)->void:
 			_pulse=maxf(0.,_pulse-dt)
 			picker.rotation=-sin(PI*_pulse/.34)*.297
 			digits.text=s.dial if s.dial else "—  —  —  —  —"
+			if s.night==7 and s.dial.length()==3 and s.dial.begins_with("40"):
+				digits.text="分机  "+s.dial
 			source.text=s.caller
 			voice.text=s.call_text if not ring else "铃铃铃……"
+			if s.night==7 and not s.at_phone:
+				var remaining:=PackedStringArray()
+				for i:int in range(1,9):
+					if i not in s.verified_calls:remaining.append(str(400+i))
+				source.text="待回拨　%d / 8"%remaining.size()
+				voice.text="  ".join(remaining.slice(0,4))+"\n"+"  ".join(remaining.slice(4))+"\n听完再挂断。"
 			receiver.visible=ring
 			_call.visible=not ring and not s.at_phone
 			_call.disabled=not s.dial
@@ -281,6 +289,9 @@ func refresh(s:Dictionary,dt:float)->void:
 			screen.set_shader_parameter("channel",ch)
 			screen.set_shader_parameter("ads",s.ad_on_air or card)
 			screen.set_shader_parameter("busy",s.noise)
+			var intrusion:float=s.get("snow_exposure",0.)/3. if ch==4 and not card else .0
+			screen.set_shader_parameter("intrusion",intrusion)
+			voice.modulate.a=1.-smoothstep(.21,.6,intrusion)
 			picture.visible=ch==3 and not card
 			if picture.visible:picture.update_frame(dt,true,0.)
 			signal_lamp.color=GREEN if ch>0 else Color("8f2118")

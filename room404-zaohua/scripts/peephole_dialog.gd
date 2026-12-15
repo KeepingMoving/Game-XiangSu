@@ -6,6 +6,7 @@ const DEFENSE := {2:"dark",3:"qr",4:"hide",5:"still",6:"altar",7:"ads"}
 const GOAL := {"dark":"核桃声","qr":"纸张摩擦","hide":"门锁撬动","still":"键盘敲击","altar":"玻璃结霜","ads":"纸张摩擦"}
 const METER_READING := ["双数","单数"]
 const OUTSIDE := {"大风":"正刮大风","雨夜":"下着大雨","无风无雨":"没风也没雨"}
+const Responses:=preload("res://scripts/lease/door_responses.gd")
 var game:Node
 var s:Dictionary:
 	get: return game.s
@@ -43,8 +44,10 @@ static func make(state: Dictionary, wave: Dictionary, data: Array) -> Dictionary
 func knock(wave:Dictionary)->void:
 	if not s.visitor.is_empty(): return
 	s.visitor=make(s,wave,RuleNotebook.visitors)
-	if s.tape_saved:s.monitored=false
 	s.visit_time=DeviceAdapter.deadline()
+	s.responding=false
+	s.vigilance=24
+	s.monitored=false
 	s.visited=false
 	s.asked=false
 	s.asked_ids=[]
@@ -73,7 +76,7 @@ func open()->void:
 			s.visit_time=DeviceAdapter.deadline()
 		game._panel("peek")
 		s.monitor=s.taped or (s.channel==3 and PowerGridManager.circuits.tv)
-		if s.taped and PowerGridManager.circuits.tv:s.monitored=true
+		if s.monitor and PowerGridManager.circuits.tv:s.monitored=true
 		if first:game.guest_line(s.visitor.id,s.visitor.opening)
 		game.cue("peephole_shift")
 
@@ -85,6 +88,8 @@ func clear(message:String="",who:String="")->void:
 	if s.alibi and s.visitor.fake: RuleNotebook.award(11)
 	s.visitor={}
 	s.visit_time=0.
+	s.responding=false
+	s.vigilance=0
 	s.monitor=false
 	s.locked=true
 	s.defense=""
@@ -103,7 +108,7 @@ func clear(message:String="",who:String="")->void:
 		if not who:game.guest_line(number,message,"",true)
 
 func ask(i:int)->void:
-	if i<0 or i>2:return
+	if i<0 or i>2 or s.ending_id or s.responding:return
 	if i in s.asked_ids:
 		# Rereading an answer does not replay the bonus or advance the bait counter.
 		if i!=s.last_ask:
@@ -123,9 +128,36 @@ func ask(i:int)->void:
 	game.guest_line(s.visitor.id,s.visitor.answer,s.visitor.questions[i])
 	game.cue("paper_tick")
 
+func _decide(index:int)->void:
+	if not s.responding or s.giving or s.reading_meter or index not in range(3):return
+	var row:Dictionary=Responses.responses(s.visitor.id)[index]
+	if row.get("is_taboo",false):
+		game.trigger_ending(row.ending,s.clock,index)
+		return
+	if row.action=="unlatch" and not (s.asked or s.monitored or s.alibi):
+		game.trigger_ending("ending_door_open",s.clock,index)
+		return
+	s.responding=false
+	match row.action:
+		"reject":_reject()
+		"excuse":
+			if s.visitor.fake:_reject()
+			else:clear("那不打扰了。")
+		"unlatch":answer("accept")
+		"questioning":game.cue("paper_tick")
+
 func answer(id:String)->void:
 	var v:Dictionary=s.visitor
-	if v.is_empty() or s.panel!="peek": return
+	if v.is_empty() or s.panel!="peek" or s.ending_id or s.overlay:return
+	if id in ["respond","questioning"]:
+		if s.giving or s.reading_meter:return
+		s.responding=id=="respond"
+		game.cue("paper_tick")
+		return
+	if id in ["response_0","response_1","response_2"]:
+		_decide(int(id.right(1)))
+		return
+	if s.responding and id not in ["monitor","listen"]:return
 	if id in ["ask","ask_0","ask_1","ask_2"]:
 		ask(0 if id=="ask" else int(id.right(1)))
 	elif id=="listen":

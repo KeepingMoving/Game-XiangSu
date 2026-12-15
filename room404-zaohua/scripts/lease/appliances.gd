@@ -23,6 +23,9 @@ var _radio_time:=0.
 var _channel_step:=-1
 var _tv_age:=0.
 var _ring_gap:=0.
+var _pending_extension:=0
+var _verification_left:=0.
+const VERIFY_KEYS:=["","dv_call_1","dv_call_2","dv_call_3","dv_call_4","dv_call_5","","dv_call_7","v08_a1"]
 var _snap:=0.
 var _channel:=-1
 var _fm_slot:=-1
@@ -40,18 +43,21 @@ func _lift()->void:
 	s.off_hook=true
 	game.cue("lift")
 
-func _cradle()->void:
+func _cradle(drop:bool=true)->void:
+	_pending_extension=0
 	s.at_phone=false
 	_program("phone")
 	if not s.off_hook:return
 	s.off_hook=false
-	game.cue("hang")
+	if drop:game.cue("hang")
 
 func leave()->void:
+	if s.overlay=="tv":s.snow_exposure=0.
 	if s.overlay=="phone" and s.off_hook:_cradle()
 
 func power_changed()->void:
 	if s.is_empty() or s.get("panel","") not in ["play","peek"] or s.get("night",0)>=7:return
+	if not PowerGridManager.circuits.tv:s.snow_exposure=0.
 	if PowerGridManager.circuits.tv!=(_channel!=-1):game.cue("tv_on" if PowerGridManager.circuits.tv else "tv_off")
 	_update_tv(0.)
 	if s.radio==404:_update_radio(0.)
@@ -59,6 +65,8 @@ func power_changed()->void:
 func _init(owner:Node)->void: game=owner
 
 func reset()->void:
+	_pending_extension=0
+	_verification_left=0.
 	_channel=-1
 	_news_slot=-10
 	_fm_slot=-1
@@ -125,6 +133,7 @@ func action(id:String)->void:
 	if s.overlay=="tv" and id in ["channel_1","channel_2","channel_3","channel_4"]:
 		if not PowerGridManager.circuits.tv: return
 		if s.channel==int(id.right(1)):return
+		s.snow_exposure=0.
 		s.channel=int(id.right(1))
 		_tv_age=0.
 		_channel_step=-1
@@ -163,6 +172,9 @@ func action(id:String)->void:
 			_lift()
 			s.at_phone=true
 			game.cue("disconnect")
+			if s.night==7 and s.dial in ["401","402","403","404","405","406","407","408"]:
+				_verify(int(s.dial)-400)
+				return
 			s.caller="总机"
 			s.call_text="您拨的号码暂时无法接通。"
 			if s.dial=="12345":
@@ -173,6 +185,44 @@ func action(id:String)->void:
 					s.call_text="楼顶加盖、冒用公章、克扣押金。三份材料收悉，明早六点五十五上门核查。"
 					game.say("我实名举报，幸福小区四栋。","我")
 			_program("phone",s.call_text)
+
+func _verify(index:int)->void:
+	_pending_extension=index
+	var key:String=VERIFY_KEYS[index]
+	s.caller=RuleNotebook.visitors[index-1].name
+	if not key:
+		s.call_text="（听筒里响起三声有间隔的叩击。）"
+		_verification_left=1.95
+		game.cue("phone_guard")
+		return
+	s.call_text=game.lines[key][1]
+	_verification_left=game.script_book.duration(key)+.50
+	game.effect.emit("program",["phone",key,0.])
+
+func verify_call(dt:float)->void:
+	if not _pending_extension or not s.at_phone or not s.off_hook:return
+	_verification_left-=dt
+	if _verification_left>0.:return
+	if _pending_extension not in s.verified_calls:s.verified_calls.append(_pending_extension)
+	_pending_extension=0
+	if s.verified_calls.size()==8:
+		_cradle(false)
+		game._panel("checkout")
+		game.cue("hang")
+	else:
+		s.caller="已核验   %d / 8"%s.verified_calls.size()
+		game.cue("paper_tick")
+
+func watched_snow(dt:float)->bool:
+	# The membership card replaces the picture. Reuse the same condition
+	# as both the room screen and the receiver before counting exposure.
+	var covered:bool=s.ghosts.has("tv") or "tv" in s.broken
+	if covered or s.look!="tv" or not PowerGridManager.circuits.tv or s.channel!=4 or s.clock<"02:00":
+		s.snow_exposure=0.
+		return false
+	s.snow_exposure+=dt
+	if s.snow_exposure<3.:return false
+	return game.trigger_ending("ending_tv_channel4",s.clock)
 
 func _update_radio(dt:float)->void:
 	var on_tape:bool=s.radio==404 and not PowerGridManager.circuits.light

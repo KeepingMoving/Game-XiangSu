@@ -110,12 +110,14 @@ func controls(root:Control,mobile:bool)->void:
 	var controls_list:Array=[
 		["左侧拖动","键盘  W A S D","走动"],["右侧拖动","移动鼠标","环顾四周"],["交互","E","拿起东西、开抽屉、检查门链"],
 		["点底下的格子","1 至 4  或滚轮","切换手里的东西"],["使用","鼠标左键","使用手里的东西，倒水和拖地要按住"],
-		["手账 / 杂活单","Tab  /  R","读租约、核对杂活"],["跳 / 暂停","空格 / Esc","跳跃、暂停或返回"]]
+		["手账 / 杂活单","Tab  /  R","读租约、核对杂活"],["跳 / 暂停","空格 / Esc","跳跃、暂停或返回"],
+		["盘问 / 回应","Q  /  1 至 3","切换盘问与回应，按顺序选择一行"],
+		["监控 / 回听","F  /  V","看楼道监控，重听当前口供"]]
 	for j:int in controls_list.size():
-		var y:=185.+j*80.
-		a.fit(card,Rect2(91,y,372,78),controls_list[j][0 if mobile else 1],38,Ink.BLUE,true)
-		a.fit(card,Rect2(519,y,847,78),controls_list[j][2],36,BLACK)
-		a.divider(card,82,y+78,1312)
+		var y:=176.+j*65.
+		a.fit(card,Rect2(91,y,372,63),controls_list[j][0 if mobile else 1],38,Ink.BLUE,true)
+		a.fit(card,Rect2(519,y,847,63),controls_list[j][2],36,BLACK)
+		a.divider(card,82,y+63,1312)
 	a.button(card,Rect2(474,776,536,111),"back","收好这张纸","tag",Ink.JADE,39,"back")
 	Ink.slide(card,Vector2(0,24))
 

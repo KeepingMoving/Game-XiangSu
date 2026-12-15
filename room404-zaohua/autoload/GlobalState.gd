@@ -2,6 +2,9 @@ extends Node
 ## Authoritative simulation. Room, HUD and audio never decide the outcome of a night.
 signal effect(kind: String, value: Variant)
 signal panel_changed(id: String)
+const INCIDENT_CUT := .40
+const INCIDENT_BLACK := .56
+const ACTIONS_AT := 1.08
 const Director := preload("res://scripts/threat_director.gd")
 const Door := preload("res://scripts/peephole_dialog.gd")
 const Sleep := preload("res://scripts/bed_sleep_validator.gd")
@@ -62,6 +65,8 @@ func initialize() -> void:
 
 func _blank() -> Dictionary:
 	return {
+		"ending_id":"","ending_time":"","ending_first":false,"taboo_index":-1,"taboo_elapsed":0.,
+		"responding":false,"vigilance":0,"verified_calls":[],"snow_exposure":0.,"bedside_list":false,
 		"panel":"menu","overlay":"","elapsed":0.0,"night":1,"clock":"00:00",
 		"locked":true,"hiding":false,"hide_time":0.0,"prompt":"","objective":"",
 		"visitor":{},"visit_time":0.0,"asked":false,"monitor":false,"visited":false,"defense":"","handled":0,
@@ -86,6 +91,7 @@ func _blank() -> Dictionary:
 	}
 
 func home() -> void:
+	_awards.clear()
 	s = _blank()
 	_clear_night()
 	PowerGridManager.reset(1)
@@ -264,6 +270,7 @@ func _finish_intro() -> void:
 	else: new_run()
 
 func new_run() -> void:
+	_awards.clear()
 	s = _blank()
 	RuleNotebook.roll.count("perfect_chore_streak",true)
 	RuleNotebook.checkpoint = {}
@@ -461,8 +468,46 @@ func fire(tag:String)->void:
 	else: return
 	effect.emit("smash",tag)
 
+## Capture is synchronous. No panel change, damage hint or sound may precede it.
+func trigger_ending(ending_id:String,in_game_time:String="",taboo_index:int=-1)->bool:
+	if not EndingDatabase.ENDINGS.has(ending_id) or s.ending_id:return false
+	if s.panel in ["fail","win","death","betrayal","finale"]:return false
+	if taboo_index!=-1 and (s.panel!="peek" or not s.responding or taboo_index not in range(3)):return false
+	s.ending_id=ending_id
+	s.ending_time=EndingDatabase.time_for(ending_id,in_game_time)
+	s.taboo_index=taboo_index
+	s.taboo_elapsed=0.
+	s.vigilance=100
+	effect.emit("freeze_frame",s.panel)
+	_awards.clear()
+	s.stamp_time=0.
+	if s.night<7:RuleNotebook.roll.count("perfect_chore_streak",true)
+	s.ending_first=RuleNotebook.file_case(ending_id)
+	s.hiding=false
+	if taboo_index>=0:
+		effect.emit("interrupt",null)
+	else:
+		_panel("ending")
+		match ending_id:
+			"ending_tv_channel4":cue("signal_drop")
+			"ending_landlady_assimilate":cue("paper_tick")
+			"ending_chore_neglect":cue("door_chain")
+	sync()
+	return true
+
+func _interrupt(dt:float)->void:
+	var previous:float=s.taboo_elapsed
+	s.taboo_elapsed+=dt
+	if previous<INCIDENT_CUT and s.taboo_elapsed>=INCIDENT_CUT:
+		cue("signal_drop")
+		cue("breach_crack")
+	if s.taboo_elapsed>=INCIDENT_BLACK:
+		_panel("ending")
+		s.elapsed=s.taboo_elapsed-INCIDENT_BLACK
+
 func lose(code: String, tag: String) -> void:
-	if s.panel in ["death","fail","win","betrayal","finale"]: return
+	if s.ending_id or s.panel in ["death","fail","win","betrayal","finale"]: return
+	effect.emit("freeze_frame",s.panel)
 	if s.night<7:
 		RuleNotebook.roll.count("perfect_chore_streak",true)
 		if s.tv_peace and not s.tv_shot: RuleNotebook.award(12)
@@ -519,6 +564,8 @@ func finale(number:int)->void:
 	elif number==2: say("三百押金，一千补贴。出门右转，楼梯间。","我")
 
 func win()->void:
+	if s.ending_id:return
+	effect.emit("freeze_frame",s.panel)
 	_panel("win")
 	cue("paper_flip")
 
@@ -552,6 +599,10 @@ func frozen() -> bool:
 
 func advance(dt: float, looking: String="", moving: bool=false) -> void:
 	if frozen(): return
+	if s.ending_id:
+		if s.panel=="peek":_interrupt(dt)
+		else:s.elapsed+=dt
+		return
 	s.elapsed += dt
 	tick_stamps(dt)
 	s.note_flash=maxf(0.,s.note_flash-dt)
@@ -571,6 +622,9 @@ func advance(dt: float, looking: String="", moving: bool=false) -> void:
 			if s.intro_t>=1: _next_shot()
 		"play","peek":
 			if s.night!=7: _night_tick(dt,looking,moving)
+			elif s.overlay=="phone":appliances.verify_call(dt)
+		"checkout":
+			if s.elapsed>=2.15:trigger_ending("ending_true_checkout","06:00")
 		"boss": PowerGridManager.tick(dt)
 		"sleep": _sleep_tick()
 		"escape":
@@ -586,13 +640,12 @@ func advance(dt: float, looking: String="", moving: bool=false) -> void:
 					s.friends=[]
 					s.selected=0
 				_panel("fail")
-				cue("forfeit_stamp")
 		"morning":
 			if s.elapsed>=3.0: begin_night(s.night+1)
 		"betrayal":
 			if s.elapsed>=15:
+				effect.emit("freeze_frame",s.panel)
 				_panel("fail")
-				cue("forfeit_stamp")
 			elif s.elapsed>=11 and s.elapsed-dt<11:
 				voice("deposit")
 				effect.emit("shake",.6)
@@ -611,6 +664,7 @@ func _night_tick(dt:float,looking:String,moving:bool)->void:
 	door.tick(dt*(1.5 if PowerGridManager.level==2 else 1.) if s.panel=="peek" else pressure,moving)
 	if s.panel=="death": return
 	s.look="tv" if s.overlay=="tv" else (looking if not s.overlay and s.panel=="play" and not s.hiding else "")
+	if appliances.watched_snow(dt):return
 	_ghost_tick(pressure,s.look)
 	if s.panel=="death": return
 	labor.tick(step)
@@ -632,6 +686,24 @@ func _night_tick(dt:float,looking:String,moving:bool)->void:
 	s.ready=director.ready(s)
 
 func action(id: String) -> void:
+	if s.panel=="checkout":return
+	if s.ending_id:
+		if s.panel=="ending" and s.elapsed>=ACTIONS_AT:
+			if id=="retry":new_run()
+			elif id=="home":home()
+		return
+	if id=="skip_cleaning":
+		if s.overlay=="jobs" and s.bedside_list and (s.stain or s.bagged):
+			trigger_ending("ending_chore_neglect",s.clock)
+		return
+	if id=="supplement" and s.panel=="play" and s.night==7 and s.overlay=="drawer" and s.drawer=="desk":
+		s.overlay="supplement"
+		cue("paper_tick")
+		return
+	if id=="sign_extension":
+		if s.night==7 and s.panel=="play" and s.overlay=="supplement":
+			trigger_ending("ending_landlady_assimilate",s.clock)
+		return
 	if id in ["slot_0","slot_1","slot_2","slot_3","slot_prev","slot_next"] and s.panel in ["play","boss"] and not s.overlay:
 		var i:=int(id.right(1)) if id.length()==6 else posmod(s.selected+(1 if id=="slot_next" else -1),4)
 		if Belt.select(s,i):
@@ -655,6 +727,7 @@ func action(id: String) -> void:
 				if s.panel=="menu" or s.overlay=="pause": return
 				_paused=s.overlay
 			elif id in ["honors","collection","controls"]: _return_to=s.overlay
+			if id=="jobs":s.bedside_list=false
 			s.overlay=id
 			if id in ["archive","honors","collection","jobs","controls"]:cue("journal_flip")
 		"resume":
@@ -668,6 +741,7 @@ func action(id: String) -> void:
 			elif s.overlay in ["honors","collection","controls"]:
 				s.overlay=_return_to
 				_return_to=""
+			elif s.overlay=="supplement": s.overlay="drawer"
 			elif s.overlay:
 				appliances.leave()
 				s.overlay = ""
@@ -675,7 +749,9 @@ func action(id: String) -> void:
 				if s.giving or s.reading_meter:
 					s.giving=false
 					s.reading_meter=false
-				else: _panel("play")
+				else:
+					s.responding=false
+					_panel("play")
 			elif s.panel=="finale": win()
 			elif s.panel=="intro": _finish_intro()
 			elif s.hiding: interact("")
@@ -721,6 +797,8 @@ func sync() -> void:
 	s.incense = grid.incense
 	s.decay = grid.decay_left()
 	s.affinity=friendship()
+	s.case_ids=RuleNotebook.case_ids
+	s.case_achievements=RuleNotebook.case_achievements
 	s.ach_ids=RuleNotebook.roll.ids
 	s.final_ids=RuleNotebook.roll.ending_ids
 	s.achievements=RuleNotebook.roll.awards
@@ -735,10 +813,13 @@ func sync() -> void:
 	s.unread = RuleNotebook.unread
 	s.checkpoint = not RuleNotebook.checkpoint.is_empty()
 	s.power_rule = Sleep.label(Sleep.requirement(s))
-	if s.panel in ["death","fail"]: s.clock = s.fail_clock
+	if s.ending_id:s.clock=s.ending_time
+	elif s.panel in ["death","fail"]: s.clock = s.fail_clock
 	elif s.panel in ["win","morning"]: s.clock = "07:00"
-	elif s.night==7: s.clock = "06:55"
+	elif s.panel=="checkout":s.clock="06:00"
+	elif s.night==7: s.clock = "05:59" if s.panel=="play" else "06:55"
 	elif s.panel!="menu": s.clock = director.clock()
+	if s.panel=="peek" and not s.ending_id:s.vigilance=Door.Responses.vigilance(s)
 	s.mood = "cozy"
 	if s.panel in ["win","morning","finale"] and s.end_no!=6: s.mood = "morning"
 	elif _gold>0: s.mood = "gold"

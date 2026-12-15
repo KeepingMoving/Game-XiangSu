@@ -109,7 +109,7 @@ func update_frame(s:Dictionary,dt:float)->void:
 		if deposit<_hp:_hurt=.55
 		_hp=deposit
 	if _touch:
-		buttons.jobs.visible=not fight and s.night!=7
+		buttons.jobs.visible=not fight
 		buttons.jump.visible=not s.hiding
 		buttons.fire_down.visible=not s.hiding
 	_current=str(s.get("prompt",""))
@@ -244,10 +244,10 @@ func _header(s:Dictionary)->void:
 	_line(Rect2(x+13,y,124,80),"第%d晚"%int(s.get("night",1)),35,GOLD)
 	draw_line(Vector2(x+146,y+19),Vector2(x+146,y+60),Color("786145"),2.)
 	_clock(x+161.,y+17.,str(s.get("clock","00:00")))
-	if s.panel!="boss" and s.night!=7:
+	if s.panel!="boss":
 		var job_rect:=Rect2(44,131 if not _touch else 153,181 if not _touch else 206,52 if not _touch else 76)
 		_box(job_rect,Color("f7db9e"),Color("ecd39f"))
-		var txt:="杂活单" if _touch else "R   杂活单"
+		var txt:String=("" if _touch else "R   ")+("查房单" if s.night==7 else "杂活单")
 		_line(job_rect,txt,32 if _touch else 29,Color("533423"))
 		if s.get("ready",false):draw_polyline(PackedVector2Array([Vector2(job_rect.end.x-44,job_rect.get_center().y-1),Vector2(job_rect.end.x-31,job_rect.get_center().y+9),Vector2(job_rect.end.x-19,job_rect.get_center().y-14)]),Color("af2e1a"),6.,true)
 	var book:=Rect2(w-372 if _touch else w-236,37,178 if _touch else 194,97 if _touch else 69)

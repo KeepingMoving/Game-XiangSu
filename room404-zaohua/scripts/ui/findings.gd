@@ -39,6 +39,8 @@ func drawer(root:Control,s:Dictionary)->void:
 		a.divider(paper,79,143,811,Ink.BLUE,true)
 		a.label(paper,Rect2(78,165,815,133),"水箱旁的房间住着陈大爷。\n奇怪，租赁合同里怎么没这一层？",37,Ink.PEN,true,1,true)
 	elif s.drawer=="desk":
+		if s.night==7:
+			a.button(stage,Rect2(929,44,504,109),"supplement","查房补签单","tag",Ink.BLUE,37,"proof")
 		if list.is_empty():
 			a.label(stage,Rect2(88,292,1390,128),"托盘是空的。",40,Ink.CREAM,true,1)
 		for i:int in list.size():
@@ -63,6 +65,20 @@ func drawer(root:Control,s:Dictionary)->void:
 	else:
 		a.button(stage,Rect2(521,715,526,107),"back","合上","tag",Ink.JADE,37,"back")
 	Ink.slide(stage,Vector2(0,-31),.18)
+
+func supplement(root:Control)->void:
+	var sheet:=a.sheet(root,Rect2((root.size-Vector2(1120,819))*.5,Vector2(1120,819)),-.6)
+	a.punch(sheet,Vector2(12,50),711,52)
+	a.label(sheet,Rect2(91,48,810,68),"幸福小区四栋  /  404 室    第七次查房",33,Ink.PEN)
+	a.label(sheet,Rect2(88,139,985,109),"无期限续租补充协议",63,Ink.RED,true)
+	a.divider(sheet,92,268,929,Ink.RED)
+	a.label(sheet,Rect2(94,299,913,209),"本人自愿保留床位。自明日起，按月代收房租、夜间查房、迎接新租客。押金转作履约保证金。",40,Ink.INK,true,0,true)
+	a.label(sheet,Rect2(94,499,914,87),"本页经签字生效。终止日期　　年　月　日",33,Ink.PEN)
+	a.stamp(sheet,Rect2(754,454,251,94),"房东代章",-12.)
+	a.divider(sheet,94,603,922,Color("623f3382"),true)
+	a.button(sheet,Rect2(100,643,433,105),"back","放回抽屉","plain",Ink.BLUE,37,"back")
+	a.button(sheet,Rect2(567,643,441,105),"sign_extension","签下名字","plain",Ink.BLUE,37,"proof")
+	Ink.slide(sheet,Vector2(0,-20))
 
 func _card(parent:Control,r:Rect2,item:String,id:String,tip:String,tiny:bool=false)->void:
 	var paper:=a.sheet(parent,r,-1.25 if int(r.position.x)%3 else 1.66,Color("efdeb6"),false)

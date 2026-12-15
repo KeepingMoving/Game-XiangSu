@@ -117,7 +117,7 @@ func jobs(root:Control,s:Dictionary)->void:
 	var list:=a.sheet(canvas,Rect2(0,54,789,738),-1.71)
 	a.tape(list,Vector2(333,3),229,4.)
 	a.punch(list,Vector2(23,57),635)
-	a.label(list,Rect2(75,56,576,95),"今 晚 的 杂 活",61,Ink.RED,true)
+	a.label(list,Rect2(75,56,576,95),"查 房 备 忘" if s.night==7 else "今 晚 的 杂 活",61,Ink.RED,true)
 	a.stamp(list,Rect2(540,64,188,75),"第%d晚"%s.night,7.)
 	p.flat(list,Rect2(68,173,653,5),Ink.RED)
 	var rows:Array=s.jobs
@@ -136,7 +136,12 @@ func jobs(root:Control,s:Dictionary)->void:
 		if done:
 			var strike:=p.layer(list,Rect2(145,y+42,546,5),-1.)
 			p.flat(strike,Rect2(0,0,520,4),Color("a73e2f90"))
-	a.label(list,Rect2(87,582,618,108),"临睡前扣上门链，屋里收拾干净。",35,Ink.PEN,true,0,true)
+	if s.night==7:
+		a.label(list,Rect2(87,400,609,122),"书桌补签，墙机核验。开门后就不能回头了。",36,Ink.PEN,true,0,true)
+	elif s.get("bedside_list",false) and (s.stain or s.bagged):
+		a.button(list,Rect2(133,607,523,96),"skip_cleaning","明早再扫，先睡了","index",Ink.BLUE,36)
+	else:
+		a.label(list,Rect2(87,582,618,108),"临睡前扣上门链，屋里收拾干净。",35,Ink.PEN,true,0,true)
 	var note:=a.sheet(canvas,Rect2(821,101,542,524),3.,Color("f8de9d"),false)
 	a.pins(note,252,28)
 	a.label(note,Rect2(35,50,461,87),"上个租客的便签",45,Ink.BLUE,true)
@@ -148,7 +153,7 @@ func jobs(root:Control,s:Dictionary)->void:
 		"通告别光看头一张。\n\n门旁那部电话有时会响，听筒里说不定是你认识的人。",
 		"书桌上可以放东西，腾出手再去忙。\n\n热心人也会听岔了通知。",
 		"天快亮了。\n\n我把账藏在老黄历背后。你拿了什么，明早记得带走。",
-		"拿好随身的东西，去开门吧。"
+		"门边电话压着一行小字：住户回拨，分机 401 至 408。\n\n房东的补签单在书桌里。\n也可直接开门查房。"
 	][clampi(s.night-1,0,6)]
 	var note_label:=a.label(note,Rect2(42,174,461,321),note_text,33,Ink.PEN,true,0,true)
 	note_label.vertical_alignment=VERTICAL_ALIGNMENT_TOP

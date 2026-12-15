@@ -22,6 +22,7 @@ config/icon="res://room404/assets/door.svg"
 
 [autoload]
 
+EndingDatabase="*res://autoload/EndingDatabase.gd"
 DeviceAdapter="*res://autoload/DeviceAdapter.gd"
 GlobalState="*res://autoload/GlobalState.gd"
 PowerGridManager="*res://autoload/PowerGridManager.gd"

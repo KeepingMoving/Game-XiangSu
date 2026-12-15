@@ -82,6 +82,7 @@ func _loop(label:String,key:String,volume:float,dt:float)->void:
 	if data.gain<=.00001 and target<=0.:_stop(data)
 
 func update(s:Dictionary,dt:float,host:Node)->void:
+	if s.get("ending_id",""):return
 	var inside:bool=s.panel in ["play","peek","sleep"]
 	var watch:bool=s.panel in ["play","peek"] and s.night<7
 	var tv:bool=watch and s.circuits.tv

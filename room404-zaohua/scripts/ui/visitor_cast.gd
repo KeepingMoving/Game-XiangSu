@@ -305,8 +305,15 @@ static func _prop(m: M,id: int,fake: bool,variant: int) -> void:
 			for i in (6 if fake and variant!=2 else 5):
 				m.b(-.33+.041*i,1.393+.012*sin(i),.267,.03,.145,.052,PALE if fake else SKIN)
 			for side: float in [-1.,1.]:
-				m.b(-.227+side*.051,1.322,.335,.099,.112,.062,RED if fake and variant!=1 else "4A433E",M.NEON if fake and variant!=1 else M.WOOD,20.)
-				m.b(-.226+side*.051,1.322,.375,.033,.077,.017,DARK)
+				var x:= -.227+side*.051
+				var lit:=fake and variant!=1
+				var shell:="8a261d" if lit else "62402a"
+				m.b(x,1.32,.334,.093,.083,.067,shell,M.WOOD,side*12.)
+				m.b(x,1.32,.338,.069,.107,.068,shell,M.WOOD,side*12.)
+				m.b(x,1.32,.37,.074,.071,.014,"cc3423" if lit else "785236",M.WOOD)
+				m.b(x,1.32,.382,.047,.061,.011,"ff3823" if lit else "40271d",M.NEON if lit else M.WOOD)
+				m.b(x,1.32,.389,.021,.046,.014,DARK)
+				m.b(x-.01,1.341,.398,.013,.011,.009,"ffdeab" if lit else "936541")
 			m.b(.249,1.055,.385,.043,.246,.034,RED)
 			m.b(.249,1.255,.385,.016,.193,.021,PALE,M.STEEL)
 		3:

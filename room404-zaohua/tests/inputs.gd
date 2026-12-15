@@ -241,6 +241,8 @@ func journey()->void:
 	await frames(124)
 	check(s.panel=="fail" and s.receipt in RuleNotebook.unlocked,"notice arrived")
 	await frames(23)
+	check(controls.find_child("retry",true,false).disabled,"No interaction during archive animation")
+	await frames(58)
 	await snap("actual_bill")
 	await click("retry")
 	check(s.night==1 and s.panel=="play" and s.hand=="tool" and "T05" in s.truth_ids,"restart with notes")

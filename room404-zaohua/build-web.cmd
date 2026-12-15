@@ -68,7 +68,7 @@ if exist "%PROJECT_DIR%\addons\zaohua_platform\plugin.cfg" (
 )
 
 rem Include the standalone mobile card, store metadata and credits in this build.
-for %%F in ("landing.html" "CREDITS.txt" "room404\assets\OFL.txt" "room404\assets\OFL-NotoSerifSC.txt" "room404\assets\Godot-COPYRIGHT.txt" "room404\assets\Godot-LICENSE.txt" "public\metadata.json") do (
+for %%F in ("landing.html" "CREDITS.txt" "room404\assets\OFL.txt" "room404\assets\OFL-NotoSerifSC.txt" "room404\assets\OFL-Archive.txt" "room404\assets\Godot-COPYRIGHT.txt" "room404\assets\Godot-LICENSE.txt" "public\metadata.json") do (
 	if not exist "%PROJECT_DIR%\%%~F" goto :failed
 	copy /Y "%PROJECT_DIR%\%%~F" "%STAGE_DIR%\%%~nxF" >nul
 	if errorlevel 1 goto :failed

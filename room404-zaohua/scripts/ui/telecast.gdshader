@@ -3,6 +3,7 @@ uniform int channel=1;
 uniform float seconds=0.;
 uniform bool ads=false;
 uniform bool busy=false;
+uniform float intrusion:hint_range(0.,1.)=0.;
 float grain(vec2 p){
 	vec3 a=fract(floor(p).xyx*vec3(.1031,.11369,.13787));
 	a+=dot(a,a.zyx+19.19);
@@ -31,6 +32,19 @@ void fragment(){
 	}
 	if(channel==4){
 		c=vec3(.24+.603*noise);
+		// The silhouette coheres only while the viewer keeps looking.
+		float signal=smoothstep(.16,.92,intrusion);
+		vec2 dotgrid=vec2(128.,96.);
+		vec2 point=(floor(uv*dotgrid)/dotgrid-vec2(.506,.385))/(.68+.54*signal);
+		point.x+=.044*point.y+(grain(vec2(floor(seconds*17.),floor(uv.y*41.)))-.5)*.028;
+		point.x=abs(point.x);
+		float hair=length(vec2(point.x*1.41,min(.0,point.y)))-(.124+point.y*.033);
+		float shoulders=point.x-.064-.29*smoothstep(.11,.245,point.y);
+		float shadow=1.-smoothstep(-.01,.02,min(hair,max(.128-point.y,shoulders)));
+		float face=1.-smoothstep(.081,.096,length((point-vec2(0.,.033))*vec2(1.63,.89)));
+		float eye=1.-smoothstep(.005,.011,length((point-vec2(.029,.024))*vec2(.9,1.4)));
+		float wash=.08+.17*noise+.45*face-.53*eye;
+		c=mix(c,vec3(wash*.94,wash*.97,wash),shadow*signal*.87);
 		if(busy && fract(seconds*1.18)<.16){c*=.21+1.13*step(.78,fract(uv.y*12.));}
 	}else{
 		float far=grain(vec2(uv.x*29.,3.));

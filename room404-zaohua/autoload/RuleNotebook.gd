@@ -14,6 +14,8 @@ var ghosts: Dictionary
 var endings: Array
 var truth_ids: Array = []
 var unlocked: Array = []
+var case_ids:Array=[]
+var case_achievements:Array=[]
 var corrupted: bool = false
 var unread: bool = false
 var betrayed: bool = false
@@ -66,6 +68,17 @@ func record(code: String, gold: bool=false) -> int:
 func award(number:int)->void:
 	if roll.unlock(number): save()
 
+## Keep new evidence separate. Older readers reject unknown IDs in the film ledger.
+func file_case(id:String)->bool:
+	if not EndingDatabase.ENDINGS.has(id):return false
+	var first:=id not in case_ids
+	if first:
+		case_ids.append(id)
+		case_achievements=EndingDatabase.achievement_ids(case_ids)
+	checkpoint={}
+	save()
+	return first
+
 func finish(number:int)->void:
 	roll.record_ending(number)
 	save()
@@ -82,7 +95,7 @@ func save() -> void:
 	if not file:
 		push_warning("手账暂时无法写入")
 		return
-	var payload:Dictionary={"version":5,"truths":truth_ids,"unlocked":unlocked,"betrayed":betrayed,"watched":watched,"options":options,"checkpoint":checkpoint,
+	var payload:Dictionary={"version":5,"case_ids":case_ids,"truths":truth_ids,"unlocked":unlocked,"betrayed":betrayed,"watched":watched,"options":options,"checkpoint":checkpoint,
 			"unlocked_achievements":roll.ids,"unlocked_endings":roll.ending_ids,"counters":roll.counters}
 	var ok:bool=file.store_string(JSON.stringify(payload))
 	file.flush()
@@ -114,6 +127,9 @@ func _read(path: String) -> Dictionary:
 	for i: Variant in data.unlocked:
 		if not i is float or i < 0 or i >= endings.size() or int(i)!=i:
 			return {}
+	if not data.get("case_ids",[]) is Array:return {}
+	for id:Variant in data.get("case_ids",[]):
+		if not id is String or not EndingDatabase.ENDINGS.has(id) or data.case_ids.count(id)!=1:return {}
 	if data.version==5:
 		if not data.get("counters") is Dictionary: return {}
 		for k:String in ["unlocked_achievements","unlocked_endings"]:
@@ -139,6 +155,8 @@ func read_profile() -> void:
 		if data.is_empty(): data=_read(LEGACY+".bak")
 	if data.is_empty(): return
 	roll.reset(data)
+	case_ids=data.get("case_ids",[])
+	case_achievements=EndingDatabase.achievement_ids(case_ids)
 	truth_ids = data.truths
 	unlocked.clear()
 	for i: float in data.unlocked:

@@ -1,224 +1,298 @@
 extends RefCounted
-## The eye occupies the left side. Questions, inventory and the latch are on a paper visitor slip.
-const Ink := preload("res://scripts/ui/ink.gd")
-const Print := preload("res://room404/ui/print_shop.gd")
-const Eye := preload("res://scripts/ui/peephole.gd")
-const Action := preload("res://scripts/ui/action_label.gd")
+## Two views on the same live visit. No deadline or identity decision is made here.
+const Ink:=preload("res://scripts/ui/ink.gd")
+const Print:=preload("res://room404/ui/print_shop.gd")
+const Eye:=preload("res://scripts/ui/peephole.gd")
+const Choice:=preload("res://scripts/ui/door_choice.gd")
+const Type:=preload("res://scripts/ui/camera_type.gd")
+const Enamel:=preload("res://scripts/ui/door_surface.gdshader")
+const Door:=preload("res://scripts/lease/door_responses.gd")
 const Lines:=preload("res://room404/audio/lines.gd")
-const RUST := Color("ac3925")
-const DARK := Color("20352e")
-const JADE := Color("28634f")
-var a: Ink
-var p: Print
-var eye: Eye
-var clock: Label
-var speaker: Label
-var reply: Label
-var feed: Action
-var timer_line: ColorRect
-var warning: Label
-var tag: Label
-var picks: Array[Action]=[]
-var give: Action
-var voice: Control
-var _talk_time: float = 0.
-var _left: float = 0.
-var _last_question: int = -2
-var _last_message: String = ""
-var _stamp: Control
+const TITLES:=[
+	[],["核对天气","试探楼栋","观察脚步"],["问清住处","试探楼栋","看清手掌"],
+	["核实表尾","试探公章","查看工牌"],["询问随身物","试探住址","看清来意"],
+	["聊聊工作","试探楼栋","核对网线"],["核对电闸","试探楼栋","查看袖章"],
+	["核对黄历","试探楼栋","查看工具"],["询问押金","试探房东","看清面容"]]
+const ECRU:=Color("eddfc8")
+const ALERT:=Color("ef624d")
+const GOLD:=Color("debe8e")
+var p:Print
+var eye:Eye
+var clock:Label
+var speaker:Label
+var reply:Label
+var feed:Choice
+var timer_line:ColorRect
+var warning:Label
+var picks:Array[Choice]=[]
+var give:Choice
+var voice:Control
+var percent:Label
+var _bar:ColorRect
 var _bonus:Label
-var _questions:Label
 var _count:=-1
 var _life:=0.
-var _guest: int = 0
-var _mic: Control
+var _last_message:=""
+var _last_row:=-2
 var _context:Label
-var _audible:=false
-var _open:=0.
-var _tray: Control
-var _tray_key: Array = []
+var _closing:Label
+var _tray:Control
+var _tray_key:Array=[]
+var _foot:Control
+var _tabs:Control
+var _ask:Choice
+var _decision:Choice
+var _listen:Choice
+var _responding:=false
+var _blocked:=false
+var _cut:ColorRect
+var _tick:Control
+var _mobile:=false
+var _dial:Control
+var _rows:Control
 
-func _init(printer:Print) -> void:
+func _init(printer:Print)->void:
 	p=printer
-	a=Ink.new(printer)
 
-func build(root:Control,s:Dictionary) -> void:
+func _label(parent:Control,r:Rect2,value:String,px:int,tone:Color,bold:bool=false,align:int=0)->Label:
+	var l:=p.text(parent,r,value,px,tone,0,align)
+	l.add_theme_font_override("font",Type.BOLD if bold else Type.SERIF)
+	l.add_theme_color_override("font_shadow_color",Color("030605e0"))
+	l.add_theme_constant_override("shadow_offset_y",1)
+	l.add_theme_constant_override("shadow_outline_size",4)
+	return l
+
+func _link(parent:Control,r:Rect2,id:String,word:String,kind:String="utility")->Choice:
+	var b:=Choice.new()
+	b.setup(id,kind,word,p.chosen,0,_mobile)
+	p.place(b,parent,r)
+	b.mouse_filter=Control.MOUSE_FILTER_STOP
+	return b
+
+func build(root:Control,s:Dictionary)->void:
 	var v:Dictionary=s.visitor
-	_guest=v.id
-	var w:float=root.size.x
-	var h:float=root.size.y
-	var eye_width:float=clampf(w*.59,1110.,maxf(1110.,h+210.))
-	var left:float=(w-812.)*.5+10.
-	var page:=p.layer(root,Rect2(Vector2(0,(h-1080.)*.5),Vector2(w,1080)))
-	a.texture(root,Rect2(Vector2.ZERO,root.size),1,Color("38463e"))
-	root.move_child(page,root.get_child_count()-1)
-	# Raised parts of the door and the rivets are visible between the two main objects.
-	for x:float in [24.,w-48.]:
-		p.flat(page,Rect2(x,-500,19,2100),Color("0d161465"))
-		p.flat(page,Rect2(x+1,-500,4,2100),Color("99b19530"))
+	_mobile=s.mobile
+	var w:=root.size.x
+	var h:=root.size.y
+	var ground:=p.flat(root,Rect2(Vector2.ZERO,root.size),Color.WHITE)
+	var surface:=ShaderMaterial.new()
+	surface.shader=Enamel
+	surface.set_shader_parameter("extent",root.size)
+	ground.material=surface
+	var left:=w*.318
+	var right:=w*.637
+	var width:=w-right-51.
+	var eye_width:=minf(w*.612,1370.)
+	var page:=p.layer(root,Rect2(0,(h-1080.)*.5,w,1080))
 	eye=Eye.new()
-	p.place(eye,page,Rect2(left-eye_width*.5,477-eye_width*.5,eye_width,eye_width))
+	p.place(eye,page,Rect2(left-eye_width*.5,475.-eye_width*.5,eye_width,eye_width))
 	eye.setup(v.id,v.fake,s.mobile,v.get("variant",0))
 	eye.set_taped(s.get("taped",false))
 	eye.attach_zoom(p)
-	# Framed LED readout with a small integral fuse.
-	var bar:=p.layer(page,Rect2(left-167.,37,334,96))
-	_clock_face(bar)
-	clock=a.label(bar,Rect2(64,-3,245,90),"",51,Color("ffe6a1"),false,1)
-	clock.add_theme_constant_override("outline_size",4)
-	clock.add_theme_color_override("font_outline_color",Color("331d13"))
-	timer_line=p.flat(bar,Rect2(21,79,292,5),Color("f5b058"))
-	_bonus=a.label(bar,Rect2(342,3,142,85),"",47,Color("b1ecac"))
-	_bonus.add_theme_constant_override("outline_size",7)
-	_bonus.add_theme_color_override("font_outline_color",Color("15251eea"))
-	feed=a.button(page,Rect2(53,50,295,96),"monitor","电视 3 台","metal",Color("22423c"),33,"tv")
-	warning=a.fit(page,Rect2(53,155,405,72),"",33,Color("FFEEBD"))
-	warning.add_theme_constant_override("outline_size",8)
-	warning.add_theme_color_override("font_outline_color",Color("171009"))
-	var box_w:float=minf(1014.,left*1.84)
-	voice=p.layer(page,Rect2(left-box_w*.5,831,box_w,198))
-	_bubble(voice,box_w)
-	_mic=p.layer(voice,Rect2(35,24,55,43))
-	_mic.draw.connect(_waveform)
-	speaker=a.label(voice,Rect2(107,4,369,66),v.name,36,Color("91d1af"),true)
-	_context=a.label(voice,Rect2(448,4,box_w-481,66),"",29,Color("dac49a"),false,2)
-	reply=a.label(voice,Rect2(44,62,box_w-83,128),"",39,Color("fff2cb"),false,0,true)
-	reply.add_theme_constant_override("line_spacing",-8)
-	var entry:=a.sheet(page,Rect2(w-805.,66,736.,839.),.72,Color("f6e8c8"),true)
-	a.tape(entry,Vector2(369,1),245,-4,66)
-	a.punch(entry,Vector2(9,42),749,50)
-	p.flat(entry,Rect2(43,33,2,779),Color("a3262037"))
-	a.label(entry,Rect2(74,41,429,83),"来 访 登 记",59,Ink.RED,true)
-	a.label(entry,Rect2(484,57,209,61),"四栋   404 室",29,Ink.RED,false,2)
-	p.flat(entry,Rect2(65,137,627,5),Ink.RED)
-	p.flat(entry,Rect2(65,149,627,2),Ink.RED)
-	_questions=a.label(entry,Rect2(76,161,426,60),"隔 门 问 话",28,Color("755332"))
-	var questions:Array=v.get("questions",["外面下雨了吗？","这里是五栋，对吧？","往后退两步给我看看。"])
+	# Safe top and foot falls over the eye only. No cards occlude evidence.
+	p.wash(page,Rect2(0,-(h-1080.)*.5,w,h),[Color("020303a3"),Color("02030300"),Color("02030300"),Color("050605a9")],[0.,.176,.714,1.],true)
+	p.wash(page,Rect2(0,725.,right+9,485.),[Color("03050300"),Color("03050329"),Color("030503df"),Color("03050313")],[0.,.10,.58,1.],true)
+	feed=_link(page,Rect2(48,45,183,82),"monitor","监控","monitor")
+	warning=_label(page,Rect2(48,134,417,59),"",28,ECRU)
+	_build_clock(page,left)
+	_build_caption(page,v.name,right-120.)
+	var side:=p.layer(page,Rect2(right,0,width,1080))
+	_build_vigilance(side,width)
+	_tabs=p.layer(side,Rect2(0,167,width,86))
+	_ask=_link(_tabs,Rect2(-13,-6,168,94),"questioning","盘问","tab")
+	_decision=_link(_tabs,Rect2(155,-6,160,94),"respond","回应","tab")
+	_listen=_link(_tabs,Rect2(width-182,-6,182,94),"listen","回听" if s.mobile else "回听  V","tab")
+	p.flat(_tabs,Rect2(0,77,width,1),Color("dbbc8736"))
+	_rows=p.layer(side,Rect2(0,272,width,538))
 	for i:int in 3:
-		var b:=a.button(entry,Rect2(62,222+111*i,635,106),"ask_"+str(i),str(questions[i]),"ask",Ink.BLUE,36,["check","bait","gesture"][i])
-		picks.append(b)
-	tag=a.fit(entry,Rect2(74,560,550,58),"门 链 处 置",27,Color("806047"))
-	var yes:=a.button(entry,Rect2(62,622,307,113),"accept",v.accept,"metal",JADE,34)
-	var no:=a.button(entry,Rect2(385,622,314,113),"reject",v.reject,"metal",Color("884333"),34)
+		var row:=Choice.new()
+		row.setup("ask_"+str(i),"row","",_choose,i+1,s.mobile)
+		p.place(row,_rows,Rect2(0,i*178, width,162))
+		row.mouse_filter=Control.MOUSE_FILTER_STOP
+		picks.append(row)
+	_foot=p.layer(side,Rect2(0,858,width,142))
+	p.flat(_foot,Rect2(0,0,width,1),Color("dbc79d4a"))
+	var unit:=width/3.
+	var yes:=_link(_foot,Rect2(-4,14,unit+4,109),"accept",v.accept)
+	var no:=_link(_foot,Rect2(unit,14,unit,109),"reject",v.reject)
+	give=_link(_foot,Rect2(unit*2,14,unit,109),"give","递东西")
+	for x:float in [unit,unit*2]:p.flat(_foot,Rect2(x,50,1,39),Color("ccb49055"))
 	yes.focus_neighbor_right=yes.get_path_to(no)
-	give=a.button(entry,Rect2(66,733,629,96),"give","从门缝递东西","link",Ink.BLUE,34,"take")
-	_tray=p.layer(entry,Rect2(62,565,643,261))
+	_tray=p.layer(side,Rect2(0,742,width,274))
 	_tray.visible=false
-	a.button(page,Rect2(w-806.,948,740,101),"back","离开猫眼","tag",Color("233a30"),38,"back")
-	_stamp=a.button(entry,Rect2(492,152,202,68),"listen","回听" if s.mobile else "回听   V","plain",Ink.JADE,31)
-	Ink.slide(entry,Vector2(38,17),.2)
-	Ink.slide(voice,Vector2(0,24),.28)
+	_cut=p.flat(root,Rect2(Vector2.ZERO,root.size),Color.BLACK)
+	_cut.visible=false
 	refresh(s,0.)
 
-func _clock_face(n:Control) -> void:
-	n.draw.connect(func()->void:
-		var rect:=Rect2(Vector2.ZERO,n.size)
-		n.draw_rect(rect.grow(6),Color("140c08a8"))
-		n.draw_rect(rect,Color("725938"))
-		n.draw_rect(rect.grow(-3),Color("b1955a"))
-		n.draw_rect(rect.grow(-6),Color("211511"))
-		n.draw_rect(rect.grow(-12),Color("170f0d"))
-		for j:int in range(17,83,4): n.draw_line(Vector2(15,j),Vector2(319,j),Color("a8432919"),2.)
-		n.draw_arc(Vector2(48,41),18,0,TAU,24,Color("ffb067"),4,true)
-		n.draw_polyline(PackedVector2Array([Vector2(48,29),Vector2(48,41),Vector2(57,46)]),Color("ffc875"),4,true))
+func _choose(action:String)->void:
+	if not _blocked:p.chosen.call(action)
 
-func _bubble(n:Control,w:float) -> void:
-	n.draw.connect(func()->void:
-		var points:=PackedVector2Array([Vector2(0,22),Vector2(21,0),Vector2(92,0),Vector2(120,-27),Vector2(139,0),Vector2(w-19,0),Vector2(w,19),Vector2(w,179),Vector2(w-19,198),Vector2(21,198),Vector2(0,179),Vector2(0,22)])
-		n.draw_colored_polygon(points,Color("0f1c19f3"))
-		n.draw_polyline(points,Color("131512a6"),10.,true)
-		n.draw_polyline(points,Color("739879"),3.,true)
-		n.draw_line(Vector2(36,62),Vector2(w-34,62),Color("8aa68a4c"),2.))
+func _track(parent:Control,r:Rect2,color:Color)->ColorRect:
+	var edge:=p.layer(parent,r)
+	edge.draw.connect(func()->void:
+		edge.draw_rect(Rect2(Vector2.ZERO,edge.size).grow(2),Color("edd9b467"),false,2.))
+	p.flat(edge,Rect2(Vector2.ZERO,r.size),Color("100b08b5"))
+	var line:=p.flat(edge,Rect2(Vector2.ZERO,r.size),color)
+	line.draw.connect(func()->void:
+		for i:int in 4:
+			line.draw_rect(Rect2(Vector2.ZERO,line.size).grow(2+i*3),Color(line.color,.07)))
+	return line
 
-func _waveform() -> void:
-	var tint:=Color("a5d8ad")
-	if _audible:
-		for i:int in 9:
-			var amp:float=.6+.4*sin(_talk_time*(12.+float(i%3))+i*4.)
-			var height:float=4.+(6.+29*_open)*amp*(.8 if i%2==0 else 1.)
-			_mic.draw_rect(Rect2(1.+6*i,15-height*.5,4,height),tint)
-	else:
-		_mic.draw_polyline(PackedVector2Array([Vector2(8,0),Vector2(47,0),Vector2(47,25),Vector2(28,25),Vector2(18,34),Vector2(18,25),Vector2(8,25),Vector2(8,0)]),tint,3.,true)
-		for i:int in 3:
-			var rise:=maxf(0.,sin(_talk_time*14.-i*2.)) if _left>.0 else .0
-			_mic.draw_rect(Rect2(15+i*10,11-rise*4.,5.,5.),tint)
+func _build_clock(page:Control,left:float)->void:
+	var bar:=p.layer(page,Rect2(left-155.,29.,310.,107.))
+	_dial=p.layer(bar,Rect2(23,20,40,40))
+	_dial.draw.connect(func()->void:
+		var color:=timer_line.color
+		_dial.draw_arc(Vector2(20,20),18,0.,TAU,40,color,3.,true)
+		_dial.draw_polyline(PackedVector2Array([Vector2(20,8),Vector2(20,20),Vector2(30,25)]),color,3.,true))
+	clock=_label(bar,Rect2(72,-9,252,90),"",49,GOLD,true)
+	timer_line=_track(bar,Rect2(6,80,298,9),GOLD)
+	_tick=p.layer(bar,Rect2(0,80,3,9))
+	_tick.draw.connect(func()->void:
+		_tick.draw_line(Vector2(0,-10),Vector2(0,19),Color("ffe5a9"),2,true)
+		_tick.draw_circle(Vector2(0,4),6,Color("ffda977f")))
+	_bonus=_label(bar,Rect2(320,0,166,68),"",33,Color("ddd6a4"),true)
 
-func _inventory(s:Dictionary) -> void:
+func _build_vigilance(parent:Control,w:float)->void:
+	var width:=minf(455.,w*.552)
+	_label(parent,Rect2(0,39,width-98,63),"心理戒备",33,ECRU,true)
+	percent=_label(parent,Rect2(width-163,29,163,76),"",42,ALERT,true,2)
+	_bar=_track(parent,Rect2(0,109,width,8),ALERT)
+	var x:float=(width+w-198.)*.5
+	p.flat(parent,Rect2(x,55,1.5,66),Color("dfcebc63"))
+	_link(parent,Rect2(x+12,28,w-x-12,115),"back","离开猫眼","exit")
+
+func _build_caption(page:Control,actor:String,w:float)->void:
+	voice=p.layer(page,Rect2(84,837,w,189))
+	_label(voice,Rect2(0,0,42,57),"【",34,GOLD,true)
+	_closing=_label(voice,Rect2(0,0,51,57),"】",34,GOLD,true)
+	speaker=_label(voice,Rect2(38,0,353,57),actor,32,GOLD,true)
+	_context=_label(voice,Rect2(360,0,w-385.,57),"",29,Color("bfae93"),false,2)
+	reply=_label(voice,Rect2(16,57,w-31.,123),"",38,Type.PAPER,true)
+
+func _caption(s:Dictionary,v:Dictionary,index:int)->void:
+	if _blocked or s.get("taboo_index",-1)>=0 and not _last_message.is_empty():return
+	var lead:bool=_responding and v.id==2 and not s.get("dialogue_busy",false) and not s.get("audible","")
+	var message:String=v.answer if s.asked else v.opening
+	if lead:
+		message="他右手还攥着东西……那一点红，是核桃，还是起子的柄？"
+	if _last_row==index and message==_last_message:return
+	_last_row=index
+	_last_message=message
+	speaker.text="我" if lead else v.name
+	var px:=Type.fit(Type.BOLD,speaker.text,319.,32,27)
+	speaker.add_theme_font_size_override("font_size",px)
+	var label_w:=Type.BOLD.get_string_size(speaker.text,0,-1,px).x
+	_closing.position.x=40.+label_w
+	_context.text="隔着防盗门屏住呼吸" if lead else ("我问  "+str(v.questions[index]) if index>=0 and v.has("questions") else "")
+	_context.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT if lead else HORIZONTAL_ALIGNMENT_RIGHT
+	_context.position.x=125. if lead else 360.
+	var space:=voice.size.x-_context.position.x-27.
+	_context.size.x=space
+	_context.add_theme_font_size_override("font_size",Type.fit(Type.SERIF,_context.text,space,29,27))
+	if not lead:eye.respond(index,clampf(message.length()*.105,1.,3.5))
+	Ink.caption(reply,message,41 if _mobile else 38,Type.BOLD)
+	Ink.slide(reply,Vector2(0.,7.),.145)
+
+func _inventory(s:Dictionary)->void:
 	var meter:bool=s.get("reading_meter",false)
 	var open:bool=s.get("giving",false) or meter
+	_foot.visible=not open and not _responding
+	_rows.visible=not open
+	_tabs.visible=not open
+	if not open and not _tray.visible:return
 	var slots:Array=s.get("slots",["tool","","",""])
-	if not open and not _tray.visible: return
 	var key:Array=[open,meter,slots.duplicate(),s.get("selected",0)]
-	if key==_tray_key: return
+	if key==_tray_key:return
 	_tray_key=key
 	_tray.visible=open
-	if not open: return
-	for child:Node in _tray.get_children():
-		child.hide()
+	for child:Control in _tray.get_children():
+		_tray.remove_child(child)
 		child.queue_free()
-	a.texture(_tray,Rect2(-6,-10,656,282),0,Color("efdbb5"))
+	if not open:return
+	var width:=_tray.size.x
+	_tray.position.y=317.
+	_label(_tray,Rect2(0,0,width,86),"核对表尾" if meter else "从门缝递东西",42,GOLD,true)
+	p.flat(_tray,Rect2(0,100,width,1.5),Color("d8c09472"))
 	if meter:
-		a.button(_tray,Rect2(0,15,311,116),"reading_0","报双数","metal",Ink.JADE,35)
-		a.button(_tray,Rect2(327,15,311,116),"reading_1","报单数","metal",Ink.BLUE,35)
-		a.button(_tray,Rect2(16,142,610,102),"cancel_read","再想想","plain",Ink.RED,32)
+		for j:int in 2:
+			_link(_tray,Rect2(0,118+j*118,width,104),"reading_"+str(j),"报双数" if j==0 else "报单数")
+		_link(_tray,Rect2(0,430,width,110),"cancel_read","再想想")
 		return
 	var labels:Dictionary=s.get("item_names",{})
 	for j:int in 3:
 		var slot:String=slots[j+1]
-		var txt:String=labels.get(slot,"空")
-		if slot=="tape": txt="糊猫眼"
-		var b:=a.button(_tray,Rect2(4+j*213,15,205,116),"present_"+str(j+1),txt,"metal",Ink.JADE,33)
+		var txt:String="糊猫眼" if slot=="tape" else labels.get(slot,"空")
+		var b:=_link(_tray,Rect2(0,110+j*112,width,108),"present_"+str(j+1),txt)
 		b.disabled=slot.is_empty() or slot=="tape" and s.get("taped",false)
-	a.button(_tray,Rect2(16,142,610,102),"give","把东西收回去","plain",Ink.RED,32)
+	_link(_tray,Rect2(0,489,width,102),"give","把东西收回去")
 
-func refresh(s:Dictionary,dt:float) -> void:
+func _verdict(s:Dictionary)->void:
+	_blocked=true
+	var age:float=s.taboo_elapsed
+	for b:Choice in picks:
+		b.disabled=true
+	for b:Choice in [_ask,_decision,_listen,feed]:b.disabled=true
+	picks[int(s.taboo_index)].reveal(age)
+	if age>=.4:
+		eye.interrupt((age-.4)/.16)
+		_cut.visible=true
+		_cut.color.a=smoothstep(.48,.554,age)
+		_tabs.modulate.a=1.-smoothstep(.4,.52,age)
+		_rows.modulate.a=_tabs.modulate.a
+
+func refresh(s:Dictionary,dt:float)->void:
 	var v:Dictionary=s.visitor
-	if v.is_empty(): return
-	_talk_time+=dt
-	_left=maxf(0.,_left-dt)
-	var enabled:bool=s.circuits.tv
+	if v.is_empty():return
+	var power:bool=s.circuits.tv
 	var taped:bool=s.get("taped",false)
-	var channel:bool=enabled and (s.monitor or taped)
-	if eye._taped!=taped: eye.set_taped(taped)
-	_audible=s.get("door_actor","")==Lines.GUESTS[v.id]
-	_open=s.get("lips",0.)
-	eye.update_frame(dt,channel,float(s.get("frost",-1.)),_open if _audible else 0.)
-	feed.disabled=not enabled or taped
-	feed.caption=("监控中" if taped else ("收起监控" if s.monitor else "电视 3 台")) if enabled else "电视没电"
+	var channel:bool=power and (s.monitor or taped)
+	var verdict:bool=s.get("taboo_index",-1)>=0
+	if eye._taped!=taped:eye.set_taped(taped)
+	if not verdict:
+		var speaking:bool=s.get("door_actor","")==Lines.GUESTS[v.id]
+		eye.update_frame(dt,channel,float(s.get("frost",-1.)),s.get("lips",0.) if speaking else 0.)
+		feed.power(power,channel,taped)
+	var pressure:int=s.get("vigilance",Door.vigilance(s))
+	percent.text="%d%%"%pressure
+	_bar.size.x=minf(455.,_foot.size.x*.552)*pressure*.01
 	var time_left:float=maxf(0.,s.visit_time)
 	clock.text="%04.1f 秒"%time_left
-	var hue:Color=Color("ff6652") if time_left<=5 else Color("ffdb84")
-	clock.add_theme_color_override("font_color",hue)
-	timer_line.color=hue
-	timer_line.size.x=292*clampf(time_left/(12. if s.mobile else 10.),0.,1.)
-	var ask_index:int=s.get("last_ask",0 if s.asked else -1)
+	var hue:=Color("ff895f") if time_left<=5. else Color("ffd295")
+	if timer_line.color!=hue:
+		clock.add_theme_color_override("font_color",hue)
+		timer_line.color=hue
+		_dial.queue_redraw()
+	timer_line.size.x=298.*clampf(time_left/(12. if _mobile else 10.),0.,1.)
+	_tick.position.x=6.+timer_line.size.x
+	var idx:int=s.get("last_ask",0 if s.asked else -1)
 	var asked:Array=s.get("asked_ids",[0] if s.asked else [])
+	_responding=s.get("responding",false)
+	_ask.highlight(not _responding)
+	_decision.highlight(_responding)
+	_listen.visible=v.id!=6 or not asked.is_empty()
+	var rows:=Door.responses(v.id)
+	var questions:Array=v.get("questions",[])
 	for j:int in 3:
-		var b:Action=picks[j]
-		b.marked=j in asked
-		b.active_line=j==ask_index
-	_stamp.visible=v.id!=6 or not asked.is_empty()
+		var b:=picks[j]
+		var id:=("response_" if _responding else "ask_")+str(j)
+		if b.name!=id:b.name=id
+		if _responding:
+			b.set_line(rows[j].title,rows[j].text,false,false)
+		else:
+			b.set_line(TITLES[v.id][j],str(questions[j]),j in asked,j==idx)
 	if asked.size()!=_count:
 		if _count>=0 and _count<asked.size():_life=.99
 		_count=asked.size()
-		_questions.text="点已问的句子可重读" if _count>0 else ("隔 门 问 话" if s.mobile else "隔 门 问 话     1  /  2  /  3")
 	_life=maxf(0.,_life-dt)
-	_bonus.visible=_life>0.
+	_bonus.visible=_life>0. and not verdict
 	if _bonus.visible:
-		_bonus.text="+5 秒" if s.mobile else "+4 秒"
+		_bonus.text="+5 秒" if _mobile else "+4 秒"
 		_bonus.position.y=18.-19.*smoothstep(.27,.99,1.-_life)
 		_bonus.modulate.a=smoothstep(0.,.33,_life)
-	var message:String=v.answer if s.asked else v.opening
-	if message!=_last_message or ask_index!=_last_question:
-		_last_message=message
-		_last_question=ask_index
-		_context.text="我问  "+str(v.questions[ask_index]) if ask_index>=0 and v.has("questions") else ""
-		_left=clampf(message.length()*.105,1.,3.5)
-		eye.respond(ask_index,_left)
-		Ink.caption(reply,message,40)
-		Ink.slide(reply,Vector2(0.,9.),.145)
-	_mic.queue_redraw()
+	_caption(s,v,idx)
 	_inventory(s)
 	warning.text=""
-	if s.get("overload",0)>0: warning.text="滋啦……  %3.1f 秒"%s.overload
-	elif not s.get("ghosts",{}).is_empty(): warning.text="（背后传来响动）"
+	if s.get("overload",0)>0:warning.text="滋啦……  %3.1f 秒"%s.overload
+	elif not s.get("ghosts",{}).is_empty():warning.text="（背后传来响动）"
+	if verdict:_verdict(s)

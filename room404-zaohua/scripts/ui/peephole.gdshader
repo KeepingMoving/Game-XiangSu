@@ -2,6 +2,7 @@ shader_type canvas_item;
 uniform float barrel_power = .36;
 uniform float frost_amount = 0.;
 uniform float openness = 1.;
+uniform float rupture = 0.;
 uniform bool taped = false;
 float dust(vec2 p) {
 	vec3 c=fract(floor(p).xyx*vec3(.1031,.103,.0973));
@@ -17,9 +18,11 @@ void fragment(){
 	float a=atan(p.y,p.x+.00001);
 	float grain=dust(UV*637.)-.5;
 	vec2 uv=.5+.5*p*(1.+barrel_power*r*r)*.64;
+	float surge=sin(rupture*3.14159265);
+	uv.x+=surge*.046*(dust(vec2(floor(UV.y*37.),floor(rupture*16.)))-.5);
 	vec3 scene=texture(TEXTURE,uv).rgb;
 	float edge=smoothstep(.53,.89,r);
-	vec2 shift=p*edge*.004;
+	vec2 shift=p*edge*.004+vec2(.013*surge,0.);
 	scene.r=texture(TEXTURE,uv+shift).r;
 	scene.b=texture(TEXTURE,uv-shift).b;
 	vec3 brass=mix(vec3(.16,.081,.051),vec3(.72,.49,.23), .48+.35*cos(a*2.+2.05)+.12*grain+.15*sin(116.*r));
@@ -42,6 +45,7 @@ void fragment(){
 		float seams=fract(tape.y*2.2+.01*grain);
 		lens=vec3(.057,.055,.052)+grain*.017+.042*step(.94,seams)+.053*max(0.,sin(tape.x*11.+floor(tape.y*2.2)*3.))+.017*dust(vec2(5.,tape.y*120.));
 	}
+	lens=mix(lens,vec3(dot(lens,vec3(.29,.58,.13)))*vec3(1.5,.62,.55)+grain*.22,surge*.83);
 	vec3 result=mix(lens,brass,smoothstep(.887,.895,r));
 	COLOR=vec4(result*(.42+.58*openness),1.-smoothstep(.991,.994,r));
 }

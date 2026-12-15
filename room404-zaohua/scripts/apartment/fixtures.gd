@@ -336,7 +336,7 @@ func layout(s:Dictionary,preview:bool,phase:int)->void:
 		if key=="thermos" and "table" in s.get("broken",[]):show=false
 		if key in ["phone","mop","desk","vent"]:show=show and not preview
 		room._show(key,show)
-		var can_use:bool=interactive or (key=="desk" and s.get("night")==7 and s.get("panel")=="play")
+		var can_use:bool=interactive or (key in ["desk","phone"] and s.get("night")==7 and s.get("panel")=="play")
 		if show and can_use:room.targets[key]=sights[key]
 		if show and not can_use:
 			for body:StaticBody3D in room._bodies.get(key,[]): body.collision_layer=0
