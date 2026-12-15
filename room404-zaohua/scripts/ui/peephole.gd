@@ -41,6 +41,19 @@ var _visitor_id:int
 var _cut_camera_y:=0.
 var _cut_tilt:=0.
 
+# A single immutable noise texture is shared by all eight portraits.
+static var _grain:ImageTexture
+
+static func _hall_grain()->ImageTexture:
+	if _grain:return _grain
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 404
+	var bytes := PackedByteArray()
+	bytes.resize(65536)
+	for i in bytes.size(): bytes[i] = rng.randi()%256
+	_grain=ImageTexture.create_from_image(Image.create_from_data(256,256,false,Image.FORMAT_L8,bytes))
+	return _grain
+
 func setup(id:int,fake:bool,mobile:bool,variant:int=0,feed_only:bool=false) -> void:
 	_mobile = mobile
 	_visitor_id=id
@@ -86,12 +99,7 @@ func setup(id:int,fake:bool,mobile:bool,variant:int=0,feed_only:bool=false) -> v
 	_fade.fill_to=Vector2(1.,.5)
 	_fade.width=64
 	_fade.height=64
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 404
-	var bytes := PackedByteArray()
-	bytes.resize(65536)
-	for i in bytes.size(): bytes[i] = rng.randi()%256
-	_paint.set_shader_parameter("grain",ImageTexture.create_from_image(Image.create_from_data(256,256,false,Image.FORMAT_L8,bytes)))
+	_paint.set_shader_parameter("grain",_hall_grain())
 	_hall()
 	var visitor := _model("Visitor")
 	Figure.make(visitor, id, fake,variant)

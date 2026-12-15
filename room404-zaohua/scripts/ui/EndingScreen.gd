@@ -3,6 +3,7 @@ extends Control
 ## across relayouts; neither this scene nor its shader saves or awards anything.
 signal selected(action:String)
 const Type:=preload("res://scripts/ui/camera_type.gd")
+const WEB_TYPE_AT:=.09
 const FILM_AT:=.35
 const PRINT_AT:=.60
 const SEAL_AT:=.90
@@ -17,6 +18,7 @@ var _good:=false
 var _phone:=false
 var _ready_for_action:=false
 var _age:=-1.
+var _pending_timestamp:=""
 var _seal_words:=""
 var _bracket:=Color("d0a28e")
 var _order:Array[CanvasItem]=[]
@@ -71,6 +73,16 @@ func present(record:Dictionary,texture:ImageTexture,time:String,focus:Vector2,sp
 	%LastFrame.texture=null if cut_to_black else freeze_texture
 	%LastFrame.visible=not cut_to_black and freeze_texture!=null
 	_mat.set_shader_parameter("daylight",_good)
+	# Free the live 3D visitor first. A cold font atlas on the same
+	# WebGL frame could starve the impact sound. Use the existing black
+	# interval without postponing the shutter, image, stamp or input.
+	if OS.has_feature("web") and cut_to_black and age<WEB_TYPE_AT:
+		_pending_timestamp=time
+	else:
+		_set_record(time)
+	seek(age)
+
+func _set_record(time:String)->void:
 	var label:Label=%Timestamp
 	label.text=("楼道监控 · " if _good else "监控中断 · ")+time
 	label.accessibility_name=_row.cam_prefix+"，"+label.text
@@ -91,7 +103,6 @@ func present(record:Dictionary,texture:ImageTexture,time:String,focus:Vector2,sp
 	%Copy.show()
 	_frame.show()
 	_layout()
-	seek(age)
 
 func _tint(l:Label,color:Color)->void:
 	l.add_theme_color_override("font_color",color)
@@ -101,7 +112,7 @@ func _box(n:Control,x:float,y:float,w:float,h:float)->void:
 	n.size=Vector2(roundf(w),roundf(h))
 
 func _layout()->void:
-	if not is_node_ready() or _row.is_empty() or size.x<=1.:return
+	if not is_node_ready() or _pending_timestamp or _row.is_empty() or size.x<=1.:return
 	# Nominal typography is in a 1280 × 720 point space. Preserve the left
 	# camera's aspect and scale text as a group on smaller landscape screens.
 	var k:=minf(size.x/1280.,size.y/720.)
@@ -228,6 +239,11 @@ func _draw_dot(b:Button)->void:
 func seek(t:float)->void:
 	if _age>=OPEN_AT+.19 and t>=OPEN_AT+.19:return
 	_age=t
+	if _pending_timestamp:
+		if t<WEB_TYPE_AT:return
+		var time:=_pending_timestamp
+		_pending_timestamp=""
+		_set_record(time)
 	%Film.modulate.a=smoothstep(0.,FILM_AT,t) if %LastFrame.visible else 1.
 	if t>=FILM_AT:
 		%LastFrame.hide()

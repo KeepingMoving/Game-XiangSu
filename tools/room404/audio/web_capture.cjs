@@ -1,5 +1,6 @@
 // Local test only. No browser profile, microphone or network beyond the loopback server.
-// Run with Node and playwright-core available to this file, then use check_web.py.
+// Run with Node and playwright-core available to this file, then use check_web.py
+// or check_cctv_web.py for the --cctv route.
 'use strict';
 const fs = require('node:fs');
 const http = require('node:http');
@@ -7,8 +8,8 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 
 const [rootArg, outArg, browserPath, option] = process.argv.slice(2);
-if (!rootArg || !outArg || !browserPath || (option && option !== '--continuous')) {
-  throw Error('Expected <Web export> <new recording directory> <Chromium executable> [--continuous]');
+if (!rootArg || !outArg || !browserPath || (option && !['--continuous', '--cctv'].includes(option))) {
+  throw Error('Expected <Web export> <new recording directory> <Chromium executable> [--continuous | --cctv]');
 }
 const root = fs.realpathSync(rootArg);
 const destination = path.resolve(outArg);
@@ -20,7 +21,8 @@ for (const reserved of [checkout, root]) {
   }
 }
 if (fs.existsSync(destination)) throw Error('Keep each take in a separate new folder');
-const continuous = option === '--continuous';
+const cctv = option === '--cctv';
+const continuous = cctv || option === '--continuous';
 const mime = {'.html':'text/html;charset=utf-8', '.js':'text/javascript', '.wasm':'application/wasm',
               '.png':'image/png', '.pck':'application/octet-stream'};
 const server = http.createServer((req, res) => {
@@ -205,11 +207,26 @@ async function drive(browser, evidence) {
   await delay(500);
   await mark('look');
   await page.keyboard.press('e');
-  await delay(4500);
-  await mark('visitor');
-  await page.keyboard.press('1');
-  await delay(5960);
-  const last = await mark('answer');
+  let last;
+  if (cctv) {
+    // No screenshot or readPixels during the transient. Record the first
+    // cold transition from ordinary gameplay, without a game-state override.
+    await delay(1620);
+    await mark('visitor');
+    await page.keyboard.press('q');
+    await delay(390);
+    await mark('responses');
+    await page.keyboard.press('3');
+    await delay(2920);
+    last = await mark('file');
+    await page.screenshot({path:path.join(destination, 'file.png')});
+  } else {
+    await delay(4500);
+    await mark('visitor');
+    await page.keyboard.press('1');
+    await delay(5960);
+    last = await mark('answer');
+  }
   await save(page, last);
   if (last.errors.length || evidence.errors.length) throw Error('Review errors in log.json');
 }
@@ -217,7 +234,7 @@ async function drive(browser, evidence) {
 async function main() {
   fs.mkdirSync(destination, {recursive:true});
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({executablePath:browserPath, headless:false, args:[
+  const browser = await chromium.launch({executablePath:browserPath, headless:cctv || process.env.ROOM404_OFFSCREEN === '1', args:[
     '--autoplay-policy=document-user-activation-required','--disable-background-networking',
     '--disable-component-update','--no-first-run','--enable-webgl','--window-size=1240,792'
   ]});

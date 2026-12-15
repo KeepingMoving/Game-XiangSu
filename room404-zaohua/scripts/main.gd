@@ -74,10 +74,19 @@ func _prepare_first_frame()->void:
 	# WebGL creates new programs when these subviewports first become
 	# visible. Compile them before any timed dialogue starts. The hallway
 	# preview is visual only. It never enters the real visitor state.
-	var portrait:=preload("res://scripts/ui/peephole.gd").new()
+	var portrait:=Control.new()
 	$Canvas.add_child(portrait)
-	portrait.size=Vector2(196,196)
-	portrait.setup(1,false,true)
+	portrait.size=Vector2(1920,1080)
+	# Generate the atlas in the actual door font sizes before the menu
+	# unlocks audio. This isolated interview cannot send player actions.
+	var still:Dictionary=preview.duplicate(true)
+	still.weather="无风无雨"
+	still.visit_time=DeviceAdapter.deadline()
+	still.visitor=GlobalState.Door.make(still,{"id":1,"fake":false},RuleNotebook.visitors)
+	var printer:=preload("res://room404/ui/print_shop.gd").new(func(_command:String)->void:pass)
+	var interview:=preload("res://scripts/ui/interview.gd").new(printer)
+	interview.build(portrait,still)
+	_warm_camera_materials(portrait)
 	preview.panel="play"
 	room.present(preview,0.)
 	lens.frame(preview,player.camera,room.targets,0.)
@@ -98,6 +107,23 @@ func _prepare_first_frame()->void:
 	lens.frame(preview,player.camera,room.targets,0.)
 	hud.present(preview,0.)
 	await RenderingServer.frame_post_draw
+
+# Compile the remaining passes under the loader. No scene capture,
+# achievement, click or sound is requested. The portrait frees them.
+func _warm_camera_materials(parent:Control)->void:
+	const PASSES:=[
+		preload("res://scripts/ui/verdict_ink.gdshader"),
+		preload("res://scripts/ui/archive_grain.gdshader"),
+		preload("res://scripts/ui/cctv.gdshader")]
+	for i:int in PASSES.size():
+		var patch:=ColorRect.new()
+		var material:=ShaderMaterial.new()
+		material.shader=PASSES[i]
+		patch.material=material
+		patch.position=Vector2(12.+18.*i,12.)
+		patch.size=Vector2(16.,16.)
+		patch.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		parent.add_child(patch)
 
 func _footfall(key:String)->void:
 	var state:=GlobalState.s
