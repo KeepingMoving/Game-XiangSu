@@ -43,7 +43,7 @@ max-height:86vh;overflow:auto;touch-action:pan-y}
 </style>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" aria-label="404 室 · $GODOT_PROJECT_NAME"></canvas>
+<canvas id="canvas" inert tabindex="0" aria-label="404 室 · $GODOT_PROJECT_NAME"></canvas>
 <main id="hall" aria-label="$GODOT_PROJECT_NAME">
 <div id="door"><img src="$GODOT_SPLASH" alt="幸福小区，四栋 404 室的旧搪瓷门牌"></div>
 <div id="notice">
@@ -56,6 +56,15 @@ max-height:86vh;overflow:auto;touch-action:pan-y}
 <script>
 const config = $GODOT_CONFIG;
 const hall = document.querySelector('#hall');
+const surface = document.querySelector('#canvas');
+// The engine can install window-level handlers before its first visible
+// frame. Do not let a start key also sign a lease behind the door plate.
+function keepCovered(event) {
+  if (surface.inert) event.stopImmediatePropagation();
+}
+surface.inert = true;
+const heldEvents = ['keydown','keyup','keypress'];
+for (const kind of heldEvents) window.addEventListener(kind,keepCovered,true);
 const statusText = document.querySelector('#progress');
 const bar = document.querySelector('#bar');
 function failure(error) {
@@ -88,7 +97,12 @@ async function boot() {
   let fallback;
   await Promise.race([visible, new Promise(resolve => {fallback=setTimeout(resolve,90000)})]);
   clearTimeout(fallback);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{hall.remove();document.querySelector('#canvas').focus()}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    hall.remove();
+    surface.inert=false;
+    for (const kind of heldEvents) window.removeEventListener(kind,keepCovered,true);
+    surface.focus();
+  }));
 }
 boot().catch(failure);
 </script>

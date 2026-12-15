@@ -89,6 +89,8 @@ func _ready()->void:
 		# Only a native cold launch. The web shell lights the same plate during
 		# download and rehearsal. Embeds and a return from Classic go straight in.
 		var plate=load("res://scripts/story/boot/power_on.tscn").instantiate()
+		AudioManager.mix(story.s,0.,false)
+		plate.lamp_lit.connect(_cold_lamp,CONNECT_ONE_SHOT)
 		add_child(plate)
 		await plate.finished
 		if not is_inside_tree():return
@@ -97,6 +99,12 @@ func _ready()->void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.dispatchEvent(new Event('room404-ready'))",true)
 		Zaohua.game_loaded()
+
+func _cold_lamp()->void:
+	if story.s.options.sound<=0.:return
+	var view:=get_viewport().get_camera_3d()
+	var at:=view.global_position-view.global_basis.z if view else Vector3.INF
+	AudioManager.play_fx("lamp_wake",at,-3.,"plate")
 
 # On the single-threaded web build the first shader compile can starve the
 # mixer for an entire syllable. Rehearse behind the loader on a disconnected
@@ -431,7 +439,6 @@ func command(id:String)->void:
 		var role:String=story.dialogs.get(s.event,{}).get("actor",s.event)
 		if s.event=="lu" and s.turn==0:role="landlady"
 		_speech(role,s.dialogue,"door")
-		story.hint(s.dialogue,3.)
 	elif id=="leave" and s.mode=="peek":story.Door.leave(story)
 	elif id=="book" and story.exploring():story.journal(id)
 	elif id=="book" and s.mode=="room" and s.page==id:story.dismiss()

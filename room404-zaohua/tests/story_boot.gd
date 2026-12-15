@@ -6,6 +6,14 @@ var mobile:=false
 var output:=""
 var count:=0
 var failures:=0
+var strike_count:=0
+var tap:=preload("res://tests/audio/mix_tap.gd").new()
+
+func on_effect(key:String,_scope:String,route:String,_emitter:Node)->void:
+	if key=="lamp_wake":
+		strike_count+=1
+		tap.mark("lamp",{"bus":route})
+
 
 func check(ok:bool,reason:String)->void:
 	count+=1
@@ -22,6 +30,7 @@ func _ready()->void:
 	mobile=args.has("mobile")
 	var use_touch:=mobile and not args.has("hybrid")
 	DeviceAdapter.select(use_touch)
+	RuleNotebook.options.sound=0. if args.has("mute") else .82
 	RuleNotebook.options.mobile=use_touch
 	stage.ledger.path="user://boot_%d.json"%Time.get_ticks_usec()
 	RuleNotebook.save_path=stage.ledger.path+".classic"
@@ -61,6 +70,11 @@ func _exercise()->void:
 	reparent(tree.root)
 	var args:=OS.get_cmdline_user_args()
 	var skip:=args.has("skip") or args.has("key") or (mobile and not args.has("auto"))
+	var capture:=args.has("record") and output!=""
+	AudioManager.effect_started.connect(on_effect)
+	if capture:
+		check(AudioServer.get_driver_name()!="Dummy","record on a live output device")
+		tap.start(output,["Master","404Output","404World","404Foley","404Device","Room404Background"])
 	var original:=get_window().size
 	var options:Dictionary=RuleNotebook.options.duplicate(true)
 	check(tree.current_scene==stage,"test did not reach the root scene")
@@ -74,6 +88,7 @@ func _exercise()->void:
 	var lit:=dim
 	for n:int in range(1,151):
 		await RenderingServer.frame_post_draw
+		if capture:tap.drain()
 		if not skip and args.has("rotate"):
 			if n==24:get_window().size=Vector2i(390,844)
 			if n==48:get_window().size=original
@@ -89,6 +104,8 @@ func _exercise()->void:
 		if n==20 and skip:check(stage._configured,"skip did not hand over to menu")
 		if n>=20 and stage._configured:break
 	if not skip:check(lit-dim>.055,"the cold plate never lit up")
+	if capture:check(tap.stop()==0,"lost opening audio frames")
+	check(strike_count==(0 if skip or args.has("mute") else 1),"exactly one bulb strike on automatic opening")
 	check(stage._configured,"menu remained blocked after automatic handoff")
 	check(stage.story.s.mode=="menu" and not stage.story.s.page,"input leaked through the boot layer")
 	check(stage.story.s.elapsed==0. and stage.story.checkpoint.is_empty(),"lease advanced during launch")

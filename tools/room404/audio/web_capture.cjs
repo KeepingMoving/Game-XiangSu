@@ -49,6 +49,20 @@ function observe() {
       meter.focus.push([type, document.hidden, document.hasFocus(), performance.now()]);
     }, true);
   }
+  // Probe a key on the exact, normally invisible readiness boundary.
+  // Inert suppresses focus. The window-level filter must stop events too.
+  window.addEventListener('room404-ready', () => {
+    const canvas = document.querySelector('#canvas');
+    const handoff = meter.handoff = {
+      covered: !!document.querySelector('#hall'), inert: canvas.inert,
+      focused: document.activeElement === canvas, leaked: false
+    };
+    function leak() { handoff.leaked = true; }
+    canvas.addEventListener('keydown', leak);
+    for (const type of ['keydown','keyup']) canvas.dispatchEvent(new KeyboardEvent(type,
+      {key:'Enter', code:'Enter', bubbles:true, cancelable:true}));
+    canvas.removeEventListener('keydown', leak);
+  }, {once:true});
   const code = `
     class Output404 extends AudioWorkletProcessor {
       constructor() { super(); this.block = new Float32Array(8192); this.n = 0; }
@@ -147,6 +161,13 @@ async function drive(browser, evidence) {
   await page.addInitScript(observe);
   await page.goto(url);
   await page.locator('#hall').waitFor({state:'detached', timeout:135000});
+  evidence.handoff = await page.evaluate(() => {
+    const canvas = document.querySelector('#canvas');
+    return { ...window.roomMeter.handoff, interactive: !canvas.inert && document.activeElement===canvas };
+  });
+  const edge = evidence.handoff;
+  if (!edge.covered || !edge.inert || edge.focused || edge.leaked || !edge.interactive)
+    throw Error('Input crossed the door plate ' + JSON.stringify(edge));
   await page.waitForFunction(() => window.roomMeter.streams.length &&
     window.roomMeter.streams.every(s => s.tap));
   if (!story) {
@@ -186,14 +207,12 @@ async function drive(browser, evidence) {
     const first = await capture('room');
     await page.keyboard.press('r');
     await delay(410);
-    const list = await capture('chores');
-    await page.keyboard.press('r');
-    await delay(410);
+    const stillInRoom = await capture('room_after_r');
     await page.keyboard.press('Tab');
     await delay(550);
     const last = await capture('notebook');
     await save(page, last);
-    if (!first.pointer || list.pointer || last.pointer || last.errors.length || evidence.errors.length) {
+    if (!first.pointer || !stillInRoom.pointer || last.pointer || last.errors.length || evidence.errors.length) {
       throw Error('Check story input and browser errors in log.json');
     }
     return;

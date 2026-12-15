@@ -2,6 +2,7 @@ extends CanvasLayer
 ## The stage has already built the menu. A rendered frame, not a timer, arms
 ## dismissal. This layer owns no menu commands, save data or playback state.
 signal finished
+signal lamp_lit
 const DURATION:=1.62
 const DISSOLVE:=.43
 const DESIGN:=Vector2(1920,1080)
@@ -39,7 +40,9 @@ func _input(event:InputEvent)->void:
 
 func _process(dt:float)->void:
 	if not armed:return
+	var before:=elapsed
 	elapsed+=dt
+	if not skipping and before<.16 and elapsed>=.16:lamp_lit.emit()
 	lamp.set_shader_parameter("seconds",elapsed)
 	motes.queue_redraw()
 	var opacity:=1.-smoothstep(DURATION-DISSOLVE,DURATION,elapsed)

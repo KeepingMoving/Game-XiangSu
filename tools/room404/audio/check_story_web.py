@@ -29,10 +29,12 @@ def check_continuity(stereo, rate, after):
 
 def inspect(folder):
     doc = json.loads((folder/"log.json").read_text("utf8"))
+    if doc.get("handoff") != dict(covered=True, inert=True, focused=False, leaked=False, interactive=True):
+        raise ValueError("Unverified launch focus")
     steps = {row["name"]: row for row in doc["stats"]}
     last = steps["notebook"]
     if (not doc.get("story") or doc.get("errors") or any(r["errors"] for r in steps.values())
-            or not steps["room"]["pointer"] or steps["chores"]["pointer"] or last["pointer"]):
+            or not steps["room"]["pointer"] or not steps["room_after_r"]["pointer"] or last["pointer"]):
         raise ValueError("Browser capture, pointer routing or application error")
     idx, = [n["idx"] for n in last["seen"] if n["type"] == "AudioWorkletNode"]
     if steps["menu"]["tracks"][idx][0] != "suspended" or steps["notice"]["tracks"][idx][0] != "running":
