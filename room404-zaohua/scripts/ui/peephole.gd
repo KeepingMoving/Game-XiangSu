@@ -81,10 +81,11 @@ func setup(id:int,fake:bool,mobile:bool,variant:int=0,feed_only:bool=false) -> v
 	var y := 1.387 if id!=6 else 1.657
 	if id==1 or id==7 or id==8:y=1.368
 	if id==2:y=1.434
+	if id in [9,10] and variant==4:y=1.478
 	if _bend: y = 1.926
 	if id==1 and fake and variant!=2: y+=.14
 	_cam.position = Vector3(0,y,.909 if not _bend else 1.17)
-	if id in [1,2,7,8]:_cam.position.z=1.027
+	if id in [1,2,7,8,9,10]:_cam.position.z=1.027
 	_cam.current = true
 	_light(Vector3(-.804,2.784,.919),Color("FFDFB5"),1.81,3.7)
 	_light(Vector3(.869,2.615,-.913),Color("94EAD5"),2.45,3.9)
@@ -102,7 +103,9 @@ func setup(id:int,fake:bool,mobile:bool,variant:int=0,feed_only:bool=false) -> v
 	_paint.set_shader_parameter("grain",_hall_grain())
 	_hall()
 	var visitor := _model("Visitor")
-	Figure.make(visitor, id, fake,variant)
+	if id==0 and feed_only:
+		visitor.joint("Head",Vector3.ZERO)
+	else:Figure.make(visitor,id,fake,variant)
 	_body = visitor.root
 	_start_y = _body.position.y
 	_spine=_body.get_node_or_null("Upper")
@@ -128,7 +131,7 @@ func setup(id:int,fake:bool,mobile:bool,variant:int=0,feed_only:bool=false) -> v
 	add_child(_feed)
 	var security := Camera3D.new()
 	_feed.add_child(security)
-	security.position = Vector3(1.388,2.378,2.05)
+	security.position = Vector3(1.24,2.04,-1.059) if variant==4 and id==2 and fake else Vector3(1.388,2.378,2.05)
 	security.look_at(Vector3(0,1.127,.06))
 	security.fov = 59. if not _bend else 63.
 	security.far = 12.
@@ -185,6 +188,7 @@ func respond(line:int,duration:float)->void:
 func _scanlines() -> void:
 	var h:=_pic.size.y
 	var w:=_pic.size.x
+	if minf(w,h)<20.:return
 	for i in range(0,int(h),5):
 		_pic.draw_rect(Rect2(0,i,w,2),Color("0d342f4a"))
 	_pic.draw_rect(Rect2(0,0,w,h).grow(6),Color("0b110f"),false,12.)

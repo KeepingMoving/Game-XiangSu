@@ -12,19 +12,20 @@ const HAIR := "3B2830"
 const BERRY := "653957"
 
 static func make(m: M, id: int, fake: bool, variant: int=0) -> void:
-	var cloth: String = [DARK,"ECBB37",PAPER,STEEL,"A52B40","477984",DARK,"526442","765746"][id]
-	var tint:String={1:"eabb8d",3:"c4947d",6:"202326",7:"bd8364",8:"c2ab92"}.get(id,SKIN)
+	var cloth: String = [DARK,"ECBB37",PAPER,STEEL,"A52B40","477984",DARK,"526442","765746","e0e6d9","40586b"][id]
+	var tint:String={1:"eabb8d",3:"c4947d",6:"202326",7:"bd8364",8:"c2ab92",9:"c6bcae",10:"edba91"}.get(id,SKIN)
 	var face := PALE if fake and id in [2,3,5] else tint
 	var feet:M=m
 	var hem := "33435A" if id in [1,2,5] else DARK
 	for side: float in [-1.,1.]:
 		var x := side*.113
+		var raised:=0.095 if id==1 and variant==4 and side>0 else 0.
 		m.b(x,.416,0,.182,.775,.196,hem)
-		m.b(x,.175,.003,.194,.06,.212,"423F43" if id==2 else hem)
-		m.b(x,.084,.04,.202,.11,.305,"322832")
-		m.b(x,.027,.04,.208,.038,.31,"715947")
-		m.b(x,.102,.147,.182,.048,.115,"473B43")
-		m.b(x,.139,.096,.116,.012,.052,PALE)
+		m.b(x,.175+raised,.003,.194,.06,.212,"423F43" if id==2 else hem)
+		m.b(x,.084+raised,.04,.202,.11,.305,"322832")
+		m.b(x,.027+raised,.04,.208,.038,.31,"715947")
+		m.b(x,.102+raised,.147,.182,.048,.115,"473B43")
+		m.b(x,.139+raised,.096,.116,.012,.052,PALE)
 	if id==3 and fake and variant!=2:
 		m.flush()
 		m=m.joint("Upper",Vector3(0,.748,0)) as M
@@ -34,8 +35,13 @@ static func make(m: M, id: int, fake: bool, variant: int=0) -> void:
 	m.b(0,1.028,.007,breadth,.612,.298,cloth,weave)
 	m.b(0,1.217,.004,breadth+.031,.192,.288,cloth,weave)
 	m.b(0,1.317,.010,breadth-.028,.065,.247,cloth,weave)
-	m.b(0,1.281,.155,.072,.113,.029,"403333")
-	m.b(0,1.325,.17,.052,.047,.02,"8d5443")
+	if id in [9,10] and variant==4:
+		for side:float in [-1.,1.]:
+			m.b(.056*side,1.281,.171,.072,.156,.023,"faf5e4" if id==9 else "6a9daa",0,side*-33.)
+		if id==9:m.b(.0,1.246,.178,.041,.044,.015,"418285",M.ENAMEL)
+	else:
+		m.b(0,1.281,.155,.072,.113,.029,"403333")
+		m.b(0,1.325,.17,.052,.047,.02,"8d5443")
 	for j:int in 5:
 		m.b(-.194+.098*j,.777,.16,.037,.033,.013,"44352d" if id!=4 else "772035",0,4*j)
 	m.b(0,1.341,0,.401,.085,.258,cloth)
@@ -61,6 +67,7 @@ static func make(m: M, id: int, fake: bool, variant: int=0) -> void:
 		# Items are all held toward the door, well inside the eye's usable field.
 		var hand := Vector3(.228*side,1.091,.302)
 		if id==2 and side<0: hand = Vector3(-.236,1.31,.23)
+		if id==2 and side>0 and fake and variant==4:hand=Vector3(.22,1.06,-.238)
 		if id==4 and side<0 and fake: hand = Vector3(-.235,1.333,.27)
 		if id==6: hand = Vector3(.263*side,.83,.136)
 		m.post(Vector3(.29*side,1.006,.0),hand,.13,sleeve)
@@ -101,6 +108,9 @@ static func _flower(m: M,x: float,y: float,z: float) -> void:
 
 
 static func _head(m: M,id: int,fake: bool,skin: String,variant: int) -> void:
+	if variant==4 and id in [9,10]:
+		preload("res://scripts/story/visitor_heads.gd").build(m,id==9)
+		return
 	var hair := "807471" if id==2 else (BERRY if id==4 else HAIR)
 	var head: M = m.joint("Head",Vector3(0,1.403,.01)) as M
 	var ghost := skin==PALE
@@ -149,7 +159,7 @@ static func _head(m: M,id: int,fake: bool,skin: String,variant: int) -> void:
 			eyes.b(side*.076,1.56,.222,.029,.009,.009,"674133")
 			eyes.b(side*.071-.009,1.58,.225,.012,.012,.008,"fffae6")
 			head.b(side*.063,1.548,.202,.042,.012,.011,high)
-			if id in [2,5]:
+			if id in [2,5] or (variant==4 and id==8):
 				var rim:=DARK if id==5 else "82614a"
 				for edge: float in [-1.,1.]:
 					head.b(x,1.573+edge*.042,.237,.135,.012,.013,rim)
@@ -206,7 +216,7 @@ static func _head(m: M,id: int,fake: bool,skin: String,variant: int) -> void:
 	if id!=2:
 		head.b(0,1.741,-.02,.398,.112,.36,hair)
 		head.b(0,1.609,-.145,.4,.247,.117,hair)
-		if id in [4,5]:
+		if id in [4,5] or (id==8 and variant==4):
 			for i in 11:
 				var x:=.035*(i-5.)
 				head.b(x,1.752+.03*sin(i*.9),.156,.057,.129,.106,hair,0,-19.)
@@ -219,7 +229,7 @@ static func _head(m: M,id: int,fake: bool,skin: String,variant: int) -> void:
 		head.b(side*.18,1.6,.083,.034,.098,.089,hair)
 	if id==4:
 		_curls(head,1.)
-	if id in [1,3,6,7,8]:
+	if id in [1,3,6,7,8] and not (id==8 and variant==4):
 		var cap:String={1:"e8b135",3:"296a84",6:"20262a",7:"d09037",8:DARK}[id]
 		head.b(0,1.777,.018,.442,.103,.421,cap)
 		head.b(0,1.839,.02,.381,.056,.366,cap)
@@ -289,6 +299,7 @@ static func _phone(m: M,x: float,y: float,z: float) -> void:
 
 
 static func _prop(m: M,id: int,fake: bool,variant: int) -> void:
+	if variant==4 and preload("res://scripts/story/visitor_props.gd").dress(m,id,fake):return
 	match id:
 		1:
 			m.b(0,1.061,.305,.415,.277,.285,"E9B735")
@@ -314,8 +325,9 @@ static func _prop(m: M,id: int,fake: bool,variant: int) -> void:
 				m.b(x,1.32,.382,.047,.061,.011,"ff3823" if lit else "40271d",M.NEON if lit else M.WOOD)
 				m.b(x,1.32,.389,.021,.046,.014,DARK)
 				m.b(x-.01,1.341,.398,.013,.011,.009,"ffdeab" if lit else "936541")
-			m.b(.249,1.055,.385,.043,.246,.034,RED)
-			m.b(.249,1.255,.385,.016,.193,.021,PALE,M.STEEL)
+			if variant!=4:
+				m.b(.249,1.055,.385,.043,.246,.034,RED)
+				m.b(.249,1.255,.385,.016,.193,.021,PALE,M.STEEL)
 		3:
 			var badge: M = m.joint("ID",Vector3(.092,1.244,.184)) as M
 			badge.root.rotation.z = -.31 if fake and variant!=1 else 0.

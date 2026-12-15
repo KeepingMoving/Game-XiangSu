@@ -1,0 +1,598 @@
+extends "res://scripts/main.gd"
+## Scene adapter for the fixed seven nights. Old leases still launch MainMenu.tscn.
+const Session:=preload("res://scripts/story/session.gd")
+const File:=preload("res://scripts/story/lease_file.gd")
+const Surface:=preload("res://scripts/story/story_screen.gd")
+const CameraCuts:=preload("res://scripts/story/story_camera.gd")
+const Detail:=preload("res://scripts/story/house_props.gd")
+const Landing:=preload("res://scripts/story/contract_landing.gd")
+const Eye:=preload("res://scripts/ui/peephole.gd")
+const End:=preload("res://scenes/ui/EndingScreen.tscn")
+const Mix:=preload("res://room404/audio/spatial_mix.gd")
+var story:Session
+var ledger:=File.new()
+var ui:=Surface.new()
+var props:=Detail.new()
+var cuts:=CameraCuts.new()
+var landing:Landing
+var eye:Eye
+var outcome:Control
+var freeze:ImageTexture
+var eye_shadow:=ColorRect.new()
+var _eye_signature:=""
+var _revision:=-1
+var _press_id:=-2
+var _pressed:=""
+var _was_mode:=""
+var _firing:=-3
+var _exit_requested:=false
+var _ready_to_inspect:=false
+var _autosave:=0.
+var _was_active:=false
+var _last_scene:=""
+var _mix_profile:=preload("res://scripts/story/story_mix.gd").new()
+var _touch_moved:=false
+
+func _ready()->void:
+	GlobalState.initialize()
+	GlobalState.home()
+	story=Session.new(GlobalState.s)
+	ledger.load_into(story)
+	story.sheet.install(AudioManager.speech.library)
+	story.committed.connect(_save_point)
+	story.respawn.connect(_spawn)
+	story.settle.connect(_capture)
+	story.sound.connect(_sound)
+	story.line.connect(_speech)
+	ui.name="CarbonPaper"
+	hud.hide()
+	hud.process_mode=Node.PROCESS_MODE_DISABLED
+	eye_shadow.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	eye_shadow.color=Color("0a0d0e")
+	eye_shadow.hide()
+	$Canvas.add_child(eye_shadow)
+	eye_shadow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$Canvas.add_child(ui)
+	player.stepped.connect(_walk)
+	player.fell.connect(_spawn)
+	player.focus_filter=_interactive
+	player.light_query=_lights
+	player.ghost_query=_ghost
+	get_window().focus_exited.connect(_lost_focus)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+	_quality()
+	_spawn()
+	props.build(room)
+	_configured=true
+	_audio_route()
+	_draw_frame(0.)
+	print("404 WATCH READY ",ProjectSettings.get_setting("application/config/version")," CARBON · 04")
+	if OS.has_feature("web"):
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():return
+		JavaScriptBridge.eval("window.dispatchEvent(new Event('room404-ready'))",true)
+		Zaohua.game_loaded()
+
+func _notification(what:int)->void:
+	if not _configured:return
+	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_CLOSE_REQUEST]:
+		_cache_lease()
+		_release()
+		if what==NOTIFICATION_APPLICATION_PAUSED:_lost_focus()
+	elif what==NOTIFICATION_WM_GO_BACK_REQUEST:command("back")
+
+func _exit_tree()->void:
+	if _configured and not _exit_requested:_cache_lease()
+	if _configured:
+		_mix_profile.stop(AudioManager.desk.ids)
+		story.sheet.uninstall(AudioManager.speech.library)
+	super()
+
+func _cache_lease()->void:
+	if not story:return
+	if story.s.mode=="room":
+		ledger.snapshot(story)
+		if not ledger.save(story):push_warning("Unable to save the new tenant's current night.")
+
+func _save_point()->void:
+	if story.s.mode in ["menu","intro","breach","receipt"] or story.checkpoint.is_empty():ledger.pending={}
+	if ledger.pending.get("night",0)!=story.s.night:ledger.pending={}
+	if not ledger.save(story):story.hint("本次记录未能保存，请检查可用空间。")
+
+func _spawn()->void:
+	_release()
+	_last_scene=""
+	AudioManager.stop_speech()
+	if AudioManager.speakers:AudioManager.speakers.clear()
+	player.spawn(false)
+	player.position=Vector3(1.48,.015,2.24)
+	player.yaw=.426
+	player.pitch=-.107
+	player.look(Vector2.ZERO,1.)
+	_ready_to_inspect=false
+	fragments.reset()
+	aim={"use":"","fire":"","mark":"","point":Vector3.ZERO,"item":""}
+	_last_loadout=[]
+	_was_mode=""
+	_autosave=0.
+
+func _interactive(id:String)->bool:
+	return not story.Room.prompt(story.s,id).is_empty()
+
+func _lights()->bool:
+	return story.s.circuits.light
+
+func _ghost(tag:String)->bool:
+	return story.s.ghosts.has(tag)
+
+func _walk(id:String)->void:
+	var s:=story.s
+	if id.begins_with("step") and s.stain and player.position.distance_to(room.targets.get("stain",Vector3.INF))<.91:id="wet_step"
+	AudioManager.play_fx(id,Vector3.INF,-6.)
+
+func _audio_route()->void:
+	var s:=story.s
+	var scene:String="interrupt" if s.mode=="breach" else s.panel
+	if _last_scene==scene:return
+	_mix_profile.start(AudioManager.desk.ids)
+	AudioManager.scene_enter(scene)
+	_last_scene=scene
+
+func _sound(id:String,at:String)->void:
+	_audio_route()
+	if id in ["tuner_lock","reel_drag"] and story.s.radio==0:return
+	if id=="wall_ring" and story.s.ringing<=0.:return
+	if id=="dial_return" and not story.s.off_hook:return
+	var pos:Vector3=room.targets.get(at,AudioManager.MAP.get(at,Vector3.INF))
+	if at=="inside":pos=player.global_position+Vector3(.04,1.37,-.65)
+	var gain:float=-2.5 if id in ["knock_normal","knock_heavy","knock_guard"] else -4.
+	AudioManager.play_fx(id,pos,gain,"hold" if id in ["mop_stain","vent_turn","fog_glass","offer_rub","pour_flask"] else "")
+
+func _speech(who:String,words:String,src:String)->void:
+	_audio_route()
+	story.sheet.deliver(AudioManager,who,words,src,story.s.ask)
+
+func _lost_focus()->void:
+	if not _configured:return
+	_release()
+	if not story.s.paused and story.s.mode not in ["menu","shoes","breach","receipt"]:
+		story.pause()
+		_mouse()
+
+func _release()->void:
+	_holding=false
+	_tap=false
+	_pressed=""
+	_press_id=-2
+	_firing=-3
+	pad.reset()
+	if ui:ui.pressed=""
+	if story:story.cancel_hold()
+	AudioManager.cancel_cues("hold")
+	player.clear_input()
+
+func _control()->bool:
+	return _configured and not _is_portrait and story.exploring() and not ui.options_open
+
+func _capture()->void:
+	var tex:=get_viewport().get_texture()
+	if DisplayServer.get_name()=="headless" or not tex:return
+	var img:=tex.get_image()
+	if img and not img.is_empty():
+		freeze=ImageTexture.create_from_image(img)
+
+func _set_option(id:String,value:Variant)->void:
+	if id not in RuleNotebook.options:return
+	RuleNotebook.options[id]=value
+	if id=="mobile":DeviceAdapter.select(value)
+	if id=="low":_quality()
+	story.s.options=RuleNotebook.options
+	story.s.mobile=DeviceAdapter.is_mobile
+	story.s.low=RuleNotebook.options.low
+	_adjusting=.42
+
+func _menu(id:String)->void:
+	var s:=story.s
+	match id:
+		"new":
+			if not story.checkpoint.is_empty():
+				story.show("new_run","重新签约？","会从第一夜重新入住。已解锁的成就和结局保留。",[["start","签一份新租约"],["return","先不签"]])
+			else:command("start")
+		"continue_run":ledger.resume(story)
+		"gallery":story.show("dossier","","")
+		"prologue":story.replay(0)
+		"medals":story.Diary.listing(story,"awards",0)
+		"album":
+			var rows:Array=[]
+			for i:int in 6:
+				var ok:bool=i+1 in story.history.cases
+				rows.append(["ending"+str(i+1),"%02d　"%[i+1]+(story.book.cases[i] if ok else "未归档"),"",ok])
+			rows.append(["gallery","返回"])
+			story.show("record","退租记录","",rows,"四栋　／　档案室")
+		"classic":
+			_exit_requested=true
+			get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+		"quit":get_tree().quit()
+		"close","return","back":story.clear()
+		_:
+			if id.begins_with("folio:") and story.option(id)>=0:story.Diary.act(story,id)
+			elif id.begins_with("ending") and story.option(id)>=0:
+				var n:=int(id.right(1))
+				story.replay(n)
+
+func command(id:String)->void:
+	if not _configured or _is_portrait and id!="fire_up":return
+	var s:=story.s
+	if id=="fire_up":
+		_holding=false
+		_firing=-3
+		if not _tap:
+			story.cancel_hold()
+			AudioManager.cancel_cues("hold")
+		return
+	if s.mode=="receipt":
+		if s.age<1.08:return
+		if id=="retry":
+			ledger.pending={}
+			story.retry()
+			_save_point()
+		elif id=="home":story.home()
+		else:return
+		_mouse()
+		return
+	if s.mode=="breach" or s.mode=="sleep":return
+	if ui.options_open:
+		if id in ["return","back","pause","dismiss","options"]:
+			ui.options_open=false
+			story.revision+=1
+		elif id=="low":_set_option("low",not s.options.low)
+		elif id=="touch":_set_option("mobile",not s.mobile)
+		elif id.begins_with("more_") or id.begins_with("less_"):
+			var key:=id.substr(5)
+			_set_option(key,clampf(s.options[key]+(.05 if id.begins_with("more") else -.05),0.,1.))
+		_mouse()
+		return
+	if id=="options" and (s.mode=="menu" or s.paused):
+		ui.options_open=true
+		story.revision+=1
+	elif s.paused:
+		match id:
+			"pause","back","return":story.pause()
+			"home":_cache_lease();story.home()
+			"restart":
+				if s.replay:story.back_to_album()
+				else:ledger.pending={};story.retry();_save_point()
+	elif id=="start" and s.mode=="menu":
+		ledger.pending={}
+		story.start()
+		_sound("rental_keys","")
+	elif s.mode=="menu":
+		_sound("menu_clasp","")
+		_menu(id)
+	elif s.mode=="shoes":
+		if id=="turn_out":story.choose(id)
+	elif id=="pause":story.pause()
+	elif id=="back" and not s.delay:
+		story.close()
+	elif id=="skip":story.skip()
+	elif id=="dismiss" and s.mode=="room":story.dismiss()
+	elif id=="use" and _control():story.interact(aim.use)
+	elif id=="jump" and _control() and not s.hiding:player.jump()
+	elif id=="fire_down" and _control() and not s.hiding:
+		_holding=true
+		_tap=true
+	elif id.begins_with("slot_") and _control():
+		var slot:int=(s.selected+(1 if id=="slot_next" else 3))%4 if id in ["slot_next","slot_prev"] else int(id.right(1))
+		_release()
+		story.select(slot)
+	elif id=="monitor" and s.mode=="peek" and s.delay==0.:
+		if s.night<4:story.hint("三台的监控还没接通。",2.8)
+		elif not s.circuits.tv:story.hint("电视没通电。",2.8)
+		else:
+			s.monitor=not s.monitor
+			story.fx("cctv_relay","door")
+			if s.event=="copy" and s.monitor:
+				story.mark("seen")
+				s.cue="三台拍到了他藏在背后的左手。红色的柄。"
+	elif id=="zoom" and eye:eye.zoom()
+	elif id=="hear" and s.mode=="peek" and s.delay==0. and s.event!="guard":
+		story.fx("answer_leaf")
+		var role:String=story.dialogs.get(s.event,{}).get("actor",s.event)
+		if s.event=="lu" and s.turn==0:role="landlady"
+		_speech(role,s.dialogue,"door")
+		story.hint(s.dialogue,3.)
+	elif id=="leave" and s.mode=="peek":story.Door.leave(story)
+	elif id in ["book","jobs"] and story.exploring():story.journal(id)
+	elif id in ["book","jobs"] and s.mode=="room" and s.page==id:story.dismiss()
+	elif not s.mode=="film" or s.age>=.84:story.choose(id)
+	story.sync()
+	if not _control():_release()
+	_mouse()
+
+func _input(event:InputEvent)->void:
+	if not _configured or _exit_requested or _is_portrait:return
+	var s:=story.s
+	if s.mode=="receipt":
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:command("home")
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code:int=event.keycode
+		var handled:=true
+		match code:
+			KEY_ESCAPE:command("back")
+			KEY_F:
+				if s.mode=="peek":command("monitor")
+			KEY_V:
+				if s.mode=="peek" and s.page=="talk":command("hear")
+			KEY_KP_0,KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8,KEY_KP_9:
+				if s.page=="phone" and s.label=="拨号盘":command("key"+str(code-KEY_KP_0))
+			KEY_TAB,KEY_R:
+				var tab:="book" if code==KEY_TAB else "jobs"
+				if s.mode=="room":
+					if s.page=="jobs" or s.page=="book" or s.page=="journal" or s.page=="papers" or s.page=="history":command("dismiss")
+					else:command(tab)
+			KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT:
+				if ui.nav:
+					var delta:=1 if code in [KEY_DOWN,KEY_RIGHT] else -1
+					var i:=ui.nav.find(ui.hover)
+					ui.hover=ui.nav[posmod(i+delta,ui.nav.size()) if i>=0 else 0]
+			KEY_ENTER,KEY_KP_ENTER,KEY_E,KEY_SPACE:
+				if _control():command("jump" if code==KEY_SPACE else "use")
+				elif s.page=="phone" and s.label=="拨号盘" and code in [KEY_ENTER,KEY_KP_ENTER]:command("call")
+				elif s.mode=="intro" and not s.paused:command("skip")
+				elif ui.revision==story.revision and not ui.nav.is_empty():
+					var sel:String=ui.armed if ui.armed else ui.hover
+					if not sel or sel not in ui.nav:
+						sel=s.list[0][0] if s.list and not ui.options_open and not s.paused else ui.nav[0]
+					if s.mode in ["peek","table","audit","roll"] and s.list.size()>1 and not ui.hover and not ui.armed:
+						ui.hover=sel
+					else:command(sel)
+			KEY_0,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9:
+				var num:int=code-KEY_0
+				if _control() and num in [1,2,3,4]:command("slot_"+str(num-1))
+				elif s.page=="phone" and s.label=="拨号盘":command("key"+str(num))
+				elif s.page=="phone" and num==0 and s.label!="拨号盘":command("zero")
+				elif s.page=="operator" and s.label=="0　/　内线":command("dial0"+str(num))
+				elif num>0 and num<=s.list.size() and not s.paused and not ui.options_open:command(s.list[num-1][0])
+			KEY_BACKSPACE:
+				if s.page=="phone" and s.label=="拨号盘":command("erase")
+			_:handled=false
+		if handled:get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion and event.device!=InputEvent.DEVICE_ID_EMULATION:
+		if _control() and not s.mobile and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not s.hiding:
+			player.look(event.screen_relative,.00245*_sensitivity())
+		else:ui.hover=ui.hit(event.position)
+		return
+	if event is InputEventMouseButton and event.device!=InputEvent.DEVICE_ID_EMULATION:
+		if event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:
+			command("book" if _control() else "back")
+			return
+		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
+			command("slot_next" if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else "slot_prev")
+			return
+		if event.button_index!=MOUSE_BUTTON_LEFT:return
+		if _control() and not s.mobile:
+			if event.pressed and Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:
+				Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+				return
+			command("fire_down" if event.pressed else "fire_up")
+			return
+		_pointer(event.position,event.pressed,-1,false)
+	elif event is InputEventScreenTouch:
+		if not s.mobile:_set_option("mobile",true);_mouse()
+		if not _pointer(event.position,event.pressed,event.index,true) and _control():pad.accept(event,player)
+	elif event is InputEventScreenDrag:
+		if s.queued=="still" and event.screen_relative.length()>3.:_touch_moved=true
+		if event.index==_press_id:return
+		if _control():pad.accept(event,player)
+
+func _pointer(pos:Vector2,down:bool,pointer:int,touchscreen:bool)->bool:
+	var id:=ui.hit(pos)
+	if not down and pointer==_firing:
+		command("fire_up")
+		ui.pressed=""
+		_press_id=-2
+		return true
+	if down:
+		if not id:return false
+		if _press_id!=-2:return true
+		_press_id=pointer
+		_pressed=id
+		ui.pressed=id
+		_revision=story.revision
+		if id=="fire":
+			_firing=pointer
+			command("fire_down")
+		return true
+	if pointer!=_press_id:return false
+	_press_id=-2
+	ui.pressed=""
+	if not id or id!=_pressed or _revision!=story.revision:return true
+	if id.begins_with("bar_"):
+		var rect:Rect2=ui.hits[id]
+		_set_option(id.substr(4),clampf((pos.x/ui.u-rect.position.x)/rect.size.x,.0,1.))
+		return true
+	var s:=story.s
+	var choice:bool=s.mode in ["peek","table","audit","roll"] or s.page in ["mat","mirror","strip","sleep","new_run"] or id=="skip_ad"
+	if (touchscreen or s.mobile) and choice and not s.paused and story.option(id)>=0 and s.list.size()>1:
+		if ui.armed!=id:
+			ui.armed=id
+			ui.hover=id
+			story.fx("answer_leaf")
+			return true
+	ui.armed=""
+	command(id)
+	return true
+
+func _physics_process(dt:float)->void:
+	if not _configured or _is_portrait or _exit_requested:return
+	var s:=story.s
+	if s.paused:return
+	_wait=maxf(0.,_wait-dt)
+	var active:bool=_control() and not s.hiding
+	if active:
+		player.advance(dt,_sensitivity())
+		aim=player.scan(room.targets,s.mobile)
+		if s.night==7:
+			if player.position.z<2.84 or absf(player.position.x)>1.32:_ready_to_inspect=true
+			if _ready_to_inspect and player.position.z>3.22 and absf(player.position.x)<.93:
+				_ready_to_inspect=false
+				story.Court.begin(story)
+				active=false
+		if active and (_holding or _tap) and _wait<=0.:
+			_tap=false
+			var tag:String=aim.get("item","")
+			if not tag:tag=aim.use
+			if s.hand=="tool" and aim.fire.begins_with("brick"):tag=aim.fire
+			if s.hand=="tool":
+				hand.fire()
+				fragments.beam(player.camera.global_transform*Vector3(.27,-.18,-.63),aim.point,false)
+				AudioManager.play_fx("voxel_shoot",Vector3.INF,-9.)
+				if tag.begins_with("brick") and tag in room.targets:fragments.burst(aim.point,27,"brick")
+			story.use(tag,dt)
+			if s.hold<=0.:
+				_holding=false
+				_wait=.18
+				if hand.held.visible:hand.held.act()
+		elif not _holding:story.cancel_hold()
+	elif _was_active:_release()
+	_was_active=active
+	fragments.advance(dt)
+	var moved:=player.moving if active else false
+	if s.queued=="still":
+		if s.mobile and _touch_moved:moved=true
+		for key:int in [KEY_W,KEY_A,KEY_S,KEY_D]:
+			if Input.is_key_pressed(key):moved=true
+	story.advance(dt,aim.get("mark","") if active else "",moved)
+	_touch_moved=false
+	if active:
+		_autosave+=dt
+		if _autosave>=35.:
+			_cache_lease()
+			_autosave=0.
+
+func _door_display(s:Dictionary,dt:float)->void:
+	var feed:bool=s.page=="tv" and s.channel==3 and s.circuits.tv and s.night>=4 and s.event!="drama"
+	var live:bool=(s.mode=="peek" and not s.hiding or (s.mode=="breach" and s.page=="talk")) and s.visitor
+	eye_shadow.visible=live
+	if not live and not feed or not is_instance_valid(ui) or DisplayServer.get_name()=="headless":
+		if eye:
+			eye.hide()
+			eye.queue_free()
+			eye=null
+			_eye_signature=""
+		return
+	var key:=str([s.event,feed,s.mobile])
+	if _eye_signature!=key:
+		if eye:eye.hide();eye.queue_free()
+		eye=Eye.new()
+		var window_span:Vector2=get_viewport().get_visible_rect().size
+		eye.size=Vector2.ONE*minf(window_span.y*1.086,window_span.x*.654)
+		_eye_signature=key
+		$Canvas.add_child(eye)
+		$Canvas.move_child(eye,ui.get_index())
+		eye.setup(s.visitor.get("id",0),s.visitor.get("fake",false),s.mobile,4,feed)
+		eye.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		eye.set_taped(s.taped)
+	var size:=get_viewport().get_visible_rect().size
+	var d:=minf(size.y*1.086,size.x*.654)
+	if eye.size!=Vector2(d,d) and not feed:
+		eye.size=Vector2(d,d)
+		eye.set_taped(s.taped)
+	eye.position=Vector2(size.x*.361-d*.5,size.y*.489-d*.5)
+	ui.camera_rect=Rect2()
+	if feed:
+		eye.size=Vector2(size.y*.62,size.y*.685)
+		eye.position=Vector2(size.x*.12,size.y*.133)
+		eye.set_taped(true)
+	if s.mode=="breach":eye.interrupt(smoothstep(.19,.56,s.age))
+	else:
+		if not feed and s.taped!=eye._taped:eye.set_taped(s.taped)
+		eye.update_frame(dt,s.monitor or feed,0.,AudioManager.speech.openness() if AudioManager.speech.bus==Mix.BEHIND else 0.)
+		if s.monitor and not feed:
+			if not eye.enlarged and not eye._taped:eye._pic.position=Vector2(.025*d,.297*d)
+			ui.camera_rect=Rect2(eye.position+eye._pic.position,eye._pic.size)
+
+func _ending(s:Dictionary)->void:
+	if s.mode=="receipt":
+		if not outcome:
+			outcome=End.instantiate()
+			$Canvas.add_child(outcome)
+			outcome.selected.connect(command)
+			var origin:=Vector2(.361,.49) if s.cut and s.visitor else Vector2(.5,.5)
+			outcome.present(story.receipt,freeze,s.clock,origin,.97,s.mobile,true,s.age)
+		else:outcome.seek(s.age)
+	elif outcome:
+		outcome.hide()
+		outcome.queue_free()
+		outcome=null
+		freeze=null
+
+func _process(dt:float)->void:
+	if not _configured or _exit_requested:return
+	if _adjusting>0.:
+		_adjusting-=dt
+		if _adjusting<=0.:RuleNotebook.save()
+	_draw_frame(dt)
+
+func _draw_frame(dt:float)->void:
+	var s:=story.s
+	s.options=RuleNotebook.options
+	s.mobile=DeviceAdapter.is_mobile
+	s.low=s.options.low
+	var stopped:bool=_is_portrait or s.paused
+	var t:float=0. if stopped else dt
+	var stage_mode:String=s.mode
+	if stage_mode!=_was_mode:
+		if _was_mode=="peek" and stage_mode!="breach":AudioManager.end_interview()
+		if stage_mode=="room" and story.s.night==7 and _was_mode=="menu":_ready_to_inspect=false
+		if not _control():_release()
+		_was_mode=stage_mode
+	_audio_route()
+	if stage_mode=="receipt" or (stage_mode=="peek" and not s.hiding) or (stage_mode=="breach" and s.visitor and s.page=="talk"):
+		get_viewport().disable_3d=true
+	else:get_viewport().disable_3d=false
+	var trial:bool=stage_mode in ["audit","roll"]
+	if stage_mode not in ["receipt","breach"]:
+		room.visible=not trial
+		if landing:landing.visible=trial
+		if trial:
+			if not landing:
+				landing=Landing.new()
+				add_child(landing)
+				landing.build(room,story.book.roll)
+			landing.frame(lens,s,t,AudioManager.speech.openness() if AudioManager.speech.actor=="landlady" else 0.)
+		else:
+			var display:Dictionary=s
+			if stage_mode in ["menu","film"]:
+				display=s.duplicate()
+				display.panel="play"
+				display.mood="morning" if s.mode=="film" else "cozy"
+				display.circuits={"light":true,"tv":true,"altar":not s.cover}
+			s.tenant_lips=AudioManager.speech.openness() if AudioManager.speech.actor=="tenant" and s.speaker=="我" else 0.
+			room.present(display,t)
+			props.present(s,t)
+			cuts.frame(s,lens,player.camera,t)
+			room.looking_glass.frame(player.camera,s,t)
+			room.set_speech(AudioManager.speech.actor,AudioManager.speech.openness())
+	_door_display(s,t)
+	_ending(s)
+	if s.mode!="breach":
+		hand.visible=_control() and not s.hiding
+		pad.visible=hand.visible and s.mobile
+	if hand.visible:
+		var payload:=[s.mobile,s.circuits.light,false]
+		if _last_loadout!=payload:
+			hand.configure(s.mobile,s.circuits.light,false)
+			_last_loadout=payload
+		hand.equip(s.hand,s.items.get(s.hand,1),s.circuits.light,s.hold)
+		hand.animate(t,player.moving,false)
+	if s.mode=="room":
+		s.prompt=story.Room.prompt(s,aim.use)
+		s.verb=story.Room.item_hint(s,aim.get("item",""))
+	ui.answering=story.sheet.lead_text if AudioManager.speech.key_id in story.sheet.lead_keys else ""
+	ui.refresh(story,aim,t)
+	AudioManager.mix(s,dt,stopped)
+	_mouse()

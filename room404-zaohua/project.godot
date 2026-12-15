@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="月租300元凶宅合租守则"
-config/version="0.5.0"
-run/main_scene="res://scenes/MainMenu.tscn"
+config/version="0.6.0"
+run/main_scene="res://scenes/Story.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Room404Watch"
 config/quit_on_go_back=false

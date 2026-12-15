@@ -245,6 +245,9 @@ func command(id: String) -> void:
 				_holding = true
 				_tap = true
 	else:
+		if id=="story_menu" and state.panel=="menu":
+			get_tree().change_scene_to_file("res://scenes/Story.tscn")
+			return
 		if id=="quit" and not OS.has_feature("web"):
 			get_tree().quit()
 			return

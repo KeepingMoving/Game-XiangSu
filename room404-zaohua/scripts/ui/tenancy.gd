@@ -61,7 +61,7 @@ func cover(root:Control,s:Dictionary,animate:bool)->void:
 	a.texture(plate,Rect2(0,0,458,78),1,Color("574231"))
 	p.flat(plate,Rect2(9,10,442,2),Color("b79b68"))
 	p.flat(plate,Rect2(9,66,442,2),Color("b79b68"))
-	a.label(plate,Rect2(15,2,431,73),"贰 零 零 伍   ·   出 租 登 记",28,Color("e0c186"),true,1)
+	a.button(plate,Rect2(12,-7,433,91),"story_menu","返回　·　蓝色复写纸","plain",Color("e0c186"),30)
 	file.accessibility_name="违约档案    %d / 18"%s.unlocked.size()
 	file.focus_neighbor_top=file.get_path_to(start)
 	if not s.mobile:start.grab_focus()

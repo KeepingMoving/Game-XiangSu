@@ -2,6 +2,13 @@ extends "res://room404/player.gd"
 
 const REACH_V4 := 2.75
 const CONE := .965925826
+var focus_filter:Callable
+var light_query:Callable
+var ghost_query:Callable
+
+func _can_use(tag:String)->bool:
+	return focus_filter.call(tag) if focus_filter.is_valid() else not GlobalState.prompt(tag).is_empty()
+
 var _sweep := ShapeCast3D.new()
 var _volume := SphereShape3D.new()
 
@@ -37,12 +44,12 @@ func scan(points: Dictionary, mobile: bool) -> Dictionary:
 	var at: Vector3 = hit.get("position",eye+forward*24.)
 	var depth: float = at.distance_to(eye)
 	var tag: String = hit.collider.get_meta("tag","") if hit else ""
-	var use: String = tag if depth<=REACH_V4 and not GlobalState.prompt(tag).is_empty() else ""
+	var use: String = tag if depth<=REACH_V4 and _can_use(tag) else ""
 	var fire_tag: String = tag
 	var mark: String = tag
 	var best: float = 1.001 if use else (CONE if mobile else .979)
 	var fire_distance: float = 100.
-	var revealing: bool = not PowerGridManager.circuits.light
+	var revealing: bool = not light_query.call() if light_query.is_valid() else not PowerGridManager.circuits.light
 	if mobile and tag in ["","wall","floor","ceiling"]:
 		_sweep.target_position = Vector3.FORWARD * minf(23.,depth+.08)
 		_sweep.force_shapecast_update()
@@ -62,7 +69,7 @@ func scan(points: Dictionary, mobile: bool) -> Dictionary:
 		var d: float = offset.length()
 		var cosine: float = along/d
 		var radial: float = (offset-forward*along).length()
-		if d<=REACH_V4 and cosine>best and not GlobalState.prompt(key).is_empty():
+		if d<=REACH_V4 and cosine>best and _can_use(key):
 			best = cosine
 			use = key
 		if revealing and key.begins_with("T") and d<5.2 and radial<.42:
@@ -81,7 +88,7 @@ func scan(points: Dictionary, mobile: bool) -> Dictionary:
 	if use and (not item or item in ["wall","floor","ceiling","table","wardrobe","tv"]):item=use
 	if fire_tag in ["trash","boss_contract","bed"] and depth<=REACH_V4+.25:item=fire_tag
 	if tag=="boss_contract" and depth<=4.4:item=tag
-	if depth<=REACH_V4 and tag in ["bed","mirror","altar"] and GlobalState.s.ghosts.has(tag):item=tag
+	if depth<=REACH_V4 and tag in ["bed","mirror","altar"] and (ghost_query.call(tag) if ghost_query.is_valid() else GlobalState.s.ghosts.has(tag)):item=tag
 	return {"use":use,"fire":fire_tag,"point":at,"mark":mark,"item":item}
 
 func bearing(target: Vector3) -> float:
