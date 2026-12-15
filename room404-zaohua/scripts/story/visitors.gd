@@ -72,7 +72,7 @@ static func open(g)->void:
 	var was:bool=s.visited
 	s.visited=true
 	if not s.reply:round_at(g,not was)
-	else:display_reply(g)
+	else:display_reply(g,false)
 	s.ringing=0.
 
 static func available(g,need:String)->bool:
@@ -321,7 +321,7 @@ static func cup(g)->void:
 		Favors.bottles(g)
 	else:g.hint("杯沿上掉下一片搪瓷，屋里安静极了。")
 
-static func display_reply(g)->void:
+static func display_reply(g,fresh:bool=true)->void:
 	var s:Dictionary=g.s
 	var d:Dictionary=g.dialogs.get(s.event,{})
 	var last:bool=d.is_empty() or s.turn==d.rounds.size()-1
@@ -334,7 +334,7 @@ static func display_reply(g)->void:
 	elif g.sheet.lookup(actor,s.reply).is_empty():speaker="门边"
 	elif s.event=="zhang" and g.has("check_1") and s.turn==0 and "老钱" in s.reply:speaker="值班室"
 	elif s.event=="double" and s.turn==0:speaker="听筒里的小刘"
-	if s.log.is_empty() or s.log.back()!=[speaker,s.reply]:s.log.append([speaker,s.reply])
+	if fresh:s.log.append([speaker,s.reply])
 	g.show("response",speaker,s.reply,[["next","离开猫眼" if last else "接着听"]],"")
 	if s.event!="guard":
 		if s.event=="copy" and s.turn==3:

@@ -60,13 +60,13 @@ static func feed(g)->void:
 	g.bond("tv")
 	g.mark("fed_tv")
 	g.mark("fringe")
-	s.log.append(["林晓雪",THANKS+"\n"+FRINGE])
 	s.supper_left=RECEIVE
 	s.toast_left=0.
 	g.fx("tv_occupant","tv")
 	g.later(.34,"serve_hot","tv")
 	g.later(.95,"slurp","tv")
 	_line(g,THANKS)
+	s.log.append(["林晓雪",THANKS])
 	s.fringe_wait=maxf(RECEIVE,s.voice_left+.6)
 	g.Diary.teatime(g)
 
@@ -91,6 +91,7 @@ static func tick(g,dt:float)->void:
 		s.fringe_wait=maxf(0.,s.fringe_wait-dt)
 		if s.fringe_wait==0. and not s.page and s.circuits.tv and s.voice_left<=0.:
 			_line(g,FRINGE)
+			s.log.append(["林晓雪",FRINGE])
 	if s.event!="drama":return
 	s.ad_left=maxf(0.,s.ad_left-dt)
 	# A final 60 Hz step can leave a few picoseconds on the clock.
