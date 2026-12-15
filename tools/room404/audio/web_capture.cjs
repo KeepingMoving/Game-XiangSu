@@ -177,7 +177,11 @@ async function drive(browser, evidence) {
       await capture(name);
     }
     await delay(Math.max(68700-(Date.now()-time), 100));
-    await page.mouse.click(575, 316);
+    // Browsers may already hold pointer lock after the first gesture. In
+    // that case a second click would turn the player and use their item.
+    if (!await page.evaluate(() => !!document.pointerLockElement)) {
+      await page.mouse.click(575, 316);
+    }
     await delay(650);
     const first = await capture('room');
     await page.keyboard.press('r');

@@ -64,6 +64,9 @@ func _ready()->void:
 	_quality()
 	_spawn()
 	props.build(room)
+	if OS.has_feature("web"):
+		await _prepare_story_frames()
+		if not is_inside_tree():return
 	_configured=true
 	_audio_route()
 	_draw_frame(0.)
@@ -73,6 +76,60 @@ func _ready()->void:
 		if not is_inside_tree():return
 		JavaScriptBridge.eval("window.dispatchEvent(new Event('room404-ready'))",true)
 		Zaohua.game_loaded()
+
+# On the single-threaded web build the first shader compile can starve the
+# mixer for an entire syllable. Rehearse behind the loader on a disconnected
+# session: no save hooks, real visitors, sound, pointer capture or lease clock.
+func _prepare_story_frames()->void:
+	var preview:=Session.new(GlobalState.s)
+	preview.night(1)
+	var draft:=preview.s
+	draft.mobile=DeviceAdapter.is_mobile
+	draft.low=RuleNotebook.options.low
+	var curtain:=ColorRect.new()
+	curtain.color=Color("090d0e")
+	$Canvas.add_child(curtain)
+	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var patches:=Control.new()
+	$Canvas.add_child(patches)
+	$Canvas.move_child(patches,curtain.get_index())
+	_warm_camera_materials(patches)
+	preview.mode("intro")
+	for shot:Array in [["button",19.1],["strip",39.],["shoes",42.],["door",48.1]]:
+		draft.intro_shot=shot[0]
+		draft.age=shot[1]
+		room.present(draft,0.)
+		props.present(draft,0.)
+		cuts.frame(draft,lens,player.camera,0.)
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():return
+	preview.mode("room")
+	draft.intro_shot=""
+	room.present(draft,0.)
+	props.present(draft,0.)
+	cuts.frame(draft,lens,player.camera,0.)
+	ui.refresh(preview,aim,0.)
+	hand.configure(draft.mobile,true,false)
+	hand.visible=true
+	for item:String in ["thermos","tool"]:
+		hand.equip(item,1,true,0.)
+		hand.animate(0.,false,false)
+		for i:int in 2:
+			await RenderingServer.frame_post_draw
+			if not is_inside_tree():return
+	hand.visible=false
+	draft.event="liu"
+	preview.Door.arrive(preview)
+	preview.Door.open(preview)
+	_door_display(draft,0.)
+	ui.refresh(preview,aim,0.)
+	for i:int in 2:
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():return
+	_door_display(story.s,0.)
+	patches.queue_free()
+	curtain.queue_free()
+	_last_loadout=[]
 
 func _notification(what:int)->void:
 	if not _configured:return

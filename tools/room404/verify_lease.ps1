@@ -102,6 +102,7 @@ if ($Graphics) {
             $marker = if ($sequence -eq 'story_stage') { 'CARBON STAGE \d+ errors=0' } else { 'WALK checks=\d+ failures=0' }
             $story404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
                 '--quit-after','11800',"res://tests/$sequence.tscn",'--',"$job/shots/$sequence-$layout",$layout)
+            if ($sequence -eq 'story_stage') { $story404 += 'warm' }
             Invoke-ApartmentTest "$sequence-$layout" $story404 $marker
         }
         $cctv404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
