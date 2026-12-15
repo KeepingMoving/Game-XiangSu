@@ -112,6 +112,7 @@ func rest()->void:
 	if errors:return
 	game.advance(1.)
 	var n:int=game.s.night
+	check(game.Rest.complete(game.s),"all visits closed at the bed on night "+str(n))
 	await operate("bed","sleep")
 	if errors:return
 	game.advance(2.3)
@@ -124,6 +125,7 @@ func call_over(id:String,choices:String)->void:
 	await wait_frames(3)
 	check(game.s.event==id,"next guest "+id+" actual "+game.s.event)
 	if errors:return
+	check(not game.s.visited and game.s.visit_time>0. and game.s.visit_time<=10.,"still within the initial ten seconds for "+id)
 	visits+=1
 	await operate("door")
 	for item:String in choices.split(" "):
@@ -189,15 +191,17 @@ func act_night(n:int)->void:
 			await chores()
 			await call_over("meter","numbers")
 			await operate("trash","res_bill close")
+			# Get the ward roster before the last chore brings the nurse to the door.
+			await operate("radio","fm875")
+			if errors:return
+			game.advance(game.s.radio_left+.1)
+			await press("close")
+			check(game.has("ward") and not game.s.event,"heard the roster before the nurse arrived")
 			await toggle("altar")
 			await bless()
 			await operate("coat","take_money")
 			await supper()
 			await operate("mirror","rehearse close")
-			await operate("radio","fm875")
-			if errors:return
-			game.advance(game.s.radio_left+.1)
-			await press("close")
 			await call_over("nurse","0 1 1")
 			await toggle("light")
 		4:

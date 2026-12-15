@@ -406,6 +406,15 @@ func nurse_visit(bills:bool=false)->void:
 	settle("nurse")
 
 func interrupted_visit()->void:
+	# Taking the entire bulletin after the bell used to bypass the knock.
+	nurse_visit()
+	g.advance(8.)
+	act("radio","fm875")
+	check(g.s.radio_left>g.s.visit_time,"the broadcast is longer than the remaining wait")
+	g.advance(2.)
+	check(g.s.mode=="breach" and g.s.night==3 and g.receipt.title=="无人应门","a radio cannot shelter an unanswered visit")
+	g.retry()
+	check(not g.has("ward") and not g.s.visitor and not g.s.radio_left,"no missed bulletin or knock survives retry")
 	nurse_visit()
 	intrude("ignored the nurse after meter")
 	nurse_visit()
