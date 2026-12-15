@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-15 · 404 室蓝色复写纸
+
+[第十组计划](../openspec/changes/add-room404-game/story-plan.md)和[验收记录](audits/ROOM404_STORY.md)对应 [0.6 独立工程](../room404-zaohua/project.godot)及 feat/room404-lease-v5。零四号模型 8356f26、492fd92、919bd15、b5c8d39。音库 9690848，七夜规则 79cf16b，场景 490ffaa，首轮回归 6e1ea4f。APK 清单 c59f734，网页声画及回放验证 796ad06。
+
+以后修改默认剧情从 [Story](../room404-zaohua/scenes/Story.tscn) 进入。更换台词同时核对故事索引、设备声部和实际时长。分机不再直接结束游戏，旧逻辑只属于旧租约。请保留两份独立存档。实机验收还需核对 Android 热机、不同手机安全区及外放。造化保持本地准备，未授权登录上传。
+
 ## 2026-12-15 · 404 室监控档案
 
 [验收报告与复现方法](audits/ROOM404_CCTV.md)含六条路线剧透。继续 [add-room404-game 第九组](../openspec/changes/add-room404-game/cctv-plan.md)，入口为 [room404-zaohua](../room404-zaohua/project.godot)，分支为 [feat/room404-lease-v5](https://github.com/KeepingMoving/Game-XiangSu/tree/feat/room404-lease-v5)。实现 `f74a00c`，回归 `9b6a8ea`，判定与检查点复核 `96ebc58`，网页转场与录音复测 `3d57841`。

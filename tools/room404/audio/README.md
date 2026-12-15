@@ -2,7 +2,47 @@
 
 游戏实际入口在 [room404-zaohua](../../../room404-zaohua/project.godot)。本目录只供制作和测试使用。已提交的声音可以直接离线运行。完整操作、回录范围和已知限制见[游戏说明](../../../room404-zaohua/README.md)与[声音验收](../../../doc/audits/ROOM404_AUDIO.md)。
 
-## 先检查已交付的文件
+## 蓝色复写纸
+
+新入口使用 [carbon.json](carbon.json) 记录 26 个发声角色的年龄感、口音、表演方向、基准键、系统音色、语速、音高和实际台本。年龄感用于指导配音。角色设定以游戏文字为准。同一人物在门内外、电话、磁带和冒名场景共用基础声线，换听音位置时才走设备滤波。无声夜巡只播放敲门和黑板声。
+
+运行时根据 [story_cast.json](../../../room404-zaohua/data/story_cast.json) 绑定 270 条本地录音，最多缓存 24 条。片头和门前的计时沿用录音时长。部分角色的动作和内心描写只显示文字。游戏进程无需外部账号和网络。
+
+- [carbon.py](carbon.py) 是生产工具，只应在有授权的录音任务中主动执行。网络录音和离线母带分离。原始试音及凭据留在工作目录之外的私密环境。交付时核对 [母带清单](carbon_masters.json) 与逐条 SHA-256。
+- [carbon_foley.py](carbon_foley.py) 定义新加入的八组声音，包括线穿衣扣、搪瓷杯、压纸、旧磁带与室内门响。它也能从已有底声生成 Ogg 循环。离线核验采用 NumPy、SciPy 和 imageio-ffmpeg。
+- [故事混音](../../../room404-zaohua/scripts/story/story_mix.gd) 在设备滤波后补偿电平。门后人声与敲门按 300–2500 Hz 处理。高戒备时停掉环境声源。离开场景卸掉本版效果器，保留三项音量设置。
+- 两个录音测试在有桌面和有效声音驱动的环境运行。第一轮核对游戏剧情中自然出现的多声部混合，第二轮把所有角色的交付录音通过游戏声部逐个播放。标记只用来选时间窗，通过与否取决于实录 PCM 的相关性、连续性、峰值和静默。第二轮不能代替对每一条路线的情境听评。
+
+在仓库根执行以下复测。先完成 Godot 导入，并指定项目外的输出目录。录音会占用数 GB 空间。每次使用新目录，避免覆盖旧证据。
+
+```powershell
+$tools = 'tools/room404/audio'
+$session = Join-Path $env:ROOM404_OUTPUT ('work/voice-' + [guid]::NewGuid().ToString('N'))
+python -I -B -X utf8 "$tools/check_carbon.py"
+foreach ($part in 'story','cast') {
+    $run = Join-Path $session $part
+    $args404 = @('--path','room404-zaohua','--windowed','--resolution','1152x648','--audio-driver','WASAPI','--max-fps','75',
+        'res://tests/audio/mix_story.tscn','--',$run)
+    if ($part -eq 'cast') { $args404 += 'library' }
+    & $env:GODOT_BIN @args404
+    if ($LASTEXITCODE) { throw "$part capture" }
+    $measure = @("$tools/check_story_mix.py",$run,"$run/listen")
+    if ($part -eq 'cast') { $measure += '--library' }
+    python -I -B -X utf8 @measure
+    if ($LASTEXITCODE) { throw "$part measurement" }
+}
+```
+
+浏览器实测需本地安装 Node.js 和 playwright-core。`web_capture.cjs` 的 `--story` 走新版签约、交房、杂活和手账，`check_story_web.py` 对照浏览器终端波形中的十一条对白。默认与 `--cctv` 路线先通过“旧版租约”打开旧入口。浏览器自动化只用临时资料目录和本机 HTTP 服务。
+
+```powershell
+node "$tools/web_capture.cjs" "$env:ROOM404_OUTPUT/Web" "$session/browser" $env:CHROMIUM_BIN --story
+python -I -B -X utf8 "$tools/check_story_web.py" "$session/browser"
+```
+
+## 旧版租约
+
+### 先检查已交付的文件
 
 从仓库根使用 PowerShell 7、[指定版本](../../godot-version.txt)的 Godot 控制台、Python 3.10 以上及 NumPy、SciPy、imageio-ffmpeg。字体检查另用 fontTools。将 `GODOT_BIN` 设为引擎绝对路径，`ROOM404_OUTPUT` 设为项目以外可写目录。下面的检查不请求在线语音服务。
 
