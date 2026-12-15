@@ -63,7 +63,7 @@ func _ready()->void:
 		RenderingServer.frame_post_draw.connect(observe)
 		await stage._prepare_story_frames()
 		RenderingServer.frame_post_draw.disconnect(observe)
-		for page:String in ["field","jobs","book","drawer","tv","phone","radio","grid"]:
+		for page:String in ["field","table","diary","book","drawer","tv","phone","radio","grid"]:
 			check(page in pages,"browser warmup must render "+page+" before the first click")
 		stage.set_physics_process(true)
 		stage.set_process(true)
@@ -150,7 +150,7 @@ func key(code:Key)->void:
 
 func aim_at(tag:String,at:Vector3=Vector3.INF,assert_item:bool=false)->void:
 	await wait_frames(2)
-	var loc:Dictionary={"cup":Vector3(.32,0.,1.232),"receipt":Vector3(.256,0.,1.407),"shoes":Vector3(1.857,0.,1.853)}
+	var loc:Dictionary={"packet":Vector3(.52,0.,1.64),"trash":Vector3(-.55,0.,1.66),"cup":Vector3(.32,0.,1.232),"receipt":Vector3(.256,0.,1.407),"shoes":Vector3(1.857,0.,1.853)}
 	if at==Vector3.INF:at=loc.get(tag,Stations.STATIONS.get(tag,Vector3.ZERO))
 	var avatar:Node=stage.player
 	avatar.position=at+.018*Vector3.UP
@@ -171,7 +171,8 @@ func use_verb()->void:
 	await wait_frames(2)
 
 func survey()->void:
-	for tag:String in ["thermos","packet","table","cup","receipt","shoes","bin","tv","radio","bed","desk","coat","cabinet","door","breaker","mirror","phone","strip","mop","wardrobe","vent"]:
+	check(not "packet" in stage.room.targets and not stage.props.p.packet.visible,"no food before a favour")
+	for tag:String in ["thermos","table","cup","receipt","shoes","bin","tv","radio","bed","desk","coat","cabinet","door","breaker","mirror","phone","strip","mop","wardrobe","vent"]:
 		await aim_at(tag)
 	await aim_at("table")
 	await use_verb()
@@ -184,8 +185,13 @@ func survey()->void:
 	if touch:await press("book")
 	else:await key(KEY_TAB)
 	await shot("notebook")
-	await press("jobs")
-	await shot("jobs")
+	check(not "jobs" in stage.ui.hits,"no checklist on the tenant desk")
+	await press("close")
+	await aim_at("table")
+	await use_verb()
+	await press("diary")
+	await wait_frames(25)
+	await shot("diary")
 	await press("close")
 
 func arrival()->void:
@@ -289,15 +295,31 @@ func scenes()->void:
 		game.s.cover=false
 		game.s.circuits.light=false
 		await wait_frames(20)
+		if n>=4:
+			check(not game.Room.prompt(game.s,"brick1"),"no tool prompt before discovery")
+			await aim_at("cabinet")
+			await use_verb()
+			await press("take_tool")
+			check(game.s.f.tool_uses==4 and game.s.hand=="tool","equip from the drawer")
 		if n==4:
 			await aim_at("brick1")
 			await aim_at("notice")
+			await use_verb()
+			await press("keep_notice")
+			check("coupon4" in game.s.proof and not "blue407" in game.s.proof,"keep upper notice in the desk")
 			await aim_at("altar_drawer")
 			await aim_at("altar")
 		if n==5 or n==6:
 			await aim_at("brick2")
 			await aim_at("brick3")
 			await aim_at("pillow")
+		if n==5:
+			await aim_at("window")
+			check(stage.props._linen.is_visible_in_tree(),"rail carries a physical towel")
+			await shot("rail")
+			await use_verb()
+			await press("cloth")
+			check(game.has("towel") and not stage.props._linen.visible,"one cloth on the rail")
 		if n==3 or n==5:
 			game.s.circuits.light=true
 			game.s.ghosts.mirror="real" if n==3 else "fake"

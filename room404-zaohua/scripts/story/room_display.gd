@@ -1,5 +1,8 @@
 extends "res://scripts/ui/dispatch.gd"
 ## Field plates and enamel pockets share their geometry with the original lease.
+func _has_checklist()->bool:
+	return false
+
 func update_frame(s:Dictionary,dt:float)->void:
 	super(s,dt)
 	if s.night==2 and s.speaker=="林晓雪":_speaker.hide()

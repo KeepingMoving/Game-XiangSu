@@ -10,7 +10,7 @@ const Papers:=preload("res://scripts/story/paper_trail.gd")
 const Findings:=preload("res://scripts/story/room_findings.gd")
 const Faces:=preload("res://scripts/story/appliance_faces.gd")
 const DEVICES:=["tv","radio","grid","phone","message","call","operator"]
-const FILES:=["book","jobs","history","journal","awards","read","papers","dossier","new_run","record","failures"]
+const FILES:=["book","history","journal","awards","read","draft","papers","dossier","new_run","record","failures"]
 var p:=Print.new(Callable())
 var lease:=Tenancy.new(p)
 var appliance:=Faces.new(p)
@@ -37,6 +37,7 @@ func _which(ui)->String:
 
 func _rebuild(ui,next:String)->void:
 	var animate:bool=page!=next
+	var turning:bool=(page=="table" and next=="diary") or (page=="diary" and next=="table")
 	if root:
 		root.hide()
 		root.queue_free()
@@ -83,7 +84,7 @@ func _rebuild(ui,next:String)->void:
 		_:
 			if page in FILES:papers.show_file(root,g,animate)
 			elif page in DEVICES:appliance.mount(root,g,animate)
-			else:drawer.present(root,g,animate)
+			else:drawer.present(root,g,animate,turning)
 	if not field:_scan(root)
 
 func _scan(parent:Node)->void:

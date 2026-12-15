@@ -120,8 +120,13 @@ func notice(root:Control,s:Dictionary)->void:
 		if not s.circuits.light and not s.get("story",false):
 			var scribble:=a.label(page,Rect2(221,388,522,148),"嘿嘿，又多收一笔。",49,Color("a3ffc8"),true,1)
 			scribble.rotation_degrees=-11.
-		a.button(board,Rect2(47,740,519,106),"peel","沿翘边揭开上层" if s.get("story",false) else "撕下这张纸","tag",Ink.RED,39)
-		a.button(board,Rect2(600,740,518,106),"close" if s.get("story",false) else "back","记下这张" if s.get("story",false) else "松手","tag",Ink.JADE,38,"back")
+		if s.get("story",false):
+			a.button(board,Rect2(37,740,366,106),"peel","沿翘边揭开","tag",Ink.BLUE,37)
+			a.button(board,Rect2(412,740,366,106),"keep_notice","抄下这张","tag",Ink.BLUE,37)
+			a.button(board,Rect2(788,740,335,106),"close","放回去","tag",Ink.JADE,38,"back")
+		else:
+			a.button(board,Rect2(47,740,519,106),"peel","撕下这张纸","tag",Ink.RED,39)
+			a.button(board,Rect2(600,740,518,106),"back","松手","tag",Ink.JADE,38,"back")
 	else:
 		var seal:=p.layer(page,Rect2(796,411,221,219))
 		seal.draw.connect(func()->void:

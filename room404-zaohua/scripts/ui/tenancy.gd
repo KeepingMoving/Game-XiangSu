@@ -133,6 +133,7 @@ func controls(root:Control,mobile:bool,carbon:bool=false)->void:
 		["盘问 / 回应","Q  /  1 至 3","切换盘问与回应，按顺序选择一行"],
 		["监控 / 回听","F  /  V","看楼道监控，重听当前口供"]]
 	if carbon:
+		controls_list[5]=["手账","Tab","翻看收据、谈话和读过的纸背"]
 		controls_list[7]=["再点一次确认","方向键  /  回车","选择回应。先看清门外的人，再开口"]
 	for j:int in controls_list.size():
 		var y:=176.+j*65.

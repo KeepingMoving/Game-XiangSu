@@ -35,6 +35,9 @@ var _hp := 300
 var _current := ""
 var buttons: Dictionary = {}
 
+func _has_checklist()->bool:
+	return true
+
 func setup(printer:Print,touch:bool)->void:
 	p=printer
 	a=Ink.new(p)
@@ -50,7 +53,7 @@ func setup(printer:Print,touch:bool)->void:
 	if touch:
 		_add(Rect2(w-391,22,205,132),"book")
 		_add(Rect2(w-184,22,147,132),"pause")
-		_add(Rect2(25,136,237,125),"jobs")
+		if _has_checklist():_add(Rect2(25,136,237,125),"jobs")
 		_add(Rect2(w-288,h-636,266,266),"jump")
 		_add(Rect2(w-574,h-287,273,273),"fire_down")
 		_add(Rect2(w-303,h-361,282,282),"use")
@@ -109,7 +112,7 @@ func update_frame(s:Dictionary,dt:float)->void:
 		if deposit<_hp:_hurt=.55
 		_hp=deposit
 	if _touch:
-		buttons.jobs.visible=not fight
+		if "jobs" in buttons:buttons.jobs.visible=not fight
 		buttons.jump.visible=not s.hiding
 		buttons.fire_down.visible=not s.hiding
 	_current=str(s.get("prompt",""))
@@ -244,7 +247,7 @@ func _header(s:Dictionary)->void:
 	_line(Rect2(x+13,y,124,80),"第%d晚"%int(s.get("night",1)),35,GOLD)
 	draw_line(Vector2(x+146,y+19),Vector2(x+146,y+60),Color("786145"),2.)
 	_clock(x+161.,y+17.,str(s.get("clock","00:00")))
-	if s.panel!="boss":
+	if s.panel!="boss" and _has_checklist():
 		var job_rect:=Rect2(44,131 if not _touch else 153,181 if not _touch else 206,52 if not _touch else 76)
 		_box(job_rect,Color("f7db9e"),Color("ecd39f"))
 		var txt:String=("" if _touch else "R   ")+("查房单" if s.night==7 else "杂活单")
@@ -276,8 +279,12 @@ func _pockets(s:Dictionary)->void:
 		var item:String=slots[i]
 		if item:
 			art.draw(item,middle+Vector2(1.,2.),side*.75,-.08 if item in ["tool","thermos"] else .12)
-			var count:int=s.items.get(item,0)
-			if count>1: _line(Rect2(middle+Vector2(side*.123,side*.14),Vector2(side*.41,side*.38)),"×"+str(count),25,VELLUM,true)
+			if item=="tool" and s.get("story",false):
+				var uses:int=s.f.get("tool_uses",0)
+				_line(Rect2(r.end-Vector2(side*.64,side*.37),Vector2(side*.65,side*.39)),"%d次"%uses,31 if _touch else 26,GOLD,true)
+			else:
+				var count:int=s.items.get(item,0)
+				if count>1:_line(Rect2(middle+Vector2(side*.123,side*.14),Vector2(side*.41,side*.38)),"×"+str(count),25,VELLUM,true)
 		else: draw_rect(Rect2(middle-Vector2(12,2),Vector2(24,4)),Color("9e8b724d"))
 		if not _touch:
 			draw_rect(Rect2(r.position-Vector2(3,3),Vector2(30,33)),Color("15201ce8"))

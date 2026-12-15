@@ -1,12 +1,12 @@
 extends "res://scripts/ui/findings.gd"
 ## Only actual inventory is pictured. The desk holds stowed objects, never a copy.
-const B:=preload("res://scripts/story/almanac.gd")
+const CalendarPage:=preload("res://scripts/ui/calendar_page.gd")
 
-func present(root:Control,g,animate:bool)->void:
+func present(root:Control,g,animate:bool,turning:bool=false)->void:
 	var s:Dictionary=g.s
 	match s.page:
 		"drawer":_storage(root,s,animate)
-		"table":_almanac(root,s)
+		"table","diary":CalendarPage.new(p).lay_out(root,g,turning)
 		"notice":notice(root,{"story":true,"notice":s.notice,"notice_text":s.body,"circuits":s.circuits})
 		"mat":_flyer(root,s)
 		"chain","stool","strip","wardrobe","bin","shoes","sleep","mirror","bed":_inspect(root,s)
@@ -52,40 +52,6 @@ func _storage(root:Control,s:Dictionary,animate:bool)->void:
 		a.option(stage,Rect2(785.+(i-total*.5)*spacing+10.,595.,spacing-20.,99.),options[i],"index",Ink.BLUE,33)
 	a.option(stage,Rect2(521,712,526,109),options.back(),"tag",Ink.JADE,38,"back")
 	if animate:Ink.slide(stage,Vector2(0,-29),.18)
-
-func _almanac(root:Control,s:Dictionary)->void:
-	var table:=p.layer(root,Rect2((root.size-Vector2(1640,878))*.5,Vector2(1640,878)))
-	var rect:=Rect2(Vector2.ZERO,table.size)
-	p.shadow(table,rect.grow(16))
-	a.texture(table,rect.grow(16),3,Color("502e20"))
-	a.texture(table,rect,3,Color("96633e"))
-	for i:int in range(1,5):
-		p.flat(table,Rect2(4,175*i,1632,3),Color("351f1a78"))
-		p.flat(table,Rect2(9,175*i+3,1624,2),Color("e4a25f66"))
-	var stub:=a.sheet(table,Rect2(192,70,589,734),6.4,Color("a9c2bc"),false)
-	a.stamp(stub,Rect2(238,599,271,94),"押金自留",6.,Ink.BLUE)
-	var leaf:=a.sheet(table,Rect2(83,81,622,666),-3.)
-	p.flat(leaf,Rect2(0,0,622,119),Ink.RED)
-	a.fit(leaf,Rect2(42,12,538,103),"幸福小区    老黄历",49,Ink.CREAM,true,1)
-	for i:int in 6:
-		p.flat(leaf,Rect2(58+97*i,-23,21,57),Color("4f3826"))
-		p.flat(leaf,Rect2(62+97*i,-29,14,62),Color("cfb482"))
-	var day:=a.label(leaf,Rect2(16,134,590,279),str(14+s.night),226,Ink.RED,true,1)
-	day.add_theme_constant_override("outline_size",5)
-	day.add_theme_color_override("font_outline_color",Ink.RED)
-	a.label(leaf,Rect2(34,421,554,85),B.NIGHTS[s.night][0],48,Ink.RED,true,1)
-	a.divider(leaf,63,523,490,Color("b16f53"))
-	a.fit(leaf,Rect2(35,541,552,86),s.calendar,39,Ink.INK,true,1)
-	var paper:=a.sheet(table,Rect2(829,49,728,769),1.,Color("f8e8bf"))
-	a.tape(paper,Vector2(318,1),214,4.)
-	a.paragraph(paper,Rect2(62,54,597,110),s.body,35,Ink.PEN,true)
-	a.divider(paper,63,175,595,Ink.PEN)
-	var count:int=s.list.size()-1
-	var step:=minf(110.,438./count)
-	for i:int in count:
-		a.option(paper,Rect2(54,187+i*step,617,step-4.),s.list[i],"list",Ink.BLUE,37,"%02d"%(i+1))
-	a.option(paper,Rect2(134,634,455,103),s.list.back(),"tag",Ink.JADE,37,"back")
-	Ink.slide(leaf,Vector2(0,22),.19)
 
 func _flyer(root:Control,s:Dictionary)->void:
 	var group:=p.layer(root,Rect2((root.size-Vector2(1034,831))*.5,Vector2(1034,831)),-1.4)

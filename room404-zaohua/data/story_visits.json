@@ -250,7 +250,8 @@
             "label": "电台施压",
             "body": "电台还在念你封闭值守的名呢，再不走我打 110 核实了！",
             "answer": "空白胸牌里答了两声“在，在……”。她倒退着下了楼。",
-            "delta": -5
+            "delta": -5,
+            "requires": "ward"
           },
           {
             "label": "留条缝",
@@ -421,7 +422,8 @@
             "body": "认定是水鬼，拿起清障工具隔门驱赶。",
             "answer": "红灯炸裂，保温箱摔在地上。里面是一张沾了泥的真实小票。",
             "delta": 0,
-            "fatal": "误伤活人"
+            "fatal": "误伤活人",
+            "requires": "tool"
           }
         ]
       },
@@ -455,7 +457,8 @@
             "body": "从门缝递一条干毛巾。",
             "answer": "王房东刚问我签收单底下能不能垫蓝复写纸！退房签字前千万翻过来看！",
             "delta": -15,
-            "effect": "warn"
+            "effect": "warn",
+            "requires": "towel"
           },
           {
             "label": "拒递",
@@ -505,7 +508,8 @@
             "body": "小刘，明早的糖包还算不算？",
             "answer": "算啊！哎，粉单上写的月薪过万，双休吗？……哥，你可别拿！",
             "delta": -10,
-            "effect": "check_liu"
+            "effect": "check_liu",
+            "requires": "sugar"
           },
           {
             "label": "看脚下",
@@ -597,7 +601,8 @@
             "label": "问裁口",
             "body": "陆师傅，铅笔画的裁切线偏了几分？",
             "answer": "不是线偏了。纸……被她往下挪了一行。",
-            "delta": -5
+            "delta": -5,
+            "requires": "notch"
           },
           {
             "label": "搭把手",
@@ -677,7 +682,8 @@
             "body": "用退回印签或清障工具震开代领单。",
             "answer": "单子没留下来。门外的人也没留下名字。",
             "delta": 0,
-            "effect": "return"
+            "effect": "return",
+            "requires": "stamp"
           },
           {
             "label": "交副页",

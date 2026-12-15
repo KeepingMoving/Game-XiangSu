@@ -112,7 +112,7 @@ func interactions()->void:
 	var g=game
 	var current:AudioStreamPlayer=players().front()
 	var pos:=current.get_playback_position()
-	g.journal("jobs")
+	g.interact("table");g.choose("diary")
 	await segment("diary",1.55)
 	check(current.get_playback_position()>pos+.8,"diary rewound the theme")
 	g.dismiss()
@@ -137,7 +137,7 @@ func interactions()->void:
 		await segment("night"+str(n),3.8)
 		await splice()
 		if n==2:
-			g.s.event_index=1
+			check(preload("res://tests/story_parcel.gd").earn(g),"the meal was earned")
 			g.done("bin")
 			g.done("radio")
 			g.advance(3.)

@@ -130,8 +130,11 @@ func _prepare_story_frames()->void:
 	hand.visible=false
 	# Each restored paper surface has its own glyph sizes and materials.
 	# Compile them before audio unlock, with the same disconnected lease.
-	for id:String in ["jobs","book","cabinet","tv","phone","radio","breaker"]:
-		if id in ["jobs","book"]:preview.journal(id)
+	for id:String in ["table","diary","book","cabinet","tv","phone","radio","breaker"]:
+		if id=="book":preview.journal(id)
+		elif id=="diary":
+			preview.interact("table")
+			preview.choose("diary")
 		else:preview.interact(id)
 		ui.refresh(preview,aim,0.)
 		await RenderingServer.frame_post_draw
@@ -412,8 +415,8 @@ func command(id:String)->void:
 		_speech(role,s.dialogue,"door")
 		story.hint(s.dialogue,3.)
 	elif id=="leave" and s.mode=="peek":story.Door.leave(story)
-	elif id in ["book","jobs"] and story.exploring():story.journal(id)
-	elif id in ["book","jobs"] and s.mode=="room" and s.page==id:story.dismiss()
+	elif id=="book" and story.exploring():story.journal(id)
+	elif id=="book" and s.mode=="room" and s.page==id:story.dismiss()
 	elif not s.mode=="film" or s.age>=.84:story.choose(id)
 	story.sync()
 	if not _control():_release()
@@ -436,11 +439,10 @@ func _input(event:InputEvent)->void:
 				if s.mode=="peek" and s.page=="talk":command("hear")
 			KEY_KP_0,KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8,KEY_KP_9:
 				if s.page=="phone" and s.label=="拨号盘":command("key"+str(code-KEY_KP_0))
-			KEY_TAB,KEY_R:
-				var tab:="book" if code==KEY_TAB else "jobs"
+			KEY_TAB:
 				if s.mode=="room":
-					if s.page=="jobs" or s.page=="book" or s.page=="journal" or s.page=="papers" or s.page=="history":command("dismiss")
-					else:command(tab)
+					if s.page=="book" or s.page=="journal" or s.page=="papers" or s.page=="history":command("dismiss")
+					else:command("book")
 			KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT:
 				if ui.nav:
 					var delta:=1 if code in [KEY_DOWN,KEY_RIGHT] else -1
@@ -534,6 +536,7 @@ func _pointer(pos:Vector2,down:bool,pointer:int,touchscreen:bool)->bool:
 	var s:=story.s
 	var choice:bool=s.mode in ["peek","table","audit","roll"] or s.page in ["mat","mirror","strip","sleep","new_run"] or id=="skip_ad"
 	if s.page=="bed":choice=id in ["accept","decline"]
+	if s.page=="draft":choice=id!="close"
 	if (touchscreen or s.mobile) and choice and not s.paused and story.option(id)>=0 and s.list.size()>1:
 		if ui.armed!=id:
 			ui.armed=id
@@ -568,12 +571,13 @@ func _physics_process(dt:float)->void:
 			var tag:String=aim.get("item","")
 			if not tag:tag=aim.use
 			if s.hand=="tool" and aim.fire.begins_with("brick"):tag=aim.fire
-			if s.hand=="tool":
+			var charge:int=s.f.get("tool_uses",0)
+			story.use(tag,dt)
+			if s.f.get("tool_uses",0)<charge:
 				hand.fire()
 				fragments.beam(player.camera.global_transform*Vector3(.27,-.18,-.63),aim.point,false)
 				AudioManager.play_fx("voxel_shoot",Vector3.INF,-9.)
 				if tag.begins_with("brick") and tag in room.targets:fragments.burst(aim.point,27,"brick")
-			story.use(tag,dt)
 			if s.hold<=0.:
 				_holding=false
 				_wait=.18

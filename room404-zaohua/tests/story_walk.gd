@@ -137,7 +137,13 @@ func call_over(id:String,choices:String)->void:
 		if not errors:await press("next")
 	if not errors:check(not game.s.event and game.exploring(),"guest resolved "+id)
 
+func equip()->void:
+	if touch:await press("slot_0")
+	else:await key(KEY_1)
+	check(game.s.hand=="tool","tool is selected")
+
 func act_night(n:int)->void:
+	if n in [2,3,4,6]:await operate("table","diary close")
 	match n:
 		1:
 			await operate("table","handover table diary")
@@ -145,8 +151,13 @@ func act_night(n:int)->void:
 			await press("table")
 			await press("close")
 			await chores()
-			await call_over("liu","0 2 0")
+			await call_over("liu","2 1 0")
+			await operate("trash")
+			await shot("tickets")
+			if not errors:await press("keep_ticket")
+			if not errors:await press("close")
 			await supper()
+			await operate("cabinet","take_tool")
 			await toggle("tv")
 		2:
 			await operate("shoes","right close")
@@ -157,7 +168,7 @@ func act_night(n:int)->void:
 			if errors:return
 			game.advance(2.9)
 			await wait_frames(4)
-			check(game.s.page=="tv" and game.s.event=="drama","the CRT interrupts after the second chore")
+			check(game.s.page=="tv" and game.s.event=="drama","the CRT interrupts at the end of the bulletin")
 			if errors:return
 			await shot("ad")
 			await press("turn")
@@ -177,11 +188,16 @@ func act_night(n:int)->void:
 		3:
 			await chores()
 			await call_over("meter","numbers")
+			await operate("trash","res_bill close")
 			await toggle("altar")
 			await bless()
 			await operate("coat","take_money")
 			await supper()
 			await operate("mirror","rehearse close")
+			await operate("radio","fm875")
+			if errors:return
+			game.advance(game.s.radio_left+.1)
+			await press("close")
 			await call_over("nurse","0 1 1")
 			await toggle("light")
 		4:
@@ -193,6 +209,7 @@ func act_night(n:int)->void:
 			await call_over("wang","food")
 			await operate("offering","close")
 			await toggle("light")
+			await equip()
 			await operate("brick1","close")
 			await operate("bin","bag")
 			if errors:return
@@ -203,13 +220,14 @@ func act_night(n:int)->void:
 		5:
 			await chores()
 			await call_over("zhang","1 0 0 0")
-			await operate("table","calendar table close")
+			await operate("table","diary table close")
 			await call_over("double","0 1")
 			await supper()
 			await operate("mirror","clear_mirror")
 			await call_over("guard","register")
 			await call_over("repair","repair")
 			await operate("stool","peel_leg close")
+			await equip()
 			await operate("brick2","close")
 			await operate("brick3","close")
 			await operate("pillow","close")

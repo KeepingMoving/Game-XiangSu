@@ -38,7 +38,8 @@ static func take(s:Dictionary,item:String,amount:int=1,prefer_slot:int=-1)->Stri
 		return ""
 	var idx:int=prefer_slot
 	if idx<1 or idx>3:
-		idx=s.selected if s.selected>0 and hand(s).is_empty() else index_of(s,"")
+		# The story reserves slot zero even while it is visibly empty.
+		idx=s.selected if s.selected>0 and hand(s).is_empty() else s.slots.find("",1)
 	if idx<1:
 		idx=s.selected if s.selected>0 else 3
 	var replaced:String=s.slots[idx]

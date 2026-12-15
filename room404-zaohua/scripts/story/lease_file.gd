@@ -1,6 +1,8 @@
 extends RefCounted
 ## Separate from room404_meta.json: old and new IDs describe different people and outcomes.
 const PATH:="user://room404_carbon_v1.json"
+const VERSION:=2
+const Kit:=preload("res://scripts/story/story_kit.gd")
 const Book:=preload("res://scripts/story/almanac.gd")
 const Door:=preload("res://scripts/story/visitors.gd")
 const Inventory:=preload("res://scripts/lease/inventory.gd")
@@ -24,7 +26,8 @@ func safe_checkpoint(cp:Dictionary)->bool:
 	var src:Dictionary=cp.carry
 	for k:String in RETAIN:
 		if k!="night" and not k in src:return false
-	if not src.items is Dictionary or not src.slots is Array or src.slots.size()!=4 or src.slots[0]!="tool":return false
+	if not src.items is Dictionary or src.items.size()!=Inventory.EMPTY.size():return false
+	if not src.slots is Array or src.slots.size()!=4:return false
 	if not src.selected is int or src.selected<0 or src.selected>3:return false
 	for key:String in Inventory.EMPTY:
 		if not src.items.get(key) is int or src.items[key]<0 or src.items[key]>99:return false
@@ -40,6 +43,7 @@ func safe_checkpoint(cp:Dictionary)->bool:
 		if not src[k] is int:return false
 	if src.vigilance<0 or src.vigilance>100 or src.seal<0 or src.seal>2:return false
 	if not _subset(src.opened,["brick1","brick2","brick3"]):return false
+	if not Kit.valid(src):return false
 	for word:Variant in src.friends+src.echoes+src.proof.keys()+src.f.keys():
 		if not word is String:return false
 	return src.balance==240 and src.deposit==90000
@@ -71,6 +75,10 @@ func _valid_resume(r:Variant,cp:Dictionary,dialogs:Dictionary)->bool:
 	if r.is_empty():return true
 	if cp.is_empty() or r.get("night")!=cp.night:return false
 	if not safe_checkpoint({"night":cp.night,"carry":r}):return false
+	var entry:Dictionary=cp.carry
+	if not _subset(entry.opened,r.opened) or entry.f.tool_found and not r.f.tool_found:return false
+	var budget:int=entry.f.tool_uses if entry.f.tool_found else Kit.CAPACITY
+	if r.f.tool_uses+r.opened.size()-entry.opened.size()>budget:return false
 	if r.get("jobs")!=Book.JOBS[r.night] or not _subset(r.get("done"),r.jobs):return false
 	if not _switches(r.get("circuits"),["light","altar","tv"]):return false
 	if not _switches(r.get("stock"),["thermos","packet","mop"]):return false
@@ -108,10 +116,20 @@ func _read(file:String,dialogs:Dictionary)->Dictionary:
 	if not doc is Dictionary or not doc.get("data") is String or doc.get("sha")!=doc.data.sha256_text():return {}
 	# Store real integers and string keys without JSON's number conversion. No Objects allowed.
 	var payload:Variant=bytes_to_var(Marshalls.base64_to_raw(doc.data))
-	if not payload is Dictionary or payload.get("version")!=1:return {}
-	if not payload.get("checkpoint") is Dictionary or not safe_checkpoint(payload.checkpoint):return {}
+	if not payload is Dictionary or not payload.get("version") is int or payload.version not in [1,VERSION]:return {}
+	if not payload.get("checkpoint") is Dictionary or not payload.get("resume") is Dictionary:return {}
+	if payload.version==1:
+		# Upgrade the two snapshots independently. A retry rolls back the entire night.
+		if not payload.checkpoint.is_empty() and not Kit.restore(payload.checkpoint.get("carry")):return {}
+		if not payload.resume.is_empty() and not Kit.restore(payload.resume):return {}
+	if not safe_checkpoint(payload.checkpoint):return {}
 	if not _valid_history(payload.get("history")):return {}
 	if not _valid_resume(payload.get("resume"),payload.checkpoint,dialogs):return {}
+	# V1 kept the unclaimed meal only on the shelf, even during the timed ad.
+	# A bowl or packet in inventory (including the desk) is already that meal.
+	var room:Dictionary=payload.resume
+	if payload.version==1 and not room.is_empty() and room.stock.packet and not room.items.noodles and not room.items.hot:
+		room.f["parcel_"+str(room.night)]=true
 	return payload
 
 func load_into(game)->bool:
@@ -151,8 +169,8 @@ func resume(game)->void:
 	if s.night==2 and s.speaker in ["林晓雪","电视二台"]:
 		s.caption=""
 		s.mutter=0.
+	Supper.provisions(s)
 	if s.event=="drama":
-		Supper.provisions(s)
 		# A pre-update save could be waiting with zero seconds left.
 		if s.ad_left<=0.:
 			Supper.fail(game,false)
@@ -166,7 +184,7 @@ func save(game)->bool:
 	if not _valid_resume(pending,game.checkpoint,game.dialogs):return false
 	var root_path:=ProjectSettings.globalize_path(path)
 	var tmp:=root_path+".next"
-	var encoded:=Marshalls.raw_to_base64(var_to_bytes({"version":1,"history":game.history,"checkpoint":game.checkpoint,"resume":pending}))
+	var encoded:=Marshalls.raw_to_base64(var_to_bytes({"version":VERSION,"history":game.history,"checkpoint":game.checkpoint,"resume":pending}))
 	var f:=FileAccess.open(tmp,FileAccess.WRITE)
 	if not f:return false
 	f.store_string(JSON.stringify({"data":encoded,"sha":encoded.sha256_text()}))

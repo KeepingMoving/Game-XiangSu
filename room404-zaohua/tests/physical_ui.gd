@@ -37,8 +37,9 @@ func _ready()->void:
 	check(_field()!=null,"segmented clock, pockets and contextual use")
 	await _single_dispatch()
 	await _system_back()
+	check("jobs" not in stage.ui.hits,"no checklist touch target in the room")
 	if touch:
-		_actions(["slot_0","slot_1","slot_2","slot_3","book","jobs","pause","fire","jump","use"])
+		_actions(["slot_0","slot_1","slot_2","slot_3","book","pause","fire","jump","use"])
 		await _between_frames()
 		if args.has("resize"):
 			check(stage.ui.bounds_errors.is_empty(),"resize "+str(stage.ui.bounds_errors))
@@ -50,7 +51,8 @@ func _ready()->void:
 	await wait_frames(21)
 	await shot("02_drawer")
 	check(_materials()>=5 and _buttons("index")>=1,"wood drawer with illustrated pickup")
-	_actions(["take_noodles","close"])
+	_actions(["take_tool","close"])
+	check("take_noodles" not in stage.ui.hits,"the cabinet cannot replenish a meal")
 	game.dismiss()
 	game.journal("book")
 	await wait_frames(20)
@@ -287,19 +289,22 @@ func _unobstructed(where:Vector3,detail:String)->void:
 func _house()->void:
 	game.interact("table")
 	await _snapshot_page("10_table")
-	await press("calendar")
+	check("calendar" not in stage.ui.hits,"today's leaf is already visible")
+	await press("diary")
 	await _snapshot_page("11_day")
+	check(game.s.page=="diary" and game.has("read1"),"turning the leaf reveals the writing")
 	await press("table")
+	await wait_frames(24)
 	await press("diary")
 	await _snapshot_page("12_letter")
 	await press("table")
+	await wait_frames(24)
 	await press("handover")
 	await _snapshot_page("13_handover")
 	await press("dismiss")
-	game.journal("jobs")
-	await _snapshot_page("14_jobs")
-	await press("book")
+	game.journal("book")
 	await _snapshot_page("15_book")
+	check("jobs" not in stage.ui.hits and "awards" not in stage.ui.hits,"no checklist or achievements in the personal binder")
 	await press("contract")
 	await _snapshot_page("")
 	await press("book")
@@ -312,14 +317,20 @@ func _house()->void:
 	check(game.s.hand=="thermos" and stage.hand.visible,"picked 3D flask")
 	game.interact("cabinet")
 	await wait_frames(14)
-	var area:Rect2=stage.ui.hits.take_noodles
+	var area:Rect2=stage.ui.hits.take_tool
 	var top:Vector2=(area.position+area.size*Vector2(.5,.27))*stage.ui.u
 	button(top,true)
 	await wait_frames(1)
 	button(top,false)
 	await wait_frames(4)
-	check(game.s.hand=="noodles" and game.s.items.noodles==1,"one press on the illustration picks the item once")
-	await _snapshot_page("18_noodles")
+	check(game.s.hand=="tool" and game.s.f.get("tool_uses",0)>0,"one press on the illustration picks up the tool")
+	await _snapshot_page("18_tool")
+	game.night(2,game.pack())
+	game.interact("cabinet")
+	await wait_frames(15)
+	check("take_tool" not in stage.ui.hits,"a carried tool cannot appear in the drawer again")
+	await press("take_driver")
+	check(game.s.hand=="driver" and game.s.items.driver==1,"ordinary cabinet pickup still occupies one pocket")
 	game.interact("mop")
 	game.interact("desk")
 	await _snapshot_page("19_desk")
@@ -331,11 +342,13 @@ func _house()->void:
 	await _snapshot_page("20_return")
 	await press("take_mop")
 	check(game.s.items.mop==1 and game.s.hand=="mop","take it back without duplicating")
+	game.night(1)
 	for obj:String in ["bin","bed","door","strip","wardrobe","shoes"]:
 		if obj=="shoes":game.night(2)
 		game.interact(obj)
 		check(game.s.page!="","inspecting "+obj)
 		await _snapshot_page("21_"+obj)
+		if obj=="bed":check("jobs" not in stage.ui.hits,"bed has no checklist")
 		if obj=="shoes":
 			check(_prop("milk_receipt"),"the slip actually protrudes from beneath the shoe")
 			for x:float in [1.0,2.79]:_unobstructed(Vector3(x,.12,3.328),"shoes")
@@ -403,7 +416,7 @@ func _house()->void:
 	game.night(7)
 	for k:String in game.s.items:
 		game.s.items[k]=3 if k=="incense" else 1
-	game.s.slots=["tool","driver","incense","mop"]
+	game.s.slots=["","driver","incense","mop"]
 	game.s.selected=1
 	game.sync()
 	game.interact("desk")

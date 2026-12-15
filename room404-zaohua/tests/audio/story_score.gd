@@ -46,7 +46,7 @@ func rooms()->void:
 		check(home!="" and home not in nights,"missing or repeated room theme "+str(night))
 		nights.append(home)
 		asset(home)
-		g.journal("jobs")
+		g.interact("table");g.choose("diary")
 		check(cue()==home,"opening diary restarts the music")
 		g.dismiss()
 		g.tension(50)

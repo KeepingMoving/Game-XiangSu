@@ -1,6 +1,8 @@
 extends RefCounted
 ## Voices, timing and consequences are bound to a round, never to a highlighted row.
 const B:=preload("res://scripts/story/almanac.gd")
+const Favors:=preload("res://scripts/story/favors.gd")
+const Kit:=preload("res://scripts/story/story_kit.gd")
 const Bag:=preload("res://scripts/lease/inventory.gd")
 const EXTRA:={
 	"meter":["抄表员老李","蓝布包夹着两张底单，老李按了按眼镜。","民四〇四，二一八八。商五〇四，八〇三一。两张单又钉一块儿了，帮我瞅一眼！",
@@ -8,9 +10,9 @@ const EXTRA:={
 	"wang":["王阿姨","两手端着热碗。她身上是饺子馆的白围裙。","八个，不带韭菜。碗搁门垫上，别开门。说了收摊价，八毛就是八毛。",
 		[["food","隔门道谢","谢谢姨，我等您下楼了再拿。"],["decline","婉谢","我吃过啦，给楼下留着吧。"]]],
 	"guard":["红袖章","他没开口。黑板被举到猫眼前。","四栋夜巡　　户号自填　　禁止吸烟",
-		[["register","登记","写下四〇四，不替别人答到。"],["cigs","递根华子","从门下递过去。",false],["decline","谢绝","在门内摇摇头。"]]],
+		[["register","登记","在黑板上填下四〇四。"],["cigs","递根华子","从门下递过去。",false],["decline","谢绝","在门内摇摇头。"]]],
 	"repair":["赵师傅","帆布工作服，工单边缘磨得发白。","电路检修，C-17。配件袋放门口了。下水的活儿可别算我头上。",
-		[["repair","核对后收件","比对今天的黄历和检修记录。"],["decline","不代签","东西先搁在值班室。"]]],
+		[["repair","核对后收件","把工单放到灯下。"],["decline","不代签","东西先搁在值班室。"]]],
 	"qing":["许青","她把一截蓝铅笔贴近玻璃，断面朝上。","风衣袖口还藏着另一截。两边合得上，我就把东西给你。",
 		[["match","对断面","用风衣里的铅笔芯对一对。",false],["fetch","等一下","我回衣柜翻一下风衣。"],["decline","暂不领","请把东西带回去。"]]]
 }
@@ -73,6 +75,10 @@ static func available(g,need:String)->bool:
 		"":return true
 		"clear":return g.s.circuits.altar and not g.s.cover and not g.s.veil and g.s.incense==3
 		"lend":return Bag.has(g.s,"driver")
+		"stamp":return g.s.seal>0 or Kit.available(g.s)
+		"tool":return Kit.available(g.s)
+		"sugar":return g.has("breakfast") or g.has("check_liu")
+		"notch":return g.has("read6") or "aligned" in g.s.proof
 		"smoke","tape":return Bag.has(g.s,need)
 		_:return g.has(need)
 
@@ -94,9 +100,14 @@ static func round_at(g,fresh:bool)->void:
 	for i:int in rd.answers.size():
 		var row:Dictionary=rd.answers[i]
 		if available(g,row.get("requires","")):rows.append(["pick"+str(i),row.label,row.body])
+	if id=="zhang" and s.turn==2 and not g.has("towel"):
+		rows.push_front(["fetch","稍等","打个手势，退回屋里。"])
 	s.cue=rd.cue
 	s.dialogue=rd.line
-	if id=="chen" and s.turn==2 and "milk" in s.proof:s.cue+="和拖鞋底押条上一样。"
+	if id=="chen" and s.turn==2:
+		if "milk" in s.proof:s.cue+="末笔上挑，和那张押条一样。"
+		elif "stub" in s.proof:s.cue+="他的姓，和昨晚第三十八张单子里的一样。"
+	if id=="copy" and s.turn==0 and ("return_stub" in s.proof or "loan" in s.proof):s.cue+="柄尾光秃秃的，没缠花布。"
 	if id=="copy" and g.has("seen"):s.cue="他背到身后的左手，攥着一把红柄起子。"
 	if id=="lu" and s.turn==3 and fresh:
 		if not s.circuits.tv:
@@ -137,6 +148,9 @@ static func choose(g,id:String,index:int)->void:
 	var s:Dictionary=g.s
 	var key:String=s.event
 	if id=="fetch":
+		if key=="zhang" and not g.has("linger"):
+			g.mark("linger")
+			s.visit_time+=20.
 		leave(g)
 		return
 	if id=="next":
@@ -147,9 +161,8 @@ static func choose(g,id:String,index:int)->void:
 		else:
 			if key=="copy":g.mark("answered_copy");s.radio=0;s.radio_left=0.
 			g.finish_event()
-			if key=="copy":g.hint("床头收音机沙沙作响。87.5 的卡带，终于转过去了。")
+			Favors.on_return(g,key)
 			if key=="nurse":s.trash="qr"
-			if key=="wang" and s.offering:g.hint("王阿姨的碗还在门垫上。")
 		return
 	if key not in g.dialogs:
 		extra_choice(g,id)
@@ -160,7 +173,9 @@ static func choose(g,id:String,index:int)->void:
 	if not available(g,row.get("requires","")):return
 	s.picked=index
 	s.log.append(["我",row.body])
+	if key=="liu" and s.turn==0 and id=="pick2":g.mark("rehearsal")
 	if row.has("fatal"):
+		if row.fatal=="误伤活人" and not Kit.spend(s):return
 		g.fail(row.fatal,"你选择了“"+row.body.trim_suffix("。")+"”",row.answer,true)
 		return
 	g.fx("answer_leaf")
@@ -173,14 +188,12 @@ static func choose(g,id:String,index:int)->void:
 		s.echoes.append(row.body)
 	match action:
 		"deposit","rest","seen","warn","check_1","check_liu","echo":g.mark(action)
-		"breakfast":
-			g.mark("breakfast")
-			g.bond("liu")
+		"breakfast":g.mark("breakfast")
 		"loan","cigarette":
 			Bag.spend(s,"driver" if action=="loan" else "smoke")
 			g.mark(action)
 			g.bond("elder")
-			g.proof("loan","五〇四借条","借用电视柜物件，明早归还。五〇四，陈福来。纸包里还塞着一片暖宝宝。")
+			g.proof("loan","五〇四借条","借用电视柜物件，明早归还。五〇四，陈福来。纸包里还有片暖宝宝和一包面。起子柄上缠着半寸花布。")
 		"tap":cup(g)
 		"press":
 			g.fx("desk_iron","door")
@@ -229,16 +242,19 @@ static func choose(g,id:String,index:int)->void:
 			if g.has("silent"):g.award(13)
 		"return":
 			if s.seal>0:s.seal-=1
+			elif not Kit.spend(s):return
 			g.fx("seal_release","door")
 		"copy":g.fx("paper_offer","door")
 		"monitor":
 			if s.circuits.tv:s.monitor=true
 			else:s.reply="三台没电。我只听见两双脚踩着同一块地砖。"
 	if action=="check_1":g.fx("dial_contact","phone")
-	if action=="check_liu" and g.has("breakfast"):s.reply+=" 说好的早饭别赖账啊。"
+	if action=="check_liu" and g.has("proofread"):s.cue="听筒那头有订书机的声音，三十七下，又单独一下。"
 	if action=="seen":s.cue="他得意地亮出了左手，红柄起子一闪。"
 	if action=="echo":g.mark("stolen")
 	if action=="warn":
+		s.f["towel"]=false
+		g.proof("towel_tag","沾泥的小票","张强　尾号 7162。背面画着一只沾蓝的左手。\n毛巾裹着一包泡面放回门垫上了。")
 		s.cue="他先擦干净了门框上的泥，才擦自己的脸。"
 		g.bond("rider")
 		if g.has("check_1"):g.award(15)
@@ -282,7 +298,8 @@ static func cup(g)->void:
 		g.later(.9,"pipe_return","ceiling")
 		g.later(1.22,"pipe_return","ceiling")
 		g.mark("cup"+str(g.s.night))
-		g.hint("咚、咚。楼上也回了两下。")
+		if g.s.options.get("sound",1.)<=.001:g.hint("〔楼上传来两声回响〕",1.9)
+		Favors.bottles(g)
 	else:g.hint("杯沿上掉下一片搪瓷，屋里安静极了。")
 
 static func display_reply(g)->void:
@@ -306,7 +323,7 @@ static func extra_choice(g,id:String)->void:
 	s.reply="楼道里的脚步声渐渐远了。"
 	match id:
 		"numbers":
-			g.proof("meter","老李的抄表底单","民 404 · 2188　　商 504 · 8031\n老李把订书钉撬了开来。两户，两笔账。")
+			g.mark("unsorted")
 			s.reply="对喽！给你一张底单。别看我老，数字我记得清。"
 		"food":
 			s.offering=true

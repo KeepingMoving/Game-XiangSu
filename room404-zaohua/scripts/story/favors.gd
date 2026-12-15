@@ -1,0 +1,101 @@
+extends RefCounted
+## A parcel is an object on the mat. A kind answer can open a second
+## interaction, but the player must do the work and pick up the goods.
+const Supper:=preload("res://scripts/story/supper.gd")
+
+static func parcel(g)->void:
+	var day:=str(g.s.night)
+	if g.has("parcel_"+day) or g.has("collected_"+day):return
+	if g.s.items.noodles or g.s.items.hot:return
+	g.mark("parcel_"+day)
+	Supper.provisions(g.s)
+	g.later(.38,"paper_offer","door")
+
+static func on_return(g,who:String)->void:
+	match who:
+		"liu":
+			if g.has("breakfast"):
+				g.mark("draft")
+				g.s.trash="ads"
+				g.later(.27,"paper_offer","door")
+		"chen":
+			if "loan" in g.s.proof:parcel(g)
+		"meter":
+			if g.has("unsorted"):
+				g.s.trash="ads"
+				g.later(.22,"paper_offer","door")
+		"zhang":
+			if g.has("warn"):parcel(g)
+
+static func on_mat(g)->bool:
+	if g.s.night==3 and g.has("unsorted") and not g.has("billed"):
+		g.fx("paper_offer","door")
+		g.show("draft","两张粘连的电费单","锈钉撬开了，撕走半个户号。\n老李的牛皮纸袋上写着「商用联送水箱，民用联留本户」。里面还装着他值夜的干粮。",
+			[["res_bill","留下二一八八"],["biz_bill","留下八〇三一"],["close","先夹回去"]],"抄表底联　/　四栋")
+		return true
+	if g.s.night!=1 or not g.has("draft") or g.has("draft_returned"):return false
+	g.fx("paper_offer","door")
+	g.show("draft","转正答辩稿","本月上门 37 户，修复电脑 38 台。\n末页的住户栏空着，地址写着「水箱」。收据背面透出半个陈字。"+("第三十八台，他背到这儿就停了。" if g.has("rehearsal") else "订书机也从门缝里推了进来。"),
+		[["cross_ticket","划去空单，改成三十七台"],["keep_ticket","末张另订，添一栏「水箱」"],["close","压在门垫下"]],"四〇三　/　铅笔稿")
+	return true
+
+static func bottles(g)->void:
+	if g.s.night!=2 or g.s.mode!="room" or g.s.event_index<1:return
+	if not "milk" in g.s.proof or g.has("parcel_2") or g.has("collected_2") or g.has("returned"):return
+	g.show("draft","奶站退瓶联","鞋里的存根一天两瓶。上面那户从暖气管后面放下一张同号的押条，落款的「来」字也往上挑。\n代收栏盖着「四楼止」。",
+		[["pair","合订两联，补上「陈福来」"],["void_pair","照代收章，销掉楼上那联"],["close","夹在杯沿"]],"奶站　/　补录")
+
+static func act(g,id:String)->void:
+	var s:Dictionary=g.s
+	match id:
+		"keep_ticket","cross_ticket":
+			if s.night!=1 or not g.has("draft") or g.has("draft_returned"):return
+			g.mark("draft_returned")
+			s.trash=""
+			g.fx("paper_offer","door")
+			if id=="keep_ticket":
+				g.mark("proofread")
+				g.bond("liu")
+				g.proof("stub","第三十八张报修单","住户栏原来写着陈福来。器材一栏填的是水箱，门牌是 504。便笺和一包泡面一起推了回来。")
+				parcel(g)
+				g.read_note("答辩稿的存根",s.proof.stub[1],"小刘　/　四〇三")
+			else:
+				g.dismiss()
+				g.later(.48,"door_chain","door")
+		"res_bill","biz_bill":
+			if s.night!=3 or not g.has("unsorted") or g.has("billed"):return
+			g.mark("billed")
+			s.trash=""
+			g.fx("paper_offer","door")
+			if id=="res_bill":
+				g.proof("meter","老李的抄表底单","民 404 · 2188　　商 504 · 8031\n水箱那一联给抽走了。老李把面饼留在了纸袋里。")
+				parcel(g)
+				g.read_note("抄表单的存根",s.proof.meter[1],"四栋　/　撕口")
+			else:
+				g.proof("misfile","电费存根","四〇四　八〇三一。抄表员的名字被锈钉穿了个洞。")
+				g.read_note("抄表单的存根",s.proof.misfile[1],"四栋　/　撕口")
+		"cloth":
+			if s.night!=5 or g.has("warn") or g.has("towel"):return
+			g.mark("towel")
+			g.fx("clothes","window")
+			g.dismiss()
+		"curtain":
+			s.curtain=not s.curtain
+			g.fx("curtain_pull","window")
+			g.dismiss()
+		"pair","void_pair":
+			if s.night!=2 or g.has("returned"):return
+			g.mark("returned")
+			g.fx("paper_offer","table")
+			if id=="pair":
+				g.proof("return_stub","奶站回执","陈福来。退瓶两只，折抵一包面。门垫上的包角缝了一针花布，和楼上的起子柄一个花色。")
+				parcel(g)
+				g.read_note("退瓶联的背面",s.proof.return_stub[1],"奶站　/　补录")
+			else:
+				g.dismiss()
+				g.later(.55,"pipe_return","ceiling")
+
+static func all_pages(g)->bool:
+	for i:int in range(1,7):
+		if not g.has("read"+str(i)):return false
+	return true

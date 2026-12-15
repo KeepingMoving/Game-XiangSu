@@ -27,7 +27,8 @@ var mug:Node3D
 var _clock:=0.
 var _water:=ShaderMaterial.new()
 var _reflection:=-1.
-var _stock:=""
+var _flyer_title:Label3D
+var _linen:Node3D
 var _revealed:=0.
 var _was_covered:=true
 var _portrait_light:OmniLight3D
@@ -61,7 +62,28 @@ func build(room)->void:
 	for key:String in ["mirror","window"]:_steam[key]=room.fixtures.steam_spots[key][2]
 	for key:String in ["flyer","pink"]:
 		for l:Label3D in p[key].find_children("*","Label3D",true,false):
-			if l.text.length()>2:l.text="代 领 单" if key=="flyer" else "转 正 单"
+			if l.text.length()>2:
+				if key=="flyer":_flyer_title=l
+				else:l.text="转 正 单"
+	_linen=linen()
+
+func linen()->Node3D:
+	# The same window ray selects the cord and the curtain. Keep this
+	# decorative mesh out of the character and receiver collision layers.
+	var m:M=a._model("cloth_rail",Vector3(-3.435,1.69,-.397),90.)
+	m.b(0,0,0,2.31,.012,.012,"c0a681")
+	for i:int in 12:
+		var x:=.293+i*.039
+		var y:=-.293+.018*sin(.54*i)
+		var depth:=.013+.009*cos(i*1.55)
+		m.b(x,y,depth,.04,.603,.031,"cec6ac" if i%4==0 else "e5dfca",M.PLAID)
+		m.b(x,y-.245,depth+.002,.04,.028,.035,"587b88")
+		m.b(x,y-.271,depth+.002,.04,.008,.035,"587b88")
+	for x:float in [.331,.672]:
+		m.b(x,.012,.012,.034,.129,.069,"c58b54",M.WOOD,-5.)
+		m.b(x,.018,.05,.04,.017,.017,"a99e88",M.STEEL)
+	m.flush(false)
+	return m.root
 
 func cover()->void:
 	var m:M=a._model("velvet",a.SHRINE,-45.)
@@ -252,13 +274,27 @@ func present(s:Dictionary,dt:float)->void:
 	a.targets.shoes=SLIPPERS
 	a.targets.receipt=Vector3(.222,.79,.092)
 	a.targets.stool=p.stool.position+Vector3.UP*.33
+	_linen.visible=s.night==5 and not s.f.get("warn",false) and not s.f.get("towel",false) and s.mode=="room"
+	if _flyer_title and s.trash=="ads":
+		var ink:="代 领 单"
+		if s.night==1 and s.f.get("draft",false):ink="答 辩 稿"
+		if s.night==3 and s.f.get("unsorted",false):ink="抄 表 联"
+		if ink!=_flyer_title.text:_flyer_title.text=ink
+	# The parcel and its physical hit body share the same parent.
+	var parcel:bool=s.mode=="room" and s.get("stock",{}).get("packet",false)
+	if parcel:
+		p.packet.position=Vector3(.415,.04,3.226)
+		a.targets.packet=p.packet.position+Vector3.UP*.09
+	else:
+		a.targets.erase("packet")
+		if p.packet.visible:a._show("packet",false)
 	p.mat.visible=not s.trash
 	if p.mat.visible:a.targets.mat=Vector3(0,.025,3.311)
 	else:a.targets.erase("mat")
 	if s.get("ink_floor","") and s.get("wiped",false):
 		_writing.text=s.ink_floor
 		p.writing.position=a.fixtures.IMPRESSIONS[clampi(s.dirt-1,0,2)]
-	_steam.mirror.text="用餐时\n请勿打扰" if s.night<=3 else "看碗底"
+	_steam.mirror.text="五〇四\n陈福来" if s.night<=2 else ("鱼纹\n周明" if s.night==3 else "空碗")
 	_steam.window.text="小满\n两瓶奶"
 	var words:String=["","民生快讯\n四栋晚报","第 102 集\n大结局","三台 · 监控","试播" if s.night==3 else ("样张" if s.night==4 else "无信号")][s.channel]
 	if s.night==6 and s.channel==1:words="周明　林晓雪\n陆明　　▏"

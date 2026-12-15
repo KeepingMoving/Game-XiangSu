@@ -1,10 +1,11 @@
 extends "res://scripts/ui/notebook.gd"
-## One binder, two distinct sources of text. Only the loose top page can be falsified.
+## The binder holds only the tenant's belongings, conversations and found papers.
 const ID_PHOTO:=preload("res://room404/assets/story/portrait.png")
 const Art:=preload("res://scripts/ui/pocket_art.gd")
 const Pennants:=preload("res://scripts/ui/honors.gd")
 const Finds:=preload("res://scripts/ui/findings.gd")
-const B:=preload("res://scripts/story/almanac.gd")
+const PaperHit:=preload("res://scripts/ui/paper_hit.gd")
+const CalendarPage:=preload("res://scripts/ui/calendar_page.gd")
 
 func show_file(root:Control,g,animate:bool)->void:
 	var s:Dictionary=g.s
@@ -14,16 +15,12 @@ func show_file(root:Control,g,animate:bool)->void:
 		"read":
 			if s.title in ["蓝圆凹章","业委会通告"]:
 				Finds.new(p).notice(root,{"notice":"NTC_REAL","notice_text":s.body,"story":true})
-			elif s.label=="老黄历":Finds.new(p).calendar(root,_date(s))
+			elif s.label==g.Diary.PAPER_BACK:CalendarPage.new(p).reread(root,g)
 			else:_original(root,s)
-		"jobs":_checklist(root,g)
+		"draft":_letter(root,s)
 		"awards","record":_board(root,g)
 		"failures":_violations(root,s)
 		"new_run":_new_lease(root,s)
-
-static func _date(s:Dictionary)->Dictionary:
-	return {"story":true,"flipped":false,"cal_under":false,"night":s.night,
-		"calendar":s.calendar+"\n\n"+s.body,"list":s.list}
 
 func _spread(root:Control,w:float,h:float,angle:float=0.)->Control:
 	return p.layer(root,Rect2((root.size-Vector2(w,h))*.5,Vector2(w,h)),angle)
@@ -63,14 +60,11 @@ func _book(root:Control,g,animate:bool)->void:
 	a.stamp(l,Rect2(613,60,168,76),"04 号",6.)
 	for y:int in [151,158]:a.divider(l,58,y,723,Ink.RED)
 	a.fit(l,Rect2(63,177,707,76),g.Diary.HOUSE,32,Ink.PEN)
-	var insert:=a.sheet(l,Rect2(71,288,684,277),-1.34,Color("f9e2a5"),false)
+	var insert:=a.sheet(l,Rect2(71,288,684,277),-1.34,Color("fae9b8"),false)
+	for y:int in [104,150,196,242]:a.divider(insert,41,y,601,Color("4568694f"))
 	a.tape(insert,Vector2(331,2),171,3.,43.)
-	var changed:bool=s.night>=3 and s.veil or s.night==5 and s.vigilance>=70
-	var copy:=a.paragraph(insert,Rect2(39,47,599,208),g.Diary.notes(g),39,Ink.INK,true)
-	if changed:
-		var ink:=ShaderMaterial.new()
-		ink.shader=GARBLED
-		copy.material=ink
+	var copy:=g.Diary.notes(g) as String
+	if copy:a.paragraph(insert,Rect2(40,52,601,198),copy,37,Ink.PEN,true)
 	a.divider(l,61,601,711,Color("6d493883"),true)
 	a.fit(l,Rect2(72,615,697,61),"押金  ¥%.2f　　　余额  ¥%.2f"%[s.deposit*.01,s.balance*.01],34,Ink.BLUE)
 	for j:int in 4:
@@ -81,8 +75,9 @@ func _book(root:Control,g,animate:bool)->void:
 			if item:Art.new(icon).draw(item,mid,69.,-.09)
 			else:icon.draw_line(mid+Vector2(-14,0),mid+Vector2(14,0),Color("71432e7c"),4.))
 		var name:String=s.item_names.get(item,"空")
-		if s.items.get(item,0)>1:name+=" ×"+str(s.items[item])
-		a.fit(icon,Rect2(0,66,148,45),name,26,Ink.JADE if s.selected==j else Ink.INK,false,1)
+		if item=="tool":name+=" %d次"%s.f.get("tool_uses",0)
+		elif s.items.get(item,0)>1:name+=" ×"+str(s.items[item])
+		a.fit(icon,Rect2(-9,66,168,45),name,30,Ink.JADE if s.selected==j else Ink.INK,false,1)
 	a.fit(r,Rect2(75,24,463,95),"随身记录" if primary else s.title,50,Ink.BLUE,true)
 	if primary:a.fit(r,Rect2(525,34,254,81),"第%s夜   %s"%["一二三四五六七"[s.night-1],s.clock],30,Ink.RED,true,2)
 	a.divider(r,72,128,709,Ink.BLUE)
@@ -95,47 +90,39 @@ func _book(root:Control,g,animate:bool)->void:
 				if row[0].ends_with(":-1"):
 					a.option(r,Rect2(72,688,348,104),row,"index",Ink.BLUE,34)
 				else:
-					a.option(r,Rect2(66,136+row_idx*89,718,86),row,"list",Ink.BLUE,35,"%02d"%(row_idx+1))
+					var step:=123. if primary else 89.
+					var rect:=Rect2(70,160.+row_idx*step if primary else 140.+row_idx*step,711,step-6.)
+					var tab:=PaperHit.new()
+					tab.px=43 if primary else 36
+					tab.mount(r,rect,row,"tab",Ink.JADE if row[0]=="journal" else Ink.BLUE)
 					row_idx+=1
 	if not primary and not row_idx:
-		a.paragraph(r,Rect2(84,263,673,177),s.body,38,Ink.PEN,true,1)
-		a.stamp(r,Rect2(283,435,307,98),"尚未归档",-6.,Color("73543b99"))
+		for y:int in range(225,620,81):a.divider(r,76,y,693,Color("44686c43"))
+		a.paragraph(r,Rect2(84,335,673,177),s.body,38,Ink.PEN,true,1)
 	if not primary:a.button(r,Rect2(568,32,216,84),"dismiss","合上手账","index",Ink.BLUE,30)
 	if animate:Ink.slide(r,Vector2(25,0),.145)
 
-func _checklist(root:Control,g)->void:
-	var s:Dictionary=g.s
-	var canvas:=_spread(root,1560,878)
-	var list:=a.sheet(canvas,Rect2(53,32,868,800),-1.6)
-	a.tape(list,Vector2(410,3),238,5.)
-	a.punch(list,Vector2(21,61),696)
-	a.label(list,Rect2(80,33,597,105),"查 房 备 忘" if s.night==7 else "床 沿 杂 活 单",55,Ink.RED,true)
-	a.stamp(list,Rect2(622,50,178,74),"第%d晚"%s.night,7.)
-	p.flat(list,Rect2(74,153,723,5),Ink.RED)
-	if s.night==7:a.paragraph(list,Rect2(94,232,676,361),s.body,43,Ink.PEN,true)
-	for i:int in s.jobs.size():
-		var key:String=s.jobs[i]
-		var info:Array=B.TASKS[key]
-		var done:bool=key in s.done
-		var y:=174.+i*196.
-		var mark:=p.layer(list,Rect2(79,y+18,62,61))
-		mark.draw.connect(func()->void:
-			mark.draw_rect(Rect2(0,0,50,50),Color("6e5733"),false,3.)
-			if done:mark.draw_polyline(PackedVector2Array([Vector2(7,21),Vector2(25,40),Vector2(64,-8)]),Ink.RED,9.,true))
-		a.fit(list,Rect2(164,y-3,622,83),info[0],42,Ink.JADE if done else Ink.INK,true)
-		if done:p.flat(list,Rect2(153,y+38,282,5),Color("a73e2f91"))
-		a.paragraph(list,Rect2(82,y+80,714,106),info[1],32,Ink.INK)
-		a.divider(list,80,y+187,710,Color("86533565"),true)
-	var note:=a.sheet(canvas,Rect2(980,75,535,474),2.58,Color("f4d991"),false)
-	a.pins(note,252,26)
-	a.label(note,Rect2(46,54,440,91),"睡 前 别 忘",43,Ink.RED,true)
-	a.divider(note,47,146,437,Ink.RED)
-	a.paragraph(note,Rect2(49,171,438,216),B.POWER[s.night] if s.night<3 else "电闸怎么留，核对今天的原件。门链扣死，再回床沿。",36,Ink.PEN,true)
-	a.fit(note,Rect2(51,381,432,62),B.NIGHTS[s.night][0]+"　·　"+B.NIGHTS[s.night][3],27,Ink.PEN,false,2)
-	for i:int in s.list.size():
-		a.option(canvas,Rect2(989,587+i*123,515,106),s.list[i],"tag" if i else "index",Ink.JADE if i else Ink.BLUE,38,"back" if i else "book")
-	Ink.slide(list,Vector2(0,25))
-	Ink.slide(note,Vector2(17,0))
+func _letter(root:Control,s:Dictionary)->void:
+	var desk:=_spread(root,1416,855,-.83)
+	var envelope:=a.sheet(desk,Rect2(8,12,1398,814),3.8,Color("ae7950"),false)
+	a.divider(envelope,24,28,1350,Color("693919a8"),true)
+	var sheet:=a.sheet(desk,Rect2(24,11,1368,819),.36,Color("f4e4c1"),false)
+	a.tape(sheet,Vector2(133,31),228,-24.,58.)
+	a.tape(sheet,Vector2(1283,52),164,33.,48.)
+	for y:int in [216,507]:
+		p.wash(sheet,Rect2(8,y-17,1352,42),[Color("66381300"),Color("79492534"),Color("ffffef75"),Color("fff3db00")],[.0,.38,.45,1.],true)
+	a.fit(sheet,Rect2(104,49,943,64),s.label,34,Ink.PEN,true)
+	a.fit(sheet,Rect2(97,104,901,95),s.title,56,Ink.RED,true)
+	a.stamp(sheet,Rect2(1024,90,209,78),"404 室",7.,Color("a645379e"))
+	a.paragraph(sheet,Rect2(100,242,1163,250),s.body,44,Ink.INK,true)
+	var choices:Array=[]
+	for row:Array in s.list:
+		if row[0]=="close":a.option(sheet,Rect2(443,668,483,108),row,"tag",Ink.JADE,39,"back")
+		else:choices.append(row)
+	var step:=1206./maxi(1,choices.size())
+	for i:int in choices.size():
+		a.option(sheet,Rect2(91+i*step,536,step-22,115),choices[i],"strip",Ink.BLUE,40)
+	Ink.slide(desk,Vector2(-16,34),.2)
 
 func _board(root:Control,g)->void:
 	var s:Dictionary=g.s

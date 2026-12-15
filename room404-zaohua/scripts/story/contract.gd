@@ -1,5 +1,6 @@
 extends RefCounted
 ## The last act is a contract inside the room. Never opens the physical door.
+const Kit:=preload("res://scripts/story/story_kit.gd")
 const B:=preload("res://scripts/story/almanac.gd")
 const Bag:=preload("res://scripts/lease/inventory.gd")
 const SPEAKERS:=["tv","mirror","bed","luo","altar","elder","former"]
@@ -81,8 +82,10 @@ static func meter(g)->void:
 	var text:="绿色账单从玻璃下铺满了整间房。石碑正面的两行数字，重叠在一起。"
 	var rows:Array=[["lights","拉闸关灯","绕到背面，看看复写纸上的字。"]]
 	if not s.circuits.light:
-		text="石碑背面压着蓝色复写纸。\n民 404　·　2188　　 商 504　·　8031"
-		rows=[["residential","认民用底单","四〇四，我这间。二一八八。"],["commercial","认商用底单","五〇四，八〇三一。"]]
+		text="石碑背面的两张底单，被同一颗锈钉穿在一起。户号给磨掉了。"
+		if "meter" in s.proof:text+="\n夹子里老李那张底单贴上去，二一八八的钉眼正对四〇四。"
+		elif "misfile" in s.proof:text+="\n夹子里那张存根，八〇三一写在四〇四后面。"
+		rows=[["residential","二一八八","认领这张底单。"],["commercial","八〇三一","认领这张底单。"]]
 		if g.has("guan"):text+="\n关二爷的金光从纸背透了出来。"
 		if "mirror" in s.friends:text+="\n周明把镜子转正。“二一八八，看清了吗？”"
 	g.show("audit","谁家的电表",text,rows,"合约楼道　/　第一联")
@@ -92,7 +95,10 @@ static func meter(g)->void:
 static func hands(g)->void:
 	var s:Dictionary=g.s
 	s.board=2
-	var detail:="三只左手，只认蓝圆凹章和错开的两行字。"
+	var detail:="她把右手背到身后。三只左手，同时按住了纸。"
+	if "blue407" in s.proof:detail+="\n四〇七号通告背面的圆印还硌着手。"
+	elif "coupon4" in s.proof:detail+="\n那张节电联上，红色的长方印记还没干。"
+	if "aligned" in s.proof:detail+="\n我摸到了昨天那一道错开的裁口。"
 	if "bed" in s.friends:detail+="\n孙建国从地板缝里指向"+SLOT[s.left_slot]+"边。"
 	if s.ad_left>0.:detail+="\n林晓雪按下暂停。“"+_tv_reply(g)+"”"
 	var rows:Array=[]
@@ -107,8 +113,9 @@ static func inspect(g,index:int)->void:
 	var s:Dictionary=g.s
 	s.scan=index
 	var right:bool=index==s.left_slot
-	var clue:="蓝圆章压出了真实的凹痕。抬起手指，上联的名字在下联低了一行。" if right else ("纸上印着一个红长方章。两行字恰好重合。" if (index+1)%3==s.left_slot else "圆章是蓝墨画的。纸背平整，摸不到任何凹痕。")
-	var rows:Array=[["pull","抽走蓝纸"],["break","用清障工具敲碎红印泥盒"],["again","退后细看"]]
+	var clue:="指腹下有一圈圆形的凹痕，渗着蓝。抬起手指，上联的名字在下联低了一行。" if right else ("纸上印着一个红长方章。两行字恰好重合。" if (index+1)%3==s.left_slot else "圆章是蓝墨画的。纸背平整，摸不到任何凹痕。")
+	var rows:Array=[["pull","抽走蓝纸"],["again","退后细看"]]
+	if Kit.available(s):rows.insert(1,["break","敲碎红印泥盒"])
 	g.show("inspect",SLOT[index]+"侧的手",clue,rows,"三只左手")
 
 static func slip(g)->void:
@@ -116,7 +123,7 @@ static func slip(g)->void:
 	g.fx("abacus")
 	if g.s.vigilance>=100:
 		g.fail("错行落款","戒备满格，没能在合同上找回名字。","她轻轻按住你的手指。纸背凹下去一个陌生的名字。")
-	else:g.hint("印泥的颜色深了一层。再看仔细。")
+	else:g.hint("印泥的颜色深了一层。")
 
 static func roll(g)->void:
 	var s:Dictionary=g.s
@@ -133,7 +140,7 @@ static func roll(g)->void:
 	for j:int in 3:
 		var k:int=(i+(j+pos)%3)%7
 		options.append(["name"+str(k),g.book.roll[k][1]])
-	g.show("roll",item[0],"她在读物件。我要喊出他们自己的名字。",options,"四栋点名　/　%d · 7"%(i+1))
+	g.show("roll",item[0],"她念完物件，等着我填旁边的空格。",options,"四栋点名　/　%d · 7"%(i+1))
 	g.speak("landlady",item[0])
 
 static func can_take(g)->bool:
@@ -195,7 +202,7 @@ static func choose(g,id:String)->void:
 				g.fx("lease_tear")
 				g.mode("roll")
 				roll(g)
-			elif not right and id=="break":
+			elif not right and id=="break" and Kit.spend(s):
 				g.fx("chips")
 				s.fake_boxes.append(s.scan)
 				s.scan=-1

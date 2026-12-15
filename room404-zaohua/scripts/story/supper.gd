@@ -5,7 +5,7 @@ const Bag:=preload("res://scripts/lease/inventory.gd")
 const LIMIT:=119.
 const REACH:=1.8
 const RECEIVE:=2.45
-const HUNGER:=["我好饿……","我好饿……我好饿……","还没好吗？水都凉了……","我好饿……你听见没有？"]
+const HUNGER:=["我好饿……","我好饿……我好饿……","我好饿……","我好饿……你听见没有？"]
 const THANKS:="真烫……谢谢。最后十秒，我替你看。"
 const FRINGE:="你这刘海，左长右短。别回头。"
 const SKIP:="尊贵的大冤种"
@@ -28,7 +28,8 @@ static func _plea(g)->void:
 
 static func provisions(s:Dictionary)->void:
 	# Inventory counts include the desk. Never duplicate a stowed item.
-	s.stock.packet=not s.items.noodles and not s.items.hot
+	var day:=str(s.night)
+	s.stock.packet=s.f.get("parcel_"+day,false) and not s.f.get("collected_"+day,false) and not s.items.noodles and not s.items.hot
 	s.stock.thermos=not s.items.thermos
 
 static func start(g)->void:

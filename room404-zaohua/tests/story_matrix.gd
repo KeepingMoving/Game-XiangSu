@@ -91,7 +91,8 @@ func enter(id:String,t:int,earned:bool)->void:
 	g.Door.arrive(g)
 	s.turn=t
 	if earned:
-		for flag:String in ["deposit","loan","rest","seen","warn","breakfast"]:g.mark(flag)
+		check(g.Kit.discover(s),"the available actor carries the tool")
+		for flag:String in ["deposit","loan","rest","seen","warn","breakfast","towel","ward","read6"]:g.mark(flag)
 		s.cover=false
 		s.incense=3
 		s.circuits.altar=true
@@ -350,7 +351,7 @@ func witness()->void:
 
 func _second_night()->void:
 	g.night(2)
-	g.s.event_index=1
+	check(preload("res://tests/story_parcel.gd").earn(g),"earn noodles from Chen")
 	g.done("bin")
 	g.done("radio")
 	speeches.clear()
@@ -423,12 +424,12 @@ func late_supper()->void:
 	effects.clear()
 	g.advance(.1)
 	g.advance(2.)
-	check(g.s.ready and effects.count("ready_yawn")==1,"ordinary nights still end with exactly one yawn")
+	check(g.s.ready and "ready_yawn" not in effects,"no audible task-completed prompt")
 	_second_night()
 	g.s.stock={"thermos":false,"packet":false,"mop":true}
 	g.advance(2.6)
 	g.choose("turn")
-	check(g.s.stock.thermos and g.s.stock.packet,"missing ingredients return when the ad starts")
+	check(g.s.stock.thermos and g.s.stock.packet,"an already earned parcel remains available when the ad starts")
 	g.interact("packet")
 	g.interact("thermos")
 	g.use("table",.99)
@@ -534,6 +535,7 @@ func hunger_calls()->void:
 		if speeches.size()==previous:continue
 		check(speeches.size()==previous+1 and g.s.elapsed>end+1. and g.s.voice_left>3.,"spaced complete hunger requests "+str(i))
 		check(speeches.back()==["tv",g.s.caption,"tv"],"each request matches its live subtitle")
+		check(g.s.caption.begins_with("我好饿") and not "水" in g.s.caption,"no recipe in any of the repeated whispers")
 		reminders+=1
 		gap=g.s.elapsed-end
 		end=g.s.elapsed+g.s.voice_left

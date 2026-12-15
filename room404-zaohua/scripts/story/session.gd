@@ -7,6 +7,7 @@ signal settle
 signal respawn
 const Book := preload("res://scripts/story/almanac.gd")
 const Belt := preload("res://scripts/lease/inventory.gd")
+const Kit := preload("res://scripts/story/story_kit.gd")
 const Room := preload("res://scripts/story/household.gd")
 const Media := preload("res://scripts/story/receivers.gd")
 const Supper := preload("res://scripts/story/supper.gd")
@@ -45,7 +46,7 @@ func home()->void:
 		"listening":0.,"dialogue":"","reply":"","label":"","body":"","cut":false,"queued":"","delay":0.,"panel":"menu",
 		"cue":"","focus":"","flavor":"","paused":false,"tint":false,"active":"","title":"","elapsed":0.,
 		"replay":false,"ask":"","radio_left":0.,"voice_left":0.,"toast":"","toast_left":0.,"medal":"","medal_left":0.,"circuits":{"light":true,"tv":true,"altar":false},
-		"hand":"tool","options":base.options,"log":[],"proof":{},"vigilance":0,"show_list":false},true)
+		"hand":"","options":base.options,"log":[],"proof":{},"vigilance":0,"show_list":false},true)
 	Engine.time_scale=1.
 	revision+=1
 
@@ -115,11 +116,10 @@ func skip()->void:
 
 func night(n:int,carry:Dictionary={})->void:
 	home()
-	var row:Array=Book.NIGHTS[n]
 	s.merge({"night":n,"clock":"05:40" if n==7 else "00:00","mode":"room","panel":"play",
-		"balance":240,"deposit":90000,"job_names":Book.TASKS,"jobs":Book.JOBS[n].duplicate(),
+		"balance":240,"deposit":90000,"job_names":{},"jobs":Book.JOBS[n].duplicate(),
 		"items":Belt.EMPTY.duplicate(),"item_names":Belt.NAMES.duplicate(),"slots":Belt.START.duplicate(),
-		"cover":n<=3,"calendar":"宜"+row[1]+"　忌"+row[2],"meter":2188,"vigilance":32,
+		"cover":n<=3,"calendar":book.daily[n],"meter":2188,"vigilance":32,
 		"weather":"雨夜" if n in [4,5] else ("大风" if n==6 else "无风无雨"),
 		"event_index":0,"since":0.,"echoes":[],"channel":1,"radio":0,"tape_left":0.,
 		"ad_left":0.,"ad_on_air":false,"supper_left":0.,"hunger_wait":0.,"hunger_line":0,"fringe_wait":0.,
@@ -130,7 +130,7 @@ func night(n:int,carry:Dictionary={})->void:
 		"notice":"NTC_FAKE" if n in [4,5,6] else "","notice_text":"三路全关" if n in [4,5,6] else "",
 		"grid_limit":3 if n==1 else 2,"overload":0.,"incense":0 if n<=3 or n==6 else 3,
 		"altar_level":0,"veil":false,"vent_open":false,"taped":false,"cut":false,
-		"stock":{"thermos":true,"packet":true,"mop":true},"dirt":0,"bagged":false,"wiped":false,
+		"stock":{"thermos":true,"packet":false,"mop":true},"dirt":0,"bagged":false,"wiped":false,
 		"stain":"floor" in Book.JOBS[n],"wet":"floor" in Book.JOBS[n],"curtain":false,"steam":"","steam_left":0.,
 		"circuits":{"light":true,"altar":n>=4,"tv":n<=2},"turn":0,"picked":-1,"ready":false,
 		"aid_time":0.,"mirror_fake":n==5,"show_tips":false,"spared":false,"ear":"","alarm":0.,
@@ -141,12 +141,12 @@ func night(n:int,carry:Dictionary={})->void:
 		if carry.has(key):
 			var v:Variant=carry[key]
 			s[key]=v.duplicate(true) if v is Array or v is Dictionary else v
+	Kit.prepare(s,carry)
 	s.broken=s.opened.duplicate()
 	s.vent_open=has("vent")
 	s.tape_heard=has("tape")
 	Supper.provisions(s)
 	s.stock.mop=s.items.mop==0
-	if n==3 and has("loan"):hint("门底有把缠着花布的螺丝刀。我把它放回了电视柜。")
 	checkpoint={"night":n,"carry":pack()}
 	respawn.emit()
 	sync()
@@ -179,7 +179,6 @@ func proof(key:String,title:String,content:String)->void:
 	if key in s.proof:return
 	s.proof[key]=[title,content]
 	fx("truth_pencil")
-	hint("收入收据夹　"+title)
 	if "milk" in s.proof and "drawing" in s.proof:award(11)
 
 func award(num:int)->void:
@@ -316,7 +315,7 @@ func choose(id:String)->void:
 		Door.choose(self,id,index)
 	elif s.mode in ["table","audit","roll","film","shoes"]:
 		Court.choose(self,id)
-	elif s.page in ["book","papers","history","journal","awards","jobs","read"] and Diary.handles(id):
+	elif s.page in ["book","papers","history","journal","awards","read"] and Diary.handles(id):
 		Diary.act(self,id)
 	elif s.page in ["radio","phone","tv","call","operator","message"]:
 		Media.act(self,id)
@@ -325,7 +324,7 @@ func choose(id:String)->void:
 	sync()
 
 func journal(id:String)->void:
-	if not exploring():return
+	if not exploring() or not Diary.handles(id):return
 	fx("journal_flip")
 	Diary.act(self,id)
 
@@ -343,16 +342,18 @@ func select(index:int)->void:
 
 func take(name:String,count:int=1)->void:
 	var slot:=-1
-	if "" not in s.slots and name in ["noodles","thermos"] and not Belt.has(s,name):
+	if s.slots.find("",1)<0 and name in ["noodles","thermos"] and not Belt.has(s,name):
 		var other:="noodles" if name=="thermos" else "thermos"
 		slot=s.selected if s.selected!=0 else 3
 		if s.slots[slot]==other:slot=slot%3+1
 	var swap:=Belt.take(s,name,count,slot)
 	s.hand=Belt.hand(s)
-	if swap or s.event!="drama":hint("拿起"+s.item_names[name]+("　"+s.item_names[swap]+"已放到书桌" if swap else ""))
+	if swap:hint(s.item_names[swap]+"留在了书桌上。",1.8)
 	fx(Room.PICKUP.get(name,"desk_setdown"))
 	if name in s.stock:s.stock[name]=false
-	if name=="noodles":s.stock.packet=false
+	if name=="noodles":
+		s.stock.packet=false
+		mark("collected_"+str(s.night))
 
 func cancel_hold()->void:
 	_held=0.
@@ -377,8 +378,6 @@ func use(tag:String,dt:float)->void:
 func done(task:String)->void:
 	if task in s.jobs and task not in s.done:
 		s.done.append(task)
-		fx("job_mark")
-		s.since=0.
 
 func finish_event()->void:
 	if not s.event:return
@@ -404,15 +403,15 @@ func _schedule(dt:float)->void:
 	var entries:Array=Book.EVENTS[s.night]
 	if s.event or s.page or s.hiding:return
 	if s.event_index>=entries.size():
-		if s.done.size()==s.jobs.size() and not s.ready:
-			s.ready=true
-			# The guest is already speaking as she takes the bowl.
-			if s.supper_left<=0.:fx("ready_yawn")
+		# Kept as a migration marker only. Rest is never gated by this flag.
+		s.ready=true
 		return
 	var row:Array=entries[s.event_index]
-	if row[2]>s.done.size():return
+	# Household noise can bring a neighbour sooner. A quiet room gets
+	# precisely the same visits, including a second knock after a refusal.
 	s.since+=dt
-	if s.since<2.5 or s.voice_left>.02:return
+	var pause_time:=2.5 if s.done.size()>=row[2] else 21.
+	if s.since<pause_time or s.voice_left>.02:return
 	s.clock=row[1]
 	s.event=row[0]
 	s.since=0.

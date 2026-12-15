@@ -56,7 +56,7 @@ static func extensions(g)->void:
 		var num:=str(i)
 		rows.append(["dial"+num,num+("　已通话" if num in g.s.confirmed else "　拨通")])
 	rows.append(["phone","返回"])
-	g.show("operator","四楼分机",""+str(g.s.confirmed.size())+" / 8　　退租前再听他们说句话。",rows,"内线簿")
+	g.show("operator","四楼分机","值班室抄件　/　四楼内线",rows,"内线簿")
 
 static func dial(g,num:String)->void:
 	var s:Dictionary=g.s
@@ -146,7 +146,7 @@ static func radio(g,hz:int=0)->void:
 	s.duration=0.
 	s.radio=hz
 	s.broadcast_finished=false
-	var text:="老式收音机，刻度盘磨掉了半边。按下预选键，就能切换电台。"
+	var text:="刻度盘磨掉了半边，有一格比别处深。"
 	var station:="床头收音机"
 	var rows:Array=[["fm988","98.8　业委会"],["fm875","87.5　旧电台"],["fm404","40.4　短波"],["fm0","关掉电台"],["close","放下"]]
 	if hz:station="FM　%.1f"%(hz*.1)
@@ -159,15 +159,15 @@ static func radio(g,hz:int=0)->void:
 	elif hz==875:
 		text=B.NURSE if s.night==3 else (B.CORRECTION if g.has("answered_copy") else B.REWIND)
 		if text==B.REWIND:g.later(maxf(.1,g.sheet.duration("station",text)-.62),"reel_drag","radio",true)
-		if text==B.CORRECTION:
+		if text in [B.CORRECTION,B.NURSE]:
 			s.radio_left=g.sheet.duration("station",text)+.28
 			s.duration=s.radio_left
 		g.speak("station",text,"radio")
 	elif hz==404:
 		if s.night!=6:text="刻度转到底，只听到一阵摩擦声。"
 		elif not g.has("qing"):text="右边缺了一只压带轮。有人在背面画了一截蓝铅笔。"
-		elif "cassette" not in s.proof:text="压带轮装好了。标签是 40，剩下半截在哪儿？"
-		elif s.circuits.light:text="灯管的电流把人声盖住了。标签背面写着“关主灯”。"
+		elif "cassette" not in s.proof:text="轮子空转，半张频标上只有一个 40。"
+		elif s.circuits.light:text="灯管一亮，磁带上那个人的声音就被电流声盖住了。"
 		else:
 			text=B.TAPE
 			s.tape_left=14.
@@ -188,7 +188,7 @@ static func tv(g,channel:int=0)->void:
 	for i:int in range(1,5):
 		rows.append(["ch"+str(i),["","一台　民生","二台　港剧","三台　监控","四台　试播"][i]])
 	var text:="此频道尚未开通。"
-	if not s.circuits.tv:text="电视没电。右墙电表箱里有单独的电视闸。"
+	if not s.circuits.tv:text="显像管冷冰冰的。电源灯也没亮。"
 	elif s.event=="drama":
 		ch=2
 		text="《楼上的人家》　第一〇二集\n\n幸福小区　四栋四〇四室\n限住一人　月租三百\n本室收视人数　贰"
@@ -250,6 +250,7 @@ static func listen(g,dt:float)->void:
 	if s.radio==988:
 		g.done("radio")
 		g.mark("fm"+str(s.night))
+	elif s.radio==875 and s.night==3:g.mark("ward")
 	elif s.radio==875 and g.has("answered_copy") and g.has("cup4") and not g.has("lost"):
 		g.award(14)
 	s.duration=0.
