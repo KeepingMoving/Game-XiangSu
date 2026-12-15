@@ -1,5 +1,11 @@
 # 11 · 开发交接
 
+## 2026-12-15 · 404 室监控档案
+
+[验收报告与复现方法](audits/ROOM404_CCTV.md)含六条路线剧透。继续 [add-room404-game 第九组](../openspec/changes/add-room404-game/cctv-plan.md)，入口为 [room404-zaohua](../room404-zaohua/project.godot)，分支为 [feat/room404-lease-v5](https://github.com/KeepingMoving/Game-XiangSu/tree/feat/room404-lease-v5)。实现 `f74a00c`，回归 `9b6a8ea`，判定与检查点复核 `96ebc58`，网页转场与录音复测 `3d57841`。
+
+新结局键与旧影片编号分开。勿在选中前将判定字段发给控件。重排不能再次截帧、授奖或落印。第七夜室内继续用 verified_calls，进楼道后沿用旧格式。现场待核验实体触控、系统音量和手持设备帧时间，造化只作本地准备。
+
 ## 404 室租约版音频交接
 
 沿用 [add-room404-game](../openspec/changes/add-room404-game/audio-plan.md) 和分支 [feat/room404-lease-v5](https://github.com/KeepingMoving/Game-XiangSu/tree/feat/room404-lease-v5)，从基线 `35ab810` 延续。正式入口为 [room404-zaohua](../room404-zaohua/project.godot)。见[音频验收](audits/ROOM404_AUDIO.md)和[工具说明](../tools/room404/audio/README.md)。保留本地普通话母带、三类音量、继续签约与旧进度。更新录音前先核对演员、台本、母带哈希和导入模式。提交或重建无需接入语音服务。发行验收 In Progress。复核 Windows 播放端静音、Android 实体机、盲听与渠道要求，造化保持本地准备。

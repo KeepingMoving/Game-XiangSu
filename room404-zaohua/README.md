@@ -21,6 +21,12 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 
 若系统找不到 `godot` 命令，第一行直接填本机 Godot 可执行文件的绝对路径。只使用编辑器试玩时可以跳过整段命令。
 
+## 猫眼与监控档案
+
+敲门后靠近门，按 E 或点交互。点右侧“盘问”和“回应”切页，键盘用 Q 切换，1–3 选择。V 回听。电视通电后可点左上角“监控”或按 F 切换楼道画面。剩余时间越少，心理戒备越高。已经问过的问题不会重复加时。
+
+结算时可选“重新入驻”开始新租约，或“离开凶宅”返回主菜单。监控记录在“租客红黑榜”的“监控档案”页，旧照片仍在“违约档案”。第七夜开门前已核验的分机跟随检查点保存，旧版本的查房存档仍然回到楼道。
+
 ## 从哪里改
 
 | 想调整的内容 | 入口 |
@@ -30,6 +36,8 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 | 房间模型、灯光、墙面与镜子 | [房间组合](scripts/apartment/room_builder.gd) · [材质着色器](scripts/apartment/apartment.gdshader) · [镜面](scripts/apartment/looking_glass.gd) |
 | 杂活、背包、收音机、电视和电话 | [租约与生活物件](scripts/lease) · [夜间事件](scripts/threat_director.gd) |
 | 猫眼问答、监控与角色动作 | [访客台词](data/visitors.json) · [判定](scripts/peephole_dialog.gd) · [问答版面](scripts/ui/interview.gd) · [人物](scripts/ui/visitor_cast.gd) |
+| 三行选择和戒备 | [回应](scripts/lease/door_responses.gd) · [选项控件](scripts/ui/door_choice.gd) · [镜片](scripts/ui/peephole.gd) |
+| 监控定格和档案 | [六案字典](autoload/EndingDatabase.gd) · [截帧](scripts/ui/hud.gd) · [场景](scenes/ui/EndingScreen.tscn) · [排印与时序](scripts/ui/EndingScreen.gd) · [滤镜](scripts/ui/cctv.gdshader) |
 | 供电和睡前检查 | [电闸](autoload/PowerGridManager.gd) · [入睡条件](scripts/bed_sleep_validator.gd) |
 | 第七晚、结算与荣誉 | [楼道](scripts/boss) · [结局演出](scripts/finals) · [荣誉记录](scripts/lease/honor_roll.gd) |
 | 手账、存档与声音 | [RuleNotebook](autoload/RuleNotebook.gd) · [AudioManager](autoload/AudioManager.gd) · [原始声音文件](room404/audio) |
@@ -42,9 +50,9 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 & ./tools/room404/verify_lease.ps1 -Godot $env:GODOT_BIN -Destination $env:ROOM404_OUTPUT -Graphics
 ```
 
-先验证引擎版本并导入，再运行十一组回归。带 `-Graphics` 时另开游戏窗口，驱动 1920×1080 键鼠与 844×390 模拟触控。运行期间请让游戏窗口保持可用。无桌面环境可以去掉这个开关。默认每种输入推演 512 个种子，开发时可以传 `-Seeds 16` 做短检查。
+先验证引擎版本并导入，再运行十三组回归。带 `-Graphics` 时另开游戏窗口，驱动 1920×1080 键鼠与 844×390 模拟触控。运行期间请让游戏窗口保持可用。无桌面环境可以去掉这个开关。默认每种输入推演 512 个种子，开发时可以传 `-Seeds 16` 做短检查。
 
-每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。正常完成会输出 `Verified  11 suites`。完整数据见[验收记录（含剧透）](../doc/audits/ROOM404_LEASE.md)。
+每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。正常完成会输出 `Verified  13 suites`。详见[租约回归](../doc/audits/ROOM404_LEASE.md)与[监控档案复验（含剧透）](../doc/audits/ROOM404_CCTV.md)。
 
 ## 配音和实际混音
 
@@ -102,4 +110,4 @@ python -m http.server 40409 --bind 127.0.0.1 --directory ./room404-zaohua/dist
 
 ## 素材
 
-[制作记录](CREDITS.txt)列出普通话语音、四段公版乐谱改编和字体来源。工程附有 [Noto Sans SC](room404/assets/OFL.txt)、[Noto Serif SC](room404/assets/OFL-NotoSerifSC.txt) 和 [Godot](room404/assets/Godot-LICENSE.txt) 许可及[依赖声明](room404/assets/Godot-COPYRIGHT.txt)。公开源码用于查看和本地运行。再发行和商业使用前，请分别核对代码、美术、语音与第三方组件的授权。
+[制作记录](CREDITS.txt)列出普通话语音、四段公版乐谱改编和字体来源。工程附有 [Noto Sans SC](room404/assets/OFL.txt)、[Noto Serif SC](room404/assets/OFL-NotoSerifSC.txt)、[思源宋体简中子集](room404/assets/OFL-Archive.txt) 和 [Godot](room404/assets/Godot-LICENSE.txt) 许可及[依赖声明](room404/assets/Godot-COPYRIGHT.txt)。公开源码用于查看和本地运行。再发行和商业使用前，请分别核对代码、美术、语音与第三方组件的授权。
