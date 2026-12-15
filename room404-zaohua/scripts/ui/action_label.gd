@@ -16,6 +16,13 @@ var caption: String = "":
 			caption=v
 			accessibility_name=v
 			queue_redraw()
+# Carbon uses a single mouse/touch/keyboard dispatcher. Classic uses native GUI focus.
+var indicated:=false:
+	set(value):
+		if value==indicated:return
+		indicated=value
+		if indicated:_enter()
+		else:_refresh()
 var pressed_in: bool = false:
 	set(v):
 		pressed_in=v
@@ -52,7 +59,7 @@ func _enter() -> void:
 	set_process(true)
 
 func _process(dt:float) -> void:
-	var hot:float=1. if (is_hovered() or has_focus()) and not disabled else .0
+	var hot:float=1. if (indicated or is_hovered() or has_focus()) and not disabled else .0
 	var down:float=1. if (is_pressed() or pressed_in) and not disabled else .0
 	_focus=move_toward(_focus,hot,dt*8.)
 	_sunk=move_toward(_sunk,down,dt*17.)

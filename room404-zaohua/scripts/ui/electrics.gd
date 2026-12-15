@@ -70,6 +70,10 @@ func _base(w:float,h:float,col:Color,wood:bool=false)->Control:
 	return root
 
 func _power()->void:
+	_meter_shell("switch_")
+	a.button(face,Rect2(736,732,474,105),"back","合上电表箱","tag",Ink.JADE,36,"back")
+
+func _meter_shell(prefix:String,altar_name:String="香炉")->void:
 	face=_base(1273,878,Color("3a514a"))
 	a.label(face,Rect2(69,34,709,93),"四栋 404 室分路电表",51,IVORY,true)
 	a.label(face,Rect2(856,51,341,67),"单相电能表    220 V",28,Ink.BRASS,false,2)
@@ -90,7 +94,7 @@ func _power()->void:
 	for i:int in 3:
 		var key:String=["light","tv","altar"][i]
 		var x:=53.+398*i
-		var label:String=["主灯","电视","香炉"][i]
+		var label:String=["主灯","电视",altar_name][i]
 		var rack:=p.layer(face,Rect2(x,411,368,270))
 		p.flat(rack,Rect2(0,0,368,270),Color("16231e"))
 		p.flat(rack,Rect2(4,4,360,262),Color("5c6050"))
@@ -107,13 +111,29 @@ func _power()->void:
 		p.flat(lever,Rect2(0,4,238,71),Color("241a17"))
 		var handle:=p.flat(lever,Rect2(4,7,230,60),Color("287553"))
 		for row:int in 4:p.flat(lever,Rect2(27,17+row*12,183,4),Color("f2f2de44"))
-		var b:=a.button(rack,Rect2(0,0,368,271),"switch_"+key,"","plain")
+		var b:=a.button(rack,Rect2(0,0,368,271),prefix+key,"","plain")
 		b.accessibility_name=label
 		_toggles[key]=[lever,indicator,state,handle,b,mat]
 	warning=a.label(face,Rect2(54,733,636,96),"",38,IVORY,true,1)
-	a.button(face,Rect2(736,732,474,105),"back","合上电表箱","tag",Ink.JADE,36,"back")
+
+func _set_lever(name_tag:String,live:bool,dt:float)->void:
+	var values:Array=_toggles[name_tag]
+	values[0].position.y=move_toward(values[0].position.y,82. if live else 155.,1200.*dt) if dt>0 else (82. if live else 155.)
+	values[1].color=GREEN if live else Color("6e6252")
+	values[2].text="合" if live else "分"
+	values[2].add_theme_color_override("font_color",Ink.JADE if live else Ink.RED)
+	var button:Ink.InkButton=values[4]
+	var glow:=.21 if button.indicated and not button.disabled else (.12 if button.is_hovered() else 0.)
+	values[3].color=Color("1e7059" if live else "8f3829").lightened(glow)
 
 func _radio()->void:
+	_radio_shell()
+	a.button(face,Rect2(239,598,293,106),"tune_left","向左拧","tag",Ink.JADE,36)
+	a.button(face,Rect2(559,598,278,106),"radio_off","关机","tag",Ink.RED,35)
+	a.button(face,Rect2(861,598,296,106),"tune_right","向右拧","tag",Ink.JADE,36)
+	a.button(face,Rect2(552,713,295,84),"back","松开旋钮","plain",IVORY,33,"back")
+
+func _radio_shell()->void:
 	face=_base(1405,800,Color("834d31"),true)
 	p.flat(face,Rect2(51,59,1303,512),Color("382b21"))
 	a.texture(face,Rect2(58,66,1289,498),0,Color("d5be93"))
@@ -146,10 +166,7 @@ func _radio()->void:
 	for row:int in 2:
 		var dial:=p.layer(face,Rect2(103+1184*row,604,119,128))
 		_round_knob(dial,-.68 if row==0 else .68)
-	a.button(face,Rect2(239,598,293,106),"tune_left","向左拧","tag",Ink.JADE,36)
-	a.button(face,Rect2(559,598,278,106),"radio_off","关机","tag",Ink.RED,35)
-	a.button(face,Rect2(861,598,296,106),"tune_right","向右拧","tag",Ink.JADE,36)
-	a.button(face,Rect2(552,713,295,84),"back","松开旋钮","plain",IVORY,33,"back")
+		_knobs.append(dial)
 
 func _round_knob(n:Control,angle:float)->void:
 	n.rotation=angle
@@ -163,26 +180,32 @@ func _round_knob(n:Control,angle:float)->void:
 			n.draw_line(center+v*37,center+v*46,Color("d5b676"),3.)
 		n.draw_rect(Rect2(53,10,10,36),IVORY))
 
-func _phone()->void:
+static func _hole(index:int)->Vector2:
+	var angle:=1.04+index*.565
+	return Vector2(cos(angle),sin(angle))*242.
+
+func _phone_shell()->void:
 	face=_base(1437,853,Color("822e23"))
 	a.label(face,Rect2(65,42,726,96),"幸福小区  ·  公用电话",55,IVORY,true)
-	var center:=Vector2(411,467)
 	picker=p.layer(face,Rect2(92,148,638,638))
-	picker.draw.connect(func()->void:
+	var wheel:=picker
+	wheel.draw.connect(func()->void:
 		for r:int in [323,314,301,282,198,173,147,126]:
 			var col:Color=[Color("371e14"),Color("b79657"),Color("d0a96b"),Color("4b3124"),Color("8c683d"),Color("281e17"),Color("ddb77e"),Color("f3dfb1")][[323,314,301,282,198,173,147,126].find(r)]
-			picker.draw_circle(Vector2(319,319),r,col)
+			wheel.draw_circle(Vector2(319,319),r,col)
 		for j:int in 10:
-			var angle:=1.04+j*.565
-			var at:=Vector2(319,319)+Vector2(cos(angle),sin(angle))*242.
-			picker.draw_circle(at,60,Color("ccab75"))
-			picker.draw_circle(at,53,Color("160e0b"))
-			picker.draw_circle(at+Vector2(0,4),43,Color("362621")))
+			var at:=Vector2(319,319)+_hole(j)
+			wheel.draw_circle(at,60,Color("ccab75"))
+			wheel.draw_circle(at,53,Color("160e0b"))
+			wheel.draw_circle(at+Vector2(0,4),43,Color("362621")))
+
+func _phone()->void:
+	_phone_shell()
+	var center:=picker.get_rect().get_center()
 	a.label(face,Rect2(center.x-107,center.y-71,214,89),"404",64,Ink.RED,true,1)
 	a.label(face,Rect2(center.x-113,center.y+11,226,67),"四楼东户",30,Ink.INK,false,1)
 	for j:int in 10:
-		var t:=1.04+j*.565
-		var pos:=center+Vector2(cos(t),sin(t))*242.
+		var pos:=center+_hole(j)
 		var number:=str((j+1)%10)
 		a.button(face,Rect2(pos-Vector2(57,57),Vector2(114,114)),"dial_"+number,number,"plain",IVORY,51)
 	var right:=a.sheet(face,Rect2(812,124,551,511),1.8,Color("faeaca"))
@@ -200,7 +223,7 @@ func _phone()->void:
 	a.button(face,Rect2(1142,18,266,95),"back","放回听筒","plain",IVORY,32,"back")
 	small_clock=a.label(face,Rect2(799,10,312,97),"",32,IVORY,false,1)
 
-func _tv()->void:
+func _tv_shell(heading:String="频 道 选 择")->Control:
 	face=_base(1542,868,Color("53352b"),true)
 	var bezel:=Rect2(52,52,1010,750)
 	p.flat(face,bezel.grow(11),Color("c19c68"))
@@ -219,23 +242,27 @@ func _tv()->void:
 	voice.add_theme_constant_override("shadow_offset_y",5)
 	voice.add_theme_constant_override("line_spacing",9)
 	subtitle=a.label(face,Rect2(118,623,873,115),"",34,Color("d6eabc"),false,1,true)
+	var surround:=p.layer(face,Rect2(1102,45,385,759))
+	a.texture(surround,Rect2(0,0,385,759),1,Color("3b3930"))
+	p.flat(surround,Rect2(13,13,359,733),Color("191b1ace"))
+	a.label(surround,Rect2(28,28,328,67),heading,35,Ink.BRASS,true,1)
+	signal_lamp=p.flat(face,Rect2(471,831,21,14),RED)
+	a.label(face,Rect2(500,805,173,64),"长   虹",27,Ink.BRASS,true,1)
+	return surround
+
+func _tv()->void:
+	var surround:=_tv_shell()
 	picture=Eye.new()
 	p.place(picture,face,Rect2(253,77,606,679))
 	var v:Dictionary=_s.visitor
 	picture.setup(v.get("id",1),v.get("fake",false),_s.mobile,v.get("variant",0),true)
 	picture._body.visible=not v.is_empty()
 	picture.visible=_s.channel==3
-	var surround:=p.layer(face,Rect2(1102,45,385,759))
-	a.texture(surround,Rect2(0,0,385,759),1,Color("3b3930"))
-	p.flat(surround,Rect2(13,13,359,733),Color("191b1ace"))
-	a.label(surround,Rect2(28,28,328,67),"频 道 选 择",35,Ink.BRASS,true,1)
 	for i:int in 4:
 		var b:=a.button(surround,Rect2(32,122+109*i,323,98),"channel_"+str(i+1),["1    播报","2    港剧","3    监控","4    雪花"][i],"index",Ink.JADE,37)
 		_knobs.append(b)
 	for j:int in 7:p.flat(surround,Rect2(53,576+j*6,277,3),Color("b6996840"))
 	a.button(surround,Rect2(32,630,323,97),"back","退后一步","tag",Color("66402c"),32,"back")
-	signal_lamp=p.flat(face,Rect2(471,831,21,14),RED)
-	a.label(face,Rect2(500,805,173,64),"长   虹",27,Ink.BRASS,true,1)
 
 func refresh(s:Dictionary,dt:float)->void:
 	_clock+=dt
@@ -244,13 +271,7 @@ func refresh(s:Dictionary,dt:float)->void:
 			digits.text="  ".join(("%05d"%s.meter).split(""))
 			fine.text="新租客试电，首晚不限路数。" if s.night==1 else ("抄表员已加签，可开三路。" if s.grid_limit==3 else "老线怕烫，同时只开两路。")
 			for name_tag:String in _toggles:
-				var values:Array=_toggles[name_tag]
-				var live:bool=s.circuits[name_tag]
-				values[0].position.y=move_toward(values[0].position.y,82. if live else 155.,1200.*dt) if dt>0 else (82. if live else 155.)
-				values[1].color=GREEN if live else Color("6e6252")
-				values[2].text="合" if live else "分"
-				values[2].add_theme_color_override("font_color",Ink.JADE if live else Ink.RED)
-				values[3].color=Color("1e7059" if live else "8f3829").lightened(.12 if values[4].is_hovered() else 0.)
+				_set_lever(name_tag,s.circuits[name_tag],dt)
 			warning.text="电表过载   %.1f 秒"%s.overload if s.overload>0 else "上合通电       下分断电"
 			warning.add_theme_color_override("font_color",RED if s.overload>0 else IVORY)
 		"phone":

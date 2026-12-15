@@ -16,7 +16,7 @@ static func missing(g)->String:
 static func phone(g)->void:
 	var s:Dictionary=g.s
 	if s.night<5:
-		g.hint("听筒里没电。墙上贴着一张维修单，周五恢复。")
+		g.show("phone","墙上电话","听筒里没电。墙上贴着一张维修单，周五恢复。",[["close","放回听筒"]],"四栋内线　/　维修单")
 		g.fx("disconnect","phone")
 		return
 	if not s.off_hook:g.fx("lift","phone")
@@ -143,7 +143,7 @@ static func radio(g,hz:int=0)->void:
 	s.tape_left=0.
 	s.duration=0.
 	s.radio=hz
-	var text:="老式收音机，刻度盘磨掉了半边。按住旋钮，才能调到最左边。"
+	var text:="老式收音机，刻度盘磨掉了半边。按下预选键，就能切换电台。"
 	var station:="床头收音机"
 	var rows:Array=[["fm988","98.8　业委会"],["fm875","87.5　旧电台"],["fm404","40.4　短波"],["fm0","关掉电台"],["close","放下"]]
 	if hz:station="FM　%.1f"%(hz*.1)

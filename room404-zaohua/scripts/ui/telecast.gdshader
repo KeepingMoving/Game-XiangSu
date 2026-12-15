@@ -3,6 +3,7 @@ uniform int channel=1;
 uniform float seconds=0.;
 uniform bool ads=false;
 uniform bool busy=false;
+uniform bool colour_bars=false;
 uniform float intrusion:hint_range(0.,1.)=0.;
 float grain(vec2 p){
 	vec3 a=fract(floor(p).xyx*vec3(.1031,.11369,.13787));
@@ -30,7 +31,13 @@ void fragment(){
 		c=mix(vec3(.173,.106,.202),vec3(.588,.297,.234),1.-uv.y);
 		c+=vec3(.95,.69,.43)*(1.-smoothstep(.073,.079,length((uv-vec2(.68,.32))*vec2(1.6,1.))));
 	}
-	if(channel==4){
+	if(channel==4 && colour_bars){
+		// Fourth channel's test transmission, before the snow starts.
+		float band=floor(clamp(uv.x,0.,.999)*7.);
+		c=.068+.71*vec3(1.-mod(floor(band*.5),2.),1.-step(4.,band),1.-mod(band,2.));
+		if(uv.y>.74)c=vec3(.065+.098*band);
+		c+=.056*noise;
+	}else if(channel==4){
 		c=vec3(.24+.603*noise);
 		// The silhouette coheres only while the viewer keeps looking.
 		float signal=smoothstep(.16,.92,intrusion);
