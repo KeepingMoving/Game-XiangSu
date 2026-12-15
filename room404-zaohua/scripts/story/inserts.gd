@@ -2,6 +2,7 @@ extends RefCounted
 ## Close-up props use the physical room's metres. Nothing here has a collider.
 ## They are bound to the cut's clock, so pause, frame drops and skipping cannot
 ## leave a tween or a prop in the playable room.
+const Tenant:=preload("res://scripts/apartment/tenant_model.gd")
 const M:=preload("res://scripts/apartment/palette_model.gd")
 const Face:=preload("res://room404/assets/archive_semibold.otf")
 var root:Node3D
@@ -291,7 +292,7 @@ func animate(s:Dictionary,human:Node3D,cabinet:Node3D)->void:
 	if purse.visible:_save_thread(t)
 	if needle.visible:
 		var k:float=fposmod((t-18.85)*.704,1.)
-		var a:=human.to_global(Vector3(-.095,1.2,.158))
+		var a:=human.to_global(Tenant.THREAD)
 		var b:=a+Vector3(.012-.166*sin(PI*k),.023+.044*sin(PI*k),.018+.117*sin(PI*k))
 		needle.global_position=b
 		needle.rotation.z=1.9+.163*sin(TAU*k)

@@ -11,7 +11,7 @@ func _shot(s:Dictionary)->Array:
 		"sign":return [Vector3(-.79,1.986,2.54),Vector3(-.11,2.169,3.72),33.]
 		"button":
 			var amount:=smoothstep(18.91,20.33,s.age)-smoothstep(21.46,22.69,s.age)
-			return [Vector3(1.81,1.533,1.93).lerp(Vector3(1.584,1.356,1.172),amount),Vector3(1.384,1.425,.56).lerp(Vector3(1.222,1.222,.734),amount),40.-11.*amount]
+			return [Vector3(1.734,1.541,1.738).lerp(Vector3(1.584,1.356,1.172),amount),Vector3(1.384,1.445,.56).lerp(Vector3(1.222,1.222,.734),amount),40.-11.*amount]
 		"landlady":
 			var clasp:=smoothstep(23.14,23.91,s.age)*(1.-smoothstep(25.34,26.18,s.age))
 			return [Vector3(.26,1.662,1.293).lerp(Vector3(.05,1.513,1.697),clasp),
@@ -37,8 +37,8 @@ func frame(s:Dictionary,cam:Camera3D,player:Camera3D,dt:float)->void:
 	var focus:String=s.mode+":"+str(s.get("page",""))
 	if s.mode in ["breach","receipt"]:return
 	if s.mode=="menu":
-		eye=Vector3(2.106,1.572,2.486)
-		target=Vector3(.737,1.402,.742)
+		eye=Vector3(1.989,1.566,2.13)
+		target=Vector3(.849,1.392,.718)
 		fov=37.
 	elif s.mode=="intro":
 		var shot:=_shot(s)

@@ -9,11 +9,14 @@ const SKIN := Color("e5aa83")
 const HAIR := Color("191922")
 const COAT := Color("21454a")
 const IVORY := Color("e9dfc6")
+const ELBOW := Vector3(-.232,1.075,.012)
+const BUTTON := Vector3(-.095,1.2,.129)
+const THREAD := BUTTON + Vector3(0.,0.,.003)
 
 
 class Head:
 	extends Node3D
-	const HEIGHT := 1.59
+	const HEIGHT := 1.596
 	var portrait: MeshInstance3D
 
 	func idle(seconds: float, speech := 0., glance := 0.) -> void:
@@ -40,7 +43,7 @@ class Wrist:
 			normal := Vector3.BACK, bounds := AABB()) -> void:
 		elbow.position = anchor
 		if not occupied:
-			elbow.rotation = Vector3(1.02, -.25, -.11)
+			elbow.rotation = Vector3(1.06, -.072, -.07)
 			basis = Basis.IDENTITY
 			return
 		# Project the rotated box onto the obstacle normal in the actor's
@@ -161,12 +164,13 @@ static func build(parent: Node3D, mat: ShaderMaterial, fade: GradientTexture2D) 
 	var head := Head.new()
 	head.name = "TenantHead"
 	body.root.add_child(head)
-	head.position = Vector3(0., Head.HEIGHT, .014)
+	head.position = Vector3(0., Head.HEIGHT, .029)
+	head.scale = Vector3(.755, .737, .761)
 	var portrait := Form.new()
 	_face(portrait)
 	_hair(portrait)
 	head.portrait = portrait.bake(head, "Portrait", _poses(portrait))
-	var pivot := Vector3(-.276,1.01,.013)
+	var pivot := ELBOW
 	var arm := body.joint("RightForearm", pivot) as Palette
 	_forearm(arm)
 	arm.flush(false)
@@ -175,7 +179,7 @@ static func build(parent: Node3D, mat: ShaderMaterial, fade: GradientTexture2D) 
 	wrist.elbow = arm.root
 	wrist.anchor = pivot
 	arm.root.add_child(wrist)
-	wrist.position = Vector3(-.185, 1.063, .344) - pivot
+	wrist.position = Vector3(-.187, 1.125, .341) - pivot
 	wrist.carry(false)
 	return {"person": body.root, "head": head, "wrist": wrist}
 
@@ -440,7 +444,15 @@ static func _hair(form: Form) -> void:
 	form.block(Vector3(-34,65,122), Vector3(17,38,24), HAIR, -16.)
 	form.block(Vector3(-30,39,123), Vector3(11,26,17), HAIR, 12.)
 	form.block(Vector3(65,68,108), Vector3(20,35,28), black, 14.)
+	# Short tapered tufts soften the stepped hairline above the neck.
+	_lock(form,[Vector4(0,-32,-108,27),Vector4(-8,-70,-103,30),
+		Vector4(1,-100,-93,10),Vector4(7,-109,-86,0)],black,Vector3.FORWARD)
 	for s: float in SIDES:
+		var rear := Vector3(.4*s,0.,-1.)
+		_lock(form,[Vector4(39*s,45,-123,23),Vector4(58*s,-16,-117,31),
+			Vector4(52*s,-67,-97,21),Vector4(44*s,-101,-82,0)],HAIR,rear)
+		_lock(form,[Vector4(20*s,-11,-116,17),Vector4(29*s,-68,-103,21),
+			Vector4(29*s,-93,-87,11),Vector4(23*s,-116,-78,0)],black,rear)
 		var axis := Vector3(s, .0, .32)
 		form.block(Vector3(111*s,98,23), Vector3(34,42,90), HAIR, -s*7.)
 		form.block(Vector3(122*s,62,22), Vector3(29,44,96), black)
@@ -461,44 +473,57 @@ static func _hair(form: Form) -> void:
 			Vector4(64*s,-83,-102,0)], satin, axis)
 
 
-# Square-cut limbs deliberately use the same materials and edge wear as
-# the apartment props. Trousers overlap the coat hem at the waist.
+# Layered block work is reserved for denim, shoe soles and the folded
+# sleeves. Feet carry the weight slightly apart, not on one vertical line.
 static func _limbs(body: Palette) -> void:
+	body.b(0.,.844,-.006,.308,.107,.172,"283342",Palette.PLAID)
+	body.b(0.,.88,-.007,.315,.031,.177,"1e2530",Palette.PLAID)
 	for s: float in SIDES:
-		var x := .104*s
-		body.b(x, .649, -.006, .17, .481, .185, "303744", Palette.PLAID)
-		body.b(x, .323, -.009, .155, .409, .165, "282f3e", Palette.PLAID)
-		body.b(x, .47, .074, .152, .059, .022, "333941", Palette.PLAID, -s*4.)
-		body.b(x, .134, 0., .165, .041, .178, "252633")
-		body.b(x, .021, .043, .166, .042, .283, "171a21")
-		body.b(x, .072, .024, .158, .089, .235, "392f2b")
-		body.b(x, .066, .146, .152, .051, .069, "41362f")
+		var x := .086*s
+		var foot := .106*s
+		var step := -.042 if s < 0. else .035
+		var yaw := s*8.
+		body.b(x,.659,-.004+step*.2,.145,.382,.158,"303c4c",Palette.PLAID,1.2*s,0.,step*76.)
+		body.b(.092*s,.513,.003+step*.46,.132,.087,.157,"313e4f",Palette.PLAID,1.6*s)
+		body.b(.099*s,.317,-.006+step*.58,.113,.384,.135,"2a3643",Palette.PLAID,1.8*s,0.,step*67.)
+		body.b(.096*s,.405,-.009+step*.53,.126,.147,.148,"2c3747",Palette.PLAID,2.*s)
+		body.b(.092*s,.502,.08+step*.38,.129,.023,.013,"414b59",Palette.PLAID,-s*4.)
+		body.b(.094*s,.48,.069+step*.38,.124,.013,.013,"262b35",Palette.PLAID,-s*5.)
+		body.b(.104*s,.159,step*.93,.123,.077,.145,"26313e",Palette.PLAID,-s*2.)
+		body.b(.104*s,.12,step*.93,.126,.021,.145,"334354",Palette.PLAID,-s*3.)
+		body.b(foot,.015,.041+step,.119,.03,.271,"15191e",0,0.,yaw)
+		body.b(foot,.049,.047+step,.119,.051,.255,"332c29",Palette.PLAID,0.,yaw)
+		body.b(foot,.085,.011+step,.113,.067,.166,"3e342d",Palette.PLAID,0.,yaw)
+		body.b(foot+.014*s,.067,.132+step,.111,.029,.075,"453a30",Palette.PLAID,0.,yaw)
 		for k: int in 3:
-			body.b(x, .118, .097-.022*k, .097, .008, .007, "a79f86", 0, 0., -5. + k*4.)
-		body.b(.246*s,1.167,.012,.14,.326,.161,"254b57",Palette.PLAID, 11.*s,0.,-4.)
-		body.b(.239*s,1.269,.0,.152,.119,.184,"305764",Palette.PLAID, -7.*s)
-		body.b(.275*s,1.025,.033,.147,.071,.166,"25434c",Palette.PLAID, 8.*s)
-	body.post(Vector3(.281,1.055,.018),Vector3(.272,.797,.107),.128,"214755",Palette.PLAID)
-	body.b(.273,.792,.108,.134,.066,.132,"19353d",Palette.PLAID,0.,0.,-16.)
-	body.b(.271,.755,.12,.104,.027,.106,"d6d1b7",0,0.,0.,-16.)
-	body.b(.269,.707,.134,.085,.105,.082,"d49170",Palette.SKIN,0.,0.,-16.)
+			body.b(foot+.008*s,.114,.089+step-.02*k,.073,.006,.007,"95836f",0,0.,yaw+k*2.)
+		# A dropped sleeve follows the arm, with small overlaps at the seams.
+		body.b(.203*s,1.23,.001,.112,.315,.145,"254b57",Palette.PLAID,9.*s,0.,-2.)
+		body.b(.202*s,1.331,.0,.114,.116,.156,"305764",Palette.PLAID,5.*s)
+		body.b(.229*s,1.11,.013,.113,.058,.146,"284b51",Palette.PLAID,7.*s)
+		body.b(.234*s,1.074,.016,.111,.044,.129,"1b3d44",Palette.PLAID,-s*6.)
+	body.post(Vector3(.231,1.087,.011),Vector3(.226,.814,.068),.104,"214755",Palette.PLAID)
+	body.b(.224,.824,.065,.108,.061,.107,"182f37",Palette.PLAID,0.,0.,-12.)
+	body.b(.224,.785,.074,.089,.022,.095,"d6d1b7",0,0.,0.,-11.)
+	body.b(.221,.739,.082,.062,.091,.081,"d49170",Palette.SKIN,0.,0.,-9.)
 	for k: int in 4:
-		body.b(.244+.017*k,.656+.006*abs(k-1),.146,.016,.076,.055,"e0a37b",Palette.SKIN,0.,0.,-12.)
-	body.b(.222,.701,.172,.024,.075,.032,"e9ad85",Palette.SKIN,-14.,0.,-22.)
+		body.b(.223,.669+.006*abs(k-1),.059+.017*k,.048,.068,.016,"e0a37b",Palette.SKIN,-7.+k,.0,-5.)
+	body.b(.207,.721,.126,.029,.064,.034,"e9ad85",Palette.SKIN,-12.,0.,-14.)
+	body.b(.205,.696,.139,.026,.019,.008,"f0c3a8",Palette.SKIN,-12.)
 
 
 static func _forearm(body: Palette) -> void:
-	body.post(Vector3(-.276,1.01,.013),Vector3(-.218,1.055,.262),.125,"244551",Palette.PLAID)
-	body.b(-.22,1.049,.25,.136,.126,.058,"19353d",Palette.PLAID,0.,13.,-11.)
-	body.b(-.212,1.054,.284,.117,.112,.022,"dad4c0",0,0.,13.,-11.)
-	# Knuckles wrap around the socket, leaving room for a thermos handle.
-	body.b(-.217,1.059,.324,.069,.099,.066,"d2916a",Palette.SKIN)
+	var end := Vector3(-.207,1.106,.26)
+	body.post(ELBOW,end,.105,"244551",Palette.PLAID)
+	body.b(-.208,1.107,.246,.11,.11,.051,"19353d",Palette.PLAID,0.,6.,-7.)
+	body.b(-.205,1.111,.274,.097,.096,.022,"dad4c0",0,0.,6.,-7.)
+	body.b(-.211,1.123,.32,.063,.092,.073,"d2916a",Palette.SKIN)
 	for k: int in 4:
-		var y := 1.093-.022*k
-		body.b(-.196,y,.375,.087,.021,.032,"e4a17c",Palette.SKIN,2.-k*2.)
-		body.b(-.15,y,.357,.026,.021,.044,"e8aa82",Palette.SKIN,0.,-14.)
-	body.b(-.16,1.102,.334,.062,.037,.048,"efb188",Palette.SKIN,-17.)
-	body.b(-.146,1.111,.359,.026,.016,.005,"f0c3a8",Palette.SKIN,-17.)
+		var y := 1.153-.02*k
+		body.b(-.197,y,.364,.078,.019,.027,"e4a17c",Palette.SKIN,2.-k*2.)
+		body.b(-.159,y,.349,.021,.019,.041,"e8aa82",Palette.SKIN,0.,-14.)
+	body.b(-.171,1.158,.327,.057,.031,.04,"efb188",Palette.SKIN,-17.)
+	body.b(-.154,1.167,.346,.023,.016,.005,"f0c3a8",Palette.SKIN,-17.)
 
 
 static func _cut(form: Form, rows: Array, color: Color) -> void:
@@ -523,64 +548,138 @@ static func _cut(form: Form, rows: Array, color: Color) -> void:
 	form.panel(last, color, Vector3.UP)
 
 
+# Move the throat back under the jaw, then spread it out at the clavicles.
+# Sections (mm) run from the notch in the shirt to inside the skull.
+static func _neck(form: Form) -> void:
+	const STEPS := 20
+	var last := []
+	var previous := SKIN
+	for row: Array in [[1390,67,111,-59,"cb8a65"],[1402,68,103,-70,"dfa17a"],
+			[1421,62,87,-78,"daa17b"],[1440,55,68,-70,"d59771"],
+			[1461,49,56,-60,"c88a69"],[1483,47,51,-53,"b37659"],
+			[1504,49,57,-46,"8f5640"],[1537,53,68,-31,"814b3b"]]:
+		var ring := []
+		var tone := Color(row[4])
+		for i: int in STEPS:
+			var a := i * TAU / STEPS
+			# The two ridges run from behind the jaw towards the sternum.
+			var slope := clampf((row[0]-1390.)/112.,0.,1.)
+			var tendon := 1.-smoothstep(.0,.35,absf(acos(cos(a))-.22-slope*.86))
+			var z := lerpf(row[3],row[2],.5+.5*cos(a)) + 4.*tendon
+			ring.append(Vector3(row[1]*sin(a),row[0],z))
+		if last:
+			for i: int in STEPS:
+				var k := (i+1)%STEPS
+				var a := (i+.5) * TAU / STEPS
+				var normal := Vector3(sin(a),0.,cos(a))
+				var start := form.colors.size()
+				form.panel([last[i],ring[i],ring[k],last[k]],tone,normal)
+				for j: int in range(start,form.colors.size()):
+					if form.vertices[j].y < row[0]*.001-.001:
+						form.colors[j] = previous
+		previous = tone
+		last = ring
+
+
+# Fold the outer collar over a separate ivory stand. Close the rim along
+# its top and sides so the profile holds up in oblique mirror views.
+static func _collar(form: Form, s: float) -> void:
+	var back := [Vector3(0,1400,-108),Vector3(85*s,1405,-97),
+		Vector3(108*s,1403,-16),Vector3(101*s,1394,77)]
+	var edge := [Vector3(0,1476,-88),Vector3(60*s,1470,-74),
+		Vector3(83*s,1464,-12),Vector3(78*s,1457,48)]
+	var inside := [Vector3(0,1475,-74),Vector3(53*s,1469,-63),
+		Vector3(70*s,1463,-11),Vector3(67*s,1455,49)]
+	form.bridge(back,edge,Color("284c51"),Vector3(s,.4,-.8))
+	form.bridge(edge,inside,Color("496c6b"),Vector3.UP)
+	form.bridge(inside,back,Color("132f35"),Vector3(-s,-.6,1.))
+	var shirt := [Vector3(0,1479,-70),Vector3(48*s,1474,-62),
+		Vector3(65*s,1468,-9),Vector3(59*s,1455,51)]
+	form.bridge(inside,shirt,IVORY,Vector3.UP)
+	var v := Vector3(0,1390,127)
+	var notch := Vector3(32*s,1426,94)
+	var point := Vector3(53*s,1321,142)
+	var fold := Vector3(71*s,1395,123)
+	form.panel([v,notch,shirt[3],fold,point],IVORY.lightened(.04))
+	form.bridge([Vector3(0,1390,97),Vector3(26*s,1426,50),Vector3(46*s,1443,31)],
+		[v,notch,shirt[3]],Color("d9c6a6"),Vector3(-s,1.,0.))
+	form.panel([shirt[3],notch,v,Vector3(34*s,1384,114),Vector3(43*s,1407,68)],
+		Color("d2bea0"),Vector3(s,.2,.2))
+	form.panel([v,point,point+Vector3(3*s,-6,-7),v-Vector3(0,6,5)],
+		Color("bba688"),Vector3(-s,-1.,.45))
+	# Tuck the cloth behind the stand. Without this gusset the base of the
+	# throat peeks through between the shirt and lapel in profile.
+	var outer := [edge[3],Vector3(82*s,1434,88),Vector3(84*s,1396,123),
+		Vector3(81*s,1358,129)]
+	var under := [back[3],Vector3(100*s,1396,72),Vector3(104*s,1376,95),
+		Vector3(100*s,1340,107)]
+	form.bridge(outer,under,Color("24474a"),Vector3(s,.3,-.16))
+	form.panel([shirt[3],edge[3],outer[1],outer[2],fold],
+		Color("264c4f"),Vector3(-s,.2,1.))
+	form.panel([fold,outer[2],outer[3],point],Color("19383c"),FRONT)
+	var lapel := [edge[3], Vector3(60*s,1344,143),Vector3(72*s,1309,145),
+		Vector3(146*s,1283,139),Vector3(130*s,1382,106)]
+	form.panel(lapel,Color("30565a"))
+	form.panel([edge[3],back[3],lapel[4]],Color("2b5052"),Vector3(s,1.,.8))
+	form.panel([fold,outer[3],lapel[1]],Color("21464a"),FRONT)
+	var offset := Vector3(0,-6,-10)
+	form.panel([lapel[2],lapel[3],lapel[3]+offset,lapel[2]+offset],
+		Color("112d32"),Vector3(0,-1,1))
+	form.panel([lapel[3],lapel[4],back[3],Vector3(139*s,1280,115)],
+		Color("1c3e42"),Vector3(s,0,.2))
+	form.panel([lapel[2],lapel[1],Vector3(69*s,1320,125),lapel[2]+offset],
+		Color("17343a"),Vector3(-s,-.5,1))
+	form.block(Vector3(113*s,1302,141),Vector3(56,6,7),Color("436364"),-s*19.)
+
+
 static func _jacket(form: Form) -> void:
-	_cut(form, [[825,191,99,-118],[948,194,104,-124],[1120,207,110,-132],
-		[1273,241,107,-129],[1335,216,82,-110],[1385,98,46,-96]], COAT)
-	_cut(form, [[808,194,108,-118],[839,196,110,-120]], Color("162e37"))
-	_cut(form, [[1308,80,95,-75],[1390,70,80,-76],[1510,74,51,-73]], Color("be805f"))
-	# Open ivory shirt, bare V, double collar and contrasting topstitch.
-	form.panel([Vector3(-47,823,114),Vector3(47,823,114),Vector3(79,1256,128),
-		Vector3(-79,1256,128)], IVORY)
-	form.panel([Vector3(-79,1256,128),Vector3(79,1256,128),Vector3(87,1330,117),
-		Vector3(-87,1330,117)], IVORY)
-	form.panel([Vector3(-65,1330,122),Vector3(0,1242,131),Vector3(65,1330,122)], Color("d99a73"))
-	form.panel([Vector3(-65,1330,122),Vector3(65,1330,122),Vector3(65,1405,74),
-		Vector3(-65,1405,74)], Color("cf8f6a"))
-	form.panel([Vector3(-8,824,115),Vector3(9,824,115),Vector3(10,1242,129),
-		Vector3(-3,1224,129)], Color("dad0ba"))
+	_cut(form, [[868,158,94,-108],[925,163,96,-109],[1010,150,101,-104],
+		[1160,174,111,-119],[1282,194,119,-123],[1365,207,98,-106],
+		[1408,156,64,-91],[1435,75,39,-72]], COAT)
+	_cut(form, [[848,164,109,-109],[879,166,109,-113]], Color("162e37"))
+	_neck(form)
+	form.panel([Vector3(-39,856,110),Vector3(39,856,110),Vector3(67,1302,129),
+		Vector3(-67,1302,129)], IVORY)
+	form.panel([Vector3(-67,1302,129),Vector3(67,1302,129),Vector3(61,1390,122),
+		Vector3(-61,1390,122)], IVORY)
+	form.panel([Vector3(-7,856,111),Vector3(8,856,111),Vector3(10,1302,130),
+		Vector3(-6,1302,130)], Color("d6c8b1"))
+	form.panel([Vector3(-6,1302,130),Vector3(10,1302,130),Vector3(7,1390,123),
+		Vector3(-4,1390,123)], Color("d6c8b1"))
 	for s: float in SIDES:
-		var mirror := Vector3(s,1.,1.)
-		# Broad square shoulder steps echo the surrounding furniture and sleeves.
-		form.block(Vector3(160*s,1331,-3),Vector3(108,61,183),COAT)
-		form.block(Vector3(218*s,1309,0),Vector3(86,73,194),Color("284c51"))
-		form.block(Vector3(260*s,1284,6),Vector3(76,77,190),Color("24494c"))
-		form.block(Vector3(198*s,1325,97),Vector3(82,12,13),Color("376065"),-s*6.)
-		form.block(Vector3(250*s,1311,99),Vector3(46,11,13),Color("34585b"),-s*6.)
-		var lower := Vector3(43*s,817,118)
-		var mid := Vector3(75*s,1226,135)
-		var upper := Vector3(98*s,1347,120)
-		form.panel([lower, mid, upper, Vector3(132*s,1344,110), Vector3(143*s,1234,124),
-			Vector3(106*s,824,113)], COAT)
-		form.panel([lower, mid, mid+Vector3(6*s,0,1), lower+Vector3(6*s,0,1)], Color("102a31"))
-		form.panel([Vector3(79*s,1412,63),Vector3(34*s,1324,149),Vector3(70*s,1270,153),
-			Vector3(87*s,1358,120)], IVORY.lightened(.04))
-		form.block(Vector3(70*s,1357,113),Vector3(35,65,22),IVORY, -s*20.)
-		form.panel([Vector3(34*s,1324,148),Vector3(0.,1242,132),
-			Vector3(74*s,1270,137)], Color("c2ad91"))
-		form.panel([Vector3(90,1420,43)*mirror,Vector3(78,1310,153)*mirror,
-			Vector3(99,1280,155)*mirror,Vector3(172,1250,148)*mirror,
-			Vector3(147,1362,114)*mirror], Color("31555a"))
-		form.panel([Vector3(99*s,1280,155),Vector3(172*s,1250,149),Vector3(169*s,1243,144),
-			Vector3(100*s,1273,146)], Color("10252a"))
-		form.block(Vector3(141*s,1270,148),Vector3(74,18,12),Color("2d5356"),-s*14.)
-		form.block(Vector3(95*s,1313,142),Vector3(32,56,19),Color("30575a"),s*12.)
-		form.block(Vector3(63*s,1069,127),Vector3(14,302,11),Color("254a51"),-s*4.)
-		form.block(Vector3(49*s,875,119),Vector3(13,109,10),Color("264a52"))
-		form.block(Vector3(131*s,1061,118),Vector3(111,91,16),Color("1e4146"))
-		form.block(Vector3(131*s,1109,126),Vector3(116,28,19),Color("2b5054"))
-		form.block(Vector3(133*s,1099,138),Vector3(15,15,8),Color("698280"))
+		# A short slope from collar to sleeve, with a stepped outer seam.
+		form.block(Vector3(147*s,1397,-6),Vector3(120,60,157),COAT,-s*13.)
+		form.block(Vector3(199*s,1377,-4),Vector3(88,73,166),Color("274d52"),-s*11.)
+		form.block(Vector3(230*s,1363,-1),Vector3(49,74,163),Color("264b4e"),-s*14.)
+		form.block(Vector3(179*s,1394,82),Vector3(107,7,11),Color("3b6062"),-s*12.)
+		form.block(Vector3(232*s,1382,82),Vector3(29,8,11),Color("34585b"),-s*12.)
+		_collar(form,s)
+		var lower := Vector3(37*s,853,112)
+		var mid := Vector3(64*s,1281,132)
+		var top := Vector3(73*s,1353,123)
+		form.panel([lower,mid,top,Vector3(109*s,1344,114),Vector3(131*s,1284,124),
+			Vector3(92*s,857,110)], COAT)
+		form.panel([lower,mid,mid+Vector3(5*s,0,1),lower+Vector3(5*s,0,1)],Color("122e33"))
+		form.panel([lower+Vector3(6*s,0,1),mid+Vector3(6*s,0,2),
+			mid+Vector3(10*s,0,2),lower+Vector3(10*s,0,1)],Color("37585d"))
+		form.block(Vector3(109*s,1080,116),Vector3(88,84,16),Color("1e4146"))
+		form.block(Vector3(110*s,1126,125),Vector3(90,24,16),Color("2b5054"))
+		form.block(Vector3(110*s,1118,135),Vector3(12,12,5),Color("698280"))
 		for j: int in 6:
-			form.block(Vector3((89+16*j)*s,1119,137),Vector3(8,3,2),Color("527373"))
+			form.block(Vector3((74+14*j)*s,1133,134),Vector3(7,2,2),Color("527373"))
 		for j: int in 2:
-			var y: float = 1120.-j*11.
-			form.panel([Vector3(83*s,y,132),Vector3(179*s,y+7,124),
-				Vector3(179*s,y+1,124),Vector3(83*s,y-6,132)], Color("356066") if j == 0 else Color("142e32"))
-	for y: float in [1183.,1089.,995.,901.]:
-		_button(form, Vector3(3., y, 130.+(y-1183.)*.033), 9., Color("ccba96"))
-	_button(form, Vector3(-95,1200,138), 20., Color("f5e5bd"))
-	for y: float in [1199.,1202.]:
-		form.panel([Vector3(-76,y,143),Vector3(-55,y-2,143),Vector3(-55,y-3,143),
-			Vector3(-76,y-1,143)], Color("fff8e6"))
+			var y := 978.-j*9.
+			form.panel([Vector3(95*s,y,113),Vector3(141*s,y+30,108),
+				Vector3(141*s,y+24,108),Vector3(95*s,y-6,113)], Color("356066") if j == 0 else Color("142e32"))
+	for y: float in [1367.,1275.,1183.,1091.,999.,907.]:
+		_button(form,Vector3(2.,y,131.+minf(0.,y-1302.)*.043),7.,Color("ccba96"))
+	# The repaired button is the close-up target in the first ledger insert.
+	var center := BUTTON * 1000.
+	_button(form,center,15.,Color("f5e5bd"))
+	for y: float in [-1.,2.]:
+		var start := center+Vector3(14,y,2)
+		form.panel([start,start+Vector3(22,-2,0),start+Vector3(22,-3,0),
+			start-Vector3.UP], Color("fff8e6"))
 
 
 static func _button(form: Form, at: Vector3, radius: float, tone: Color) -> void:
@@ -589,6 +688,12 @@ static func _button(form: Form, at: Vector3, radius: float, tone: Color) -> void
 		var t := i * TAU / 12.
 		rim.append(at + Vector3(cos(t),sin(t),.0)*radius)
 	form.panel(rim, tone)
+	var base := []
+	for point: Vector3 in rim:
+		base.append(point-FRONT*7.)
+	for i: int in 12:
+		var next := (i+1)%12
+		form.panel([base[i],rim[i],rim[next],base[next]],tone.darkened(.32),rim[i]-at)
 	for i: int in 12:
 		var a: Vector3 = rim[i]
 		var b: Vector3 = rim[(i+1)%12]

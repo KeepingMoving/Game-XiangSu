@@ -4,7 +4,9 @@ const Room := preload("res://scripts/apartment/room_builder.gd")
 const Mirror := preload("res://scripts/apartment/looking_glass.gd")
 const Palette := preload("res://scripts/apartment/palette_model.gd")
 const MODEL := "res://scripts/apartment/tenant_model.gd"
-const RIGHT_THIGH := AABB(Vector3(-.189, .4085, -.0985), Vector3(.17, .481, .185))
+# Includes the earlier straight-leg envelope plus the new inward seam
+# and staggered stance. Keep the clipping regression conservative.
+const RIGHT_THIGH := AABB(Vector3(-.189, .4085, -.112), Vector3(.186, .481, .1985))
 var room := Room.new()
 var view := Camera3D.new()
 var mirror: Mirror
@@ -324,6 +326,8 @@ func _check_actor() -> void:
 						continue
 					if piece.position.y < .58 and piece.end.y > .70:
 						thighs[side] = true
+						if side < .0:
+							_check(RIGHT_THIGH.encloses(piece), "clearance bounds include the posed thigh")
 					if piece.position.y < .19 and piece.end.y > .41:
 						shins[side] = true
 					if absf(piece.position.y) < .001 and piece.size.z > .19 and piece.end.y < .08:
@@ -333,9 +337,51 @@ func _check_actor() -> void:
 	_check(body_bounds.size.y > 1.35 and body_bounds.size.x > .4, "full torso and feet")
 	_check(face_bounds.size.z > .18 and face_bounds.size.y > .21 and face_bounds.size.x > .15, "volumetric head including profile")
 	_check(batches <= 4, "at most four model surfaces per pass before props")
+	_check_proportions(actor.head, face_bounds, person.get_node("Coat"))
 	print("TENANT batches=", batches, " body=", body_bounds, " face=", face_bounds)
 	if not folder.is_empty():
 		await _portraits(studio, person, actor.head)
+
+
+# Measure actual posed head size, skin and tailoring, including hair.
+# A taller neck concealed with camera framing must still fail this check.
+func _check_proportions(head: Node3D, bounds: AABB, coat: MeshInstance3D) -> void:
+	var crown := head.position.y + bounds.end.y * head.scale.y
+	var chin := head.position.y + bounds.position.y * head.scale.y
+	var units := crown / (crown - chin)
+	_check(units >= 6.75 and units <= 7.55, "adult silhouette in head units")
+	var arrays := coat.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var shoulder := 0.
+	var opening := INF
+	var collar := 0.
+	var widest := 0.
+	var upper := 0.
+	var factory := load(MODEL) as Script
+	var anchor: Vector3 = factory.THREAD
+	var stitch := INF
+	for i: int in points.size():
+		var p := points[i]
+		var tone := colors[i]
+		if tone.b > .8 and tone.r > .94:
+			stitch = minf(stitch, p.distance_to(anchor))
+		if tone.g > tone.r and tone.b > tone.r:
+			if p.z < -.034: collar = maxf(collar,p.y)
+			if absf(p.x) >= .17: shoulder = maxf(shoulder,p.y)
+		if tone.r-tone.g > .14 and tone.g-tone.b > .055 and p.y > 1.20:
+			opening = minf(opening,p.y)
+			if p.y > 1.43 and p.y < chin:
+				widest = maxf(widest,absf(p.x))
+			if p.y > chin and p.y < chin+.07:
+				upper = maxf(upper,absf(p.x))
+	print("RIG units=",units," chin=",chin," shoulder=",shoulder," back collar=",collar,
+		" V=",opening," neck half widths=",widest," / ",upper)
+	_check(stitch < .008, "cinematic thread reaches the white stitches on the button")
+	_check(chin-shoulder > .034 and chin-shoulder < .101, "shoulders sit close below the chin")
+	_check(chin-collar < .045 and collar < chin+.009, "collar wraps around nape")
+	_check(chin-opening > .063 and chin-opening < .142, "shirt closes on upper chest")
+	_check(widest > .038 and widest <= .063 and upper > .038 and upper <= .060, "neck tapers into jaw")
 
 
 func _body_instances(mesh: MultiMeshInstance3D, factory: Script) -> Array[Transform3D]:
@@ -390,6 +436,16 @@ func _portraits(studio: Node3D, person: Node3D, head: Node3D) -> void:
 	head.rotation.y = .0
 	person.rotation.y = PI * .5
 	await _capture("side")
+	person.rotation.y = PI * .8
+	await _capture("nape")
+	person.rotation.y = .0
+	head.rotation.y = 1.32
+	head.rotation.x = -.57
+	await _capture("tilt")
+	head.rotation.x = .52
+	await _capture("lean")
+	head.rotation.x = .0
+	head.rotation.y = .0
 	person.rotation.y = -.34
 	view.position = studio.position + Vector3(0., 1.42, 2.4)
 	view.look_at(studio.position + Vector3(0., 1.345, .0))
@@ -398,3 +454,7 @@ func _portraits(studio: Node3D, person: Node3D, head: Node3D) -> void:
 	view.position = studio.position + Vector3(0., 1.17, 4.95)
 	view.look_at(studio.position + Vector3(0., .90, .0))
 	await _capture("full")
+	person.rotation.y = PI * .5
+	await _capture("profile")
+	person.rotation.y = PI
+	await _capture("back")
