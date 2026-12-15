@@ -1,6 +1,6 @@
 // Local test only. No browser profile, microphone or network beyond the loopback server.
 // Run with Node and playwright-core available to this file, then use check_web.py
-// or check_cctv_web.py for the --cctv route.
+// or check_cctv_web.py for the --cctv route. --story enters the new lease.
 'use strict';
 const fs = require('node:fs');
 const http = require('node:http');
@@ -8,8 +8,8 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 
 const [rootArg, outArg, browserPath, option] = process.argv.slice(2);
-if (!rootArg || !outArg || !browserPath || (option && !['--continuous', '--cctv'].includes(option))) {
-  throw Error('Expected <Web export> <new recording directory> <Chromium executable> [--continuous | --cctv]');
+if (!rootArg || !outArg || !browserPath || (option && !['--continuous', '--cctv', '--story'].includes(option))) {
+  throw Error('Expected <Web export> <new recording directory> <Chromium executable> [--continuous | --cctv | --story]');
 }
 const root = fs.realpathSync(rootArg);
 const destination = path.resolve(outArg);
@@ -21,6 +21,7 @@ for (const reserved of [checkout, root]) {
   }
 }
 if (fs.existsSync(destination)) throw Error('Keep each take in a separate new folder');
+const story = option === '--story';
 const cctv = option === '--cctv';
 const continuous = cctv || option === '--continuous';
 const mime = {'.html':'text/html;charset=utf-8', '.js':'text/javascript', '.wasm':'application/wasm',
@@ -148,6 +149,12 @@ async function drive(browser, evidence) {
   await page.locator('#hall').waitFor({state:'detached', timeout:135000});
   await page.waitForFunction(() => window.roomMeter.streams.length &&
     window.roomMeter.streams.every(s => s.tap));
+  if (!story) {
+    // Open the retained lease through the real title screen before the
+    // original tests. Wait for the second controller's own completion event.
+    await page.mouse.click(146, 501);
+    await page.waitForFunction(() => window.roomMeter.focus.filter(f => f[0] === 'room404-ready').length >= 2);
+  }
   // Enforce the autoplay block, even on a host that trusts localhost.
   // Only the game's own pointer handler is allowed to resume these contexts.
   await page.evaluate(async () => {
@@ -156,6 +163,37 @@ async function drive(browser, evidence) {
   });
   await delay(3300);
   await mark('menu');
+  if (story) {
+    async function capture(name) {
+      const frame = await mark(name);
+      await page.screenshot({path:path.join(destination, name+'.png')});
+      return frame;
+    }
+    await capture('lease');
+    await page.mouse.click(146, 379);
+    const time = Date.now();
+    for (const [at,name] of [[8570,'notice'],[19100,'button'],[24700,'thread'],[35600,'carbon'],[50900,'key'],[62200,'page']]) {
+      await delay(Math.max(at-(Date.now()-time), 0));
+      await capture(name);
+    }
+    await delay(Math.max(68700-(Date.now()-time), 100));
+    await page.mouse.click(575, 316);
+    await delay(650);
+    const first = await capture('room');
+    await page.keyboard.press('r');
+    await delay(410);
+    const list = await capture('chores');
+    await page.keyboard.press('r');
+    await delay(410);
+    await page.keyboard.press('Tab');
+    await delay(550);
+    const last = await capture('notebook');
+    await save(page, last);
+    if (!first.pointer || list.pointer || last.pointer || last.errors.length || evidence.errors.length) {
+      throw Error('Check story input and browser errors in log.json');
+    }
+    return;
+  }
   await page.mouse.click(238, 443);
   await delay(1570);
   await mark('signed');
@@ -234,11 +272,11 @@ async function drive(browser, evidence) {
 async function main() {
   fs.mkdirSync(destination, {recursive:true});
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({executablePath:browserPath, headless:cctv || process.env.ROOM404_OFFSCREEN === '1', args:[
+  const browser = await chromium.launch({executablePath:browserPath, headless:story || cctv || process.env.ROOM404_OFFSCREEN === '1', args:[
     '--autoplay-policy=document-user-activation-required','--disable-background-networking',
     '--disable-component-update','--no-first-run','--enable-webgl','--window-size=1240,792'
   ]});
-  const evidence = {version:browser.version(), continuous, stats:[], errors:[]};
+  const evidence = {version:browser.version(), continuous, story, stats:[], errors:[]};
   try {
     await drive(browser, evidence);
   } finally {

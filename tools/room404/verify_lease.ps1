@@ -65,6 +65,10 @@ Write-Output "Logs  $job"
 Invoke-ApartmentTest 'version' @('--version') ([regex]::Escape($expectedVersion))
 Invoke-ApartmentTest 'import' @('--headless','--path',$project,'--import') 'Godot Engine'
 $cases = [ordered]@{
+    'tests/tenant.tscn' = 'TENANT CHECKS \d+ failures=0'
+    'tests/story.tscn' = 'STORY CHECKS \d+ ERRORS 0'
+    'tests/story_matrix.tscn' = 'STORY MATRIX \d+ failures=0'
+    'tests/lease_switch.tscn' = 'LEASE SWITCH \d+ failures=0'
     'tests/audio/contracts.tscn' = 'AUDIO CONTRACTS .+ 0 failures'
     'scripts/apartment/test_apartment.gd' = 'Success = true'
     'scripts/boss/tests/test_boss.gd' = 'BOSS ROUTE / failures = 0'
@@ -94,6 +98,12 @@ if ($Graphics) {
         $params404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
             '--quit-after','2700','res://tests/inputs.tscn','--',"$job/shots",$layout)
         Invoke-ApartmentTest "inputs-$layout" $params404 'INPUT FLOW .+failures=0'
+        foreach ($sequence in 'story_stage','story_walk') {
+            $marker = if ($sequence -eq 'story_stage') { 'CARBON STAGE \d+ errors=0' } else { 'WALK checks=\d+ failures=0' }
+            $story404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
+                '--quit-after','11800',"res://tests/$sequence.tscn",'--',"$job/shots/$sequence-$layout",$layout)
+            Invoke-ApartmentTest "$sequence-$layout" $story404 $marker
+        }
         $cctv404 = @('--path',$project,'--resolution',$resolution,'--disable-vsync','--fixed-fps','60',
             '--quit-after','5700','res://tests/cctv_inputs.tscn','--',"$job/shots",$layout)
         Invoke-ApartmentTest "cctv-$layout" $cctv404 'CCTV INPUT .+failures=0'

@@ -7,7 +7,7 @@
     android_debug.apk template. Godot owns a separate debug identity under
     work/android. Neither the staging editor nor its signing tools read the
     normal user's Godot or Android configuration.
-    Pass -LeaseProject for the independent 0.5 project or omit it for 0.3.
+    Pass -LeaseProject for the independent 0.6 project or omit it for 0.3.
 #>
 [CmdletBinding()]
 param(
@@ -106,7 +106,7 @@ if ($LeaseProject) {
     $include = [regex]::Match($presets, '(?m)^include_filter="([^"]+)"').Groups[1].Value
     $exclude = [regex]::Match($presets, '(?m)^exclude_filter="([^"]+)"').Groups[1].Value
     if (-not ($include.Contains('data/') -and $exclude.Contains('tests/'))) { throw '缺少导出过滤规则。' }
-    $versionCode = 5
+    $versionCode = 6
 } else {
     Copy-Item -Recurse -LiteralPath "$root/像素/room404" -Destination "$stage/room404"
     Copy-Item -LiteralPath "$PSScriptRoot/project.godot.in" -Destination "$stage/project.godot"
@@ -191,10 +191,10 @@ try {
         foreach ($file in (Get-ChildItem "$stage/data" -Filter '*.json' -File)) {
             if ("assets/data/$($file.Name)" -notin $paths) { throw "APK 数据缺失 $($file.Name)" }
         }
-        foreach ($key in 'assets/scripts/main.gdc','assets/autoload/GlobalState.gdc','assets/scenes/MainMenu.tscn.remap','assets/scripts/ui/interview.gdc','assets/scripts/lease/inventory.gdc','assets/scripts/finals/ending_stage.gdc') {
+        foreach ($key in 'assets/scripts/main.gdc','assets/scripts/story/story_stage.gdc','assets/scenes/Story.tscn.remap','assets/autoload/GlobalState.gdc','assets/scenes/MainMenu.tscn.remap','assets/scripts/ui/interview.gdc','assets/scripts/lease/inventory.gdc','assets/scripts/finals/ending_stage.gdc') {
             if ($key -notin $paths) { throw "APK 缺少 $key" }
         }
-        foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/field/*.wav.import','assets/room404/audio/voices/*.wav.import','assets/room404/audio/*.ogg.import') {
+        foreach ($match in 'assets/room404/assets/materials/*.png.import','assets/room404/assets/album/*.webp.import','assets/room404/audio/fx/*.wav.import','assets/room404/audio/field/*.wav.import','assets/room404/audio/voices/*.wav.import','assets/room404/audio/carbon/*.wav.import','assets/room404/audio/air/*.ogg.import','assets/room404/assets/story/*.png.import','assets/room404/audio/*.ogg.import') {
             $requiredCount = (Get-ChildItem -Path (("$stage/"+$match.Substring(7)).Replace('.import','')) -File).Count
             if ($requiredCount -eq 0 -or ($paths -like $match).Count -ne $requiredCount) { throw "资源数目不符 $match" }
         }
@@ -230,12 +230,16 @@ if ($LeaseProject) {
     # No scripts are inserted into the APK itself.
     $projectProbe = [IO.Compression.ZipFile]::Open($readback,[IO.Compression.ZipArchiveMode]::Update)
     try {
-        foreach ($file in 'integration.tscn','integration.gd','scene_teardown.gd','audio/contracts.gd','audio/contracts.tscn') {
+        foreach ($file in 'integration.tscn','integration.gd','story.tscn','story.gd','story_matrix.tscn','story_matrix.gd','scene_teardown.gd','audio/contracts.gd','audio/contracts.tscn') {
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($projectProbe,"$stage/tests/$file","tests/$file") | Out-Null
         }
     } finally { $projectProbe.Dispose() }
     $sound = Invoke-RoomAndroidTool 'readback-audio' $Godot ($read + @('--quit-after','900','res://tests/audio/contracts.tscn'))
     if ($sound -notmatch "AUDIO CONTRACTS .+ 0 failures") { throw 'APK 音频资源回读失败。' }
+    $story = Invoke-RoomAndroidTool 'readback-story' $Godot ($read + @('--quit-after','6500','res://tests/story.tscn'))
+    if ($story -notmatch 'STORY CHECKS \d+ ERRORS 0') { throw 'APK 七夜与结局回读失败。' }
+    $matrix = Invoke-RoomAndroidTool 'readback-story-matrix' $Godot ($read + @('--quit-after','6500','res://tests/story_matrix.tscn'))
+    if ($matrix -notmatch 'STORY MATRIX \d+ failures=0') { throw 'APK 访客树回读失败。' }
     $journey = Invoke-RoomAndroidTool 'readback-integration' $Godot ($read + @('--quit-after','2700','res://tests/integration.tscn'))
     if (-not $journey.Contains('WATCH INTEGRATION errors=0')) { throw 'APK 资源回读测试失败。' }
 } else {

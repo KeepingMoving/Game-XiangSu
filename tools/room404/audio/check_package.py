@@ -13,6 +13,10 @@ TESTS = ["tests/audio/contracts.gd", "tests/audio/contracts.tscn",
          "tests/integration.gd", "tests/integration.tscn", "tests/scene_teardown.gd",
          "tests/cctv.gd", "tests/cctv.tscn", "tests/cctv_layout.gd", "tests/cctv_layout.tscn",
          "tests/cctv_inputs.gd", "tests/cctv_inputs.tscn", "tests/inputs.gd", "tests/targets.gd"]
+TESTS.extend(f"tests/{stem}.{suffix}"
+             for stem in ("story", "story_matrix", "story_stage", "story_walk", "tenant", "lease_switch")
+             for suffix in ("gd", "tscn"))
+INSETS = {f"room404/assets/story/{key}.png.import" for key in ("portrait", "alley", "epilogue")}
 FONTS = {"room404/assets/archive_"+weight+".otf.import" for weight in ("bold", "semibold")}
 
 
@@ -57,6 +61,7 @@ def entries(path):
 def verify(path, probe_dir):
     check(path.suffix.lower() in [".apk", ".exe", ".pck"], path)
     hashes, remaps, uids, fonts = {}, {}, set(), {}
+    images = {}
     probe = None
     if probe_dir:
         target = probe_dir/("probe-"+path.suffix[1:]+".zip")
@@ -71,8 +76,8 @@ def verify(path, probe_dir):
                                 r"export_credentials\.cfg|[^/]+\.keystore)(/|$)", name), name)
             hashes[name] = sha256(content).hexdigest()
             if name == "project.binary":
-                check(b"res://scenes/MainMenu.tscn" in content and b"0.5.0" in content, name)
-            if name in FONTS or (name.startswith("room404/audio/") and name.endswith((".wav.import", ".ogg.import"))):
+                check(b"res://scenes/Story.tscn" in content and b"0.6.0" in content, name)
+            if name in INSETS or name in FONTS or (name.startswith("room404/audio/") and name.endswith((".wav.import", ".ogg.import"))):
                 text = content.rstrip(b"\0").decode()
                 dest, = re.findall('^path="res://([^"]+)"', text, re.M)
                 uid, = re.findall('^uid="([^"]+)"', text, re.M)
@@ -81,11 +86,19 @@ def verify(path, probe_dir):
                 check(uid in (PROJECT/name).read_text(encoding="utf8"), name)
                 if name in FONTS:
                     fonts[name] = dest
+                elif name in INSETS:
+                    images[name] = dest
                 else:
                     remaps[name] = dest
             if probe:
                 probe.writestr(name, content)
-        for key in ["scenes/MainMenu.tscn.remap", "project.binary", "scripts/main.gdc",
+        check(set(images) == INSETS and len(set(images.values())) == len(INSETS), "Missing story stills")
+        for dest in images.values():
+            check(dest in hashes and dest.endswith(".ctex"), dest)
+        for src in (PROJECT/"scripts/story").glob("*.gd"):
+            check(src.relative_to(PROJECT).as_posix()+"c" in hashes, src)
+        for key in ["scenes/Story.tscn.remap", "scripts/apartment/tenant_model.gdc",
+                    "scenes/MainMenu.tscn.remap", "project.binary", "scripts/main.gdc",
                     "autoload/EndingDatabase.gdc", "scenes/ui/EndingScreen.tscn.remap",
                     "scripts/ui/EndingScreen.gdc", "scripts/ui/cctv.gdshader",
                     "scripts/ui/door_surface.gdshader", "scripts/ui/verdict_ink.gdshader",
