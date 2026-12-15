@@ -13,7 +13,7 @@ func _init(printer:Print)->void:
 	p=printer
 	a=Ink.new(p)
 
-func drawer(root:Control,s:Dictionary)->void:
+func _wood(root:Control,caption:String)->Control:
 	var stage:=p.layer(root,Rect2((root.size-Vector2(1570,876))*.5,Vector2(1570,876)))
 	var r:=Rect2(0,0,1570,874)
 	p.shadow(stage,r)
@@ -25,7 +25,11 @@ func drawer(root:Control,s:Dictionary)->void:
 		p.flat(stage,Rect2(56+i*288,52,4,763),Color("3c241847"))
 	var title:=a.sheet(stage,Rect2(123,31,617,126),-1.7)
 	a.tape(title,Vector2(330,0),161,-3.,41.)
-	a.fit(title,Rect2(29,4,556,112),NAMES[s.drawer],56,Ink.INK,true,1)
+	a.fit(title,Rect2(29,4,556,112),caption,56,Ink.INK,true,1)
+	return stage
+
+func drawer(root:Control,s:Dictionary)->void:
+	var stage:=_wood(root,NAMES[s.drawer])
 	var summary:String=TABS[s.drawer]
 	var list:Array=Belt.contents(s)
 	if not list and s.drawer=="coat":summary="只摸到几块洗衣粉结成的小疙瘩。"
@@ -89,9 +93,11 @@ func _card(parent:Control,r:Rect2,item:String,id:String,tip:String,tiny:bool=fal
 	var b:=a.button(paper,Rect2(6,r.size.y-h,r.size.x-12,h),id,tip,"index",Ink.JADE,26 if tiny else 37)
 	# The whole card is a touch target. The caption remains a keyboard focus target.
 	var top:=a.button(paper,Rect2(0,0,r.size.x,r.size.y-h),id+"_art","","plain")
-	top.pressed.disconnect(p.chosen.bind(id+"_art"))
-	top.pressed.connect(p.chosen.bind(id))
+	if p.chosen.is_valid():
+		top.pressed.disconnect(p.chosen.bind(id+"_art"))
+		top.pressed.connect(p.chosen.bind(id))
 	top.accessibility_name=tip
+	top.set_meta("story_id",id)
 	top.focus_mode=Control.FOCUS_NONE
 	top.mouse_entered.connect(b._enter)
 	top.mouse_exited.connect(b._refresh)
@@ -106,15 +112,16 @@ func notice(root:Control,s:Dictionary)->void:
 	a.tape(page,Vector2(573,0),257,2.8)
 	a.label(page,Rect2(65,56,995,117),"紧 急 更 正" if fake else "幸福小区检修通告",66,col,true,1)
 	for y:int in [184,196]: p.flat(page,Rect2(73,y,981,5 if y==184 else 2),col)
-	a.label(page,Rect2(86,229,962,225),s.notice_text,47,col,true,0,true)
+	if s.get("story",false):a.paragraph(page,Rect2(86,216,962,232),s.notice_text,41,col,true)
+	else:a.label(page,Rect2(86,229,962,225),s.notice_text,47,col,true,0,true)
 	a.label(page,Rect2(86,514,605,93),"幸福小区    四栋全体住户",35,col)
 	if fake:
 		a.stamp(page,Rect2(755,462,304,116),"房东代章",12.,Color("e5905e") if s.circuits.light else Color("fbd58e"))
-		if not s.circuits.light:
+		if not s.circuits.light and not s.get("story",false):
 			var scribble:=a.label(page,Rect2(221,388,522,148),"嘿嘿，又多收一笔。",49,Color("a3ffc8"),true,1)
 			scribble.rotation_degrees=-11.
-		a.button(board,Rect2(47,740,519,106),"peel","撕下这张纸","tag",Ink.RED,39)
-		a.button(board,Rect2(600,740,518,106),"back","松手","tag",Ink.JADE,38,"back")
+		a.button(board,Rect2(47,740,519,106),"peel","沿翘边揭开上层" if s.get("story",false) else "撕下这张纸","tag",Ink.RED,39)
+		a.button(board,Rect2(600,740,518,106),"close" if s.get("story",false) else "back","记下这张" if s.get("story",false) else "松手","tag",Ink.JADE,38,"back")
 	else:
 		var seal:=p.layer(page,Rect2(796,411,221,219))
 		seal.draw.connect(func()->void:
@@ -123,7 +130,7 @@ func notice(root:Control,s:Dictionary)->void:
 			for i:int in 10:star.append(Vector2(110,76)+Vector2.UP.rotated(PI*i/5.)*(48. if i%2==0 else 21.))
 			seal.draw_colored_polygon(star,Ink.BLUE))
 		a.label(seal,Rect2(17,110,186,76),"业委会",37,Ink.BLUE,true,1)
-		a.button(board,Rect2(299,740,534,106),"back","记下通知","tag",Ink.JADE,38,"back")
+		a.button(board,Rect2(299,740,534,106),"close" if s.get("story",false) else "back","记下通知","tag",Ink.JADE,38,"back")
 	Ink.slide(page,Vector2(-42,0),.222)
 
 func calendar(root:Control,s:Dictionary)->void:
@@ -139,12 +146,17 @@ func calendar(root:Control,s:Dictionary)->void:
 	var left:=a.label(back,Rect2(37,185,414,271),str(s.night+14),203,top,true,1)
 	left.add_theme_constant_override("outline_size",5)
 	left.add_theme_color_override("font_outline_color",top)
-	a.label(back,Rect2(37,479,414,96),"乙 酉 年   七 月",39,top,true,1)
+	a.label(back,Rect2(37,479,414,96),["","周 一","周 二","周 三","周 四","周 五","周 六","周 日"][s.night] if s.get("story",false) else "乙 酉 年   七 月",39,top,true,1)
 	p.flat(back,Rect2(467,184,2,381),Color("7e483a7e"))
 	var msg:String=s.calendar
 	if s.cal_under:msg="旧收据上是一枚指印。下面拿铅笔写着，表尾双数，五根指头，红白烟。"
 	var text:=a.label(back,Rect2(515,153,697,421),msg,39 if s.flipped else 45,Ink.PEN if s.flipped or s.cal_under else Ink.INK,true,0,true)
 	text.add_theme_constant_override("line_spacing",8)
+	if s.get("story",false):
+		a.option(outer,Rect2(169,747,456,111),s.list[0],"tag",Ink.BLUE,38,"back")
+		a.button(outer,Rect2(661,747,456,111),"dismiss","放回桌上","tag",Ink.JADE,38)
+		Ink.slide(back,Vector2(0,27),.181)
+		return
 	a.button(outer,Rect2(26,749,397,111),"flip","看正面" if s.flipped else "翻看背面","tag",Ink.JADE,36)
 	a.button(outer,Rect2(447,749,397,111),"glass","放好玻璃" if s.cal_under else "掀玻璃板","tag",Ink.BLUE,36)
 	a.button(outer,Rect2(866,749,397,111),"back","放回桌上","tag",Color("593425"),36,"back")

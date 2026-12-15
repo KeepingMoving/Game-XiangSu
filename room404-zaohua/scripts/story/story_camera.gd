@@ -1,5 +1,17 @@
 extends RefCounted
 ## Fixed interior cameras, all measurements in metres. The player never crosses the threshold.
+# Inspection inserts. Offsetting the optical axis keeps the real prop to
+# the left of the paper slip without moving it or its interaction point.
+const DETAILS:={
+	"chain":[Vector3(.18,1.432,2.46),Vector3(-.384,1.324,3.849),49.],
+	"shoes":[Vector3(2.044,1.66,1.723),Vector3(1.86,.129,3.271),63.],
+	"stool":[Vector3(-1.734,.628,.874),Vector3(-.944,.308,-.055),46.],
+	"strip":[Vector3(-.454,.584,-2.283),Vector3(-.83,.084,-2.857),45.],
+	"wardrobe":[Vector3(-.818,1.346,1.859),Vector3(-3.212,1.147,2.467),63.],
+	"bin":[Vector3(-1.339,.916,2.5),Vector3(-1.891,.317,3.396),53.],
+	"sleep":[Vector3(-1.337,1.18,.217),Vector3(-3.141,.479,-.991),55.],
+	"bed":[Vector3(-1.205,.59,-.91),Vector3(-1.949,.274,-.381),49.],
+}
 var _clock:=0.
 var _active:=""
 var _from:Transform3D
@@ -36,11 +48,7 @@ func frame(s:Dictionary,cam:Camera3D,player:Camera3D,dt:float)->void:
 	var fov:=46.
 	var focus:String=s.mode+":"+str(s.get("page",""))
 	if s.mode in ["breach","receipt"]:return
-	if s.mode=="menu":
-		eye=Vector3(1.989,1.566,2.13)
-		target=Vector3(.849,1.392,.718)
-		fov=37.
-	elif s.mode=="intro":
+	if s.mode=="intro":
 		var shot:=_shot(s)
 		eye=shot[0]
 		target=shot[1]
@@ -73,9 +81,21 @@ func frame(s:Dictionary,cam:Camera3D,player:Camera3D,dt:float)->void:
 		eye=Vector3(2.039,1.309,-.521)
 		target=Vector3(3.755,1.073,.242)
 		fov=58.
-	elif s.page=="bed":
-		eye=Vector3(-.99,.494,-.223)
-		target=Vector3(-2.172,.33,-.91)
+	elif s.page in DETAILS:
+		var angle:Array=DETAILS[s.page]
+		eye=angle[0]
+		target=angle[1]
+		fov=angle[2]
+		var right:=eye.direction_to(target).cross(Vector3.UP).normalized()
+		var half_angle:=tan(deg_to_rad(fov)*.5)
+		var aspect:=cam.get_viewport().get_visible_rect().size.aspect()
+		if s.page=="shoes":
+			# Translate the whole rig. Panning alone foreshortens the row of five pairs.
+			var pan:=right*eye.distance_to(target)*half_angle*.75
+			eye+=pan
+			target+=pan
+		else:target+=right*eye.distance_to(target)*half_angle*.63
+		fov=rad_to_deg(2.*atan(half_angle*maxf(1.,(16./9.)/maxf(1.,aspect))))
 	elif s.page=="tv":
 		eye=Vector3(.189,1.364,-1.604)
 		target=Vector3(.701,1.35,-3.366)

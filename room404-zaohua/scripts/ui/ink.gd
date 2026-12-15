@@ -39,7 +39,7 @@ func button(parent:Control,r:Rect2,id:String,value:String,kind:String="metal",ti
 	b.caption=value
 	b.size=r.size
 	b.position=r.position
-	b.pressed.connect(p.chosen.bind(id))
+	if p.chosen.is_valid():b.pressed.connect(p.chosen.bind(id))
 	parent.add_child(b)
 	return b
 
@@ -156,3 +156,28 @@ static func caption(l:Label,msg:String,pt:int=41,font:Font=SANS)->void:
 	l.text=text
 	l.add_theme_font_size_override("font_size",pt)
 	l.add_theme_constant_override("line_spacing",-roundi(pt*.235))
+
+## Fit complete multi-line originals, including line breaks in a carbon copy.
+func paragraph(parent:Control,r:Rect2,words:String,px:int,tone:Color=INK,serif:bool=false,align:int=0)->Label:
+	var font:Font=SONG if serif else SANS
+	var line_gap:=-roundi(px*(.12 if serif else .036))
+	var flags:=TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
+	while px>21:
+		var needed:=font.get_multiline_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,r.size.x-4,px,-1,flags).y
+		if needed<=r.size.y:break
+		px-=1
+		line_gap=-roundi(px*(.12 if serif else .036))
+	var value:=label(parent,r,words,px,tone,serif,align,true)
+	value.add_theme_constant_override("line_spacing",line_gap)
+	value.vertical_alignment=VERTICAL_ALIGNMENT_TOP
+	return value
+
+## Colons are valid in the lease command vocabulary but invalid in Godot node names.
+func option(parent:Control,r:Rect2,row:Array,kind:String="index",tint:Color=JADE,px:int=37,icon:String="")->InkButton:
+	var id:String=row[0]
+	var item:=button(parent,r,id.replace(":","_"),row[1],kind,tint,px,icon)
+	item.set_meta("story_id",id)
+	item.disabled=row.size()>=4 and not row[3]
+	if item.disabled:
+		item.modulate=Color(.84,.79,.74,.73)
+	return item

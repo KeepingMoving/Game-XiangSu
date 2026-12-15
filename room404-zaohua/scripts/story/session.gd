@@ -67,7 +67,7 @@ func start(with_intro:bool=true)->void:
 
 func replay(id:int)->void:
 	if s.mode!="menu":return
-	if id==0 and not history.watched:return
+	# The lobby can preview the opening without occupying or erasing a lease.
 	if id!=0 and id not in history.cases:return
 	var current:=checkpoint
 	night(1 if id==0 else 7)
@@ -247,6 +247,7 @@ func clear()->void:
 	s.busy=0.
 	s.pending=""
 	s.off_hook=false
+	s.broadcast_finished=false
 	s.tape_left=0.
 	s.radio_left=0.
 	s.show_list=false

@@ -1,16 +1,32 @@
 extends "res://scripts/story/story_pages.gd"
 ## All desktop and touch hit-test rectangles are produced by the same drawing pass.
 var answering:=""
-var options_open:=false
 var ending_time:=0.
 var aim:Dictionary={}
 var camera_rect:=Rect2()
+
+func _ready()->void:
+	super()
+	resized.connect(_refit)
+
+func _refit()->void:
+	# A resize can arrive between _process and the canvas draw, also while
+	# paused. Invalidate the old hit map immediately, before the next input.
+	hits.clear()
+	nav.clear()
+	hover=""
+	armed=""
+	pressed=""
+	if game and is_inside_tree():
+		surfaces.update(self,0.)
+		queue_redraw()
 
 func refresh(data,point:Dictionary,dt:float)->void:
 	game=data
 	s=data.s
 	aim=point
 	elapsed+=dt
+	surfaces.update(self,dt)
 	queue_redraw()
 
 func _draw()->void:
@@ -20,17 +36,9 @@ func _draw()->void:
 		shade(Rect2(0,0,w,h),1.)
 		txt("请横过手机，回到四栋。",95.,h*.5-55.,51,GOLD,HEAVY,w-190.,1)
 		return
-	if options_open:settings(s.paused);return
-	if s.paused:paused_page();return
+	if register_page():return
 	match s.mode:
-		"menu":
-			if s.page=="dossier":dossier()
-			elif s.page:sheet()
-			else:title_page()
 		"intro":intro()
-		"room":
-			if s.page:sheet()
-			else:field()
 		"peek","table","audit","roll":exchange()
 		"film":outcome()
 		"receipt":return
@@ -43,7 +51,6 @@ func _draw()->void:
 			if s.age>.64:txt("清晨　07:00",0.,h*.5-27.,44,Color(GOLD,smoothstep(.67,1.2,s.age)),SONG,w,1)
 		"breach":
 			if s.visitor and s.page in ["talk","response"]:exchange()
-			elif s.page=="mat":sheet()
 			var t:float=s.age
 			ramp(Rect2(0,0,w,h*.5),Color("71090982"),Color("71090900"),true)
 			ramp(Rect2(0,h*.5,w,h*.5),Color("71090900"),Color("7b0a0a94"),true)
@@ -63,74 +70,6 @@ func _draw()->void:
 			ramp(Rect2(w*.21,yy-10.,w*.29,58.),Color("07090a00"),Color("07090ac4"))
 			ramp(Rect2(w*.5,yy-10.,w*.29,58.),Color("07090ac4"),Color("07090a00"))
 			txt(s.toast,w*.21,yy,25,GOLD,SONG,w*.58,1)
-
-func field()->void:
-	var mobile:bool=s.mobile
-	ramp(Rect2(0,0,w,172.),Color("030504b7"),Color("03050400"),true)
-	ramp(Rect2(0,h-203.,w,203.),Color("03050400"),Color("030504c6"),true)
-	var x:=margin
-	txt("第%s夜"%"一二三四五六七"[s.night-1],x,36.,34,GOLD,HEAVY)
-	rule(x,95.,249.)
-	txt(s.clock,x+137.,32.,38,IVORY)
-	txt(B.NIGHTS[s.night][0]+"　/　"+B.NIGHTS[s.night][3],x,111.,21,IVORY)
-	if s.event=="drama":
-		txt("二台　/　%03d 秒"%ceili(s.ad_left) if s.ad_left>0. else "把视线从电视移开",w*.5-221.,45.,33,RED,HEAVY,442.,1)
-		bar(w*.5-127.,112.,254.,s.ad_left/119.,RED)
-	elif s.event!="":
-		var word:="门外有人" if s.visitor else "床底有动静"
-		if s.event=="double":word="门外有人　·　墙机在响"
-		txt(word,w*.5-250.,42.,34,Color("f6ba89"),HEAVY,500.,1)
-		if s.visited and s.visit_time>0.:txt("%.1f 秒"%s.visit_time,w*.5-123.,92.,27,RED,SONG,246.,1)
-	elif s.night<7 and not s.medal_left:
-		txt(game.Room.goal(s),w-margin-562.,41.,25,IVORY,SONG,530.,2)
-	if s.hiding:
-		shade(Rect2(0,0,w*.416,h),.955)
-		shade(Rect2(w*.583,0,w*.417,h),.955)
-	var center:=Vector2(w*.5,h*.5)
-	draw_circle(center,5.1,Color("080d0e8e"))
-	draw_circle(center,3.1,GOLD if s.prompt else IVORY)
-	if s.snow_exposure>0.:
-		draw_arc(center,37.,-PI*.5,-PI*.5+TAU*s.snow_exposure/3.,56,RED,5.,true)
-		txt("别回头",center.x-106,center.y+59.,23,RED,HEAVY,212.,1)
-	if s.hold>0.:draw_arc(center,22.,-PI*.5,-PI*.5+TAU*s.hold,46,GOLD,4.,true)
-	var verb:String=s.verb
-	if s.prompt or s.hiding:
-		var act:String="离开衣柜" if s.hiding else s.prompt
-		var yy:=center.y+48.
-		ramp(Rect2(center.x-260.,yy-6.,260.,57.),Color("07080800"),Color("0708089e"))
-		ramp(Rect2(center.x,yy-6.,260.,57.),Color("0708089e"),Color("07080800"))
-		txt(("" if mobile else "E　")+act,center.x-284.,yy,27,IVORY,HEAVY,568.,1)
-	if verb:txt(("" if mobile else "左键　")+verb,center.x-236.,center.y+101.,24,Bright,SONG,472.,1)
-	for i:int in 4:
-		var xx:=x+i*(154. if not mobile else 168.)
-		var l:float=149. if not mobile else 162.
-		var yy:=h-84.
-		var item:String=s.slots[i]
-		var on:bool=i==s.selected
-		if on:
-			ramp(Rect2(xx-9.,yy-15.,l,64.),Color("1c1510d9"),Color("1216141a"))
-			rule(xx,yy-15.,l-12.,GOLD)
-		var label:String=s.item_names.get(item,"空")
-		if item and s.items.get(item,0)>1:label+="×"+str(s.items[item])
-		txt("%d "%(i+1)+label,xx,yy,23 if not mobile else 27,GOLD if on else DUST,HEAVY,l-13.)
-		if mobile:region("slot_"+str(i),Rect2(xx-7.,yy-36.,l,109.),false)
-	if s.night==1 and s.elapsed<15. and not s.visitor and not s.done and not s.f.get("handover",false):
-		var tip:="左侧移动　右侧滑动转身　靠近圆桌点交互" if mobile else "WASD 移动　　鼠标转身　　靠近圆桌按 E"
-		txt(tip,w*.5-373.,h-229.,25,IVORY,SONG,746.,1)
-	if not mobile:txt("R   杂活单　　 Tab   手账　　 Esc   暂停",w-margin-623.,h-85.,23,IVORY,SONG,598.,2)
-	else:
-		for i:int in 3:button(["jobs","book","pause"][i],["杂活","手账","暂停"][i],Rect2(x+i*126.-12.,162.,125.,92.),30)
-		for j:int in 3:
-			var pos:=Vector2(w-margin-104.-float(j%2)*171.,h-186.-j*89.)
-			var on:bool=pressed==["use","fire","jump"][j]
-			draw_circle(pos,72.,Color("1e282ba6" if not on else "ad7a52aa"))
-			draw_arc(pos,72.,-.13,4.62,51,Color("e5cc9892"),2.,true)
-			txt(["交互","使用","跳"][j],pos.x-70.,pos.y-20.,32,IVORY,SONG,140.,1)
-			region(["use","fire","jump"][j],Rect2(pos-Vector2(79,78),Vector2(158,156)),false)
-
-	if s.caption and not s.hiding:
-		var cap:String="「"+s.speaker+"」  "+s.caption
-		prose(cap,Rect2(w*.217,h-211.,w*.566,102.),26,IVORY,8)
 
 func exchange()->void:
 	var eye:bool=s.mode in ["peek","breach"] and not s.visitor.is_empty()

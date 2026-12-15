@@ -25,6 +25,8 @@ var shadow:Node3D
 var silhouette:Node3D
 var mug:Node3D
 var _clock:=0.
+var _water:=ShaderMaterial.new()
+var _reflection:=-1.
 var _stock:=""
 var _revealed:=0.
 var _was_covered:=true
@@ -49,6 +51,7 @@ func build(room)->void:
 	_portrait_light.hide()
 	cover()
 	evidence()
+	detail_inserts()
 	residents()
 	inserts.build(room)
 	for l:Label3D in p.boss.find_children("*","Label3D",true,false):
@@ -150,6 +153,28 @@ func evidence()->void:
 	for i:int in 3:tape.b(.013*i,.04*i-.04,0,.162,.055,.008,"232022",0,float(i-1)*17.)
 	tape.flush()
 
+# Visible inspection clues use the same facts as the paper on the right.
+# These are visual meshes only and cannot intercept an interaction ray.
+func detail_inserts()->void:
+	var milk:M=a._model("milk_receipt",Vector3(1.778,.014,3.052),-18.)
+	milk.b(0,0,0,.223,.004,.286,"e4ca96")
+	milk.b(.0,.003,-.113,.192,.002,.011,"a53d2b")
+	milk.b(.0,.003,-.087,.184,.002,.005,"9e412a")
+	for j:int in 3:milk.b(.044,.004,-.046+.025*j,.093-j*.009,.002,.007,"72614f")
+	milk.b(-.057,.004,-.025,.064,.002,.051,"b35643",0,0,-4.)
+	milk.flush(false)
+	var pool:M=a._model("water_edge",Vector3(-.818,0.,-2.872),-24.)
+	var patch:=MeshInstance3D.new()
+	var mesh:=QuadMesh.new()
+	mesh.size=Vector2(.932,.71)
+	patch.position.y=.009
+	patch.rotation.x=-PI*.5
+	patch.mesh=mesh
+	patch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_water.shader=preload("res://scripts/story/puddle.gdshader")
+	patch.material_override=_water
+	pool.root.add_child(patch)
+
 func residents()->void:
 	var fish:M=a._model("fish",Vector3.ZERO,0.,"worker")
 	for side:float in [-1.,1.]:
@@ -209,6 +234,13 @@ func present(s:Dictionary,dt:float)->void:
 		if Home.prompt(s,key).is_empty():
 			a._show(key,false)
 			a.targets.erase(key)
+	p.milk_receipt.visible=s.night>=2 and not s.f.get("shoes",false) and not in_menu
+	p.water_edge.visible=s.get("wet",false) and not in_menu
+	if p.water_edge.visible:
+		var light:=1. if s.circuits.light else .32
+		if light!=_reflection:
+			_reflection=light
+			_water.set_shader_parameter("illumination",light)
 	p.shoes.rotation.y=deg_to_rad(192 if s.f.get("shoes") else 12)
 	p.shoes.position=Vector3(2.792,0,3.13) if s.f.get("shoes") else Vector3(1.007,0,3.499)
 	sixth.visible=s.mode=="shoes" or s.f.get("shoe_end",false)

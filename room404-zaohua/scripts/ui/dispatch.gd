@@ -226,9 +226,9 @@ func _draw() -> void:
 			_line(Rect2(r.position+Vector2(70,0),Vector2(len_px+16,65)),verb,32,VELLUM)
 		var operation:String=s.get("verb","")
 		var where:String=s.get("aim_item","")
-		if operation and s.get("hand","tool") not in ["tool",""] and (where or s.hand=="dumpling") and not touch and not _speaker.visible:
+		if operation and not touch and not _speaker.visible and (s.get("story",false) or (s.get("hand","tool") not in ["tool",""] and (where or s.hand=="dumpling"))):
 			var title:String="左键  "+operation
-			if s.get("hold_seconds",0.)>0.: title="按住左键  "+operation
+			if s.get("hold_seconds",0.)>0.: title="按住左键  "+operation.trim_prefix("长按")
 			_line(Rect2(center.x-223,center.y+121 if _current else center.y+55,446,53),title,31,VELLUM,true)
 	else:
 		_line(Rect2(center.x-224,center.y+39,448,65),"离开衣柜" if touch else "E   离开衣柜",33,VELLUM,true)
@@ -285,7 +285,7 @@ func _pockets(s:Dictionary)->void:
 		if lift>.05:
 			draw_rect(Rect2(middle+Vector2(-.35*side,.5*side),Vector2(.7*side,5.)),GOLD)
 			if item and (item!="tool" or _touch):
-				_line(Rect2(middle.x-112,middle.y-side*.5-58,224,51),Pocket.NAMES[item],30 if _touch else 27,VELLUM,true)
+				_line(Rect2(middle.x-112,middle.y-side*.5-58,224,51),s.get("item_names",Pocket.NAMES).get(item,Pocket.NAMES[item]),30 if _touch else 27,VELLUM,true)
 
 func _touch_controls(s:Dictionary)->void:
 	for id:String in ["jump","fire_down","use"]:
@@ -303,6 +303,7 @@ func _touch_controls(s:Dictionary)->void:
 		draw_arc(c,r-12,3.44,5.91,22,Color("fff2d93a"),4.,true)
 		var word:String="跳" if id=="jump" else ((s.get("verb","") if s.get("verb","") else "使用") if id=="fire_down" else (_current if _current else "交互"))
 		if id=="fire_down" and s.get("hold_seconds",0.)>0.:
+			word=word.trim_prefix("长按")
 			_line(Rect2(c-Vector2(r*.76,64),Vector2(r*1.52,47)),"长按",30,GOLD,true)
 			c.y+=24.
 		_line(Rect2(c-Vector2(r*.84,38.),Vector2(r*1.68,76)),word,41,VELLUM,true)

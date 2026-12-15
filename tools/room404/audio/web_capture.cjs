@@ -152,7 +152,7 @@ async function drive(browser, evidence) {
   if (!story) {
     // Open the retained lease through the real title screen before the
     // original tests. Wait for the second controller's own completion event.
-    await page.mouse.click(146, 501);
+    await page.mouse.click(980, 599); // Brass plate at the lower right.
     await page.waitForFunction(() => window.roomMeter.focus.filter(f => f[0] === 'room404-ready').length >= 2);
   }
   // Enforce the autoplay block, even on a host that trusts localhost.
@@ -170,7 +170,7 @@ async function drive(browser, evidence) {
       return frame;
     }
     await capture('lease');
-    await page.mouse.click(146, 379);
+    await page.mouse.click(238, 443); // Key tag on the live apartment cutaway.
     const time = Date.now();
     for (const [at,name] of [[8570,'notice'],[19100,'button'],[24700,'thread'],[35600,'carbon'],[50900,'key'],[62200,'page']]) {
       await delay(Math.max(at-(Date.now()-time), 0));

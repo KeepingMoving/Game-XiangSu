@@ -14,10 +14,12 @@ TESTS = ["tests/audio/contracts.gd", "tests/audio/contracts.tscn",
          "tests/cctv.gd", "tests/cctv.tscn", "tests/cctv_layout.gd", "tests/cctv_layout.tscn",
          "tests/cctv_inputs.gd", "tests/cctv_inputs.tscn", "tests/inputs.gd", "tests/targets.gd"]
 TESTS.extend(f"tests/{stem}.{suffix}"
-             for stem in ("story", "story_matrix", "story_stage", "story_walk", "tenant", "lease_switch")
+             for stem in ("story", "story_matrix", "story_stage", "story_walk", "tenant", "lease_switch",
+                          "physical_ui", "appliance_faces")
              for suffix in ("gd", "tscn"))
 INSETS = {f"room404/assets/story/{key}.png.import" for key in ("portrait", "alley", "epilogue")}
 FONTS = {"room404/assets/archive_"+weight+".otf.import" for weight in ("bold", "semibold")}
+FONTS.update({"room404/assets/song.ttf.import", "room404/assets/sans.ttf.import"})
 
 
 def check(value, name):
@@ -101,13 +103,17 @@ def verify(path, probe_dir):
                     "scenes/MainMenu.tscn.remap", "project.binary", "scripts/main.gdc",
                     "autoload/EndingDatabase.gdc", "scenes/ui/EndingScreen.tscn.remap",
                     "scripts/ui/EndingScreen.gdc", "scripts/ui/cctv.gdshader",
+                    "scripts/story/paper_trail.gdc", "scripts/story/room_findings.gdc",
+                    "scripts/story/appliance_faces.gdc", "scripts/story/physical_surfaces.gdc",
+                    "scripts/story/room_display.gdc", "scripts/ui/telecast.gdshader",
+                    "scripts/story/puddle.gdshader", "scripts/ui/fibre.gdshader", "scripts/ui/tenancy.gdc", "scripts/ui/electrics.gdc",
                     "scripts/ui/door_surface.gdshader", "scripts/ui/verdict_ink.gdshader",
                     "scripts/ui/archive_grain.gdshader", "scripts/lease/door_responses.gdc",
                     "autoload/AudioManager.gdc", "autoload/GlobalState.gdc", "room404/audio/lines.gdc",
                     "room404/audio/field_bank.gdc", "room404/audio/voice_cache.gdc",
                     "room404/audio/program_speakers.gdc", "room404/audio/spatial_mix.gdc"]:
             check(key in hashes, key)
-        check(set(fonts) == FONTS and len(set(fonts.values())) == len(FONTS), "Different camera fonts")
+        check(set(fonts) == FONTS and len(set(fonts.values())) == len(FONTS), "Different camera and paper fonts")
         for dest in fonts.values():
             check(dest in hashes and dest.endswith(".fontdata"), dest)
         for file in [*sorted((PROJECT/"data").glob("*.json")), PROJECT/"room404/rules/dialogue.json",

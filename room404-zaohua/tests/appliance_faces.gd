@@ -251,6 +251,17 @@ func receiver()->void:
 	check(midway>0. and shell._progress.size.x>midway*2.,"finished tape holds its full progress until retuned")
 	check_glyphs(Action.SANS,shell.small_clock.text)
 	await snap("tape_done")
+	# A phone rotation, pause or window resize recreates the cabinet.
+	if screen:
+		g.pause()
+		screen.refresh(g,{},0.)
+		await get_tree().process_frame
+		g.pause()
+	await show_panel("tape_reopen")
+	check(shell.small_clock.text=="收听结束" and is_equal_approx(shell._progress.size.x,shell._span),"finished tape persists across layout rebuild")
+	hit("fm0")
+	await show_panel()
+	check(shell._progress.size.x==0.,"power switch clears completed program")
 	check("radio" in speech and "tape" in speech,"broadcast and recorded voices routed")
 
 func telephone()->void:

@@ -6,7 +6,7 @@
 
 ## 启动
 
-在 Godot 项目管理器中导入本目录的 `project.godot`，等导入结束，按 **F5**。主场景为 [Story.tscn](scenes/Story.tscn)。启动后能看到“签约入住”和穿青色外套的男主。
+在 Godot 项目管理器中导入本目录的 `project.godot`，等导入结束，按 **F5**。主场景为 [Story.tscn](scenes/Story.tscn)。启动时，左边是贴在绿板上的招租告示和钥匙牌，右边是有 04 号站在桌旁的公寓剖面。点击绿色钥匙牌签约或继续。右上可看交房录像、调整声音与操作。
 
 下面的命令使用 **PowerShell 7**，工作位置为仓库根目录，也就是本目录的上一级。准备与 [tools/godot-version.txt](../tools/godot-version.txt) 一致的 Godot 4.7.2 标准版。把 `GODOT_BIN` 指向实际的控制台程序，把 `ROOM404_OUTPUT` 设为项目以外的可写目录。路径带空格也可以。
 
@@ -23,11 +23,11 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 
 ## 蓝色复写纸
 
-第一人称在 8 米见方的单间里活动。视角朝向物件，E 交互。先到圆桌读交接联，R 看杂活。按住左键使用手里选中的东西。Tab 查看手账、证据和旧记录。书桌可以寄存。清点完成后，按当晚通知断闸、扣链，再去铁床。
+第一人称在 8 米见方的单间里活动。视角朝向物件，E 交互。先到圆桌读交接联，R 看杂活。按住左键使用手里选中的东西。Tab 查看手账、证据和旧记录。开抽屉后，物品图和下方文字都可点。书桌可分别放下第二至第四格物品。满格时换下的物件自动寄存，收据直接收入手账。清点完成后，按当晚通知断闸、扣链，再去铁床。
 
 门口的计时从来访者讲完当前问题后开始。电脑按 V 回听，按数字或点选回复。手机先点选再确认。第四夜接入楼道监控，给电视通电后在猫眼按 F 或点左上角。选择后才有禁忌判定。违约画面来自这一局的实际截帧。可从当夜起点重试。
 
-第七夜先在屋里核对材料，再去开门。住户档案里可以回放看过的交房录像、已取得的结局并查看成就。主菜单、交房时缝扣子的近景和穿衣镜里都能看到同一个三维男主。档案肖像、巷口和三幕片尾使用插画。
+第七夜先在屋里核对材料，再去开门。主菜单的“违约档案”可以查扣款和已解锁结局，红黑榜可以查成就。交房录像可以提前看，不占用新租约。主菜单、交房时缝扣子的近景和穿衣镜里都能看到同一个三维男主。档案肖像、巷口和三幕片尾使用插画。
 
 | 本版内容 | 维护入口 |
 | --- | --- |
@@ -38,14 +38,23 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 | 猫眼与程序化人物 | [台词树](data/story_visits.json) · [判定](scripts/story/visitors.gd) · [道具](scripts/story/visitor_props.gd) · [面部](scripts/story/visitor_heads.gd) |
 | 主角、持物与穿衣镜 | [角色](scripts/apartment/tenant_model.gd) · [反射](scripts/apartment/looking_glass.gd) |
 | 开场与屋内演出 | [分镜表](scripts/story/prologue.gd) · [特写](scripts/story/inserts.gd) · [房间](scripts/story/house_props.gd) · [镜头](scripts/story/story_camera.gd) |
+| 菜单、装订手账与实物控件 | [共用招租告示](scripts/ui/tenancy.gd) · [界面挂载与输入](scripts/story/physical_surfaces.gd) · [纸张](scripts/story/paper_trail.gd) |
+| 物品、收音机、电闸、电话与电视 | [随身栏](scripts/story/room_display.gd) · [拿取和寄存](scripts/story/room_findings.gd) · [设备面板](scripts/story/appliance_faces.gd) |
 | 界面、盘问和触控预览 | [排印](scripts/story/lettering.gd) · [页面](scripts/story/story_pages.gd) · [交互](scripts/story/story_screen.gd) |
 | 查房、三联破契和影片 | [判定](scripts/story/contract.gd) · [三维终审](scripts/story/contract_landing.gd) |
 | 新租约进度 | [检查点与恢复](scripts/story/lease_file.gd) |
 | 对白与设备声部 | [绑定](scripts/story/voice_sheet.gd) · [校准](scripts/story/story_mix.gd) · [对白索引](data/story_cast.json) |
 
+### 设备和纸张
+
+- 墙机前四夜贴着维修条。第五夜起可以接听、拨号或转值班室，拨盘支持鼠标、触摸、数字键、退格和回车。听完一通才会记进手账。
+- 显像管右侧的四个频道键用于换台。节目、来访者和接线时段会随剧情改变。“关闭电视”切断电视电路，“移开视线”只离开面板。
+- 调频收音机设有三个预选键，调台时红针随旋钮移动。切台或关机可中断收听。电表的三个闸柄分别控制主灯、电视和电子香炉。
+- 进入卧室物件特写时，左边是现场物件，右侧纸条可选操作。手账里点“收据夹”“台历原稿”可以查验纸上记录。
+
 ## 旧版租约与共享模块
 
-在主菜单点“旧版租约”，进入 [MainMenu.tscn](scenes/MainMenu.tscn)。从旧菜单的“返回 · 蓝色复写纸”回到新版。以下盘问、档案和结局操作适用于 0.5。
+在主菜单右下角点“翻阅旧版租约”，进入 [MainMenu.tscn](scenes/MainMenu.tscn)。从旧菜单的“返回 · 蓝色复写纸”回到新版。以下盘问、档案和结局操作适用于 0.5。
 
 敲门后靠近门，按 E 或点交互。点右侧“盘问”和“回应”切页，键盘用 Q 切换，1–3 选择。V 回听。电视通电后可点左上角“监控”或按 F 切换楼道画面。剩余时间越少，心理戒备越高。已经问过的问题不会重复加时。
 
@@ -76,7 +85,7 @@ New-Item -ItemType Directory -Force -Path $env:ROOM404_OUTPUT | Out-Null
 
 先验证引擎版本并导入，再运行十七组回归。带 `-Graphics` 时另开游戏窗口，驱动 1920×1080 键鼠与 844×390 模拟触控。运行期间请让游戏窗口保持可用。无桌面环境可以去掉这个开关。故事版按固定七夜路线验证，旧租约默认每种输入推演 512 个种子，开发时可以传 `-Seeds 16` 做短检查。
 
-每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。正常完成会输出 `Verified  17 suites`。详见[新故事验收](../doc/audits/ROOM404_STORY.md)、[租约回归](../doc/audits/ROOM404_LEASE.md)与[监控档案复验（含剧透）](../doc/audits/ROOM404_CCTV.md)。
+每轮的日志、测试存档和图形截图放在输出目录下面的独立 `work/verify-*` 文件夹。测试不会接触正常游玩的存档。带图形验证会在桌面与横屏各跑六组。正常完成会输出 `Verified  18 suites`。详见[新故事验收](../doc/audits/ROOM404_STORY.md)、[租约回归](../doc/audits/ROOM404_LEASE.md)与[监控档案复验（含剧透）](../doc/audits/ROOM404_CCTV.md)。
 
 ## 配音和实际混音
 

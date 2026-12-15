@@ -1,0 +1,382 @@
+extends "res://tests/story_stage.gd"
+## Start the shipping scene. A shortcut to the old lease does not restore the current one.
+const InkLabel:=preload("res://scripts/ui/action_label.gd")
+const Dispatch:=preload("res://scripts/ui/dispatch.gd")
+const Fibre:=preload("res://scripts/ui/fibre.gdshader")
+
+func _ready()->void:
+	var args:=OS.get_cmdline_user_args()
+	if not args.is_empty():
+		out=args[0]
+		DirAccess.make_dir_recursive_absolute(out)
+	RuleNotebook.save_path=""
+	touch=args.has("mobile")
+	stage=load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	stage.ledger.path="user://test_layout_"+str(Time.get_ticks_usec())+".json"
+	add_child(stage)
+	stage.ui.inspect=true
+	get_window().focus_exited.disconnect(stage._lost_focus)
+	stage._set_option("mobile",touch)
+	game=stage.story
+	await wait_frames(32)
+	await shot("00_lease")
+	check((stage.lens.cull_mask&stage.room.looking_glass.PERSON)==0,"the reflection-only body must not occlude object inserts")
+	check(stage.lens.projection==Camera3D.PROJECTION_ORTHOGONAL and stage.room._cutaway,"current lease opens the moving cutaway")
+	check(_buttons("tag")>0 and _buttons("strip")>=2 and _buttons("metal")>=2,"original key / two files / two metal plates")
+	check(_materials()>5,"layered paper and green board")
+	_actions(["new","options","controls","gallery","medals","prologue","classic"])
+	if not errors:
+		await _lobby()
+		await press("new")
+		await wait_frames(66)
+		await press("skip")
+	else:
+		game.night(1)
+	await wait_frames(25)
+	await shot("01_room")
+	check(_field()!=null,"segmented clock, pockets and contextual use")
+	if touch:
+		_actions(["slot_0","slot_1","slot_2","slot_3","book","jobs","pause","fire","jump","use"])
+		await _between_frames()
+		if args.has("resize"):
+			check(stage.ui.bounds_errors.is_empty(),"resize "+str(stage.ui.bounds_errors))
+			print("RESIZED ",count," checks, ",errors," failed")
+			await preload("res://tests/scene_teardown.gd").release(stage)
+			get_tree().quit(1 if errors else 0)
+			return
+	game.interact("cabinet")
+	await wait_frames(21)
+	await shot("02_drawer")
+	check(_materials()>=5 and _buttons("index")>=1,"wood drawer with illustrated pickup")
+	_actions(["take_noodles","close"])
+	game.dismiss()
+	game.journal("book")
+	await wait_frames(20)
+	await shot("03_notebook")
+	check(_materials()>=5,"bound inventory book")
+	game.dismiss()
+	game.interact("phone")
+	await wait_frames(20)
+	await shot("04_repair")
+	check(game.s.page=="phone" and not game.s.off_hook and not "dial" in stage.ui.hits and "close" in stage.ui.hits,
+		"wall telephone is visible before reconnection but has no service")
+	game.dismiss()
+	if not errors:
+		await _house()
+		if not args.has("paper"):await _appliances()
+	check(stage.ui.bounds_errors.is_empty(),"surface bounds "+str(stage.ui.bounds_errors))
+	print("PHYSICAL UI ",count," checks, ",errors," failed. ",get_window().size)
+	await preload("res://tests/scene_teardown.gd").release(stage)
+	get_tree().quit(1 if errors else 0)
+
+func _between_frames()->void:
+	# A window can be resized after the game tick but before CanvasItem draws.
+	var view:Control=stage.ui
+	var original:=view.size
+	stage.set_process(false)
+	for dimensions:Vector2 in [Vector2(2531,1080),Vector2(1920,1080),Vector2(1200,1920),original]:
+		view.size=dimensions
+		await RenderingServer.frame_post_draw
+		if dimensions.x<dimensions.y:
+			check(not view.hits and not view.surfaces.root,"portrait disables field controls immediately")
+		else:
+			_actions(["book","pause","jump","fire","use"])
+			check(absf(view.hits.use.end.x*view.u-dimensions.x)<dimensions.x*.05,"right edge follows resize")
+	stage.set_process(true)
+	await wait_frames(3)
+
+func _actions(ids:Array)->void:
+	for id:String in ids:
+		check(stage.ui.hits.has(id),"click target "+id+" on "+game.s.mode+"/"+game.s.page)
+		if not stage.ui.hits.has(id):continue
+		var at:Vector2=stage.ui.hits[id].get_center()*stage.ui.u
+		check(stage.ui.hit(at)==id,"reachable "+id+" at "+str(at))
+
+func _field()->Control:
+	for child:Node in stage.ui.find_children("*","Control",true,false):
+		if child is Dispatch and child.is_visible_in_tree():return child
+	return null
+
+func _buttons(kind:String)->int:
+	var n:=0
+	for child:Node in stage.ui.find_children("*","Button",true,false):
+		if child is InkLabel and child.is_visible_in_tree() and child.kind==kind:n+=1
+	return n
+
+func _materials()->int:
+	var n:=0
+	for child:Node in stage.ui.find_children("*","ColorRect",true,false):
+		if child.is_visible_in_tree() and child.material is ShaderMaterial and child.material.shader==Fibre:n+=1
+	return n
+
+func _lobby()->void:
+	await press("controls")
+	await wait_frames(16)
+	await shot("05_controls")
+	await press("return")
+	await press("options")
+	await wait_frames(18)
+	await shot("06_settings")
+	_actions(["touch","low","bar_voice","bar_music","bar_sound","bar_sensitivity","return"])
+	await press("bar_voice")
+	check(absf(game.s.options.voice-.5)<.03,"tap slider, using scaled rail")
+	await press("return")
+	await press("prologue")
+	await wait_frames(66)
+	check(game.s.replay and game.s.mode=="intro","preview before signing")
+	await press("skip")
+	check(game.s.mode=="menu" and game.checkpoint.is_empty(),"preview does not sign a new lease")
+	if game.s.page:await press("return")
+	await press("gallery")
+	await wait_frames(18)
+	await shot("07_dossier")
+	await press("album")
+	await wait_frames(18)
+	await shot("08_ends")
+	await press("gallery")
+	await press("return")
+	await press("medals")
+	await wait_frames(18)
+	await shot("09_achievements")
+	await press("close")
+	if game.s.page:await press("return")
+
+func _snapshot_page(id:String)->void:
+	await wait_frames(19)
+	if game.s.mode in ["room","menu"] and game.s.page and not game.s.paused:
+		var targets:Array=[]
+		for row:Array in game.s.list:
+			if row.size()>=4 and not row[3]:
+				check(row[0] not in stage.ui.hits,"disabled "+str(row[0]))
+			else:targets.append(row[0])
+		_actions(targets)
+	for child:Node in stage.ui.find_children("*","Label",true,false):
+		if not child.is_visible_in_tree() or not child.text:continue
+		if child.autowrap_mode!=TextServer.AUTOWRAP_OFF:
+			check(child.get_line_count()<=child.get_visible_line_count(),"%s: %d/%d lines visible in %s"%[id,child.get_visible_line_count(),child.get_line_count(),child.text.left(28)])
+		else:
+			var font:Font=child.get_theme_font("font")
+			var span:=font.get_multiline_string_size(child.text,0,-1,child.get_theme_font_size("font_size"))
+			check(span.x<=child.size.x+2.,"%s: %.1f/%.1f wide in %s"%[id,span.x,child.size.x,child.text.left(21)])
+	if id:await shot(id)
+
+func _prop(tag:String)->bool:
+	return tag in stage.room._parts and stage.room._parts[tag].is_visible_in_tree()
+
+func _unobstructed(where:Vector3,detail:String)->void:
+	var view:Vector2=stage.get_viewport().get_visible_rect().size
+	var uv:Vector2=stage.lens.unproject_position(where)/view
+	var paper_left:=1.-859.*minf(view.x/1920.,view.y/1080.)/view.x
+	check(not stage.lens.is_position_behind(where) and uv.x>.012 and uv.x<paper_left-.01 and uv.y>.02 and uv.y<.98,
+		"inspect "+detail+" is visible to the left of paper "+str(uv))
+
+func _house()->void:
+	game.interact("table")
+	await _snapshot_page("10_table")
+	await press("calendar")
+	await _snapshot_page("11_day")
+	await press("table")
+	await press("diary")
+	await _snapshot_page("12_letter")
+	await press("table")
+	await press("handover")
+	await _snapshot_page("13_handover")
+	await press("dismiss")
+	game.journal("jobs")
+	await _snapshot_page("14_jobs")
+	await press("book")
+	await _snapshot_page("15_book")
+	await press("contract")
+	await _snapshot_page("")
+	await press("book")
+	await press("history")
+	await _snapshot_page("16_empty")
+	await press("book")
+	await press("close")
+	game.interact("thermos")
+	await _snapshot_page("17_flask")
+	check(game.s.hand=="thermos" and stage.hand.visible,"picked 3D flask")
+	game.interact("cabinet")
+	await wait_frames(14)
+	var area:Rect2=stage.ui.hits.take_noodles
+	var top:Vector2=(area.position+area.size*Vector2(.5,.27))*stage.ui.u
+	button(top,true)
+	await wait_frames(1)
+	button(top,false)
+	await wait_frames(4)
+	check(game.s.hand=="noodles" and game.s.items.noodles==1,"one press on the illustration picks the item once")
+	await _snapshot_page("18_noodles")
+	game.interact("mop")
+	game.interact("desk")
+	await _snapshot_page("19_desk")
+	_actions(["stow_1","stow_2","stow"])
+	await press("stow_1")
+	check(not game.Belt.has(game.s,"thermos") and game.s.selected==3,"store any object, keeping the selected pocket")
+	await press("stow")
+	check(not game.Belt.has(game.s,"mop") and "mop" in game.Belt.stowed(game.s),"return to the tray")
+	await _snapshot_page("20_return")
+	await press("take_mop")
+	check(game.s.items.mop==1 and game.s.hand=="mop","take it back without duplicating")
+	for obj:String in ["bin","bed","door","strip","wardrobe","shoes"]:
+		if obj=="shoes":game.night(2)
+		game.interact(obj)
+		check(game.s.page!="","inspecting "+obj)
+		await _snapshot_page("21_"+obj)
+		if obj=="shoes":
+			check(_prop("milk_receipt"),"the slip actually protrudes from beneath the shoe")
+			for x:float in [1.0,2.79]:_unobstructed(Vector3(x,.12,3.328),"shoes")
+			await press("right")
+			await wait_frames(3)
+			check(not _prop("milk_receipt") and "milk" in game.s.proof,"put away the physical slip")
+		if obj=="door":
+			_unobstructed(Vector3(-.67,1.34,3.78),"door chain")
+		if obj=="strip":
+			check(_prop("water_edge"),"wet strip has a wet edge")
+			game.s.wet=false
+			await _snapshot_page("21_dry")
+			check(not _prop("water_edge"),"dry strip")
+		await press("close")
+	stage.command("pause")
+	await _snapshot_page("22_pause")
+	await press("options")
+	await press("controls")
+	await press("return")
+	check(stage.ui.options_open and not stage.ui.controls_open and game.s.paused,"help returns to paused settings")
+	await press("return")
+	await press("pause")
+	check(game.exploring(),"unpause")
+	game.night(4)
+	for obj:String in ["cabinet","coat","altar_drawer"]:
+		game.interact(obj)
+		await _snapshot_page("23_"+obj)
+		await press("close")
+	game.interact("notice")
+	await _snapshot_page("24_notice")
+	await press("peel")
+	await _snapshot_page("25_seal")
+	await press("close")
+	game.journal("book")
+	await press("papers")
+	await _snapshot_page("26_papers")
+	await press("folio:papers:0:0")
+	await _snapshot_page("27_paper")
+	await press("folio:papers:0:-1")
+	await press("dismiss")
+	game.night(3)
+	game.s.ghosts.mirror="real"
+	game.interact("mirror")
+	await _snapshot_page("28_mirror")
+	await press("close")
+	game.night(4)
+	game.s.done=["notice","bin"]
+	game.s.event_index=1
+	game.advance(2.6)
+	await wait_frames(76)
+	game.interact("bed")
+	await _snapshot_page("29_bed")
+	check(game.s.event=="sun" and stage.room._parts.smoke.visible,"real bed encounter")
+	_unobstructed(stage.room.targets.bed,"outstretched hand")
+	await press("close")
+	game.night(5)
+	game.interact("stool")
+	await _snapshot_page("21_stool")
+	await press("close")
+	for tag:String in ["ads","pink","qr"]:
+		game.s.trash=tag
+		game.interact("mat")
+		await _snapshot_page("30_"+tag)
+		await press("reject")
+	game.night(7)
+	for k:String in game.s.items:
+		game.s.items[k]=3 if k=="incense" else 1
+	game.s.slots=["tool","driver","incense","mop"]
+	game.s.selected=1
+	game.sync()
+	game.interact("desk")
+	await _snapshot_page("31_full_desk")
+	await press("supplement")
+	await _snapshot_page("32_supplement")
+	await press("close")
+	game.history.awards=[1,5,7,11,15]
+	game.history.failures=["门禁失守","迟到的答复"]
+	game.home()
+	await _snapshot_page("33_continue")
+	await press("new")
+	await _snapshot_page("34_cancel")
+	await press("return")
+	await press("medals")
+	await _snapshot_page("35_medals")
+	await press("folio:awards:0:0")
+	await _snapshot_page("36_medal")
+	await press("folio:awards:0:-1")
+	await press("folio:awards:1:-1")
+	await _snapshot_page("37_next")
+	await press("close")
+	await press("gallery")
+	await press("failures")
+	await _snapshot_page("38_cases")
+	await press("gallery")
+	await press("return")
+
+func _appliances()->void:
+	game.night(1)
+	game.interact("breaker")
+	await _snapshot_page("40_sealed_grid")
+	await press("power_tv")
+	check(not game.s.circuits.tv,"breaker opens TV circuit")
+	await press("close")
+	game.interact("tv")
+	await _snapshot_page("41_dead")
+	await press("toggle_tv")
+	await _snapshot_page("42_news")
+	await press("close")
+	game.night(4)
+	game.interact("breaker")
+	await press("power_light")
+	await press("power_tv")
+	await _snapshot_page("43_grid")
+	await press("close")
+	game.interact("tv")
+	for i:int in [1,2,3,4,1]:
+		await press("ch"+str(i))
+		check(game.s.channel==i,"tune "+str(i))
+		await _snapshot_page("44_ch"+str(i))
+		if i==3:check(stage.eye!=null and stage.eye._feed_only,"live TV in a cabinet")
+		else:check(stage.eye==null,"released corridor capture")
+	await press("close")
+	game.interact("radio")
+	for station:String in ["fm988","fm875","fm404","fm0"]:
+		await press(station)
+		await _snapshot_page("45_"+station)
+	await press("close")
+	game.night(5)
+	game.interact("phone")
+	await _snapshot_page("46_phone")
+	await press("dial")
+	for digit:String in ["1","1","0"]:
+		await press("key"+digit)
+	await press("erase")
+	await press("key4")
+	check(game.s.dial=="114","dial and undo once")
+	await _snapshot_page("47_dial")
+	await press("call")
+	await _snapshot_page("48_answer")
+	await press("close")
+	check(not game.s.off_hook and game.s.page=="","proper hangup")
+	game.night(7)
+	game.interact("phone")
+	await press("extensions")
+	await _snapshot_page("49_switchboard")
+	await press("dial402")
+	await _snapshot_page("50_call")
+	await press("close")
+	check(game.s.confirmed.is_empty(),"interrupted calls do not confirm")
+	game.interact("phone")
+	await press("extensions")
+	await press("dial402")
+	game.advance(10.)
+	await _snapshot_page("51_completed")
+	check("402" in game.s.confirmed,"completed call")
+	await press("extensions")
+	await press("dismiss")
+	check(game.exploring(),"close live operator")

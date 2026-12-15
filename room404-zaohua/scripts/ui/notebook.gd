@@ -12,7 +12,8 @@ func _init(printer:Print)->void:
 	p=printer
 	a=Ink.new(p)
 
-func compose(root:Control,s:Dictionary,page:int)->void:
+# Both leases open the same leather cover. Content, evidence and tabs are separate.
+func binding(root:Control)->Array[Control]:
 	var stage:=p.layer(root,Rect2((root.size-Vector2(1860,1000))*.5,Vector2(1860,1000)))
 	var cover:=Rect2(40,56,1780,864)
 	p.shadow(stage,cover,Vector2(11,24))
@@ -23,6 +24,13 @@ func compose(root:Control,s:Dictionary,page:int)->void:
 	p.wash(l,Rect2(730,0,129,826),[Color("62341800"),Color("63391645")],[0.,1.])
 	p.wash(r,Rect2(0,0,149,826),[Color("64361654"),Color("53290900")],[0.,1.])
 	_bind(stage)
+	return [stage,l,r]
+
+func compose(root:Control,s:Dictionary,page:int)->void:
+	var leaves:=binding(root)
+	var stage:=leaves[0]
+	var l:=leaves[1]
+	var r:=leaves[2]
 	a.label(l,Rect2(56,42,683,87),"404 室租赁入住须知",52,Ink.RED,true)
 	a.divider(l,54,147,721,Ink.RED)
 	a.divider(l,54,154,721,Ink.RED)

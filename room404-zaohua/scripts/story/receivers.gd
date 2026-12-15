@@ -143,6 +143,7 @@ static func radio(g,hz:int=0)->void:
 	s.tape_left=0.
 	s.duration=0.
 	s.radio=hz
+	s.broadcast_finished=false
 	var text:="老式收音机，刻度盘磨掉了半边。按下预选键，就能切换电台。"
 	var station:="床头收音机"
 	var rows:Array=[["fm988","98.8　业委会"],["fm875","87.5　旧电台"],["fm404","40.4　短波"],["fm0","关掉电台"],["close","放下"]]
@@ -243,6 +244,7 @@ static func listen(g,dt:float)->void:
 	if s.radio_left<=0.:return
 	s.radio_left=maxf(0.,s.radio_left-dt)
 	if s.radio_left>0.:return
+	s.broadcast_finished=true
 	if s.radio==988:
 		g.done("radio")
 		g.mark("fm"+str(s.night))
@@ -258,6 +260,7 @@ static func tick(g,dt:float,target:String)->void:
 	if s.tape_left>0.:
 		s.tape_left=maxf(0.,s.tape_left-dt)
 		if s.tape_left==0.:
+			s.broadcast_finished=true
 			g.mark("tape")
 			s.tape_heard=true
 			s.duration=0.

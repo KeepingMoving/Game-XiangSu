@@ -26,6 +26,7 @@ var hover:=""
 var armed:=""
 var pressed:=""
 var revision:=-1
+var surfaces:=preload("res://scripts/story/physical_surfaces.gd").new()
 var last_focus:=""
 var _gradients:Dictionary={}
 var _strings:Dictionary={}
@@ -114,7 +115,7 @@ func hit(at:Vector2)->String:
 	var keys:=hits.keys()
 	keys.reverse()
 	for key:String in keys:
-		if hits[key].has_point(at/u):return key
+		if hits[key].has_point(at/u) and surfaces.contains(key,at):return key
 	return ""
 
 func focused(id:String)->bool:

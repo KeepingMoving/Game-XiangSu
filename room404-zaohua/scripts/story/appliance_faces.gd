@@ -5,7 +5,6 @@ var _rows:Dictionary={}
 var _progress:ColorRect
 var _span:=0.
 var _previous_switches:Dictionary={}
-var _timed_program:=false
 
 func mount(root:Control,g,animate:bool)->void:
 	# The host owns and discards the previous subtree. Keep only mechanical positions.
@@ -103,7 +102,6 @@ func _read_meter(s:Dictionary,dt:float)->void:
 
 func _receiver()->void:
 	_radio_shell()
-	_timed_program=_s.tape_left>0. or _s.radio_left>0.
 	for i:int in 3:
 		var id:String=["fm988","fm875","fm404"][i]
 		var b:=_button(face,Rect2(233+317*i,587,302,97),id,"index",Ink.JADE,35)
@@ -133,7 +131,7 @@ func _tune(s:Dictionary,dt:float)->void:
 	if left>0.:
 		small_clock.text=("磁带" if s.tape_left>0. else "收听")+"  余 %04.1f 秒"%left
 		_fill(1.-left/maxf(.01,s.duration))
-	elif _timed_program:
+	elif s.get("broadcast_finished",false):
 		small_clock.text="收听结束"
 		_fill(1.)
 	else:

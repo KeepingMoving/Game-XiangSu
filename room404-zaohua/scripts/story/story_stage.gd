@@ -15,7 +15,12 @@ var ui:=Surface.new()
 var props:=Detail.new()
 var cuts:=CameraCuts.new()
 var landing:Landing
-var eye:Eye
+var _door_eye:Eye
+var eye:Eye:
+	get:
+		if _door_eye:return _door_eye
+		if ui.surfaces.page=="tv" and is_instance_valid(ui.surfaces.appliance.picture):return ui.surfaces.appliance.picture
+		return null
 var outcome:Control
 var freeze:ImageTexture
 var eye_shadow:=ColorRect.new()
@@ -45,6 +50,9 @@ func _ready()->void:
 	story.sound.connect(_sound)
 	story.line.connect(_speech)
 	ui.name="CarbonPaper"
+	# The mirror camera owns layer 19. The inspection camera, like the
+	# first-person camera, must never show its displaced double.
+	lens.cull_mask&=~room.looking_glass.PERSON
 	hud.hide()
 	hud.process_mode=Node.PROCESS_MODE_DISABLED
 	eye_shadow.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -211,6 +219,10 @@ func _speech(who:String,words:String,src:String)->void:
 	_audio_route()
 	story.sheet.deliver(AudioManager,who,words,src,story.s.ask)
 
+func _layout()->void:
+	super()
+	if _configured:_release()
+
 func _lost_focus()->void:
 	if not _configured:return
 	_release()
@@ -231,7 +243,7 @@ func _release()->void:
 	player.clear_input()
 
 func _control()->bool:
-	return _configured and not _is_portrait and story.exploring() and not ui.options_open
+	return _configured and not _is_portrait and story.exploring() and not ui.options_open and not ui.controls_open
 
 func _capture()->void:
 	var tex:=get_viewport().get_texture()
@@ -260,6 +272,7 @@ func _menu(id:String)->void:
 		"continue_run":ledger.resume(story)
 		"gallery":story.show("dossier","","")
 		"prologue":story.replay(0)
+		"failures":_failure_file(0)
 		"medals":story.Diary.listing(story,"awards",0)
 		"album":
 			var rows:Array=[]
@@ -274,10 +287,22 @@ func _menu(id:String)->void:
 		"quit":get_tree().quit()
 		"close","return","back":story.clear()
 		_:
-			if id.begins_with("folio:") and story.option(id)>=0:story.Diary.act(story,id)
+			if id.begins_with("more_failures_") and story.option(id)>=0:_failure_file(int(id.get_slice("_",2)))
+			elif id.begins_with("folio:") and story.option(id)>=0:story.Diary.act(story,id)
 			elif id.begins_with("ending") and story.option(id)>=0:
 				var n:=int(id.right(1))
 				story.replay(n)
+
+func _failure_file(index:int)->void:
+	var found:Array=story.history.failures.duplicate()
+	found.reverse()
+	var pages:=maxi(1,ceili(found.size()/12.))
+	var entries:=PackedStringArray()
+	for i:int in range(index*12,mini(found.size(),index*12+12)):
+		entries.append("No. %02d　　%s"%[found.size()-i,found[i]])
+	var rows:Array=[["gallery","翻回档案袋"]]
+	if pages>1:rows.push_front(["more_failures_"+str((index+1)%pages),"换一页"])
+	story.show("failures","违约档案","\n".join(entries),rows,"第 %d / %d 页"%[index+1,pages])
 
 func command(id:String)->void:
 	if not _configured or _is_portrait and id!="fire_up":return
@@ -300,6 +325,17 @@ func command(id:String)->void:
 		_mouse()
 		return
 	if s.mode=="breach" or s.mode=="sleep":return
+	if ui.controls_open:
+		if id in ["return","back","pause","dismiss","controls"]:
+			ui.controls_open=false
+			story.revision+=1
+			_sound("journal_flip","")
+		return
+	if id=="controls" and (s.mode=="menu" or s.paused):
+		ui.controls_open=true
+		story.revision+=1
+		_sound("journal_flip","")
+		return
 	if ui.options_open:
 		if id in ["return","back","pause","dismiss","options"]:
 			ui.options_open=false
@@ -397,12 +433,12 @@ func _input(event:InputEvent)->void:
 					ui.hover=ui.nav[posmod(i+delta,ui.nav.size()) if i>=0 else 0]
 			KEY_ENTER,KEY_KP_ENTER,KEY_E,KEY_SPACE:
 				if _control():command("jump" if code==KEY_SPACE else "use")
-				elif s.page=="phone" and s.label=="拨号盘" and code in [KEY_ENTER,KEY_KP_ENTER]:command("call")
+				elif not s.paused and s.page=="phone" and s.label=="拨号盘" and code in [KEY_ENTER,KEY_KP_ENTER]:command("call")
 				elif s.mode=="intro" and not s.paused:command("skip")
 				elif ui.revision==story.revision and not ui.nav.is_empty():
 					var sel:String=ui.armed if ui.armed else ui.hover
 					if not sel or sel not in ui.nav:
-						sel=s.list[0][0] if s.list and not ui.options_open and not s.paused else ui.nav[0]
+						sel=s.list[0][0] if s.list and s.list[0][0] in ui.nav and not ui.options_open and not s.paused else ui.nav[0]
 					if s.mode in ["peek","table","audit","roll"] and s.list.size()>1 and not ui.hover and not ui.armed:
 						ui.hover=sel
 					else:command(sel)
@@ -419,6 +455,7 @@ func _input(event:InputEvent)->void:
 		if handled:get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and event.device!=InputEvent.DEVICE_ID_EMULATION:
+		if _slide_option(event.position,-1):return
 		if _control() and not s.mobile and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not s.hiding:
 			player.look(event.screen_relative,.00245*_sensitivity())
 		else:ui.hover=ui.hit(event.position)
@@ -443,8 +480,17 @@ func _input(event:InputEvent)->void:
 		if not _pointer(event.position,event.pressed,event.index,true) and _control():pad.accept(event,player)
 	elif event is InputEventScreenDrag:
 		if s.queued=="still" and event.screen_relative.length()>3.:_touch_moved=true
-		if event.index==_press_id:return
+		if event.index==_press_id:
+			_slide_option(event.position,event.index)
+			return
 		if _control():pad.accept(event,player)
+
+func _slide_option(pos:Vector2,pointer:int)->bool:
+	if pointer!=_press_id or not _pressed.begins_with("bar_") or _revision!=story.revision:return false
+	if not ui.options_open or _pressed not in ui.hits:return false
+	var rect:Rect2=ui.hits[_pressed]
+	_set_option(_pressed.substr(4),clampf((pos.x/ui.u-rect.position.x)/rect.size.x,.0,1.))
+	return true
 
 func _pointer(pos:Vector2,down:bool,pointer:int,touchscreen:bool)->bool:
 	var id:=ui.hit(pos)
@@ -460,18 +506,16 @@ func _pointer(pos:Vector2,down:bool,pointer:int,touchscreen:bool)->bool:
 		_pressed=id
 		ui.pressed=id
 		_revision=story.revision
+		if _slide_option(pos,pointer):return true
 		if id=="fire":
 			_firing=pointer
 			command("fire_down")
 		return true
 	if pointer!=_press_id:return false
+	var slider:=_slide_option(pos,pointer)
 	_press_id=-2
 	ui.pressed=""
-	if not id or id!=_pressed or _revision!=story.revision:return true
-	if id.begins_with("bar_"):
-		var rect:Rect2=ui.hits[id]
-		_set_option(id.substr(4),clampf((pos.x/ui.u-rect.position.x)/rect.size.x,.0,1.))
-		return true
+	if slider or not id or id!=_pressed or _revision!=story.revision:return true
 	var s:=story.s
 	var choice:bool=s.mode in ["peek","table","audit","roll"] or s.page in ["mat","mirror","strip","sleep","new_run"] or id=="skip_ad"
 	if s.page=="bed":choice=id in ["accept","decline"]
@@ -533,46 +577,41 @@ func _physics_process(dt:float)->void:
 			_autosave=0.
 
 func _door_display(s:Dictionary,dt:float)->void:
-	var feed:bool=s.page=="tv" and s.channel==3 and s.circuits.tv and s.night>=4 and s.event!="drama"
+	ui.camera_rect=Rect2()
 	var live:bool=(s.mode=="peek" and not s.hiding or (s.mode=="breach" and s.page=="talk")) and s.visitor
 	eye_shadow.visible=live
-	if not live and not feed or not is_instance_valid(ui) or DisplayServer.get_name()=="headless":
-		if eye:
-			eye.hide()
-			eye.queue_free()
-			eye=null
+	if not live or not is_instance_valid(ui) or DisplayServer.get_name()=="headless":
+		if _door_eye:
+			_door_eye.hide()
+			_door_eye.queue_free()
+			_door_eye=null
 			_eye_signature=""
 		return
-	var key:=str([s.event,feed,s.mobile])
+	var key:=str([s.event,s.mobile])
 	if _eye_signature!=key:
-		if eye:eye.hide();eye.queue_free()
-		eye=Eye.new()
+		if _door_eye:_door_eye.hide();_door_eye.queue_free()
+		_door_eye=Eye.new()
 		var window_span:Vector2=get_viewport().get_visible_rect().size
-		eye.size=Vector2.ONE*minf(window_span.y*1.086,window_span.x*.654)
+		_door_eye.size=Vector2.ONE*minf(window_span.y*1.086,window_span.x*.654)
 		_eye_signature=key
-		$Canvas.add_child(eye)
-		$Canvas.move_child(eye,ui.get_index())
-		eye.setup(s.visitor.get("id",0),s.visitor.get("fake",false),s.mobile,4,feed)
-		eye.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		eye.set_taped(s.taped)
+		$Canvas.add_child(_door_eye)
+		$Canvas.move_child(_door_eye,ui.get_index())
+		_door_eye.setup(s.visitor.get("id",0),s.visitor.get("fake",false),s.mobile,4,false)
+		_door_eye.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		_door_eye.set_taped(s.taped)
 	var size:=get_viewport().get_visible_rect().size
 	var d:=minf(size.y*1.086,size.x*.654)
-	if eye.size!=Vector2(d,d) and not feed:
-		eye.size=Vector2(d,d)
-		eye.set_taped(s.taped)
-	eye.position=Vector2(size.x*.361-d*.5,size.y*.489-d*.5)
-	ui.camera_rect=Rect2()
-	if feed:
-		eye.size=Vector2(size.y*.62,size.y*.685)
-		eye.position=Vector2(size.x*.12,size.y*.133)
-		eye.set_taped(true)
-	if s.mode=="breach":eye.interrupt(smoothstep(.19,.56,s.age))
+	if _door_eye.size!=Vector2(d,d):
+		_door_eye.size=Vector2(d,d)
+		_door_eye.set_taped(s.taped)
+	_door_eye.position=Vector2(size.x*.361-d*.5,size.y*.489-d*.5)
+	if s.mode=="breach":_door_eye.interrupt(smoothstep(.19,.56,s.age))
 	else:
-		if not feed and s.taped!=eye._taped:eye.set_taped(s.taped)
-		eye.update_frame(dt,s.monitor or feed,0.,AudioManager.speech.openness() if AudioManager.speech.bus==Mix.BEHIND else 0.)
-		if s.monitor and not feed:
-			if not eye.enlarged and not eye._taped:eye._pic.position=Vector2(.025*d,.297*d)
-			ui.camera_rect=Rect2(eye.position+eye._pic.position,eye._pic.size)
+		if s.taped!=_door_eye._taped:_door_eye.set_taped(s.taped)
+		_door_eye.update_frame(dt,s.monitor,0.,AudioManager.speech.openness() if AudioManager.speech.bus==Mix.BEHIND else 0.)
+		if s.monitor:
+			if not _door_eye.enlarged and not _door_eye._taped:_door_eye._pic.position=Vector2(.025*d,.297*d)
+			ui.camera_rect=Rect2(_door_eye.position+_door_eye._pic.position,_door_eye._pic.size)
 
 func _ending(s:Dictionary)->void:
 	if s.mode=="receipt":
@@ -627,13 +666,14 @@ func _draw_frame(dt:float)->void:
 			var display:Dictionary=s
 			if stage_mode in ["menu","film"]:
 				display=s.duplicate()
-				display.panel="play"
+				display.panel="menu" if stage_mode=="menu" else "play"
 				display.mood="morning" if s.mode=="film" else "cozy"
 				display.circuits={"light":true,"tv":true,"altar":not s.cover}
 			s.tenant_lips=AudioManager.speech.openness() if AudioManager.speech.actor=="tenant" and s.speaker=="我" else 0.
 			room.present(display,t)
 			props.present(s,t)
-			cuts.frame(s,lens,player.camera,t)
+			if stage_mode=="menu":lens.frame(display,player.camera,room.targets,t)
+			else:cuts.frame(s,lens,player.camera,t)
 			room.looking_glass.frame(player.camera,s,t)
 			room.set_speech(AudioManager.speech.actor,AudioManager.speech.openness())
 	_door_display(s,t)
@@ -651,6 +691,8 @@ func _draw_frame(dt:float)->void:
 	if s.mode=="room":
 		s.prompt=story.Room.prompt(s,aim.use)
 		s.verb=story.Room.item_hint(s,aim.get("item",""))
+		s.aim_item=aim.get("item","")
+		s.hold_seconds=story.Room.duration(s,s.aim_item)
 	ui.answering=story.sheet.lead_text if AudioManager.speech.key_id in story.sheet.lead_keys else ""
 	ui.refresh(story,aim,t)
 	AudioManager.mix(s,dt,stopped)

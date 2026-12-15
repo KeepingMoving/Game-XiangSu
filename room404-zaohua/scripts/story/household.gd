@@ -190,7 +190,11 @@ static func drawer(g,tag:String)->void:
 			body="换下的东西寄存在这里。取回时，优先用空格。"
 			if n>=6:rows.append(["ledger","依页码拼旧账"])
 			if n==7:rows.push_front(["supplement","查看补签与退租协议"])
-			if s.selected>0 and s.hand:rows.append(["stow","寄存手里的"+s.item_names[s.hand]])
+			for i:int in range(1,4):
+				var item:String=s.slots[i]
+				var action:="stow" if i==s.selected and item else "stow_"+str(i)
+				var caption:="放下  "+str(s.item_names[item]) if item else "空"
+				rows.append([action,caption,"",not item.is_empty()])
 	for key:String in list:rows.append(["take_"+key,("取回" if tag=="desk" else "拿起")+s.item_names[key]+(" × 3" if key=="incense" and tag!="desk" else "")])
 	rows.append(["close","合上"])
 	g.show("drawer",title,body if body else ("已经空了。" if rows.size()==1 else "门轴转了半圈，卡了一下。"),rows,"四栋　/　404")
@@ -484,10 +488,13 @@ static func act(g,id:String)->void:
 			g.proof("aligned","孙建国的错行红票","上联　本人已领回押金玖佰元。\n下联　本人自愿留房，以工抵扣，期满自动续租。\n相同的签名，在下联正好低了一行。")
 			if g.has("tape"):g.award(12)
 			g.read_note("压在玻璃板下的两联",s.proof.aligned[1],"本人押金联 × 孙建国红票","table")
-		"stow":
-			Bag.put_away(s,s.selected)
-			g.fx("desk_setdown","desk")
-			drawer(g,"desk")
+		"stow","stow_1","stow_2","stow_3":
+			var chosen:int=s.selected
+			var slot:int=chosen if id=="stow" else int(id.right(1))
+			if s.drawer=="desk" and Bag.put_away(s,slot):
+				Bag.select(s,chosen)
+				g.fx("desk_setdown","desk")
+				drawer(g,"desk")
 		"search_coat":drawer(g,"coat")
 		"wage":
 			g.proof("wage","守夜人工资单","关某，应卯二十年。应发一栏填得密密麻麻，实发一栏全是横线。")
