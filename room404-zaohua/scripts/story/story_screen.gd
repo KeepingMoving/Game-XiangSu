@@ -1,6 +1,7 @@
 extends "res://scripts/story/story_pages.gd"
 ## All desktop and touch hit-test rectangles are produced by the same drawing pass.
 var answering:=""
+var aside:=""
 # Used only when rendering the same scene as a movie. There is no
 # alternate story state, animation clock or audio path in this mode.
 var projection:=false
@@ -161,13 +162,14 @@ func exchange()->void:
 		if enlarged:prose(s.cue,Rect2(x+11.,top+111.,r-22.,65.),cue_px,GOLD,4)
 		else:txt(s.cue,margin+26.,low-174.,cue_px,GOLD,SONG,text_w-16.)
 	var lead:bool=answering!="" and (s.page!="talk" or s.delay>0.)
-	var speaker:String="我" if lead or s.delay>0. else s.title
+	var comment:bool=aside!="" and s.page=="audit"
+	var speaker:String="我" if lead or s.delay>0. else ("王桂兰" if comment else s.title)
 	if audit:
 		txt(speaker,margin+21.,low-171.,42,GOLD,HEAVY,text_w)
 	else:
 		var name_width:=camera_rect.position.x/u-margin-30. if enlarged else text_w
 		txt("【"+speaker+"】",margin+12.,low-127.,31 if s.mobile else 28,GOLD,HEAVY,name_width)
-	var sentence:String=answering if lead else s.body
+	var sentence:String=answering if lead else (aside if comment else s.body)
 	var area:=Rect2(margin+26.,low-78.,text_w,146.)
 	if audit:area=Rect2(margin+26.,low-100.,text_w,181.)
 	prose(sentence,area,35 if s.mobile else 31,IVORY,8)

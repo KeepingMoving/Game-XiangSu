@@ -80,11 +80,14 @@ static func split(g,id:String)->void:
 		s.aid_time=5.
 		g.fx("guard_board")
 	g.later(.27,"wall_collapse")
-	s.ask=word
 	meter(g)
-	if s.ask:
-		s.ask=""
-		g.speak("tenant",word)
+	if s.aid_time<=0.:
+		s.ask=word
+		g.speak("landlady","两张单钉在一起，哪有分开的道理。","aside")
+	elif word:
+		g.speak("tenant",word,"aside")
+	else:
+		g.speak("","","stop")
 
 static func meter(g)->void:
 	var s:Dictionary=g.s
@@ -104,7 +107,6 @@ static func meter(g)->void:
 		if "mirror" in s.friends:text+="\n周明把镜子转正。“二一八八，看清了吗？”"
 	g.show("audit","谁家的电表",text,rows,"合约楼道　/　第一联")
 	if not s.circuits.light and "mirror" in s.friends:g.speak("mirror","二一八八，看清了吗？")
-	elif s.circuits.light and s.aid_time<=0.:g.speak("landlady","两张单钉在一起，哪有分开的道理。")
 
 static func hands(g)->void:
 	var s:Dictionary=g.s

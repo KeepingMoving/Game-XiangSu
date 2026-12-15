@@ -28,7 +28,7 @@ const SIGNS:={
 	"bluff":"他收起了借条。墙机的拨盘自己走了一格。",
 	"parrot":"我听见她照着我的尾音，又念了一遍。",
 	"roster":"她松开了手。胸牌底下，一张卡滑到了地上。",
-	"caught":"那张写着“已还”的借条，隔着衣兜硌在我腿上。",
+	"caught":"我摸了摸兜里的借条。纸角还粘着那片花布。",
 	"dry":"天花板正好滴下一滴水。",
 	"knocks":"门板里面又响了一下。",
 	"seen":"他把左手亮给我看了。红柄，没缠布。",
@@ -43,8 +43,7 @@ const SIGNS:={
 	"check_liu":"听筒里钉了三十七下。停了一会儿，又钉了一下。",
 	"leaked":"听筒里的回声慢了半拍。那个人还在练。",
 	"arrival":"空楼道里多了一声很远的报站。",
-	"unsealed":"门链还垂着。纸上的手印换了个方向。",
-	"return":"门链松了下来。陆明没在纸上留下名字。"
+	"unsealed":"门链还垂着。纸上的手印换了个方向。"
 }
 
 static func clear(s:Dictionary)->void:
@@ -81,6 +80,8 @@ static func apply(g,action:String)->void:
 			g.later(.82,"door_handle","door")
 		"shift_form","dispatch","copy","ticket":
 			g.fx("paper_offer","door")
+		"return_seal":s.impression="纸上盖了个红戳。退回印签还剩 %d 枚。"%s.seal
+		"return":s.impression="单子成了纸屑。清障工具还剩 %d 次。"%s.f.tool_uses
 		"fine":g.mark("patrol_fine")
 
 static func recollect(g)->void:

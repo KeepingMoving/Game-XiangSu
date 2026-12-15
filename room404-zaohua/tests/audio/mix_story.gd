@@ -81,6 +81,8 @@ func _ready()->void:
 		await former()
 	elif argv.has("supper"):
 		await deadline()
+	elif argv.has("receiver"):
+		await receiver()
 	elif argv.has("porch"):
 		await visits()
 	else:
@@ -360,3 +362,20 @@ func visits()->void:
 	check("enamel_tap" in sounds and "pipe_return" in sounds,"the caller falls quiet for the pipe")
 	g.close()
 	label("echo")
+
+func receiver()->void:
+	# Both sides of the same line, from inside the fifth-night encounter.
+	g.night(5)
+	g.s.event_index=1
+	g.s.event="double"
+	label("double")
+	g.Door.arrive(g)
+	await wait_for(1.75)
+	g.interact("door")
+	check(g.s.event=="double" and g.s.ringing==0. and g.option("pick2")>=0,"knock and ring")
+	await wait_for(g.s.listening+.36)
+	g.choose("pick2")
+	await wait_for(g.s.voice_left+.53)
+	check(g.has("leaked") and g.s.title=="听筒里的小刘","a voice travels the other way")
+	check("cc_net" in lines and "cc_office" in lines and "cc_ansdouble02" in lines,"both sides of the line")
+	label("on_hook")

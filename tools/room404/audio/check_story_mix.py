@@ -68,7 +68,7 @@ def identify_foley(key, route, master, hz):
     return best
 
 
-def validate(folder, dest, library, former_only=False, supper=False, part=None, porch=False):
+def validate(folder, dest, library, former_only=False, supper=False, part=None, porch=False, receiver=False):
     doc = [json.loads(x) for x in (folder/"trace.jsonl").read_text(encoding="utf8").splitlines()]
     header = doc[0]
     hz = header["hz"]
@@ -129,6 +129,16 @@ def validate(folder, dest, library, former_only=False, supper=False, part=None, 
             expected = expected[part*span:(part+1)*span]
             check("selected part", [x["part"] for x in doc if x["event"] == "cast"] == [part])
         check("all masters", len(lines)==len(expected) and set(r["id"] for r in lines)==set(expected))
+    elif receiver:
+        call = [(r["id"], r["route"]) for r in lines]
+        check("two voices and the reply", call == [("cc_net", "404BehindDoor"), ("cc_office", "404Phone"),
+              ("cc_askdouble02", "404Voice"), ("cc_ansdouble02", "404Phone")], calls=call)
+        check("one actor in two places", [r["actor"] for r in lines] == ["liu", "liu", "tenant", "liu"])
+        check("the caller waits", all(a["t"]+a["duration"] <= b["t"]+.02 for a,b in zip(lines, lines[1:])))
+        check("ring stops", all(r["t"] < lines[0]["t"] for r in doc
+              if r["event"]=="fx" and r["id"]=="wall_ring") and any(r["event"]=="fx" and r["id"]=="wall_ring" for r in doc))
+        audio = region("Master", names["double"], names["on_hook"]-names["double"])
+        wavfile.write(dest/"receiver.wav",hz,np.rint(audio*32767).clip(-32768,32767).astype("<i2"))
     elif porch:
         order = ("chen0 askchen01 anschen01 chen1 askchen10 anschen10 chen2 anschen20 "
                  "copy0 askcopy01 anscopy01 copy1").split()
@@ -218,6 +228,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--library", action="store_true")
+    mode.add_argument("--receiver", action="store_true", help="the two versions of Liu at night five")
     mode.add_argument("--porch", action="store_true", help="Chen and the subsequent caller")
     mode.add_argument("--supper", action="store_true", help="real time deadline and skipped programme")
     mode.add_argument("--former", action="store_true", help="only the isolated night six recording")
@@ -228,4 +239,4 @@ if __name__ == "__main__":
     if args.output.resolve().is_relative_to(HERE.parents[2]):
         parser.error("Choose an output folder outside the project")
     args.output.mkdir(exist_ok=True, parents=True)
-    raise SystemExit(0 if validate(args.input, args.output, args.library, args.former, args.supper, args.part, args.porch) else 1)
+    raise SystemExit(0 if validate(args.input, args.output, args.library, args.former, args.supper, args.part, args.porch, args.receiver) else 1)

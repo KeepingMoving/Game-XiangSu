@@ -232,6 +232,71 @@ func speech()->void:
 			choose(k)
 			check(g.s.voice_left>=g.sheet.duration("tenant",choice[2]),"whole turn "+k)
 
+func sources()->void:
+	# Hallway, receiver and radio must also have the right byline in the folio.
+	var who:String="听筒里的小刘"
+	arrive("double")
+	choose("pick2")
+	var phone:Array=g.sheet.lookup("liu",g.s.reply)
+	check(phone.size()==1 and g.sheet.route(phone[0],"door")==g.sheet.Mix.PHONE,"the borrowed phrase comes from the receiver")
+	check(g.s.title==who and g.s.log.back()==[who,g.s.reply],"the receipt of the test call has a voice")
+	var size:int=g.s.log.size()
+	g.close()
+	g.interact("door")
+	check(g.s.log.size()==size and g.s.log.back()[0]==who,"a repeated response keeps its original source and is not logged twice")
+	arrive("zhang")
+	choose("pick1")
+	check(g.s.log.back()==["值班室",g.s.reply],"the porter answers the call")
+	arrive("copy",3)
+	choose("pick1")
+	g.advance(5.1)
+	check(g.s.log.back()==["收音机",g.s.reply],"the correction is a broadcast")
+	arrive("chen",2)
+	var waiting:String=g.s.list[g.option("fetch")][2]
+	choose("fetch")
+	check(g.exploring() and g.s.caption==waiting and g.s.speaker=="我","the request to wait follows the player into the room")
+	for patrol:bool in [false,true]:
+		for act:String in ["half","seal","hotline","tear"]:
+			g.night(7)
+			if patrol:g.bond("guard")
+			g.mark("report")
+			g.s.seal=1
+			g.proof("half","原件","陆明")
+			g.Court.begin(g)
+			g.s.trial=4
+			g.Court.talk(g)
+			heard.clear()
+			choose(act)
+			var quote:="两张单钉在一起，哪有分开的道理。"
+			check(heard.count(quote)==int(not patrol),"the red armband keeps the owner quiet "+act)
+			choose("rub")
+			check(heard.count(quote)==int(not patrol),"the rubbing must not replay the exchange "+act)
+
+func cost()->void:
+	for available:int in 4:
+		arrive("lu",4)
+		var stamp:bool=bool(available&1)
+		var tool:bool=bool(available&2)
+		if stamp:g.s.seal=2
+		if tool:g.Kit.discover(g.s)
+		g.Door.round_at(g,false)
+		var index:int=g.option("pick1")
+		check((index>=0)==(stamp or tool),"cannot offer a return without a real cost")
+		if index<0:continue
+		var kind:String="印签" if stamp else "清障工具"
+		var expected:int=1 if stamp else g.Kit.CAPACITY-1
+		var shown:String=g.s.list[index][2]
+		check(shown.contains(kind),"see the item before the choice "+kind)
+		choose("pick1")
+		check(g.s.seal==int(stamp) and g.s.f.tool_uses==(int(tool)*g.Kit.CAPACITY-int(not stamp)),"only the displayed item is consumed "+kind)
+		check(kind in g.s.impression and str(expected) in g.s.impression,"show what is left "+kind)
+		check(["我",shown] in g.s.log,"the folio records the specific action")
+		var funds:Array=[g.s.seal,g.s.f.tool_uses]
+		g.close()
+		g.interact("door")
+		check(funds==[g.s.seal,g.s.f.tool_uses],"reopening cannot spend again")
+		check(g.s.impression.contains(kind),"the same receipt on re-entry")
+
 func wrong_turns()->void:
 	arrive("liu",2)
 	pick(0)
@@ -271,6 +336,8 @@ func _ready()->void:
 	neighbours()
 	after_dark()
 	speech()
+	sources()
+	cost()
 	wrong_turns()
 	print("PORCH decisions=",decisions," checks=",checks," errors=",errors)
 	get_tree().quit(1 if errors else 0)

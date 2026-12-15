@@ -109,7 +109,11 @@ static func round_at(g,fresh:bool)->void:
 	if fresh:Memory.clear(s)
 	for i:int in rd.answers.size():
 		var row:Dictionary=rd.answers[i]
-		if available(g,row.get("requires","")):rows.append(["pick"+str(i),row.label,row.body])
+		if not available(g,row.get("requires","")):continue
+		var description:String=row.body
+		if row.get("effect","")=="return":
+			description="用一枚退回印签，在代领单上盖个戳。" if s.seal>0 else "用一次清障工具，销掉代领单。"
+		rows.append(["pick"+str(i),row.label,description])
 	if id=="zhang" and s.turn==2 and not g.has("towel"):
 		rows.push_front(["fetch","找毛巾","等我一下，我找条干的。"])
 	if id=="chen" and s.turn==2 and not Bag.has(s,"driver"):
@@ -163,7 +167,7 @@ static func choose(g,id:String,index:int)->void:
 			s.duration=s.visit_time
 		var words:String=s.list[index][2]
 		leave(g)
-		g.speak("tenant",words)
+		g.note("我",words,"tenant",0.)
 		return
 	if id=="next":
 		s.reply=""
@@ -189,7 +193,7 @@ static func choose(g,id:String,index:int)->void:
 	var row:Dictionary=d.rounds[s.turn].answers[int(id.substr(4))]
 	if not available(g,row.get("requires","")):return
 	s.picked=index
-	s.log.append(["我",row.body])
+	s.log.append(["我",s.list[index][2]])
 	if row.has("fatal"):
 		if row.fatal=="误伤活人" and not Kit.spend(s):return
 		g.fail(row.fatal,"你选择了“"+row.body.trim_suffix("。")+"”",row.answer,true)
@@ -234,7 +238,7 @@ static func choose(g,id:String,index:int)->void:
 			if s.ask and g.sheet.lookup("tenant",s.ask):
 				var lead:String=s.ask
 				s.ask=""
-				g.speak("tenant",lead)
+				g.speak("tenant",lead,"aside")
 			else:
 				s.ask=""
 				g.speak("","","stop")
@@ -257,7 +261,9 @@ static func choose(g,id:String,index:int)->void:
 			g.proof("lu","陆明本人证词","零三，陆明。我没答应留下。明早五点四十，我妈来。")
 			if g.has("silent"):g.award(13)
 		"return":
-			if s.seal>0:s.seal-=1
+			if s.seal>0:
+				s.seal-=1
+				action="return_seal"
 			elif not Kit.spend(s):return
 			g.fx("seal_release","door")
 		"monitor":
@@ -319,7 +325,6 @@ static func display_reply(g)->void:
 	var s:Dictionary=g.s
 	var d:Dictionary=g.dialogs.get(s.event,{})
 	var last:bool=d.is_empty() or s.turn==d.rounds.size()-1
-	if s.log.is_empty() or s.log.back()!=[s.visitor.name,s.reply]:s.log.append([s.visitor.name,s.reply])
 	s.visit_time=0.
 	var speaker:String=s.visitor.name
 	var actor:String=d.get("actor",s.event)
@@ -329,6 +334,7 @@ static func display_reply(g)->void:
 	elif g.sheet.lookup(actor,s.reply).is_empty():speaker="门边"
 	elif s.event=="zhang" and g.has("check_1") and s.turn==0 and "老钱" in s.reply:speaker="值班室"
 	elif s.event=="double" and s.turn==0:speaker="听筒里的小刘"
+	if s.log.is_empty() or s.log.back()!=[speaker,s.reply]:s.log.append([speaker,s.reply])
 	g.show("response",speaker,s.reply,[["next","离开猫眼" if last else "接着听"]],"")
 	if s.event!="guard":
 		if s.event=="copy" and s.turn==3:

@@ -762,7 +762,9 @@ func _draw_frame(dt:float)->void:
 		s.verb=story.Room.item_hint(s,aim.get("item",""))
 		s.aim_item=aim.get("item","")
 		s.hold_seconds=story.Room.duration(s,s.aim_item)
-	ui.answering=story.sheet.lead_text if AudioManager.speech.key_id in story.sheet.lead_keys else ""
+	var spoken:String=AudioManager.speech.key_id
+	ui.answering=story.sheet.lead_text if spoken in story.sheet.lead_keys else ""
+	ui.aside=story.sheet.aside_text if spoken in story.sheet.aside_keys else ""
 	ui.refresh(story,aim,t)
 	AudioManager.mix(s,dt,stopped)
 	_mouse()

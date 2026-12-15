@@ -17,6 +17,8 @@ func _ready()->void:
 	stage._set_option("mobile",touch)
 	game=stage.story
 	await wait_frames(9)
+	await direct_captions()
+	await return_cost()
 	await loan()
 	await impressions()
 	await follow_up()
@@ -46,6 +48,84 @@ func arrive(n:int,caller:String,turn:int=0,items:Array=[])->void:
 	game.s.turn=turn
 	game.interact("door")
 	await wait_frames(6)
+
+func direct_captions()->void:
+	for row:Array in [[3,"nurse",2,"pick0","cc_asknurse20"],[4,"copy",3,"pick1","cc_askcopy31"],[4,"copy",3,"pick0","cc_askcopy30"]]:
+		await arrive(row[0],row[1],row[2])
+		if row[4]=="cc_askcopy30":
+			game.mark("seen")
+			game.Door.round_at(game,false)
+			await wait_frames(3)
+		await direct_line(row[3],row[4],true)
+	for entry:Array in [["half",true],["hotline",true],["seal",true],["half",false]]:
+		game.night(7)
+		if entry[1]:game.bond("guard")
+		game.mark("report")
+		game.proof("half","半张合同","纸角重叠。")
+		game.s.seal=1
+		game.Court.begin(game)
+		game.s.trial=4
+		game.Court.talk(game)
+		await wait_frames(6)
+		await direct_line(entry[0],"cc_table"+entry[0],false)
+
+func direct_line(action:String,clip:String,door:bool)->void:
+	var index:int=game.option(action)
+	check(index>=0,"missing spoken choice "+clip)
+	if index<0:return
+	var words:String=game.s.list[index][2]
+	var assisted:bool="guard" in game.s.friends
+	var has_reply:=not door and not assisted
+	var tag:=clip+"_unguarded" if has_reply else clip
+	await press(action)
+	await wait_frames(7)
+	check(game.s.delay>0. if door else game.s.mode=="audit" and (game.s.aid_time>0.)==assisted,"missing scene transition "+tag)
+	check(AudioManager.speech.key_id==clip,"recording never started "+clip+" got "+AudioManager.speech.key_id)
+	check(stage.ui.answering==words and not stage.ui.aside,"spoken line obscured by stage direction "+tag+" / "+game.s.body)
+	await shot(tag)
+	if clip not in ["cc_asknurse20","cc_tablehalf"]:return
+	# Keep the visual wait in step with the real mixer on a fixed-fps run.
+	var deadline:=Time.get_ticks_msec()+6500
+	while AudioManager.speech.key_id==clip and Time.get_ticks_msec()<deadline:
+		OS.delay_usec(18000)
+		await get_tree().process_frame
+	await wait_frames(10 if has_reply else 2)
+	check(AudioManager.speech.key_id!=clip and not stage.ui.answering,"stale personal caption "+tag)
+	check(game.s.delay>0. if door else game.s.page=="audit","explanation lost after "+tag)
+	if has_reply:
+		check(AudioManager.speech.key_id=="cc_resign" and "cc_resign" in game.sheet.lookup("landlady",stage.ui.aside),
+			"the landlady's spoken reply was covered by the meter")
+	else:check(not stage.ui.aside and game.s.body!=words,"stale aside after "+tag)
+	await shot(tag+"_after")
+
+func return_cost()->void:
+	for row:Array in [[1,true,"印签",0,4],[0,true,"清障工具",0,3],[0,false,"",0,0]]:
+		await arrive(6,"lu",4)
+		game.s.seal=row[0]
+		if row[1]:game.Kit.discover(game.s)
+		game.Door.round_at(game,false)
+		await wait_frames(5)
+		var at:int=game.option("pick1")
+		var item:String=row[2]
+		if not item:
+			check(at<0 and not "pick1" in stage.ui.hits,"return offered without a stamp or tool")
+			await shot("return_empty")
+			continue
+		var other:="清障工具" if row[0] else "印签"
+		check(at>=0 and item in game.s.list[at][2] and other not in game.s.list[at][2],"return hides cost "+item)
+		if at<0:continue
+		var tag:="return_seal" if row[0] else "return_tool"
+		await shot(tag)
+		if touch:
+			await press("pick1",true)
+			check(stage.ui.armed=="pick1" and game.s.seal==row[0] and game.s.f.tool_uses==4,"preview charged "+item)
+		await press("pick1",true)
+		await wait_frames(16)
+		check(game.s.seal==row[3] and game.s.f.tool_uses==row[4],"wrong payment "+item)
+		var remaining:="0" if row[0] else "3"
+		check(item in game.s.impression and remaining in game.s.impression,"missing payment feedback "+item)
+		readable(game.s.impression)
+		await shot(tag+"_paid")
 
 func after_lead()->void:
 	# The dummy device still runs on a real mixer clock, independently of
