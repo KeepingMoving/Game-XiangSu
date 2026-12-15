@@ -6,6 +6,10 @@
 
 ## 启动
 
+**[下载 Windows x64 免安装版](https://github.com/KeepingMoving/Game-XiangSu/releases/download/room404-v0.7.0/Room404-0.7.0-Windows-x64.zip)**　·　[发布记录与校验值](https://github.com/KeepingMoving/Game-XiangSu/releases/tag/room404-v0.7.0)
+
+解压后双击 `Room404.exe`，从绿色钥匙牌进入。把同一目录的制作说明与许可文件一起保留。本次下载仅含 Windows 版。下面的导入步骤用于编辑和开发。
+
 在 Godot 项目管理器中导入本目录的 `project.godot`，等导入结束，按 **F5**。主场景为 [Story.tscn](scenes/Story.tscn)。门牌亮灯后进入招租菜单。左边是贴在绿板上的招租告示和钥匙牌，右边是有 04 号站在桌旁的公寓剖面。点击绿色钥匙牌签约或继续。右上可看交房录像、调整声音与操作。
 
 下面的命令使用 **PowerShell 7**，工作位置为仓库根目录，也就是本目录的上一级。准备与 [tools/godot-version.txt](../tools/godot-version.txt) 一致的 Godot 4.7.2 标准版。把 `GODOT_BIN` 指向实际的控制台程序，把 `ROOM404_OUTPUT` 设为项目以外的可写目录。路径带空格也可以。

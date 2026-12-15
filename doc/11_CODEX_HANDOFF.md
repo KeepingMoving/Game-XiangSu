@@ -2,6 +2,8 @@
 
 ## 2026-12-15 · 凶宅守则 0.7.0
 
+当前 [Windows x64 下载](https://github.com/KeepingMoving/Game-XiangSu/releases/tag/room404-v0.7.0) 对应 `room404-v0.7.0`。仓库只跟踪源码、素材与说明。下载包取自干净检出的 Windows 预设，保留原始制作说明和许可，更新时继续使用 `Room404Watch` 存档目录。封面用猫眼来访，第二张为二台夜宵。本次发行只面向 PC。原造化作品的发布版与候审版须按平台回执分开核对，勿重复投稿。
+
 正式工程仍是 [room404-zaohua](../room404-zaohua/project.godot)。从 [Story](../room404-zaohua/scenes/Story.tscn) 启动。旧场景供存档兼容和独立回归。改名见 7187593，移除两个菜单入口见 5618dca，就寝、来访与混音见 6669a74，广播对照测试与发布文字见 b04c0c0。正式提交分支沿用 feat/room404-lease-v5，勿改变吴家村入口。
 
 本轮按 [add-room404-game](../openspec/changes/add-room404-game/tasks.md) 第 16 组验收。日程保存在 almanac.gd。只有访客或住户的收尾动作推进事件游标。night_rest.gd 与 session.gd 在床边和跨夜两个位置核验，night_intruder.gd 只在失败镜头出现。不要用家务数量、时间或 ready 字段推断安全。访客新增时一并补错过后的痕迹、来访用例与测试计数。
