@@ -80,13 +80,21 @@ func _ready()->void:
 	if OS.has_feature("web"):
 		await _prepare_story_frames()
 		if not is_inside_tree():return
-	_configured=true
 	_audio_route()
 	_draw_frame(0.)
-	print("404 WATCH READY ",ProjectSettings.get_setting("application/config/version")," CARBON · 04")
 	if OS.has_feature("web"):
 		await RenderingServer.frame_post_draw
 		if not is_inside_tree():return
+	elif get_tree().current_scene==self and Engine.get_process_frames()==0 and DisplayServer.get_name()!="headless":
+		# Only a native cold launch. The web shell lights the same plate during
+		# download and rehearsal. Embeds and a return from Classic go straight in.
+		var plate=load("res://scripts/story/boot/power_on.tscn").instantiate()
+		add_child(plate)
+		await plate.finished
+		if not is_inside_tree():return
+	_configured=true
+	print("404 WATCH READY ",ProjectSettings.get_setting("application/config/version")," CARBON · 04")
+	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.dispatchEvent(new Event('room404-ready'))",true)
 		Zaohua.game_loaded()
 
@@ -170,7 +178,7 @@ func _notification(what:int)->void:
 
 func _exit_tree()->void:
 	if _configured and not _exit_requested:_cache_lease()
-	if _configured:
+	if story:
 		_mix_profile.stop(AudioManager.desk.ids)
 		story.sheet.uninstall(AudioManager.speech.library)
 	super()
@@ -503,7 +511,8 @@ func _input(event:InputEvent)->void:
 			return
 		_pointer(event.position,event.pressed,-1,false)
 	elif event is InputEventScreenTouch:
-		if not s.mobile:_set_option("mobile",true);_mouse()
+		# A release can belong to the gesture that dismissed the cold plate.
+		if event.pressed and not s.mobile:_set_option("mobile",true);_mouse()
 		if not _pointer(event.position,event.pressed,event.index,true) and _control():pad.accept(event,player)
 	elif event is InputEventScreenDrag:
 		if s.queued=="still" and event.screen_relative.length()>3.:_touch_moved=true

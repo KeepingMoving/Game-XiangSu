@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="月租300元凶宅合租守则"
-config/version="0.6.0"
+config/version="0.7.0"
 run/main_scene="res://scenes/Story.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Room404Watch"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.071, 0.09, 0.08, 1)
+boot_splash/bg_color=Color(0.027451, 0.047059, 0.047059, 1)
+boot_splash/image="res://room404/assets/boot/enamel.png"
 config/icon="res://room404/assets/door.svg"
 
 [autoload]
