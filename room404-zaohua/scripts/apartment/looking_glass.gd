@@ -187,7 +187,7 @@ func frame(view:Camera3D,s:Dictionary,dt:float)->void:
 	var shoulder_turn:=clampf(angle_difference(cam.rotation.y,gaze),-1.35,1.35)
 	shoulder_turn*=1.-smoothstep(.46,.98,depth)
 	person.rotation.y=gaze-shoulder_turn
-	head.idle(_age)
+	head.idle(_age,s.get("tenant_lips",0.))
 	head.rotation.y=shoulder_turn
 	head.rotation.x=-asin(clampf(-view.global_basis.z.y,-1.,1.))*.72+.018*sin(2.7*_age)
 	var item:String=s.get("hand","")

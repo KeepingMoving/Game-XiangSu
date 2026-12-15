@@ -16,14 +16,19 @@ class Head:
 	const HEIGHT := 1.59
 	var portrait: MeshInstance3D
 
-	func idle(seconds: float) -> void:
+	func idle(seconds: float, speech := 0., glance := 0.) -> void:
 		var breath := sin(seconds * 1.83)
 		position.y = HEIGHT + .003 * breath
 		rotation.z = -.022 + .006 * breath
 		var phase := absf(fposmod(seconds, 4.25) - 3.15)
 		var blink := 1. - smoothstep(.033, .117, phase)
-		if not is_equal_approx(blink, portrait.get_blend_shape_value(0)):
-			portrait.set_blend_shape_value(0, blink)
+		_weight(0, blink)
+		_weight(1, clampf(speech, 0., 1.))
+		_weight(2, clampf(glance, 0., 1.) * (1. - blink))
+
+	func _weight(index: int, amount: float) -> void:
+		if not is_equal_approx(amount, portrait.get_blend_shape_value(index)):
+			portrait.set_blend_shape_value(index, amount)
 
 
 class Wrist:
@@ -73,6 +78,8 @@ class Form:
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var lids: Array[Vector2i] = []
+	var irises: Array[Vector2i] = []
+	var lips: Array[Vector2i] = []
 
 	func triangle(a: Vector3, b: Vector3, c: Vector3, color: Color, outward: Vector3) -> void:
 		var n := (c - a).cross(b - a)
@@ -109,7 +116,7 @@ class Form:
 				var p := center + dir
 				panel([p-a-b,p+a-b,p+a+b,p-a+b], color, dir)
 
-	func bake(parent: Node3D, label: String, closed := PackedVector3Array()) -> MeshInstance3D:
+	func bake(parent: Node3D, label: String, shapes: Dictionary = {}) -> MeshInstance3D:
 		var data := []
 		data.resize(Mesh.ARRAY_MAX)
 		data[Mesh.ARRAY_VERTEX] = vertices
@@ -117,14 +124,18 @@ class Form:
 		data[Mesh.ARRAY_COLOR] = colors
 		var mesh := ArrayMesh.new()
 		var poses: Array[Array] = []
-		if not closed.is_empty():
-			var blink := []
-			blink.resize(Mesh.ARRAY_MAX)
-			blink[Mesh.ARRAY_VERTEX] = closed
-			blink[Mesh.ARRAY_NORMAL] = normals
-			mesh.add_blend_shape("Blink")
-			mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
-			poses.append(blink)
+		# Additive offsets let the eyelids close without attenuating the jaw.
+		if shapes:
+			mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+			var flat := PackedVector3Array()
+			flat.resize(vertices.size())
+			for key: String in shapes:
+				var pose := []
+				pose.resize(Mesh.ARRAY_MAX)
+				pose[Mesh.ARRAY_VERTEX] = shapes[key]
+				pose[Mesh.ARRAY_NORMAL] = flat
+				mesh.add_blend_shape(key)
+				poses.append(pose)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data, poses)
 		var paint := StandardMaterial3D.new()
 		paint.vertex_color_use_as_albedo = true
@@ -154,15 +165,7 @@ static func build(parent: Node3D, mat: ShaderMaterial, fade: GradientTexture2D) 
 	var portrait := Form.new()
 	_face(portrait)
 	_hair(portrait)
-	# Bind a single target in the original mesh. The lids follow the sockets
-	# while brows, hair and jaw stay still. No extra eye mesh on each frame.
-	var closed := portrait.vertices.duplicate()
-	for lid: Vector2i in portrait.lids:
-		for index: int in range(lid.x, lid.y):
-			var p := closed[index] * 1000.
-			var y := -4. + .004 * pow(absf(p.x) - 40., 2.) + p.y * .15
-			closed[index] = _skin(p.x, y, 2.) * .001
-	head.portrait = portrait.bake(head, "Portrait", closed)
+	head.portrait = portrait.bake(head, "Portrait", _poses(portrait))
 	var pivot := Vector3(-.276,1.01,.013)
 	var arm := body.joint("RightForearm", pivot) as Palette
 	_forearm(arm)
@@ -228,6 +231,35 @@ static func _line(form: Form, side: float, path: Array, color: Color) -> void:
 		previous = section
 
 
+static func _poses(face: Form) -> Dictionary:
+	var blink := PackedVector3Array()
+	var glance := PackedVector3Array()
+	var speak := PackedVector3Array()
+	for shape: PackedVector3Array in [blink, glance, speak]:
+		shape.resize(face.vertices.size())
+	for lid: Vector2i in face.lids:
+		for i: int in range(lid.x, lid.y):
+			var p := face.vertices[i] * 1000.
+			var y := -4. + .004 * pow(absf(p.x) - 40., 2.) + p.y * .15
+			blink[i] = _skin(p.x, y, 2.) * .001 - face.vertices[i]
+			glance[i] = blink[i] * .24
+	for iris: Vector2i in face.irises:
+		for i: int in range(iris.x, iris.y):
+			glance[i] = Vector3(-.0018, -.0023, .0002)
+	# The chin travels down and slightly back around hinges at the ears.
+	for i: int in face.vertices.size():
+		var p := face.vertices[i]
+		var travel := smoothstep(.068, .113, -p.y) * smoothstep(-.036, .088, p.z)
+		speak[i] = Vector3(0., -.0076, -.0019) * travel
+	for lip: Vector2i in face.lips:
+		for i: int in range(lip.x, lip.y):
+			var p := face.vertices[i]
+			var lower := smoothstep(.082, .083, -p.y)
+			var center := 1. - smoothstep(.009, .035, absf(p.x))
+			speak[i] = Vector3(-p.x * .04, lerpf(.0014, -.0087, lower), -.0004 * lower) * center
+	return {"Blink":blink, "Speak":speak, "Glance":glance}
+
+
 static func _face(form: Form) -> void:
 	for side: float in SIDES:
 		var previous: Array = []
@@ -283,11 +315,13 @@ static func _eye(form: Form, s: float) -> void:
 	var lid_start := form.vertices.size()
 	_line(form, s, [[18,-6,-5,3],[25,-6,0,4],[35,-7,5,5],[48,-6,6,5],
 		[59,-4,5,5],[68,1,2,4]], Color("e4cbb4"))
+	var iris_start := form.vertices.size()
 	_line(form, s, [[31,-2,1,6],[34,-6,5,7],[42,-8,6,7],[49,-5,6,7],[52,-1,4,6]], Color("39251f"))
 	_line(form, s, [[34,-3,-1,8],[40,-6,-2,8],[47,-5,-1,8],[50,-1,0,8]], Color("9b5b31"))
 	_line(form, s, [[36,-3,4,9],[41,-5,6,9],[46,-3,5,9]], Color("15151a"))
 	var glint := 41. + 3. * s
 	_line(form, s, [[glint-1.6,1,4,10],[glint+1.6,1,4,10]], Color("fffce3"))
+	form.irises.append(Vector2i(iris_start, form.vertices.size()))
 	_line(form, s, [[16,-7,-6,7],[23,-2,2,7],[35,3,8,10],[48,4,9,10],
 		[60,3,8,8],[67,1,6,7],[74,6,7,6]], ink)
 	_line(form, s, [[19,-7,-5,6],[32,-8,-7,6],[48,-8,-6,10],[59,-5,-3,7],[68,0,3,7]], Color("743b2b"))
@@ -311,6 +345,7 @@ static func _nose(form: Form, s: float) -> void:
 
 
 static func _mouth(form: Form, s: float) -> void:
+	var lip_start := form.vertices.size()
 	var last := []
 	var shades := [Color("a45d4a"),Color("592924"),Color("d68066"),Color("b46a53")]
 	for row: Array in [[0,-76,-82,-84,-89,-93,5],[8,-74,-81,-83,-88,-92,5],
@@ -323,6 +358,7 @@ static func _mouth(form: Form, s: float) -> void:
 			for i: int in 4:
 				form.panel([last[i],strip[i],strip[i+1],last[i+1]],shades[i])
 		last = strip
+	form.lips.append(Vector2i(lip_start, form.vertices.size()))
 	_line(form, s, [[0,-98,-95,2],[11,-97,-95,2],[20,-94,-94,2]], Color("bd7c5d"))
 
 

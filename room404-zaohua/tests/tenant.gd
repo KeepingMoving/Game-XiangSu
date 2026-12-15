@@ -19,6 +19,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() and DisplayServer.get_name() != "headless":
 		folder = args[0]
+		DirAccess.make_dir_recursive_absolute(folder)
 	add_child(room)
 	add_child(view)
 	view.current = true
@@ -282,6 +283,17 @@ func _check_actor() -> void:
 	var actor: Dictionary = factory.build(studio, room._surface, room._fade)
 	_check(actor.get("person") is Node3D and actor.get("head") is Node3D and actor.get("wrist") is Node3D, "factory joints")
 	var person: Node3D = actor.person
+	var face: MeshInstance3D = actor.head.get_node("Portrait")
+	var mouth := face.find_blend_shape_by_name("Speak")
+	var focus := face.find_blend_shape_by_name("Glance")
+	_check(mouth >= 0 and focus >= 0, "independent facial controls for dialogue and gaze")
+	if mouth >= 0 and focus >= 0:
+		actor.head.idle(3.15, .83, .75)
+		_check(face.get_blend_shape_value(0) > .9 and absf(face.get_blend_shape_value(mouth)-.83) < .001, "speech survives a blink")
+		actor.head.idle(2., 0., 1.)
+		_check(face.get_blend_shape_value(focus) > .99 and face.get_blend_shape_value(mouth) == 0., "looking down without talking")
+		actor.head.idle(0.)
+		_check(face.get_blend_shape_value(focus) == 0., "gaze returns to the room")
 	_check(person.find_children("*", "Light3D", true, false).is_empty(), "stage controls lighting")
 	var socket := person.to_local(actor.wrist.global_position)
 	_check(socket.x < .0 and socket.z > .2, "faces +Z, right-hand socket")
@@ -366,6 +378,13 @@ func _portraits(studio: Node3D, person: Node3D, head: Node3D) -> void:
 	view.position = studio.position + Vector3(0., 1.582, 1.55)
 	view.look_at(studio.position + Vector3(0., 1.51, .0))
 	await _capture("front")
+	head.call("idle",1.27,.93)
+	await _capture("speaking")
+	head.rotation.x=.22
+	head.call("idle",1.4,0.,1.)
+	await _capture("glance")
+	head.rotation.x=.0
+	head.call("idle",2.)
 	head.rotation.y = -.43
 	await _capture("turn")
 	head.rotation.y = .0
