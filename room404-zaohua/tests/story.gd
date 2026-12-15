@@ -308,6 +308,16 @@ func storage()->void:
 	check(ledger.load_into(other),"restore")
 	ledger.resume(other)
 	check(other.s.event=="liu" and other.s.dirt==3 and other.s.hand=="mop","investigation retained")
+	var primary:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
+	for field:String in ["id","name","fake","identity"]:
+		var payload:Dictionary=bytes_to_var(Marshalls.base64_to_raw(primary.data))
+		if field=="identity":payload.resume.visitor={"id":2,"name":"陈福来","fake":false}
+		else:payload.resume.visitor[field]={"id":11,"name":"陈福来","fake":true}[field]
+		var encoded:=Marshalls.raw_to_base64(var_to_bytes(payload))
+		var forged:=FileAccess.open(path,FileAccess.WRITE)
+		forged.store_string(JSON.stringify({"data":encoded,"sha":encoded.sha256_text()}))
+		forged.close()
+		check(ledger.load_into(other) and ledger.loaded_backup and ledger.pending.event=="","reject mismatched visitor with valid checksum "+field)
 	var damaged:=FileAccess.open(path,FileAccess.WRITE)
 	damaged.store_string("{}")
 	damaged.close()

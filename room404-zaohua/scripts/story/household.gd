@@ -252,7 +252,7 @@ static func grid(g)->void:
 	if s.warning:message+="\n"+s.warning
 	g.show("grid","民 404　·　2188",message,rows,"右墙　/　电表箱")
 
-static func toggle(g,key:String)->void:
+static func toggle(g,key:String,manual_click:bool=true)->void:
 	var s:Dictionary=g.s
 	if not key in s.circuits or key=="altar" and s.cover:return
 	s.warning=""
@@ -263,7 +263,7 @@ static func toggle(g,key:String)->void:
 		s.warning="保护开关弹回。先断掉另一路。"
 		g.hint(s.warning)
 		return
-	g.fx("grid_toggle","grid")
+	if manual_click:g.fx("grid_toggle","grid")
 	c[key]=not c[key]
 	s.altar_last=key=="altar" and not c.altar and not c.light and not c.tv
 	if key=="tv":

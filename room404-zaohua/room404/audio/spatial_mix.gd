@@ -3,6 +3,7 @@ extends RefCounted
 ## source, before any signal can be sent to a device bus or its side chain.
 const ROOM:="Room404Background"
 const DOOR:="404Door"
+const INSIDE:="404Entry"
 const VOICE:="404Voice"
 const BEHIND:="404BehindDoor"
 const PHONE:="404Phone"
@@ -29,7 +30,7 @@ var _program:=0.
 var _urgent:=0.
 
 func build()->void:
-	for label:String in [AUDIO,ROOM,MUSIC,DOOR,FOLEY,WORLD,VOICE,BEHIND,PHONE,TV,RADIO,TAPE,MECHANICAL]:
+	for label:String in [AUDIO,ROOM,MUSIC,DOOR,INSIDE,FOLEY,WORLD,VOICE,BEHIND,PHONE,TV,RADIO,TAPE,MECHANICAL]:
 		var index:=AudioServer.bus_count
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(index,label)

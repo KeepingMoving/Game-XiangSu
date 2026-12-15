@@ -15,11 +15,16 @@ const EXTRA:={
 		[["match","对断面","用风衣里的铅笔芯对一对。",false],["fetch","等一下","我回衣柜翻一下风衣。"],["decline","暂不领","请把东西带回去。"]]]
 }
 
+static func identity(dialogs:Dictionary,id:String)->Dictionary:
+	if id in dialogs:
+		var d:Dictionary=dialogs[id]
+		return {"id":int(d.visual),"fake":d.fake,"name":d.name}
+	if id in EXTRA:return {"id":B.VISUAL[id],"fake":false,"name":EXTRA[id][0]}
+	return {}
+
 static func arrive(g)->void:
 	var s:Dictionary=g.s
 	var id:String=s.event
-	var core:bool=id in g.dialogs
-	var d:Dictionary=g.dialogs.get(id,{})
 	s.turn=0
 	s.visited=false
 	s.picked=-1
@@ -27,7 +32,7 @@ static func arrive(g)->void:
 	s.monitor=false
 	s.dialogue=""
 	s.visit_time=0.
-	s.visitor={"id":int(d.get("visual",B.VISUAL.get(id,0))),"fake":d.get("fake",false),"name":d.name if core else EXTRA[id][0]}
+	s.visitor=identity(g.dialogs,id)
 	g.fx(B.KNOCK.get(id,"knock_normal"),"door")
 	if id=="double":
 		s.trash="pink"
@@ -39,7 +44,13 @@ static func arrive(g)->void:
 		g.later(.73,"door_handle","inside")
 		g.later(1.37,"inner_knock","inside")
 		if not s.echoes.is_empty():
-			g.note("玄关里面",s.echoes.back(),"tenant")
+			var words:String=s.echoes.back()
+			if g.has("stolen"):
+				for row:Dictionary in g.dialogs.liu.rounds.back().answers:
+					if row.get("effect","")=="echo" and row.body in s.echoes:
+						words=row.body
+						break
+			g.note("玄关里面",words,"tenant")
 	elif id=="liu":s.trash="ads"
 	elif id=="copy":s.taps=0
 	g.hint("有人敲门。回头，靠近防盗门查看猫眼。")
@@ -87,8 +98,11 @@ static func round_at(g,fresh:bool)->void:
 	if id=="chen" and s.turn==2 and "milk" in s.proof:s.cue+="和拖鞋底押条上一样。"
 	if id=="copy" and g.has("seen"):s.cue="他背到身后的左手，攥着一把红柄起子。"
 	if id=="lu" and s.turn==3 and fresh:
+		if not s.circuits.tv:
+			if s.circuits.values().count(true)>=s.grid_limit:g.Room.toggle(g,"light")
+			# The set wakes by itself. Only the dropped light breaker clicks.
+			g.Room.toggle(g,"tv",false)
 		s.channel=4
-		s.circuits.tv=true
 		g.fx("channel_cut","tv")
 	if fresh:
 		s.visit_time=float(d.times[s.turn])
@@ -171,6 +185,9 @@ static func choose(g,id:String,index:int)->void:
 		"press":
 			g.fx("desk_iron","door")
 			g.later(.48,"bed_cough","ceiling")
+		"chain":
+			s.locked=true
+			g.fx("door_chain","door")
 		"stall","dark","still","hide","silent":
 			if action!="stall" and action!="silent":
 				s.locked=true
@@ -244,6 +261,9 @@ static func wait_for(g,dt:float,moving:bool)->void:
 
 static func correct(g)->void:
 	g.mark("answered_copy")
+	if g.s.channel!=4:
+		g.s.channel=4
+		if g.s.circuits.tv:g.fx("channel_cut","tv")
 	g.s.radio=875
 	g.fx("tuner_lock","radio")
 	g.s.station=B.CORRECTION

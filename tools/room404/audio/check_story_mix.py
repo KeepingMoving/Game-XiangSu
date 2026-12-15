@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import signal
 from scipy.io import wavfile
 
 HERE = Path(__file__).resolve().parent
@@ -36,7 +37,38 @@ def correlate(x, y, radius):
     return round(score, 4), position
 
 
-def validate(folder, dest, library):
+def identify_foley(key, route, master, hz):
+    """Find the actual random take on its isolated bus, then check that same take at output."""
+    def scores(stereo, ref):
+        x = stereo.mean(axis=1).astype(np.float64)
+        denom = np.linalg.norm(x) * np.linalg.norm(ref)
+        if denom == 0:
+            return np.zeros(1)
+        # The marker is issued on the main thread. The driver and limiter
+        # may add several buffers before the rendered waveform appears.
+        start = len(ref) - 1
+        lags = signal.correlate(x, ref, mode="full", method="fft")
+        return lags[start:start+round(.085*hz)] / denom
+
+    best = (0., 0., "")
+    for file in sorted((BANK/"field").glob(key+"_*.wav")):
+        rate, clip = wavfile.read(file)
+        ref = clip.astype(np.float64)
+        if ref.ndim == 2:
+            ref = ref.mean(axis=1)
+        if rate != hz:
+            ref = signal.resample_poly(ref, hz, rate)
+        ref = ref[:round(.24*hz)]
+        bus = scores(route, ref)
+        i = int(bus.argmax())
+        if bus[i] > best[0]:
+            mixed = scores(master, ref)
+            lo, hi = max(0, i-round(.004*hz)), i+round(.025*hz)
+            best = (float(bus[i]), float(mixed[lo:hi].max(initial=0.)), file.stem)
+    return best
+
+
+def validate(folder, dest, library, former_only=False):
     doc = [json.loads(x) for x in (folder/"trace.jsonl").read_text(encoding="utf8").splitlines()]
     header = doc[0]
     hz = header["hz"]
@@ -93,16 +125,34 @@ def validate(folder, dest, library):
     else:
         essential = ["cc_liu0","cc_askliu00","cc_ansliu00","cc_rich","cc_milk","cc_wall4",
                      "cc_phone03","cc_notice22","cc_news2005","cc_tape","cc_courtans0","cc_yes","cc_dumplings"]
-        check("story coverage",set(essential).issubset({r["id"] for r in lines}))
-        for key in ["knock_normal","enamel_tap","pipe_return","knock_heavy","inner_knock","wall_ring"]:
-            hit = next(r for r in doc if r["event"]=="fx" and r["id"]==key)
+        former = ["cc_askliu22","cc_crowd0","cc_crowd1","cc_crowd2","cc_lu3","cc_anslu30"]
+        begin = names["former"]
+        end = names.get("table", names["complete"])
+        segment = [r for r in doc if begin <= r["t"] < end]
+        if not former_only:
+            check("story coverage", set(essential).issubset({r["id"] for r in lines}))
+        check("night six testimony", [r["id"] for r in segment if r["event"]=="line"]==former)
+        effects = [] if former_only else ["knock_normal","enamel_tap","pipe_return","knock_heavy","wall_ring"]
+        for key in effects + ["inner_knock","door_chain","channel_cut"]:
+            source = doc if key in effects else segment
+            hits = [r for r in source if r["event"]=="fx" and r["id"]==key]
+            if not hits or (key not in effects and len(hits)!=1):
+                check(key, False, triggers=len(hits))
+                continue
+            hit = hits[0]
             if hit["route"] not in data:
                 check(key,False,missing=hit["route"])
                 continue
             db, mix = presence(hit["route"],hit["t"],.25 if "knock" not in key else .68)
             check(key,db>-45 and mix>.19, bus=hit["route"], level=db, in_master=mix)
-        bed = level(region("Room404Background",names["silence"]+.4,.6))
-        check("pressure cuts background",bed<-95,room_db=bed)
+            if key in ("inner_knock","door_chain","channel_cut"):
+                src, out, take = identify_foley(key, region(hit["route"],hit["t"],.25),
+                                                  region("Master",hit["t"],.25), hz)
+                check("source "+key, src>.35 and out>.14,
+                      take=take, source_in_bus=round(src,3), source_in_master=round(out,3))
+        if not former_only:
+            bed = level(region("Room404Background",names["silence"]+.4,.6))
+            check("pressure cuts background",bed<-95,room_db=bed)
         check("bounded playback",max(r["voices"] for r in doc if r["event"]=="sample")<=24)
         times = sorted(names.items(),key=lambda pair:pair[1])
         for (name, start), (_, end) in zip(times,times[1:]):
@@ -125,9 +175,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--library", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--library", action="store_true")
+    mode.add_argument("--former", action="store_true", help="only the isolated night six recording")
     args = parser.parse_args()
     if args.output.resolve().is_relative_to(HERE.parents[2]):
         parser.error("Choose an output folder outside the project")
     args.output.mkdir(exist_ok=True, parents=True)
-    raise SystemExit(0 if validate(args.input, args.output, args.library) else 1)
+    raise SystemExit(0 if validate(args.input, args.output, args.library, args.former) else 1)

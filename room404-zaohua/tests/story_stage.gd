@@ -49,6 +49,7 @@ func _ready()->void:
 	await wait_frames(14)
 	game=stage.story
 	check(game.s.mode=="menu","menu loaded")
+	check(stage.props.hero.person.visible and stage.props._portrait_light.visible,"menu portrait is lit")
 	if argv.has("warm"):
 		var original:Dictionary=game.s.duplicate(true)
 		var old_history:Dictionary=game.history.duplicate(true)
@@ -75,7 +76,9 @@ func _ready()->void:
 			[43.,"shoes"],[45.62,"coat"],[48.49,"bolt"],[51.38,"ring"],[59.27,"flip"],[62.88,"reverse"]]:
 		game.advance(float(cut[0])-game.s.age)
 		await shot(cut[1])
-		if cut[1]=="glance":check(stage.props.hero.head.rotation.x>.14,"eyes follow the button")
+		if cut[1]=="glance":
+			check(stage.props.hero.person.visible and stage.props._portrait_light.visible,"sewing portrait is lit")
+			check(stage.props.hero.head.rotation.x>.14,"eyes follow the button")
 		if cut[1]=="lookup":check(stage.props.hero.head.rotation.y<-.08,"look back at the owner")
 		if cut[1]=="snip":check(stage.props.inserts.thread.visible,"last piece of thread")
 		if cut[1]=="curl":check(stage.props.inserts.coil.multimesh.visible_instance_count==32,"two loops of thread")
@@ -218,7 +221,41 @@ func arrival()->void:
 	await wait_frames()
 	check(game.s.mode=="room" and game.s.night==1,"retry with new lease")
 
+func bed_choices()->void:
+	for id:String in ["accept","decline"]:
+		game.night(4)
+		game.s.event_index=1
+		game.s.done=["notice","bin"]
+		game.advance(2.6)
+		await aim_at("bed")
+		await use_verb()
+		check(game.s.event=="sun" and game.s.page=="bed","bedside decision open")
+		if touch:
+			await press(id,true)
+			check(stage.ui.armed==id and game.s.event=="sun" and game.s.page=="bed" and not game.has("sun"),"preview box "+id)
+		if game.s.page=="bed":await press(id,true)
+		check(game.exploring() and game.s.event=="" and ("box" in game.s.proof)==(id=="accept"),"commit box "+id)
+
+func dark_traces()->void:
+	var first_night:={"T02":4,"T03":3,"T04":2,"T08":1}
+	for n:int in [1,2,3,4,7]:
+		game.night(n)
+		for lit:bool in [true,false]:
+			game.s.circuits.light=lit
+			await wait_frames(3)
+			for tag:String in first_night:
+				var active:bool=not lit and n>=first_night[tag] and n<7
+				var readable:bool=not game.Room.prompt(game.s,tag).is_empty()
+				var part:Node3D=stage.room._parts[tag]
+				check(readable==active and part.visible==active and (tag in stage.room.targets)==active,"trace visibility %d/%s/%s"%[n,lit,tag])
+				if not active:continue
+				var label:Label3D=part.find_children("*","Label3D",true,false)[0]
+				game.interact(tag)
+				check(label.text.replace("\n","")==game.s.toast,"physical trace matches clue "+tag)
+
 func scenes()->void:
+	await bed_choices()
+	await dark_traces()
 	for id:String in ["chen","nurse","copy","zhang","double","meter","guard","repair","wang","qing","lu"]:
 		var n:int={"chen":2,"nurse":3,"copy":4,"zhang":5,"double":5,"meter":3,"wang":4,"guard":5,"repair":5,"lu":6,"qing":6}[id]
 		game.night(n)
@@ -330,6 +367,7 @@ func scenes()->void:
 		await press("forward")
 		await wait_frames(55)
 		await shot("reunion"+str(i))
+		check(not stage.props.hero.person.visible and not stage.props._portrait_light.visible,"illustrated epilogue hides portrait "+str(i))
 	check(3 in game.history.awards,"three-act unlock")
 	for n:int in [1,2,4,6]:
 		game.night(7)

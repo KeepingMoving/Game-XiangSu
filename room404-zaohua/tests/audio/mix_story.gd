@@ -62,7 +62,7 @@ func _ready()->void:
 	g=stage.story
 	stage._set_option("mobile",false)
 	await wait_for(1.0)
-	tap.start(argv[0],["Master",Mix.AUDIO,Mix.ROOM,Mix.WORLD,Mix.DOOR,Mix.BEHIND,Mix.VOICE,Mix.PHONE,Mix.TV,Mix.RADIO,Mix.TAPE,Mix.MECHANICAL,Mix.FOLEY])
+	tap.start(argv[0],["Master",Mix.AUDIO,Mix.ROOM,Mix.WORLD,Mix.DOOR,Mix.INSIDE,Mix.BEHIND,Mix.VOICE,Mix.PHONE,Mix.TV,Mix.RADIO,Mix.TAPE,Mix.MECHANICAL,Mix.FOLEY])
 	recording=true
 	AudioManager.speech.spoken.connect(func(key:String)->void:spoken(key,AudioManager.speech.bus))
 	AudioManager.speakers.started.connect(spoken)
@@ -71,6 +71,8 @@ func _ready()->void:
 		sounds.append(key))
 	if argv.has("library"):
 		await library()
+	elif argv.has("former"):
+		await former()
 	else:
 		if not argv.has("skip"):
 			label("menu")
@@ -185,19 +187,50 @@ func equipment()->void:
 	check("cc_tape" in lines and g.has("tape"),"heard tape")
 	g.dismiss()
 
-func later()->void:
-	await wait_for(.3)
+# Let the dialogue system select the old echo, including the later answer
+# that used to displace it. Only night six is sent to the live audio buses.
+func former()->void:
+	var prior:=preload("res://scripts/story/session.gd").new(g.base)
+	for who:String in ["liu","zhang"]:
+		prior.night(1 if who=="liu" else 5,{} if who=="liu" else prior.pack())
+		prior.s.event=who
+		prior.Door.arrive(prior)
+		prior.s.turn=prior.dialogs[who].rounds.size()-1
+		prior.Door.open(prior)
+		prior.choose("pick2" if who=="liu" else "pick1")
+	g.night(6,prior.pack())
+	if g.s.locked:
+		g.interact("door")
+		g.choose("chain")
+	check(not g.s.locked and g.s.circuits.light and g.s.circuits.altar,"loose chain and live altar")
+	await wait_for(.8)
 	label("former")
 	g.s.event="lu"
+	g.s.clock="02:33"
+	g.s.tv_after=true
 	g.Door.arrive(g)
-	await wait_for(2.22)
-	g.s.turn=3
+	await wait_for(maxf(2.22,g.s.voice_left+.41))
+	check("cc_askliu22" in lines,"return of the exact first-night question")
+	g.s.turn=2
 	g.Door.open(g)
+	await wait_for(g.s.listening+.28)
+	check("cc_crowd0" in lines and "cc_crowd1" in lines and "cc_crowd2" in lines,"three voices")
+	var before:=sounds.count("door_chain")
+	g.choose("pick0")
+	await wait_for(1.08)
+	check(sounds.count("door_chain")==before+1 and g.s.locked,"relocking the door")
+	var switches:=sounds.count("grid_toggle")
+	g.choose("next")
+	check(sounds.count("grid_toggle")==switches+1,"one switch for the forced transfer")
+	check(g.s.channel==4 and g.s.circuits.tv and g.s.circuits.altar and not g.s.circuits.light,"channel four takeover")
 	await wait_for(g.s.listening+.28)
 	g.choose("pick0")
 	await wait_for(3.51)
 	check("inner_knock" in sounds and g.has("silent"),"third knock")
 	await wait_for(2.46)
+
+func later()->void:
+	await former()
 	g.night(7)
 	await wait_for(.45)
 	label("table")

@@ -180,6 +180,10 @@ func _play(key:String,db:float,point:Vector3,pitch:float,scope:String)->void:
 		player=_impact
 		db=-.35
 		scope="door"
+	elif key=="inner_knock":
+		# A warning inside the apartment. Keep its 3D emitter out of the
+		# hallway filter and the speech duck on incidental room sounds.
+		bus=Mix.INSIDE
 	elif scope=="hold":
 		player=_hand
 		if not point.is_finite():

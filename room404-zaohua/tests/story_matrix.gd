@@ -10,6 +10,7 @@ var turns:=0
 var options:=0
 var fatal:=0
 var speeches:Array=[]
+var effects:Array[String]=[]
 
 func check(ok:bool,which:String)->void:
 	checks+=1
@@ -22,12 +23,16 @@ func _ready()->void:
 	g=Game.new(GlobalState.s)
 	g.line.connect(func(who:String,text:String,src:String)->void:
 		if who and text:speeches.append([who,text,src]))
+	g.sound.connect(func(id:String,_anchor:String)->void:effects.append(id))
 	material()
 	for id:String in MAIN:
 		var tree:Dictionary=g.dialogs[id]
 		for t:int in tree.rounds.size():
 			rounds(id,t,tree.rounds[t])
 	for j:int in 2:denied(j)
+	paper_and_static()
+	for powered:bool in [false,true]:sample_channel(powered)
+	for steal:bool in [false,true]:recording(steal)
 	for n:int in [2,3,4,5,6,7]:
 		air(n)
 	phone()
@@ -152,6 +157,78 @@ func denied(kind:int)->void:
 		check(g.s.delay>0. and not g.has("silent"),"silence pending")
 		g.advance(.002)
 		check(g.has("silent"),"silence lasts three seconds")
+
+func paper_and_static()->void:
+	enter("copy",2,true)
+	g.s.locked=false
+	effects.clear()
+	g.choose("pick1")
+	g.advance(.51)
+	check(not g.s.locked and "desk_iron" in effects and "bed_cough" in effects,"Chen still uses the cup and cough")
+	enter("lu",2,true)
+	g.s.locked=false
+	effects.clear()
+	g.choose("pick0")
+	g.advance(.51)
+	check(g.s.locked and "door_chain" in effects,"Lu physically locks the chain")
+	check("desk_iron" not in effects and "bed_cough" not in effects,"Lu does not replay Chen's cup")
+	g.choose("next")
+	check(g.s.channel==4 and g.s.circuits=={"light":false,"altar":true,"tv":true},"Lu preserves the altar within the two-circuit limit")
+	check("tv_on" in effects and "grid_overload" not in effects and g.s.incense==3,"Lu starts TV without a trip")
+	check(effects.count("grid_toggle")==1,"one breaker strike during the automatic transfer")
+	enter("lu",2,true)
+	g.s.circuits={"light":true,"altar":false,"tv":true}
+	g.choose("pick1")
+	effects.clear()
+	g.choose("next")
+	check(g.s.channel==4 and g.s.circuits.light and g.s.circuits.tv and "tv_on" not in effects and "tv_off" not in effects,"live TV only retunes")
+
+func sample_channel(powered:bool)->void:
+	enter("copy",3,true)
+	g.s.circuits.light=false
+	g.s.circuits.tv=powered
+	g.history.awards.erase(14)
+	g.mark("cup4")
+	g.choose("pick1")
+	g.advance(5.01)
+	check(g.s.radio_left>0. and speeches.back()==["station",g.Book.CORRECTION,"radio"],"FM 87.5 correction plays")
+	g.advance(g.s.radio_left+.01)
+	check(14 in g.history.awards,"automatic retune preserves the correction")
+	g.choose("next")
+	check(g.s.circuits.tv==powered and g.s.channel==4,"Chen sets channel four without changing power "+str(powered))
+	g.interact("tv")
+	if not powered:g.choose("toggle_tv")
+	g.advance(3.2,"tv")
+	check(g.s.mode=="room" and "样张" in g.s.body and not g.s.tv_after,"fourth-night sample stays safe "+str(powered))
+
+func recording(steal:bool)->void:
+	enter("liu",2,false)
+	g.choose("pick2" if steal else "pick1")
+	g.night(5,g.pack())
+	g.done("floor")
+	g.advance(2.6)
+	g.interact("door")
+	g.choose("pick0")
+	var recent:="外卖呢？举起来我看看。"
+	var original:="你说的陆师傅，搬走前跟你说什么了？"
+	check(g.s.echoes.back()==recent and (original in g.s.echoes)==steal,"Zhang displaces Liu on the recording")
+	g.night(6,g.pack())
+	var path:="user://test-echo-"+str(Time.get_ticks_usec())+".json"
+	var ledger=preload("res://scripts/story/lease_file.gd").new(path)
+	ledger.snapshot(g)
+	check(ledger.save(g),"save recordings")
+	g.home()
+	check(ledger.load_into(g),"reload recordings")
+	ledger.resume(g)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	g.s.event_index=1
+	g.s.done=g.s.jobs.duplicate()
+	g.advance(2.6)
+	check(g.s.event=="lu" and speeches.back()==["tenant",original if steal else recent,"room"],"Lu plays the saved recording "+str(steal))
+	if steal:
+		g.s.echoes.erase(original)
+		g.Door.arrive(g)
+		check(speeches.back()==["tenant",recent,"room"],"absent stolen recording falls back to the latest")
 
 func air(n:int)->void:
 	g.night(n)

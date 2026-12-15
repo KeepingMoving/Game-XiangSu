@@ -617,7 +617,7 @@
             "body": "扣死门链，把空单压在门底。",
             "answer": "纸还在往外抽，我没有松手。",
             "delta": -10,
-            "effect": "press"
+            "effect": "chain"
           },
           {
             "label": "原样退回",

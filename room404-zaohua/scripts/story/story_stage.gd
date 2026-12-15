@@ -204,6 +204,7 @@ func _sound(id:String,at:String)->void:
 	var pos:Vector3=room.targets.get(at,AudioManager.MAP.get(at,Vector3.INF))
 	if at=="inside":pos=player.global_position+Vector3(.04,1.37,-.65)
 	var gain:float=-2.5 if id in ["knock_normal","knock_heavy","knock_guard"] else -4.
+	if id=="channel_cut" and story.s.event=="lu":gain=-.5
 	AudioManager.play_fx(id,pos,gain,"hold" if id in ["mop_stain","vent_turn","fog_glass","offer_rub","pour_flask"] else "")
 
 func _speech(who:String,words:String,src:String)->void:
@@ -473,6 +474,7 @@ func _pointer(pos:Vector2,down:bool,pointer:int,touchscreen:bool)->bool:
 		return true
 	var s:=story.s
 	var choice:bool=s.mode in ["peek","table","audit","roll"] or s.page in ["mat","mirror","strip","sleep","new_run"] or id=="skip_ad"
+	if s.page=="bed":choice=id in ["accept","decline"]
 	if (touchscreen or s.mobile) and choice and not s.paused and story.option(id)>=0 and s.list.size()>1:
 		if ui.armed!=id:
 			ui.armed=id

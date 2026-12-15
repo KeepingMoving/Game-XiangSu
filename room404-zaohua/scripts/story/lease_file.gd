@@ -2,6 +2,7 @@ extends RefCounted
 ## Separate from room404_meta.json: old and new IDs describe different people and outcomes.
 const PATH:="user://room404_carbon_v1.json"
 const Book:=preload("res://scripts/story/almanac.gd")
+const Door:=preload("res://scripts/story/visitors.gd")
 const Inventory:=preload("res://scripts/lease/inventory.gd")
 const RETAIN:=["night","f","proof","friends","opened","selected","slots","items","vigilance","echoes","balance","deposit","seal","log"]
 const SAVE_ON_EXIT:=["jobs","done","clock","event","event_index","visited","visitor","turn","visit_time","dialogue","reply","alarm","since",
@@ -64,7 +65,7 @@ func _valid_history(h:Variant)->bool:
 
 # The checksum protects the bytes. A new build may still encounter a valid
 # file with a stale job, incompatible flag or visitor from the wrong night.
-func _valid_resume(r:Variant,cp:Dictionary)->bool:
+func _valid_resume(r:Variant,cp:Dictionary,dialogs:Dictionary)->bool:
 	if not r is Dictionary:return false
 	if r.is_empty():return true
 	if cp.is_empty() or r.get("night")!=cp.night:return false
@@ -84,10 +85,10 @@ func _valid_resume(r:Variant,cp:Dictionary)->bool:
 	if not r.get("event") is String:return false
 	if r.event and (r.event_index>=rows.size() or r.event!=rows[r.event_index][0]):return false
 	if r.event in ["","drama","sun"]:return r.visitor.is_empty()
-	return r.visitor.get("name") is String and r.visitor.get("id") is int and r.visitor.id in range(12) \
-		and r.visitor.get("fake") is bool and r.get("turn")==0 and r.get("visited")==false
+	if not r.visitor.get("name") is String or not r.visitor.get("id") is int or not r.visitor.get("fake") is bool:return false
+	return r.visitor==Door.identity(dialogs,r.event) and r.get("turn")==0 and r.get("visited")==false
 
-func _read(file:String)->Dictionary:
+func _read(file:String,dialogs:Dictionary)->Dictionary:
 	if not FileAccess.file_exists(file):return {}
 	var f:=FileAccess.open(file,FileAccess.READ)
 	if not f or f.get_length()>4000000:return {}
@@ -99,12 +100,12 @@ func _read(file:String)->Dictionary:
 	if not payload is Dictionary or payload.get("version")!=1:return {}
 	if not payload.get("checkpoint") is Dictionary or not safe_checkpoint(payload.checkpoint):return {}
 	if not _valid_history(payload.get("history")):return {}
-	if not _valid_resume(payload.get("resume"),payload.checkpoint):return {}
+	if not _valid_resume(payload.get("resume"),payload.checkpoint,dialogs):return {}
 	return payload
 
 func load_into(game)->bool:
 	for file:String in [path,path+".bak"]:
-		var payload:=_read(file)
+		var payload:=_read(file,game.dialogs)
 		if payload.is_empty():continue
 		game.history=payload.history
 		game.checkpoint=payload.checkpoint
@@ -124,7 +125,7 @@ func snapshot(game)->void:
 
 func resume(game)->void:
 	game.retry()
-	if pending.is_empty() or not _valid_resume(pending,game.checkpoint):return
+	if pending.is_empty() or not _valid_resume(pending,game.checkpoint,game.dialogs):return
 	var s:Dictionary=game.s
 	for k:String in RETAIN+SAVE_ON_EXIT:
 		if k in pending and (k not in s or typeof(pending[k])==typeof(s[k])):
@@ -139,7 +140,7 @@ func resume(game)->void:
 
 func save(game)->bool:
 	if not safe_checkpoint(game.checkpoint) or not _valid_history(game.history):return false
-	if not _valid_resume(pending,game.checkpoint):return false
+	if not _valid_resume(pending,game.checkpoint,game.dialogs):return false
 	var root_path:=ProjectSettings.globalize_path(path)
 	var tmp:=root_path+".next"
 	var encoded:=Marshalls.raw_to_base64(var_to_bytes({"version":1,"history":game.history,"checkpoint":game.checkpoint,"resume":pending}))
@@ -149,8 +150,8 @@ func save(game)->bool:
 	f.flush()
 	var ok:=f.get_error()==OK
 	f.close()
-	if not ok or _read(tmp).is_empty():return false
-	if not loaded_backup and FileAccess.file_exists(path) and not _read(path).is_empty():
+	if not ok or _read(tmp,game.dialogs).is_empty():return false
+	if not loaded_backup and FileAccess.file_exists(path) and not _read(path,game.dialogs).is_empty():
 		if DirAccess.copy_absolute(root_path,root_path+".bak")!=OK:return false
 	if DirAccess.rename_absolute(tmp,root_path)!=OK:return false
 	dirty=false

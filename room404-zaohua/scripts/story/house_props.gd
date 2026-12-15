@@ -100,6 +100,11 @@ func _hotspot(name:String,pos:Vector3,dims:Vector3)->void:
 	body.collision_mask=0
 
 func evidence()->void:
+	for key:String in Home.GLOW:
+		var label:Label3D=p[key].find_children("*","Label3D",true,false)[0]
+		var words:String=Home.GLOW[key][1]
+		if key!="T08":words=words.replace("，","，\n")
+		label.text=words.replace("。","。\n").trim_suffix("\n")
 	_hotspot("cup",CUP,Vector3(.272,.264,.206))
 	_hotspot("shoes",SLIPPERS,Vector3(1.98,.25,.707))
 	_hotspot("receipt",Vector3(.225,.786,.089),Vector3(.192,.018,.242))
@@ -201,7 +206,7 @@ func present(s:Dictionary,dt:float)->void:
 	for candle:MeshInstance3D in a._candles:candle.visible=not folded and s.circuits.altar
 	for i:int in 3:a._rods[i].visible=not folded and i<s.incense
 	for key:String in Home.GLOW:
-		if s.night<Home.GLOW[key][0] or s.circuits.light:
+		if Home.prompt(s,key).is_empty():
 			a._show(key,false)
 			a.targets.erase(key)
 	p.shoes.rotation.y=deg_to_rad(192 if s.f.get("shoes") else 12)
@@ -248,7 +253,7 @@ func present(s:Dictionary,dt:float)->void:
 		a.Cast.landlady(p,fposmod(s.age*.132,1.),true,0)
 		p.boss.get_node("Coat/Offer/Lease").visible=false
 		p.boss.get_node("Coat/Point/Key").visible=false
-	var on_stage:bool=in_menu or (opening and s.intro_shot=="button") or (s.mode=="film" and s.ep>0)
+	var on_stage:bool=in_menu or (opening and s.intro_shot=="button")
 	hero.person.visible=on_stage
 	_portrait_light.visible=on_stage
 	if on_stage:

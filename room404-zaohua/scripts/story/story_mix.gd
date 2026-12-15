@@ -3,7 +3,7 @@ extends RefCounted
 ## measured on the recorded output (off-axis in-room listening vs. close mic).
 ## The game-wide compressor/limiter and all three user controls remain in place.
 const Mix:=preload("res://room404/audio/spatial_mix.gd")
-const TRIM_DB:={Mix.BEHIND:9.,Mix.PHONE:7.,Mix.RADIO:8.,Mix.TAPE:9.,Mix.TV:5.,Mix.VOICE:-2.,Mix.DOOR:3.}
+const TRIM_DB:={Mix.BEHIND:9.,Mix.PHONE:7.,Mix.RADIO:8.,Mix.TAPE:9.,Mix.TV:5.,Mix.VOICE:-2.,Mix.DOOR:3.,Mix.INSIDE:4.5}
 var installed:Array=[]
 var old_cutoff:Vector2
 
